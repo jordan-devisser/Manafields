@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://ccrr02gy148ut"]
+
+[ext_resource type="Script" path="res://prefabs/units/unit_reusable_data_components/shooting_profile_component.gd" id="1_yowem"]
+
+[node name="Shooting_Profile_Component" type="Node2D"]
+script = ExtResource("1_yowem")

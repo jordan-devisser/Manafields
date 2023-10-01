@@ -3,12 +3,9 @@ extends Node2D
 var current_health = null
 @export var max_health : int
 
-# Called when the node enters the scene tree for the first time.
 func _ready():
-	pass # Replace with function body.
+	current_health = max_health
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
 	pass
 	
@@ -24,4 +21,7 @@ func give_healing(healing : int):
 	else:
 		current_health = max_health
 
+func set_health(amount : int):
+	assert(amount <= max_health && amount >= 0, "Attempted to set invalid health value! Found: " + str(amount))
+	current_health = amount
 

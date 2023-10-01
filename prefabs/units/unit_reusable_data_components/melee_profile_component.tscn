@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dxslxk3im3ikp"]
+
+[ext_resource type="Script" path="res://prefabs/units/unit_reusable_data_components/melee_profile_component.gd" id="1_amhvy"]
+
+[node name="Melee_Profile_Component" type="Node2D"]
+script = ExtResource("1_amhvy")
