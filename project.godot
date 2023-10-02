@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Smallhammer"
-run/main_scene="res://default_level.tscn"
+run/main_scene="res://levels/default_level.tscn"
 config/features=PackedStringArray("4.1", "Mobile")
 
 [display]
