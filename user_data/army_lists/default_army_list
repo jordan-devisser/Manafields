@@ -1,0 +1,20 @@
+{
+	"general": "cleric",
+	"heroes": [
+		"cleric"
+	],
+	"troops": [
+		"infantry",
+		"infantry",
+		"infantry",
+		"infantry",
+		"infantry",
+		"cavalry",
+		"cavalry",
+		"cavalry",
+		"cavalry",
+		"archers",
+		"archers",
+		"archers"
+	]
+}

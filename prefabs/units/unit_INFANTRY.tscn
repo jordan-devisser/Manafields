@@ -23,19 +23,20 @@ texture = ExtResource("1_0ka3r")
 
 [node name="Unit_Identity_Component" parent="Unit_Data" instance=ExtResource("2_77rpp")]
 UNIT_NAME = "Infantry"
+POINTS_COST = 5
+
+[node name="Health_Component" parent="Unit_Data" instance=ExtResource("4_nngc0")]
+max_health = 10
 
 [node name="Armour_Component" parent="Unit_Data" instance=ExtResource("3_bfisr")]
 base_armour = 4
 
-[node name="Health_Component" parent="Unit_Data" instance=ExtResource("4_nngc0")]
-max_health = 10
+[node name="Movement_Component" parent="Unit_Data" instance=ExtResource("7_3nx01")]
+move_speed = 2
+
+[node name="Stat_Modifiers_Component" parent="Unit_Data" instance=ExtResource("6_7puie")]
 
 [node name="Melee_Profile_Component" parent="Unit_Data" instance=ExtResource("5_djarg")]
 dice_per_hp = 1
 base_to_hit = 3
 damage = 2
-
-[node name="Stat_Modifiers_Component" parent="Unit_Data" instance=ExtResource("6_7puie")]
-
-[node name="Movement_Component" parent="Unit_Data" instance=ExtResource("7_3nx01")]
-move_speed = 2

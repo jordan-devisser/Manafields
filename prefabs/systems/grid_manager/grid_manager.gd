@@ -1,0 +1,32 @@
+extends TileMap
+
+func spawn_at_vector(prefab_path: String, vector: Vector2):
+	var prefab = load(prefab_path).instantiate()
+	prefab.position = vector
+	snap_node_to_grid(prefab)
+	add_child(prefab)
+
+func spawn_at_grid(prefab_path: String, grid: Vector2):
+	# TO-DO: implement method for spawning at grid coordinates
+	pass
+	
+func snap_node_to_grid(node: Node2D):
+	# add centering back to x,y for larger sprites
+	var new_x = grid_from_vector(node.position).x + 0.5
+	var new_y = grid_from_vector(node.position).y + 0.5
+	
+	# multiply by grid size to translate coordinates to game space
+	node.position = Vector2(new_x, new_y) * cell_quadrant_size
+
+func grid_from_node(node: Node2D):
+	var x = floor(node.position.x / cell_quadrant_size)
+	var y = floor(node.position.y / cell_quadrant_size)
+	return Vector2(x, y)
+
+func grid_from_vector(vector: Vector2):
+	var x = floor(vector.x / cell_quadrant_size)
+	var y = floor(vector.y / cell_quadrant_size)
+	return Vector2(x, y)
+
+func grid_from_mouse():
+	return grid_from_vector(get_viewport().get_mouse_position())

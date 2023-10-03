@@ -1,0 +1,42 @@
+[gd_scene load_steps=9 format=3 uid="uid://uu4d88455isf"]
+
+[ext_resource type="Texture2D" uid="uid://bgi422csdofmx" path="res://art/placeholder/sprite_cavalry.png" id="1_fmhrc"]
+[ext_resource type="PackedScene" uid="uid://bolof00njp8hh" path="res://prefabs/units/unit_reusable_data_components/unit_identity_component.tscn" id="2_ttxup"]
+[ext_resource type="PackedScene" uid="uid://cm0318leq3tva" path="res://prefabs/units/unit_reusable_data_components/health_component.tscn" id="3_ms4ej"]
+[ext_resource type="PackedScene" uid="uid://4vyfglu23qme" path="res://prefabs/units/unit_reusable_data_components/armour_component.tscn" id="4_4n8im"]
+[ext_resource type="PackedScene" uid="uid://d31ijsbb85xq7" path="res://prefabs/units/unit_reusable_data_components/movement_component.tscn" id="5_g1hni"]
+[ext_resource type="PackedScene" uid="uid://dlg733wne4ya1" path="res://prefabs/units/unit_reusable_data_components/stat_modifiers_component.tscn" id="6_kcqbk"]
+[ext_resource type="PackedScene" uid="uid://dxslxk3im3ikp" path="res://prefabs/units/unit_reusable_data_components/melee_profile_component.tscn" id="7_nku5m"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tdlor"]
+size = Vector2(16, 16)
+
+[node name="Unit_CAVALRY" type="CharacterBody2D"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_tdlor")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_fmhrc")
+
+[node name="Unit_Data" type="Node2D" parent="."]
+
+[node name="Unit_Identity_Component" parent="Unit_Data" instance=ExtResource("2_ttxup")]
+UNIT_NAME = "Cavalry"
+POINTS_COST = 10
+
+[node name="Health_Component" parent="Unit_Data" instance=ExtResource("3_ms4ej")]
+max_health = 8
+
+[node name="Armour_Component" parent="Unit_Data" instance=ExtResource("4_4n8im")]
+base_armour = 3
+
+[node name="Movement_Component" parent="Unit_Data" instance=ExtResource("5_g1hni")]
+move_speed = 4
+
+[node name="Stat_Modifiers_Component" parent="Unit_Data" instance=ExtResource("6_kcqbk")]
+
+[node name="Melee_Profile_Component" parent="Unit_Data" instance=ExtResource("7_nku5m")]
+dice_per_hp = 1
+base_to_hit = 4
+damage = 2
