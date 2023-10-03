@@ -85,3 +85,26 @@ func is_valid():
 		print("List needs a minimum of " + str(MIN_INFANTRY) + " infantry units! (IMPLEMENT USER NOTIFY & RETRY)")
 		return false
 	
+	# confirm that list does not exceed maximum points spend
+	var points_total = 0
+	
+	points_total += POINTS_VALUES[army_list['general']]
+	
+	for hero in army_list['heroes']:
+		points_total += POINTS_VALUES[hero]
+	
+	for troop in army_list['troops']:
+		points_total += POINTS_VALUES[troop]
+	
+	if points_total <= POINTS_MAX:
+		print("ARMY LIST PASSED LOCAL VALIDATION. Details:")
+		print("General: " + army_list['general'])
+		print("Heroes: " + army_list['heroes'])
+		print("Troops: " + army_list['troops'])
+		print("Points: " + str(points_total) + " / " + str(POINTS_MAX))
+		return true
+	elif points_total > POINTS_MAX:
+		print("Army list is above points cost! Expected <= " + str(POINTS_MAX) + ", Got: " + str(points_total) + " (IMPLEMENT USER NOTIFY & RETRY)")
+		return false
+	elif points_total <= 0:
+		assert(false, "ERROR: Army list evaluated to " + str(points_total) + " inexplicably!")
