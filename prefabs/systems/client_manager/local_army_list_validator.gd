@@ -1,7 +1,21 @@
 extends Node2D
 
 const HEROES = ['cleric', 'warmaster', 'drummer', 'wizard']
-const TROOPS = []
+const TROOPS = ['infantry', 'cavalry', 'archers']
+
+const MAX_HEROES = 3 # does not include the General
+const MIN_INFANTRY = 4
+
+const POINTS_MAX = 150
+const POINTS_VALUES = {
+	'infantry': 5,
+	'cavalry': 10,
+	'archers': 15,
+	'cleric': 20,
+	'warmaster': 20,
+	'drummer': 20,
+	'wizard': 20
+}
 
 var army_list = null
 
@@ -25,19 +39,40 @@ func is_valid():
 		print("Army list local validation: no dict key found for Troops. (IMPLEMENT USER NOTIFY & RETRY)")
 		return false
 	
-	# check that general is a valid unit
+	# confirm that there is only one unit assigned as the general
+	if !(army_list['general'] is String):
+		print("Expected a single string representing the general. (IMPLEMENT USER NOTIFY & RETRY)")
+		print("Expected value in: " + str(HEROES) + " - Got: " + str(army_list['general']))
+		return false
+
+	# check that general is a valid Hero unit
 	if !HEROES.has(army_list['general']):
 		print("Army list local validation: chosen general does not appear in list of available heroes. (IMPLEMENT USER NOTIFY & RETRY)")
 		print("Expected value in: " + str(HEROES) + " - Got: " + str(army_list['general']))
 		return false
-	
+
+	# confirm that the Heroes entry is an array
+	if !(army_list['heroes'] is Array):
+		print("Expected an array as the value for key 'heroes' (IMPLEMENT USER NOTIFY & RETRY)")
+		return false
+
 	# check that other heroes are valid units
 	for hero in army_list['heroes']:
 		if !HEROES.has(hero):
 			print("Army list local validation: invalid hero found in heroes section of army list. (IMPLEMENT USER NOTIFY & RETRY)")
 			print("Expected value in: " + str(HEROES) + " - Got: " + str(hero))
 			return false
-	
+
+	# check that the number of non-General heroes does not exceed maximum
+	if army_list['heroes'].size() > MAX_HEROES:
+		print('Number of non-general heroes exceeds maximum! (IMPLEMENT USER NOTIFY & RETRY)')
+		return false
+
+	# confirm that the Troops entry is an array
+	if !(army_list['troops'] is Array):
+		print("Expected an array as the value for key 'troops' (IMPLEMENT USER NOTIFY & RETRY)")
+		return false
+
 	# check that troops are valid units
 	for troop in army_list['troops']:
 		if !TROOPS.has(troop):
@@ -45,4 +80,8 @@ func is_valid():
 			print("Expected value in: " + str(TROOPS) + " - Got: " + str(troop))
 			return false
 	
+	# check that minimum number of Infantry units has been met
+	if army_list['troops'].count('infantry') < MIN_INFANTRY:
+		print("List needs a minimum of " + str(MIN_INFANTRY) + " infantry units! (IMPLEMENT USER NOTIFY & RETRY)")
+		return false
 	
