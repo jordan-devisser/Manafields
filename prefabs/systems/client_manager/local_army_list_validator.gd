@@ -99,8 +99,8 @@ func is_valid():
 	if points_total <= POINTS_MAX:
 		print("ARMY LIST PASSED LOCAL VALIDATION. Details:")
 		print("General: " + army_list['general'])
-		print("Heroes: " + army_list['heroes'])
-		print("Troops: " + army_list['troops'])
+		print("Heroes: " + str(army_list['heroes']))
+		print("Troops: " + str(army_list['troops']))
 		print("Points: " + str(points_total) + " / " + str(POINTS_MAX))
 		return true
 	elif points_total > POINTS_MAX:

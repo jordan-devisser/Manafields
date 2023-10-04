@@ -1,44 +1,23 @@
 extends Node2D
 
-enum State {AWAITING, DEPLOY_LOOP, GAME_LOOP, GAME_OVER}
+enum State {AWAITING, MATCH_SETUP, DEPLOY_LOOP, GAME_LOOP, GAME_OVER}
 var game_state : State = State.AWAITING
 
-var turn_number : int = 0
-
-var grid_array : Array = []
-const GRID_HEIGHT : int = 23
-const GRID_WIDTH : int = 31
-
-var init_data = null
 var local_army_list = null
 @onready var local_army_list_validator = preload("res://prefabs/systems/client_manager/local_army_list_validator.tscn")
 
-var authorised_army_list = null
-var authorised_opponent_army_list = null
-
-func _ready():
-	# TO-DO: ? PULL FROM SERVER INSTEAD
-	init_grid()
+var init_data = null
+@onready var server_facade = get_parent().get_node("Server_Facade")
+@onready var match_data = get_node("Match_Data")
 
 func _process(delta):
 	process_finite_state()
 
-func init_grid():
-	# TO-DO: ? RECEIVE GRID FROM SERVER AUTHORITY
-	
-	# for each x position create an array representing the y column
-	for i in range(GRID_WIDTH):
-		var y_column = []
-		
-		# for each y position, insert a default value
-		for j in range(GRID_HEIGHT):
-			y_column.append(0)
-		
-		grid_array.append(y_column)
-
 func process_finite_state():
 	if game_state == State.AWAITING:
 		process_state_awaiting()
+	elif game_state == State.MATCH_SETUP:
+		pass
 	elif game_state == State.DEPLOY_LOOP:
 		# DO DEPLOY STUFF
 		pass
@@ -49,12 +28,24 @@ func process_finite_state():
 		# DO GAME OVER STUFF
 		pass
 
+func process_state_match_setup():
+	if init_data == null:
+		game_state = State.AWAITING
+		print("ERROR - Reached match setup without init_data handshake received")
+		return
+	
+	# STEPS:
+	# send init data to Match_Data for filling in local data model
+	# kick off Data -> Game World pipeline
+	# change state to DEPLOY_LOOP
+	
+
 func process_state_awaiting():
 	# if server handshake has not been made, and local army list has not been
 	# validated, validate local army list
 	if init_data == null && local_army_list == null:
 		# spin up an instance of the local army list validator
-		var validator = local_army_list_validator.instance()
+		var validator = local_army_list_validator.instantiate()
 		add_child(validator)
 
 		# NOTE: in future, user will construct and select army list in-app
@@ -69,9 +60,16 @@ func process_state_awaiting():
 		else:
 			assert(false, "ERROR: Army list invalid! Implement notifying user & allowing them to retry")
 	
-	# perform initialisation handshake with server
+	# perform initialisation handshake with server, passing in locally validated army list
 	if local_army_list != null && init_data == null:
-		pass
+		var reply = server_facade.perform_init_handshake(local_army_list)
+		
+		if reply == null:
+			# HANDLE: SERVER SAYS NO, INVALID LIST, TRY AGAIN
+			pass
+		else:
+			init_data = reply
+			game_state = State.MATCH_SETUP
 
 func DEBUG_army_list_from_json():
 	var file_path = "res://user_data/army_lists/default_army_list.json"

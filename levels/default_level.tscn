@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=11 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="Texture2D" uid="uid://ctjng50a8du7u" path="res://art/placeholder/tilemap_packed.png" id="1_5v7u8"]
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
+[ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
 [ext_resource type="Texture2D" uid="uid://c88otts58m6l2" path="res://art/placeholder/ui/grid_marker.png" id="2_7grsj"]
 [ext_resource type="Texture2D" uid="uid://cmqy6nlf6ck5d" path="res://art/placeholder/tilemap_packed_green.png" id="3_rv8hf"]
 [ext_resource type="Script" path="res://prefabs/systems/grid_manager/grid_manager.gd" id="5_23p1v"]
@@ -163,7 +164,7 @@ sources/2 = SubResource("TileSetAtlasSource_ocmra")
 
 [node name="Main" type="Node2D"]
 
-[node name="Server_Facade" type="Node2D" parent="."]
+[node name="Server_Facade" parent="." instance=ExtResource("1_vs20d")]
 
 [node name="Client_Manager" parent="." instance=ExtResource("1_8h3gk")]
 
