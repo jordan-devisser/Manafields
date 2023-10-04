@@ -34,10 +34,10 @@ func process_state_match_setup():
 		print("ERROR - Reached match setup without init_data handshake received")
 		return
 	
-	# STEPS:
 	# send init data to Match_Data for filling in local data model
-	# kick off Data -> Game World pipeline
+	# kick off Data -> Game World pipeline ?? where should grid live ??
 	# change state to DEPLOY_LOOP
+	match_data.init_game_state(init_data)
 	
 
 func process_state_awaiting():
