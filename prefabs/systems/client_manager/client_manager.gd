@@ -13,6 +13,9 @@ var init_data = null
 var local_army_list = null
 @onready var local_army_list_validator = preload("res://prefabs/systems/client_manager/local_army_list_validator.tscn")
 
+var authorised_army_list = null
+var authorised_opponent_army_list = null
+
 func _ready():
 	# TO-DO: ? PULL FROM SERVER INSTEAD
 	init_grid()
@@ -54,6 +57,7 @@ func process_state_awaiting():
 		var validator = local_army_list_validator.instance()
 		add_child(validator)
 
+		# NOTE: in future, user will construct and select army list in-app
 		var army_list_from_json : Dictionary = DEBUG_army_list_from_json()
 
 		validator.set_army_list(army_list_from_json)
@@ -81,9 +85,3 @@ func DEBUG_army_list_from_json():
 			assert(false, "ERROR: Local army list file could not be parsed as JSON!")
 	else:
 		assert(false, "ERROR! Army list file could not be found.")
-	
-	
-	
-		
-
-
