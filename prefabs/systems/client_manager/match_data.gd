@@ -11,6 +11,8 @@ var active_player : int # 0 = player_1, 1 = player_2
 var order_points : int = 0
 const MAX_ORDER_POINTS = 3
 
+var turn_summary : Array
+
 # DEPLOY LOOP state
 var player_1_deployed : bool = false
 var player_2_deployed : bool = false
@@ -45,13 +47,10 @@ func init_game_state(init_data : Dictionary):
 	player_2_army_list = init_data['player_2_army_list']
 	
 func update_game_state(new_state : Dictionary):
+	# Incremement turn
+	# Update player scores
+	# Update general_dead status for both players
+	# Update active player & order points
+
 	pass
-	
-func new_turn():
-	# TO-DO: ? write previous turn to game summary
-	turn_number += 1
-	
-	# flip 0 (player_1) to 1 (player_2) or vice versa
-	active_player = 1 - active_player
-	order_points = MAX_ORDER_POINTS
-	
+
