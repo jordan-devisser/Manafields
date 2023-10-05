@@ -17,7 +17,7 @@ func process_finite_state():
 	if game_state == State.AWAITING:
 		process_state_awaiting()
 	elif game_state == State.MATCH_SETUP:
-		pass
+		process_state_match_setup()
 	elif game_state == State.DEPLOY_LOOP:
 		# DO DEPLOY STUFF
 		pass
@@ -38,6 +38,7 @@ func process_state_match_setup():
 	# kick off Data -> Game World pipeline ?? where should grid live ??
 	# change state to DEPLOY_LOOP
 	match_data.init_game_state(init_data)
+	game_state = State.DEPLOY_LOOP
 	
 
 func process_state_awaiting():
