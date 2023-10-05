@@ -34,12 +34,11 @@ func init_game_state(init_data : Dictionary):
 	#	player_1_army_list : Dict {general: String, heroes: Array[Strings], troops: Array[Strings]}
 	#	player_2_army_list : Dict {general: String, heroes: Array[Strings], troops: Array[Strings]}
 	
-	overwrite_grid(init_data['grid'])
-	
 	# convert objective positions to Vector2 for native uses
 	for pos in init_data['objectives']:
 		objective_coords.append(Vector2(pos.x, pos.y))
 	
+	grid_array = init_data['grid'])
 	player_1_dz = init_data['player_1_dz']
 	player_2_dz = init_data['player_2_dz']
 	player_1_army_list = init_data['player_1_army_list']
@@ -47,9 +46,6 @@ func init_game_state(init_data : Dictionary):
 	
 func update_game_state(new_state : Dictionary):
 	pass
-	
-func overwrite_grid(new_grid : Array):
-	grid_array = new_grid
 	
 func new_turn():
 	# TO-DO: ? write previous turn to game summary
