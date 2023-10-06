@@ -22,8 +22,8 @@ var player_2_deployment_tray : Array = []
 # init_data fields
 var grid_array : Array # 2D Array, 'x' = terrain
 var objective_coords : Array = [] # Array of Vector2s
-var player_1_dz : Dictionary # top-left : Vector2, bottom-right: Vector2
-var player_2_dz : Dictionary # top-left : Vector2, bottom-right: Vector2
+var player_1_dz : Dictionary # top_left : Vector2, bottom_right: Vector2
+var player_2_dz : Dictionary # top_left : Vector2, bottom_right: Vector2
 var player_1_army_list : Dictionary # general : String, heroes : Array, troops : Array
 var player_2_army_list : Dictionary # general : String, heroes : Array, troops : Array
 
@@ -44,12 +44,12 @@ func init_game_state(init_data : Dictionary):
 	player_1_dz = init_data['player_1_dz']
 	
 	player_1_dz = {
-		'top-left': Vector2(init_data['player_1_dz']['x1'], init_data['player_1_dz']['y1']),
-		'bottom-right': Vector2(init_data['player_1_dz']['x2'], init_data['player_1_dz']['y2'])
+		'top_left': Vector2(init_data['player_1_dz']['x1'], init_data['player_1_dz']['y1']),
+		'bottom_right': Vector2(init_data['player_1_dz']['x2'], init_data['player_1_dz']['y2'])
 	}
 	player_2_dz = {
-		'top-left': Vector2(init_data['player_2_dz']['x1'], init_data['player_2_dz']['y1']),
-		'bottom-right': Vector2(init_data['player_2_dz']['x2'], init_data['player_2_dz']['y2'])
+		'top_left': Vector2(init_data['player_2_dz']['x1'], init_data['player_2_dz']['y1']),
+		'bottom_right': Vector2(init_data['player_2_dz']['x2'], init_data['player_2_dz']['y2'])
 	}
 	
 	player_1_army_list = init_data['player_1_army_list']
