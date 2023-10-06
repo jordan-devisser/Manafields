@@ -7,10 +7,10 @@ extends TileMap
 
 func _process(delta):
 	# DEBUG!!! BOARD TOP-LEFT IS NOT 0,0 YET
-	var mouse_xy = get_global_mouse_position()
+	"""var mouse_xy = get_global_mouse_position()
 	var x = floor(mouse_xy.x / cell_quadrant_size)
 	var y = floor(mouse_xy.y / cell_quadrant_size)
-	print(str(Vector2(x,y)))
+	print(str(Vector2(x,y)))"""
 	pass
 
 # build game board when match data is first initialised
@@ -24,7 +24,6 @@ func create_terrain(grid : Array):
 				if grid[x][y] == 'x':
 					var terrain = terrain_placeholder_prefab.instantiate()
 					terrain_container.add_child(terrain)
-					terrain.global_position = Vector2(x,y)
-					#grid_query.snap_node_to_grid(terrain)
-					print("Added a terrain piece to " + str(Vector2(x,y)))
+					terrain.position = grid_query.vector_from_grid_xy(Vector2(x,y))
+					grid_query.snap_node_to_grid(terrain)
 				

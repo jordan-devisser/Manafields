@@ -31,5 +31,10 @@ func grid_xy_from_vector(vector: Vector2):
 	var y = floor(vector.y / cell_quadrant_size)
 	return Vector2(x, y)
 
+func vector_from_grid_xy(grid_xy : Vector2):
+	var x = grid_xy.x * cell_quadrant_size
+	var y = grid_xy.y * cell_quadrant_size
+	return Vector2(x, y)
+
 func grid_xy_from_mouse():
 	return grid_xy_from_vector(get_viewport().get_mouse_position())
