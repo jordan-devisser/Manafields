@@ -12,6 +12,7 @@ func _process(delta):
 func _on_event_bus_init_state_ready(init_state):
 	create_terrain(init_state['grid_array'])
 	highlight_deployments(init_state['player_1_dz'], init_state['player_2_dz'])
+	highlight_objectives(init_state['objective_coords'])
 
 func create_terrain(grid : Array):
 	for x in range(grid.size()):
@@ -32,6 +33,10 @@ func highlight_deployments(player_1_dz : Dictionary, player_2_dz : Dictionary):
 	
 	for grid_xy in player_2_deployment_squares:
 		set_cell(3, grid_xy, 3, Vector2i(0,0), 0)
+
+func highlight_objectives(objective_coords : Array):
+	for obj in objective_coords:
+		set_cell(2, obj, 5, Vector2i(0,0), 0)
 
 func get_all_squares_in_rect(top_left : Vector2, bottom_right : Vector2):
 	var coordinates = []

@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=26 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="Texture2D" uid="uid://ctjng50a8du7u" path="res://art/placeholder/tilemap_packed.png" id="1_5v7u8"]
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
@@ -11,6 +11,13 @@
 [ext_resource type="Texture2D" uid="uid://bndh810bl5wpq" path="res://art/placeholder/ui/blue_deployment.png" id="8_2qwec"]
 [ext_resource type="Script" path="res://prefabs/systems/grid_manager/grid_query_utility.gd" id="8_p8rrj"]
 [ext_resource type="Texture2D" uid="uid://dtrq4b45o3aty" path="res://art/placeholder/ui/objectives.png" id="9_npn4s"]
+[ext_resource type="Texture2D" uid="uid://ngyea4mhqpe0" path="res://art/placeholder/spr_infantry.png" id="12_uqlew"]
+[ext_resource type="Texture2D" uid="uid://b682qvtv153xa" path="res://art/placeholder/sprite_archers.png" id="13_bcao8"]
+[ext_resource type="Texture2D" uid="uid://bgi422csdofmx" path="res://art/placeholder/sprite_cavalry.png" id="14_yh78f"]
+[ext_resource type="Texture2D" uid="uid://dun4o12jt8474" path="res://art/placeholder/sprite_cleric.png" id="15_xkdqs"]
+[ext_resource type="Texture2D" uid="uid://cth75jhm3olnm" path="res://art/placeholder/sprite_warmaster.png" id="16_ranwx"]
+[ext_resource type="Texture2D" uid="uid://c11blhn4kjw8b" path="res://art/placeholder/sprite_wizard.png" id="17_c47xa"]
+[ext_resource type="Texture2D" uid="uid://nfbgfres34ip" path="res://art/placeholder/sprite_drummer.png" id="18_gxx5g"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_guya6"]
 texture = ExtResource("1_5v7u8")
@@ -247,5 +254,31 @@ position = Vector2(236, 184)
 zoom = Vector2(0.66, 0.66)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
+
+[node name="ItemList" type="ItemList" parent="UI_Manager"]
+anchors_preset = -1
+offset_left = 15.0
+offset_top = 16.0
+offset_right = 86.0
+offset_bottom = 137.0
+theme_override_font_sizes/font_size = 8
+allow_search = false
+item_count = 7
+max_columns = 7
+fixed_icon_size = Vector2i(8, 8)
+item_0/text = "Infantry"
+item_0/icon = ExtResource("12_uqlew")
+item_1/text = "Cavalry"
+item_1/icon = ExtResource("14_yh78f")
+item_2/text = "Archers"
+item_2/icon = ExtResource("13_bcao8")
+item_3/text = "Cleric"
+item_3/icon = ExtResource("15_xkdqs")
+item_4/text = "Warmaster"
+item_4/icon = ExtResource("16_ranwx")
+item_5/text = "Wizard"
+item_5/icon = ExtResource("17_c47xa")
+item_6/text = "Drummer"
+item_6/icon = ExtResource("18_gxx5g")
 
 [connection signal="init_state_ready" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_init_state_ready"]
