@@ -1,6 +1,5 @@
 extends Node2D
 
-var dummy_init_data = null
 const DUMMY_TERRAIN = [
 	[Vector2(1,4), Vector2(3,5)],
 	[Vector2(10,6), Vector2(11,7)],
@@ -16,13 +15,17 @@ const DUMMY_PLAYER_2_DZ = {'x1':0, 'y1':0, 'x2':30, 'y2': 4}
 # submit local army list to server for validation, receive match init data in reply
 func perform_init_handshake(army_list : Dictionary):
 	# SIMULATED STEP 1: Submit army list to server for validation
-	#		DEBUG: Assume army list OK, send dummy data instantly
-	build_init_data(army_list)
-	# SIMULATED STEP 2: If list OK, server returns init_data (If list not OK, return null)
-	return dummy_init_data
+	# SIMULATED STEP 2: Army list is validated, server responds with all init data for the match
+			# Includes: grid array, objective coordinates, deployment zones, and unpacked army lists
+	
+	var unpacked_army_list = unpack_army_list(army_list)
+	return build_init_data(unpacked_army_list)
+
+func unpack_army_list(basic_list : Dictionary):
+	pass
 
 func build_init_data(army_list : Dictionary):
-	dummy_init_data = {}
+	var dummy_init_data = {}
 	# SCHEMA:
 	#	grid : 2D Array (x = terrain)
 	#	objectives : Array of Dicts {x: x, y: y} for center squares
@@ -50,12 +53,18 @@ func build_init_data(army_list : Dictionary):
 			var y = square['y']
 			grid_array[x][y] = 'x'
 	
+	for objective in DUMMY_OBJECTIVES:
+		# add terrain piece at the centre of each objective
+		grid_array[objective.x][objective.y] = 'x'
+	
 	dummy_init_data['grid'] = grid_array
 	dummy_init_data['objectives'] = DUMMY_OBJECTIVES
 	dummy_init_data['player_1_dz'] = DUMMY_PLAYER_1_DZ
 	dummy_init_data['player_2_dz'] = DUMMY_PLAYER_2_DZ
 	dummy_init_data['player_1_army_list'] = army_list
 	dummy_init_data['player_2_army_list'] = army_list
+	
+	return dummy_init_data
 	
 	
 func get_all_squares_in_rect(top_left : Vector2, bottom_right : Vector2):
