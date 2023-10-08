@@ -45,8 +45,8 @@ func set_unit_type(unit_name_string : String):
 		hp = 12
 		armour = 4
 		speed = 2
-		melee_dice_per_hp = 1
-		melee_to_hit = 4
+		melee_dice_per_hp = 2
+		melee_to_hit = 5
 		melee_damage = 2
 		shooting_range = -1
 		shooting_dice_per_hp = -1
@@ -59,7 +59,7 @@ func set_unit_type(unit_name_string : String):
 		points_cost = 10
 		hp = 10
 		armour = 3
-		speed = 4
+		speed = 3
 		melee_dice_per_hp = 1
 		melee_to_hit = 4
 		melee_damage = 2
@@ -87,7 +87,7 @@ func set_unit_type(unit_name_string : String):
 		unit_name = 'warmaster'
 		is_hero = true
 		points_cost = 20
-		hp = 10
+		hp = 12
 		armour = 4
 		speed = 2
 		melee_dice_per_hp = 1

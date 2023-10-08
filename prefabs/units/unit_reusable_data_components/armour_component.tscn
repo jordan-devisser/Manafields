@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://4vyfglu23qme"]
-
-[ext_resource type="Script" path="res://prefabs/units/unit_reusable_data_components/armour_component.gd" id="1_escan"]
-
-[node name="Armour_Component" type="Node2D"]
-script = ExtResource("1_escan")
