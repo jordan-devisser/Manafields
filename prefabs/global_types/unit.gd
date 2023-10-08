@@ -1,15 +1,17 @@
 extends Node
 class_name Unit
 
+# INSTANCE DETAILS
 var instance_id : String
 var is_general : bool
 
+# STATE
 var buff_to_hit : bool = false
 var buff_to_break : bool = false
 var buff_to_armour : bool = false
-
 var hp_lost : int = 0
 
+# UNIT TYPE CONSTANTS
 var unit_name : String
 var is_hero : bool
 var points_cost : int

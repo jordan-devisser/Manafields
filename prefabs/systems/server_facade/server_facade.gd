@@ -11,20 +11,49 @@ const DUMMY_TERRAIN = [
 const DUMMY_OBJECTIVES = [{'x':5,'y':11}, {'x':15,'y':11}, {'x':25,'y':11}]
 const DUMMY_PLAYER_1_DZ = {'x1':0, 'y1':18, 'x2':30, 'y2': 22}
 const DUMMY_PLAYER_2_DZ = {'x1':0, 'y1':0, 'x2':30, 'y2': 4}
+
+var next_instance_id : int = 0
 	
 # submit local army list to server for validation, receive match init data in reply
 func perform_init_handshake(army_list : Dictionary):
-	# SIMULATED STEP 1: Submit army list to server for validation
-	# SIMULATED STEP 2: Army list is validated, server responds with all init data for the match
+	# SIMULATED STEP 1: Server receives army list and validates it
+	# SIMULATED STEP 2: Server packs it into an Object
+	# SIMULATED STEP 2: Server responds with all init data for the match
 			# Includes: grid array, objective coordinates, deployment zones, and unpacked army lists
 	
 	var unpacked_army_list = unpack_army_list(army_list)
 	return build_init_data(unpacked_army_list)
 
 func unpack_army_list(basic_list : Dictionary):
-	pass
+	var unpacked = []
+	
+	var general = Unit.new()
+	general.set_instance_details(create_instance_id(basic_list['general']), true)
+	general.set_state(false, false, false, 0)
+	general.set_unit_type(basic_list['general'])
+	unpacked.append(general)
+	print("DEBUG: Created unit " + general.unit_name + ", marked as the General.")
+	
+	for basic_hero in basic_list['heroes']:
+		var hero = Unit.new()
+		hero.set_instance_details(create_instance_id(basic_hero), false)
+		hero.set_state(false, false, false, 0)
+		hero.set_unit_type(basic_hero)
+		unpacked.append(hero)
+		print("DEBUG: Created unit " + hero.unit_name)
+		
+	for basic_troop in basic_list['troops']:
+		var troop = Unit.new()
+		troop.set_instance_details(create_instance_id(basic_troop), false)
+		troop.set_state(false, false, false, 0)
+		troop.set_unit_type(basic_troop)
+		unpacked.append(troop)
+		print("DEBUG: Created unit " + troop.unit_name)
+	
+	return unpacked
 
-func build_init_data(army_list : Dictionary):
+# Expect an array of Unit objects
+func build_init_data(army_list : Array):
 	var dummy_init_data = {}
 	# SCHEMA:
 	#	grid : 2D Array (x = terrain)
@@ -65,7 +94,11 @@ func build_init_data(army_list : Dictionary):
 	dummy_init_data['player_2_army_list'] = army_list
 	
 	return dummy_init_data
-	
+
+func create_instance_id(unit_name : String):
+	var this_id = next_instance_id
+	next_instance_id += 1
+	return unit_name + str(this_id)
 	
 func get_all_squares_in_rect(top_left : Vector2, bottom_right : Vector2):
 	var coordinates = []
