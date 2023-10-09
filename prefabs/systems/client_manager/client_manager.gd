@@ -1,7 +1,7 @@
 extends Node2D
 
-enum State {AWAITING, MATCH_SETUP, DEPLOY_LOOP, GAME_LOOP, GAME_OVER}
-var game_state : State = State.AWAITING
+enum Phase {AWAITING, MATCH_SETUP, DEPLOY_LOOP, GAME_LOOP, GAME_OVER}
+var phase : Phase = Phase.AWAITING
 
 var local_army_list = null
 @onready var local_army_list_validator = preload("res://prefabs/systems/client_manager/local_army_list_validator.tscn")
@@ -11,36 +11,40 @@ var match_state = null
 
 @onready var event_bus = get_parent().get_node("Event_Bus")
 
+func _ready():
+	event_bus.flag_entered_phase_awaiting()
+
 func _process(delta):
 	process_finite_state()
 
 func process_finite_state():
-	if game_state == State.AWAITING:
-		process_state_awaiting()
-	elif game_state == State.MATCH_SETUP:
-		process_state_match_setup()
-	elif game_state == State.DEPLOY_LOOP:
+	if phase == Phase.AWAITING:
+		process_phase_awaiting()
+	elif phase == Phase.MATCH_SETUP:
+		process_phase_match_setup()
+	elif phase == Phase.DEPLOY_LOOP:
 		# DO DEPLOY STUFF
 		pass
-	elif game_state == State.GAME_LOOP:
+	elif phase == Phase.GAME_LOOP:
 		# DO GAME LOOP STUFF
 		pass
-	elif game_state == State.GAME_OVER:
+	elif phase == Phase.GAME_OVER:
 		# DO GAME OVER STUFF
 		pass
 
-func process_state_match_setup():
+func process_phase_match_setup():
 	if match_state == null:
-		game_state = State.AWAITING
+		phase = Phase.AWAITING
 		print("ERROR - Reached match setup without init_data handshake received")
 		return
 	
 	# send initial game state to event bus for broadcast, kicking off local gameobjects pipeline
-	event_bus.submit_init_state(match_state)
-	game_state = State.DEPLOY_LOOP
+	event_bus.submit_state(match_state)
+	phase = Phase.DEPLOY_LOOP
+	event_bus.flag_entered_phase_deploy_loop()
 	
 
-func process_state_awaiting():
+func process_phase_awaiting():
 	# if server handshake has not been made, and local army list has not been
 	# validated, validate local army list
 	if match_state == null && local_army_list == null:
@@ -69,7 +73,8 @@ func process_state_awaiting():
 			pass
 		else:
 			match_state = reply
-			game_state = State.MATCH_SETUP
+			phase = Phase.MATCH_SETUP
+			event_bus.flag_entered_phase_match_setup()
 
 func DEBUG_army_list_from_json():
 	var file_path = "res://user_data/army_lists/default_army_list.json"
@@ -83,3 +88,4 @@ func DEBUG_army_list_from_json():
 			assert(false, "ERROR: Local army list file could not be parsed as JSON!")
 	else:
 		assert(false, "ERROR! Army list file could not be found.")
+

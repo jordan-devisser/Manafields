@@ -1,9 +1,28 @@
 extends Node2D
 
-signal init_state_ready(init_state : Match_State)
+signal entered_phase_awaiting()
+signal entered_phase_match_setup()
+signal entered_phase_deploy_loop()
+signal entered_phase_game_loop()
+signal entered_phase_game_over()
+
+signal state_ready(state : Match_State)
 
 # Client_Manager submits init_state when ready, Event_Bus broadcasts it to listeners
-func submit_init_state(init_state : Match_State):
-	init_state_ready.emit(init_state)
+func submit_state(state : Match_State):
+	state_ready.emit(state)
 
+func flag_entered_phase_awaiting():
+	entered_phase_awaiting.emit()
 
+func flag_entered_phase_match_setup():
+	entered_phase_match_setup.emit()
+	
+func flag_entered_phase_deploy_loop():
+	entered_phase_deploy_loop.emit()
+	
+func flag_entered_phase_game_loop():
+	entered_phase_game_loop.emit()
+	
+func flag_entered_phase_game_over():
+	entered_phase_game_over.emit()

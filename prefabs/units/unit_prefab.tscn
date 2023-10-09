@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3 uid="uid://ddjktvdg5h8w6"]
+
+[ext_resource type="Script" path="res://prefabs/units/unit_prefab.gd" id="1_ycyua"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wsy5a"]
+size = Vector2(32, 32)
+
+[node name="Unit_Prefab" type="CharacterBody2D"]
+script = ExtResource("1_ycyua")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_wsy5a")
