@@ -2,6 +2,7 @@ extends CanvasLayer
 
 @onready var deployment_tray_prefab = preload("res://prefabs/systems/ui_manager/deployment_tray.tscn")
 @onready var deployment_tray_ui : ItemList = null
+var deployment_tray_mapped_objects : Array = []
 
 @onready var TEXTURES = {
 	'infantry': preload("res://art/placeholder/spr_infantry.png"),
@@ -15,6 +16,15 @@ extends CanvasLayer
 
 var state : Match_State = null
 
+func _on_Deployment_Tray_item_selected(selection):
+	var unit = deployment_tray_mapped_objects[selection]
+	# STEP 1: Create a transparent version of the selected unit that follows the
+	#	cursor and snaps to cells in the grid as the mouse moves (and turns red if
+	# 	it is snapped to a square that is not within the player's DZ)
+	# STEP 2: Allow the player to hit ESC at any time to cancel the selection, or to
+	# 	select an entirely different unit just by clicking on another one
+	# STEP 2: Allow the player to click to (request permission to) place that unit
+	
 func _on_event_bus_state_ready(state):
 	self.state = state
 	if deployment_tray_ui != null:
@@ -31,12 +41,17 @@ func open_deployment_tray():
 	deployment_tray_ui = deployment_tray_prefab.instantiate()
 	add_child(deployment_tray_ui)
 	
+	# listen for selections from deployment tray
+	deployment_tray_ui.connect("item_selected", Callable(self, "_on_Deployment_Tray_item_selected"))
+	
 func refresh_deployment_tray():
 	# clear all items from the tray
 	deployment_tray_ui.clear()
+	deployment_tray_mapped_objects = []
 	
 	for unit in state.player_1_deployment_tray:
 		deployment_tray_ui.add_item(unit.unit_name, TEXTURES[unit.unit_name], true)
+		deployment_tray_mapped_objects.append(unit)
 
 func _on_event_bus_entered_phase_game_loop():
 	close_deployment_tray()
