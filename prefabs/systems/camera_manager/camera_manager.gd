@@ -15,7 +15,7 @@ func _input(event):
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			if static_cam.is_current():
-				zoom_pan_cam.position = get_global_mouse_position()
+				set_zoom_cam_target()
 				zoom_pan_cam.make_current()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			if zoom_pan_cam.is_current():
@@ -38,3 +38,5 @@ func follow_mouse(delta):
 
 	global_position = target_pos
 
+func set_zoom_cam_target():
+	zoom_pan_cam.position = get_global_mouse_position()
