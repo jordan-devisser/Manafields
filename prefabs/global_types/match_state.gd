@@ -17,13 +17,19 @@ var turn_summary : Array
 var player_1_deployment_tray : Array
 var player_2_deployment_tray : Array
 
+var player_1_can_deploy : bool = false
+var player_2_can_deploy : bool = false
+
 const GRID_WIDTH : int = 31
 const GRID_HEIGHT : int = 23
 
 var grid_array : Array
 const OBJECTIVES : Array = [Vector2(5, 11), Vector2(15, 11), Vector2(25, 11)]
-const PLAYER_1_DZ : Array = [Vector2(0, 18), Vector2(30, 22)]
-const PLAYER_2_DZ : Array = [Vector2(0, 0), Vector2(30, 4)]
+const PLAYER_1_DZ_RECT : Array = [Vector2(0, 18), Vector2(30, 22)]
+const PLAYER_2_DZ_RECT : Array = [Vector2(0, 0), Vector2(30, 4)]
+
+var player_1_dz_cells : Array
+var player_2_dz_cells : Array
 
 var player_1_army_list : Array
 var player_2_army_list : Array
@@ -56,7 +62,13 @@ func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array)
 	player_1_deployment_tray = self.player_1_army_list
 	player_2_deployment_tray = self.player_2_army_list
 	
+	player_1_can_deploy = true
+	player_2_can_deploy = true
+	
 	grid_array = init_new_grid()
+	
+	player_1_dz_cells = get_all_cells_in_rect(PLAYER_1_DZ_RECT[0], PLAYER_1_DZ_RECT[1])
+	player_2_dz_cells = get_all_cells_in_rect(PLAYER_2_DZ_RECT[0], PLAYER_2_DZ_RECT[1])
 	
 func init_new_grid():
 	var grid = []

@@ -3,6 +3,10 @@ extends CanvasLayer
 @onready var deployment_tray_prefab = preload("res://prefabs/systems/ui_manager/deployment_tray.tscn")
 @onready var deployment_tray_ui : ItemList = null
 var deployment_tray_mapped_objects : Array = []
+var selected_unit : Unit = null
+
+@onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
+@onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
 @onready var TEXTURES = {
 	'infantry': preload("res://art/placeholder/spr_infantry.png"),
@@ -17,13 +21,20 @@ var deployment_tray_mapped_objects : Array = []
 var state : Match_State = null
 
 func _on_Deployment_Tray_item_selected(selection):
-	var unit = deployment_tray_mapped_objects[selection]
+	selected_unit = deployment_tray_mapped_objects[selection]
 	# STEP 1: Create a transparent version of the selected unit that follows the
 	#	cursor and snaps to cells in the grid as the mouse moves (and turns red if
 	# 	it is snapped to a square that is not within the player's DZ)
 	# STEP 2: Allow the player to hit ESC at any time to cancel the selection, or to
 	# 	select an entirely different unit just by clicking on another one
 	# STEP 2: Allow the player to click to (request permission to) place that unit
+
+func _process(delta):
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && selected_unit != null:
+		client_manager.submit_action_deploy_unit(selected_unit, grid_manager.grid_xy_from_mouse())
+
+func deploy_unit():
+	pass
 	
 func _on_event_bus_state_ready(state):
 	self.state = state

@@ -1,6 +1,5 @@
 extends TileMap
 
-@onready var grid_query = get_node("Grid_Query_Utility")
 @onready var units_container = get_node("Units_Container")
 @onready var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
 
@@ -16,7 +15,7 @@ func _process(delta):
 # build game board when match data is first initialised
 func _on_event_bus_state_ready(state : Match_State):
 	if initialised == false:
-		highlight_deployments(state.PLAYER_1_DZ, state.PLAYER_2_DZ)
+		highlight_deployments(state.PLAYER_1_DZ_RECT, state.PLAYER_2_DZ_RECT)
 		initialised = true
 	
 	redraw_all_units(state.grid_array)
@@ -39,8 +38,8 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	
 	# STEP 2: Place it at correct coordinates
 	# STEP 3: Add it as child of Units_Container node
-	unit.position = grid_query.vector_from_grid_xy(grid_xy)
-	grid_query.snap_node_to_grid(unit)
+	unit.position = vector_from_grid_xy(grid_xy)
+	snap_node_to_grid(unit)
 	units_container.add_child(unit)
 
 func highlight_deployments(player_1_dz : Array, player_2_dz : Array):
@@ -63,3 +62,28 @@ func get_all_cells_in_rect(top_left : Vector2, bottom_right : Vector2):
 	
 	return cells
 
+func vector_from_grid_xy(grid_xy : Vector2):
+	var x = grid_xy.x * cell_quadrant_size
+	var y = grid_xy.y * cell_quadrant_size
+	return Vector2(x, y)
+
+func grid_xy_from_vector(vector: Vector2):
+	var x = floor(vector.x / cell_quadrant_size)
+	var y = floor(vector.y / cell_quadrant_size)
+	return Vector2(x, y)
+
+func grid_xy_from_node(node: Node2D):
+	var x = floor(node.position.x / cell_quadrant_size)
+	var y = floor(node.position.y / cell_quadrant_size)
+	return Vector2(x, y)
+
+func grid_xy_from_mouse():
+	return grid_xy_from_vector(get_global_mouse_position())
+
+func snap_node_to_grid(node: Node2D):
+	# add centering back to x,y for larger sprites
+	var new_x = grid_xy_from_vector(node.position).x + 0.5 # <- magic number!
+	var new_y = grid_xy_from_vector(node.position).y + 0.5 # <- magic number!
+	
+	# multiply by grid size to translate coordinates to game space
+	node.position = Vector2(new_x, new_y) * cell_quadrant_size

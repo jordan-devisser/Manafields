@@ -39,4 +39,6 @@ func follow_mouse(delta):
 	global_position = target_pos
 
 func set_zoom_cam_target():
+	# TO-DO: Adjust this so that the target of the zoom is not centered as such, but
+	# remains beneath the cursor upon switching to the zoom cam...
 	zoom_pan_cam.position = get_global_mouse_position()

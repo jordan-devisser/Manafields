@@ -1,7 +1,9 @@
 extends Node2D
 
-
+var authoritative_match_state : Match_State = null
 var next_instance_id : int = 0
+
+@onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 	
 # submit local army list to server for validation, receive match init data in reply
 func perform_init_handshake(army_list : Dictionary):
@@ -46,6 +48,7 @@ func unpack_army_list(basic_list : Dictionary):
 func create_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
 	var match_state = Match_State.new()
 	match_state.set_new_match_state(player_1_army_list, player_2_army_list)
+	authoritative_match_state = match_state
 	return match_state
 
 func create_instance_id(unit_name : String):
@@ -53,4 +56,10 @@ func create_instance_id(unit_name : String):
 	next_instance_id += 1
 	return unit_name + str(this_id)
 	
+func submit_action_deploy_unit(unit : Unit, coords : Vector2):
+	# MVP!! - Take client validation at face value
+	authoritative_match_state.grid_array[coords.x][coords.y] = unit
+	send_new_state_to_client()
 
+func send_new_state_to_client():
+	pass

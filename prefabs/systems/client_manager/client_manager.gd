@@ -43,7 +43,6 @@ func process_phase_match_setup():
 	phase = Phase.DEPLOY_LOOP
 	event_bus.flag_entered_phase_deploy_loop()
 	
-
 func process_phase_awaiting():
 	# if server handshake has not been made, and local army list has not been
 	# validated, validate local army list
@@ -89,3 +88,16 @@ func DEBUG_army_list_from_json():
 	else:
 		assert(false, "ERROR! Army list file could not be found.")
 
+func submit_action_deploy_unit(unit : Unit, coords : Vector2):
+	# check for valid deployment square (in player's DZ, and not occupied by any units or terrain)
+	print("DEBUG: " + str(match_state.grid_array[coords.x][coords.y]))
+	if match_state.player_1_dz_cells.has(coords) && match_state.grid_array[coords.x][coords.y] == 0:
+		# check that player is permitted to deploy
+		if match_state.player_1_can_deploy:
+			# check that this unit still exists in deployment tray
+			if match_state.player_1_deployment_tray.has(unit):
+				server_facade.submit_action_deploy_unit(unit, coords)
+
+func new_state_ready(state : Match_State):
+	self.match_state = state
+	event_bus.submit_state(state)
