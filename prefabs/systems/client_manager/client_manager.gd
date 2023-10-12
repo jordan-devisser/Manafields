@@ -90,8 +90,7 @@ func DEBUG_army_list_from_json():
 
 func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 	# check for valid deployment square (in player's DZ, and not occupied by any units or terrain)
-	print("DEBUG: " + str(match_state.grid_array[coords.x][coords.y]))
-	if match_state.player_1_dz_cells.has(coords) && match_state.grid_array[coords.x][coords.y] == 0:
+	if match_state.player_1_dz_cells.has(coords) && match_state.grid_array[coords.x][coords.y] is int:
 		# check that player is permitted to deploy
 		if match_state.player_1_can_deploy:
 			# check that this unit still exists in deployment tray

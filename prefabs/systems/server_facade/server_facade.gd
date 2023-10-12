@@ -57,9 +57,12 @@ func create_instance_id(unit_name : String):
 	return unit_name + str(this_id)
 	
 func submit_action_deploy_unit(unit : Unit, coords : Vector2):
-	# MVP!! - Take client validation at face value
-	authoritative_match_state.grid_array[coords.x][coords.y] = unit
-	send_new_state_to_client()
+	if authoritative_match_state.player_1_deployment_tray.has(unit):
+		authoritative_match_state.grid_array[coords.x][coords.y] = unit
+		var index = authoritative_match_state.player_1_deployment_tray.find(unit)
+		print("Erasing " + authoritative_match_state.player_1_deployment_tray[index].unit_name)
+		authoritative_match_state.player_1_deployment_tray.erase(unit)
+		send_new_state_to_client()
 
 func send_new_state_to_client():
-	pass
+	client_manager.new_state_ready(authoritative_match_state)

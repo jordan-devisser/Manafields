@@ -34,13 +34,14 @@ func redraw_all_units(grid_array : Array):
 func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	# STEP 1: Instantiate unit prefab, set its Sprite, pass its state into it
 	var unit = unit_prefab.instantiate()
+	units_container.add_child(unit)
 	unit.init_unit(unit_data.unit_name, unit_data.is_general, unit_data.buff_to_hit, unit_data.buff_to_break, unit_data.buff_to_armour, unit_data.hp_lost)
 	
 	# STEP 2: Place it at correct coordinates
 	# STEP 3: Add it as child of Units_Container node
 	unit.position = vector_from_grid_xy(grid_xy)
 	snap_node_to_grid(unit)
-	units_container.add_child(unit)
+	
 
 func highlight_deployments(player_1_dz : Array, player_2_dz : Array):
 	var player_1_deployment_squares = get_all_cells_in_rect(player_1_dz[0], player_1_dz[1])
