@@ -15,7 +15,8 @@ var local_army_list = null
 
 var match_state = null
 @onready var server_facade = get_parent().get_node("Server_Facade")
-
+@onready var grid_manager = get_parent().get_node("Grid_Manager")
+@onready var ui_manager = get_parent().get_node("UI_Manager")
 @onready var event_bus = get_parent().get_node("Event_Bus")
 
 func _ready():
@@ -102,13 +103,21 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 		if match_state.player_can_deploy[local_player_index]:
 			# check that this unit still exists in deployment tray
 			if match_state.player_deployment_tray[local_player_index].has(unit):
+				# submit the deployment to the server
 				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
+				
+				# DEBUG - HOT SEAT DEV MODE ONLY - SWITCH LOCAL CLIENT TO DIFFERENT PLAYER (FLIP 0 > 1, 1 > 0)
+				local_player_index = 1 - local_player_index
+				ui_manager.refresh_deployment_tray()
+				ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
 
 func new_state_ready(state : Match_State):
+	# TO-DO: 
+	#	- set local_player_index from Match_State.active_player (development hotseat mode ONLY)
+	# 	- display local_player_index in UI
+	
 	self.match_state = state
 	event_bus.submit_state(state)
 	
-	# TO-DO: 
-	#	- set local_player_index from Match_State (development hotseat mode ONLY)
-	# 	- display local_player_index in UI
+
 	

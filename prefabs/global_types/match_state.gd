@@ -1,6 +1,10 @@
 extends Node
 class_name Match_State
 
+var is_deploy_loop : bool
+var is_game_loop : bool
+var is_game_over : bool
+
 var turn_number : int
 var player_score : Array = [0, 0] # int
 
@@ -40,6 +44,8 @@ const TERRAIN_RECTS = [
 ]
 
 func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
+	is_deploy_loop = true
+	
 	turn_number = 0
 	player_score.append(0) # init Player 1 score as 0
 	player_score.append(0) # init Player 2 score as 0
