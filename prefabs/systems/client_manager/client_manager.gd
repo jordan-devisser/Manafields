@@ -3,6 +3,13 @@ extends Node2D
 enum Phase {AWAITING, MATCH_SETUP, DEPLOY_LOOP, GAME_LOOP, GAME_OVER}
 var phase : Phase = Phase.AWAITING
 
+# server assigns a player index that is used to access
+# player-specific data from Match_State objects.
+# DURING DEV: hotseat multiplayer requires this value
+# to always be the current player. ALSO, display the
+# value of this variable in the UI at all times
+var local_player_index : int = -1
+
 var local_army_list = null
 @onready var local_army_list_validator = preload("res://prefabs/systems/client_manager/local_army_list_validator.tscn")
 
@@ -100,3 +107,8 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 func new_state_ready(state : Match_State):
 	self.match_state = state
 	event_bus.submit_state(state)
+	
+	# TO-DO: 
+	#	- set local_player_index from Match_State (development hotseat mode ONLY)
+	# 	- display local_player_index in UI
+	
