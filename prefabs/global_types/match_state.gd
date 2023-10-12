@@ -2,37 +2,33 @@ extends Node
 class_name Match_State
 
 var turn_number : int
-var player_1_score : int
-var player_2_score : int
+var player_score : Array = [0, 0] # int
 
-var player_1_general_dead : bool
-var player_2_general_dead : bool
+var player_general_dead : Array = [false, false] # bool
 
-var active_player : int
+var active_player : int # 0 or 1
 var order_points : int
 const MAX_ORDER_POINTS : int = 3
 
 var turn_summary : Array
 
-var player_1_deployment_tray : Array
-var player_2_deployment_tray : Array
+var player_deployment_tray : Array = [[], []]
 
-var player_1_can_deploy : bool = false
-var player_2_can_deploy : bool = false
+var player_can_deploy : Array = [true, true] # bool
 
 const GRID_WIDTH : int = 31
 const GRID_HEIGHT : int = 23
 
 var grid_array : Array
 const OBJECTIVES : Array = [Vector2(5, 11), Vector2(15, 11), Vector2(25, 11)]
-const PLAYER_1_DZ_RECT : Array = [Vector2(0, 18), Vector2(30, 22)]
-const PLAYER_2_DZ_RECT : Array = [Vector2(0, 0), Vector2(30, 4)]
+const PLAYER_DZ_RECT : Array = [
+	[Vector2(0, 18), Vector2(30, 22)],
+	[Vector2(0, 0), Vector2(30, 4)]
+	]
 
-var player_1_dz_cells : Array
-var player_2_dz_cells : Array
+var player_dz_cells : Array = [[], []] # Array of Vector2s
 
-var player_1_army_list : Array
-var player_2_army_list : Array
+var player_army_list : Array = [[], []] # Array of Unit objects
 
 const TERRAIN_RECTS = [
 	[Vector2(1,4), Vector2(3,5)],
@@ -45,30 +41,30 @@ const TERRAIN_RECTS = [
 
 func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
 	turn_number = 0
-	player_1_score = 0
-	player_2_score = 1
+	player_score.append(0) # init Player 1 score as 0
+	player_score.append(0) # init Player 2 score as 0
 	
-	player_1_general_dead = false
-	player_2_general_dead = false
+	player_general_dead[0] = false
+	player_general_dead[1] = false
 	
-	active_player = 1
+	active_player = -1
 	order_points = MAX_ORDER_POINTS
 	
 	turn_summary = []
 	
-	self.player_1_army_list = player_1_army_list
-	self.player_2_army_list = player_2_army_list
+	player_army_list[0] = player_1_army_list
+	player_army_list[1] = player_2_army_list
 	
-	player_1_deployment_tray = self.player_1_army_list
-	player_2_deployment_tray = self.player_2_army_list
+	player_deployment_tray[0] = player_army_list[0]
+	player_deployment_tray[1] = player_army_list[1]
 	
-	player_1_can_deploy = true
-	player_2_can_deploy = true
+	player_can_deploy[0] = true
+	player_can_deploy[1] = true
 	
 	grid_array = init_new_grid()
 	
-	player_1_dz_cells = get_all_cells_in_rect(PLAYER_1_DZ_RECT[0], PLAYER_1_DZ_RECT[1])
-	player_2_dz_cells = get_all_cells_in_rect(PLAYER_2_DZ_RECT[0], PLAYER_2_DZ_RECT[1])
+	player_dz_cells[0] = get_all_cells_in_rect(PLAYER_DZ_RECT[0][0], PLAYER_DZ_RECT[0][1])
+	player_dz_cells[1] = get_all_cells_in_rect(PLAYER_DZ_RECT[1][0], PLAYER_DZ_RECT[1][1])
 	
 func init_new_grid():
 	var grid = []

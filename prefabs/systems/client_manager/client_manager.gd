@@ -8,7 +8,7 @@ var phase : Phase = Phase.AWAITING
 # DURING DEV: hotseat multiplayer requires this value
 # to always be the current player. ALSO, display the
 # value of this variable in the UI at all times
-var local_player_index : int = -1
+var local_player_index : int = 0
 
 var local_army_list = null
 @onready var local_army_list_validator = preload("res://prefabs/systems/client_manager/local_army_list_validator.tscn")
@@ -97,12 +97,12 @@ func DEBUG_army_list_from_json():
 
 func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 	# check for valid deployment square (in player's DZ, and not occupied by any units or terrain)
-	if match_state.player_1_dz_cells.has(coords) && match_state.grid_array[coords.x][coords.y] is int:
+	if match_state.player_dz_cells[local_player_index].has(coords) && match_state.grid_array[coords.x][coords.y] is int:
 		# check that player is permitted to deploy
-		if match_state.player_1_can_deploy:
+		if match_state.player_can_deploy[local_player_index]:
 			# check that this unit still exists in deployment tray
-			if match_state.player_1_deployment_tray.has(unit):
-				server_facade.submit_action_deploy_unit(unit, coords)
+			if match_state.player_deployment_tray[local_player_index].has(unit):
+				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
 
 func new_state_ready(state : Match_State):
 	self.match_state = state

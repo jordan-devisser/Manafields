@@ -5,15 +5,11 @@ var next_instance_id : int = 0
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 	
-# submit local army list to server for validation, receive match init data in reply
+
 func perform_init_handshake(army_list : Dictionary):
-	# SIMULATED STEP 1: Server receives army list and validates it
-			# Send two copies of the same list, implement player 2 later
-	# SIMULATED STEP 2: Server packs it into an Object
-	# SIMULATED STEP 2: Server responds with all init data for the match
-			# Includes: grid array, objective coordinates, deployment zones, and unpacked army lists
-	
 	var unpacked_army_list = unpack_army_list(army_list)
+	
+	# TO-DO: WAIT FOR BOTH PLAYERS TO SUBMIT A LIST FIRST
 	return create_new_match_state(unpacked_army_list, unpacked_army_list)
 
 func unpack_army_list(basic_list : Dictionary):
@@ -56,15 +52,15 @@ func create_instance_id(unit_name : String):
 	next_instance_id += 1
 	return unit_name + str(this_id)
 	
-func submit_action_deploy_unit(unit : Unit, coords : Vector2):
-	# TO-DO: CHECK THAT PLAYER IS CLEARED TO DEPLOY A UNIT
-	
-	# check that unit exists in tray
-	if authoritative_match_state.player_1_deployment_tray.has(unit):
-		# represent deployed unit in data model
-		authoritative_match_state.grid_array[coords.x][coords.y] = unit
-		authoritative_match_state.player_1_deployment_tray.erase(unit)
-		send_new_state_to_client()
+func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
+	# ensure that player is cleared to deploy a unit
+	if authoritative_match_state.player_can_deploy[player]:
+		# check that unit exists in tray
+		if authoritative_match_state.player_deployment_tray[player].has(unit):
+			# represent deployed unit in data model
+			authoritative_match_state.grid_array[coords.x][coords.y] = unit
+			authoritative_match_state.player_deployment_tray[player].erase(unit)
+			send_new_state_to_client()
 
 func send_new_state_to_client():
 	client_manager.new_state_ready(authoritative_match_state)
