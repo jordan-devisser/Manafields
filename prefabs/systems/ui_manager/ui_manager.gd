@@ -59,6 +59,7 @@ func refresh_deployment_tray():
 	# clear all items from the tray
 	deployment_tray_ui.clear()
 	deployment_tray_mapped_objects = []
+	selected_unit = null
 	
 	for unit in state.player_1_deployment_tray:
 		deployment_tray_ui.add_item(unit.unit_name, TEXTURES[unit.unit_name], true)
