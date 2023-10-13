@@ -1,17 +1,21 @@
-[gd_scene load_steps=7 format=3 uid="uid://jxqwq2om3bso"]
+[gd_scene load_steps=8 format=3 uid="uid://jxqwq2om3bso"]
 
+[ext_resource type="Script" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.gd" id="1_johgh"]
 [ext_resource type="Texture2D" uid="uid://bkq2coe64pbw1" path="res://art/dice_roller/felt tray.png" id="1_vcvjm"]
 [ext_resource type="Texture2D" uid="uid://cenqmlidpcc0v" path="res://art/dice_roller/dice icon available.png" id="2_p5u0r"]
 [ext_resource type="Texture2D" uid="uid://cihffb6mpxon1" path="res://art/dice_roller/portal.png" id="3_utej1"]
-[ext_resource type="PackedScene" uid="uid://ppj5radgaue" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_prefab.tscn" id="4_0crtm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pdktp"]
 size = Vector2(32, 32)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_y551y"]
-radius = 32.0
+radius = 24.0052
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yhaaq"]
+size = Vector2(431, 178)
 
 [node name="Dice_Roller_UI" type="Node2D"]
+script = ExtResource("1_johgh")
 
 [node name="Rolling_Tray_Background" type="TextureRect" parent="."]
 offset_right = 482.0
@@ -47,4 +51,9 @@ position = Vector2(-1, 0)
 scale = Vector2(2, 2)
 shape = SubResource("CircleShape2D_y551y")
 
-[node name="Dice_Prefab" parent="." instance=ExtResource("4_0crtm")]
+[node name="Dice_Container" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dice_Container"]
+position = Vector2(240.5, 163)
+shape = SubResource("RectangleShape2D_yhaaq")
+debug_color = Color(0.854902, 0.32549, 0.443137, 0.419608)

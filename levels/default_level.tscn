@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=26 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -14,7 +14,6 @@
 [ext_resource type="Texture2D" uid="uid://bkt60ulq6eakj" path="res://art/placeholder/high-fidelity placeholder/TX Tileset Grass.png" id="12_dy14p"]
 [ext_resource type="Texture2D" uid="uid://c7qm6irhv0oft" path="res://art/placeholder/high-fidelity placeholder/TX Props.png" id="13_3pwkd"]
 [ext_resource type="Script" path="res://prefabs/systems/camera_manager/camera_manager.gd" id="14_gfvfy"]
-[ext_resource type="PackedScene" uid="uid://jxqwq2om3bso" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn" id="16_272n0"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
@@ -519,8 +518,6 @@ script = ExtResource("16_sf2pl")
 offset_right = 40.0
 offset_bottom = 23.0
 text = "CURRENT PLAYER: 1"
-
-[node name="Dice_Roller_UI" parent="UI_Manager" instance=ExtResource("16_272n0")]
 
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]
 [connection signal="entered_phase_game_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_game_loop"]

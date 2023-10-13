@@ -5,6 +5,9 @@ extends CanvasLayer
 var deployment_tray_mapped_objects : Array = []
 var selected_unit : Unit = null
 
+@onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
+var dice_roller_ui = null
+
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
