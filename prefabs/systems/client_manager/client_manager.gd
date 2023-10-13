@@ -106,6 +106,10 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 				# submit the deployment to the server
 				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
 				
+				# create a ghost sprite to represent the deployment while waiting for opponent to make their drop
+				var ghost = grid_manager.create_unit_from_data(unit, coords)
+				ghost.modulate.a = 0.5
+				
 				# DEBUG - HOT SEAT DEV MODE ONLY - SWITCH LOCAL CLIENT TO DIFFERENT PLAYER (FLIP 0 > 1, 1 > 0)
 				local_player_index = 1 - local_player_index
 				ui_manager.refresh_deployment_tray()

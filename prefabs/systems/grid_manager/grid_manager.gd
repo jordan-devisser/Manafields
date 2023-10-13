@@ -41,6 +41,9 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	unit.position = vector_from_grid_xy(grid_xy)
 	snap_node_to_grid(unit)
 	
+	# return unit from method in case it needs to be used elsewhere (e.g. for ghosting effects during secret deployment)
+	return unit
+	
 
 func highlight_deployments(player_1_dz : Array, player_2_dz : Array):
 	var player_1_deployment_squares = get_all_cells_in_rect(player_1_dz[0], player_1_dz[1])
