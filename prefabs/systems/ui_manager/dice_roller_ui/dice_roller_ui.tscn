@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3 uid="uid://jxqwq2om3bso"]
+[gd_scene load_steps=7 format=3 uid="uid://jxqwq2om3bso"]
 
 [ext_resource type="Texture2D" uid="uid://bkq2coe64pbw1" path="res://art/dice_roller/felt tray.png" id="1_vcvjm"]
-[ext_resource type="Texture2D" uid="uid://dlp0gp0ivelc7" path="res://art/dice_roller/dice icon unavailable.png" id="2_1am8b"]
+[ext_resource type="Texture2D" uid="uid://cenqmlidpcc0v" path="res://art/dice_roller/dice icon available.png" id="2_p5u0r"]
 [ext_resource type="Texture2D" uid="uid://cihffb6mpxon1" path="res://art/dice_roller/portal.png" id="3_utej1"]
+[ext_resource type="PackedScene" uid="uid://ppj5radgaue" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_prefab.tscn" id="4_0crtm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pdktp"]
 size = Vector2(32, 32)
@@ -29,7 +30,7 @@ position = Vector2(448, 34)
 
 [node name="Sprite2D" type="Sprite2D" parent="Dice_Bag"]
 scale = Vector2(2, 2)
-texture = ExtResource("2_1am8b")
+texture = ExtResource("2_p5u0r")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dice_Bag"]
 shape = SubResource("RectangleShape2D_pdktp")
@@ -45,3 +46,5 @@ texture = ExtResource("3_utej1")
 position = Vector2(-1, 0)
 scale = Vector2(2, 2)
 shape = SubResource("CircleShape2D_y551y")
+
+[node name="Dice_Prefab" parent="." instance=ExtResource("4_0crtm")]
