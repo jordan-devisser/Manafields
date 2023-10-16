@@ -25,9 +25,12 @@ func _process(delta):
 		perform_priority_roll(5, 2)
 
 func _physics_process(delta):
-	if Input.is_action_pressed("click") && mouse_in_container:
+	process_dice_follow(delta)
+
+func process_dice_follow(delta):
+	if Input.is_action_just_pressed("click") && mouse_in_container:
 		dice_following = true
-	else:
+	elif Input.is_action_just_released("click") || !mouse_in_container:
 		dice_following = false
 	
 	if dice_following:
@@ -39,6 +42,7 @@ func _physics_process(delta):
 			dice.global_position = lerp(dice.global_position, dice.snap_position, 25 * delta)
 	
 	last_mouse_position = get_global_mouse_position()
+	
 
 func perform_priority_roll(local_result : int, opponent_result : int):
 	state = States.ROLL_PRIORITY

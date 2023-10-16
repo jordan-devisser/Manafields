@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://jxqwq2om3bso"]
+[gd_scene load_steps=10 format=3 uid="uid://jxqwq2om3bso"]
 
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.gd" id="1_johgh"]
 [ext_resource type="Texture2D" uid="uid://bkq2coe64pbw1" path="res://art/dice_roller/felt tray.png" id="1_vcvjm"]
@@ -11,8 +11,11 @@ size = Vector2(32, 32)
 [sub_resource type="CircleShape2D" id="CircleShape2D_y551y"]
 radius = 24.0052
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_yhaaq"]
-size = Vector2(431, 178)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u5gd8"]
+size = Vector2(458, 202)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ofx03"]
+size = Vector2(76, 68)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5tynj"]
 size = Vector2(32, 32)
@@ -65,10 +68,14 @@ shape = SubResource("CircleShape2D_y551y")
 [node name="Dice_Container" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dice_Container"]
-position = Vector2(240.5, 163)
-shape = SubResource("RectangleShape2D_yhaaq")
+position = Vector2(241, 158)
+shape = SubResource("RectangleShape2D_u5gd8")
 debug_color = Color(0.854902, 0.32549, 0.443137, 0.419608)
-metadata/_edit_lock_ = true
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Dice_Container"]
+position = Vector2(39, 38)
+shape = SubResource("RectangleShape2D_ofx03")
+debug_color = Color(0.886275, 0.266667, 0.513726, 0.419608)
 
 [node name="Dice_Spawn_Locations" type="Node2D" parent="Dice_Container"]
 
