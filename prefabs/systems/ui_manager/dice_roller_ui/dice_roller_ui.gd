@@ -5,6 +5,7 @@ extends Node2D
 @onready var dice_instances = get_node("Dice_Container").get_node("Dice_Instances")
 
 @onready var dice_num_label = get_node("DEBUG_Dice_Num_Label")
+@onready var roll_info_label = get_node("DEBUG_Roll_Info_Label")
 
 # check the value of this state whenever user drops dice into portal
 enum States {READY, ROLL_PRIORITY, PRIORITY_RESULT, ROLL_TO_HIT, REMOVE_HIT_FAILURES, ROLL_TO_BREAK, REMOVE_BREAK_FAILURES, COMBAT_RESULT}
@@ -17,12 +18,12 @@ var roll_results = []
 
 var mouse_in_container : bool = false
 var dice_following : bool = false
-@onready var last_mouse_position : Vector2 = get_global_mouse_position()
+var mouse_in_portal : bool = false
 
 func _process(delta):
 	# DEBUG - CALL PRIORITY ROLL STRAIGHT AWAY FOR TESTING
 	if num_dice_total == 0 && num_dice_spawned == 0:
-		perform_priority_roll(5, 2)
+		init_priority_roll(5)
 
 func _physics_process(delta):
 	process_dice_follow(delta)
@@ -30,28 +31,49 @@ func _physics_process(delta):
 func process_dice_follow(delta):
 	if Input.is_action_just_pressed("click") && mouse_in_container:
 		dice_following = true
-	elif Input.is_action_just_released("click") || !mouse_in_container:
+	elif Input.is_action_just_released("click") && !mouse_in_portal || !mouse_in_container:
 		dice_following = false
+		snap_dice_back_to_container(delta)
+	elif Input.is_action_just_released("click") && mouse_in_portal:
+		dice_following = false
+		destroy_all_dice()
+		process_roll_state_machine()
+		print("ROLL THE DICE!")
 	
 	if dice_following:
 		for dice in dice_instances.get_children():
 			dice.global_position = lerp(dice.global_position, get_global_mouse_position(), 25 * delta)
-	elif !dice_following:
-		# TO-DO: CHECK FOR DROP INTO PORTAL
-		for dice in dice_instances.get_children():
+
+func process_roll_state_machine():
+	if state == States.ROLL_PRIORITY:
+		process_priority_roll()
+		state = States.PRIORITY_RESULT
+
+func process_priority_roll():
+	var dice = create_dice_specific_face(roll_results[0], false)
+	dice.set_snap_position(get_random_spawn())
+
+func destroy_all_dice():
+	for dice in dice_instances.get_children():
+		dice.queue_free()
+	num_dice_spawned = 0
+
+func snap_dice_back_to_container(delta):
+	for dice in dice_instances.get_children():
 			dice.global_position = lerp(dice.global_position, dice.snap_position, 25 * delta)
 	
-	last_mouse_position = get_global_mouse_position()
-	
-
-func perform_priority_roll(local_result : int, opponent_result : int):
+func init_priority_roll(local_result : int):
 	state = States.ROLL_PRIORITY
-	num_dice_total = 15
+	num_dice_total = 1
 	roll_results.append(local_result)
 	update_dice_num_label()
+	roll_info_label.text = "ROLL OFF FOR PRIORITY!"
 
 func update_dice_num_label():
-	dice_num_label.text = str(num_dice_total - num_dice_spawned)
+	if num_dice_total - num_dice_spawned > 0:
+		dice_num_label.text = str(num_dice_total - num_dice_spawned)
+	else:
+		dice_num_label.text = ""
 
 func create_dice_any_face():
 	var roll = RandomNumberGenerator.new().randi_range(1, 6)
@@ -74,6 +96,20 @@ func create_dice_vs_target(target : int, is_fail : bool):
 		dice.set_face_value(roll, false)
 	
 	return dice
+
+func create_dice_specific_face(face : int, is_fail : bool):
+	var dice = dice_prefab.instantiate()
+	dice_instances.add_child(dice)
+	dice.inject_dice_roller_ui(self)
+	
+	if is_fail:
+		var roll = face
+		dice.set_face_value(roll, true)
+	else:
+		var roll = face
+		dice.set_face_value(roll, false)
+	
+	return dice	
 	
 func get_random_spawn():
 	var searching = true
@@ -94,19 +130,26 @@ func get_random_spawn():
 			return random_spawn_location
 
 func _on_dice_bag_input_event(viewport, event, shape_idx):
-	if (event is InputEventMouseButton && event.is_action_pressed("click")):
-		if num_dice_spawned == 0 && num_dice_total == 0:
-			# abort if user attempts to generate dice before roll details are initialised
-			return
-		
-		if num_dice_spawned < num_dice_total:
-			var dice = create_dice_any_face()
-			dice.set_snap_position(get_random_spawn())
-			num_dice_spawned += 1
-			update_dice_num_label()
+	if state in [States.ROLL_PRIORITY, States.ROLL_TO_HIT, States.ROLL_TO_BREAK]:
+		if (event is InputEventMouseButton && event.is_action_pressed("click")):
+			if num_dice_spawned == 0 && num_dice_total == 0:
+				# abort if user attempts to generate dice before roll details are initialised
+				return
+			
+			if num_dice_spawned < num_dice_total:
+				var dice = create_dice_any_face()
+				dice.set_snap_position(get_random_spawn())
+				num_dice_spawned += 1
+				update_dice_num_label()
 
 func _on_dice_container_mouse_entered():
 	mouse_in_container = true
 
 func _on_dice_container_mouse_exited():
 	mouse_in_container = false
+
+func _on_dice_portal_mouse_entered():
+	mouse_in_portal = true
+
+func _on_dice_portal_mouse_exited():
+	mouse_in_portal = false

@@ -15,7 +15,7 @@ radius = 24.0052
 size = Vector2(458, 202)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ofx03"]
-size = Vector2(76, 68)
+size = Vector2(86, 90)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5tynj"]
 size = Vector2(32, 32)
@@ -28,12 +28,13 @@ offset_right = 482.0
 offset_bottom = 271.0
 texture = ExtResource("1_vcvjm")
 
-[node name="DEBUG_Roll_Data_Label" type="Label" parent="."]
-offset_left = 181.0
+[node name="DEBUG_Roll_Info_Label" type="Label" parent="."]
+offset_left = 89.0
 offset_top = 20.0
-offset_right = 303.0
-offset_bottom = 68.0
+offset_right = 429.0
+offset_bottom = 46.0
 text = "ROLLING TO ???"
+horizontal_alignment = 1
 
 [node name="Dice_Bag" type="Area2D" parent="."]
 position = Vector2(448, 34)
@@ -53,14 +54,14 @@ offset_bottom = 60.0
 text = "??"
 horizontal_alignment = 1
 
-[node name="Portal" type="Area2D" parent="."]
+[node name="Dice_Portal" type="Area2D" parent="."]
 position = Vector2(39, 40)
 
-[node name="Sprite2D" type="Sprite2D" parent="Portal"]
+[node name="Sprite2D" type="Sprite2D" parent="Dice_Portal"]
 scale = Vector2(2, 2)
 texture = ExtResource("3_utej1")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Portal"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dice_Portal"]
 position = Vector2(-1, 0)
 scale = Vector2(2, 2)
 shape = SubResource("CircleShape2D_y551y")
@@ -71,11 +72,13 @@ shape = SubResource("CircleShape2D_y551y")
 position = Vector2(241, 158)
 shape = SubResource("RectangleShape2D_u5gd8")
 debug_color = Color(0.854902, 0.32549, 0.443137, 0.419608)
+metadata/_edit_lock_ = true
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Dice_Container"]
-position = Vector2(39, 38)
+position = Vector2(44, 44)
 shape = SubResource("RectangleShape2D_ofx03")
 debug_color = Color(0.886275, 0.266667, 0.513726, 0.419608)
+metadata/_edit_lock_ = true
 
 [node name="Dice_Spawn_Locations" type="Node2D" parent="Dice_Container"]
 
@@ -230,5 +233,7 @@ shape = SubResource("RectangleShape2D_5tynj")
 [node name="Dice_Instances" type="Node2D" parent="Dice_Container"]
 
 [connection signal="input_event" from="Dice_Bag" to="." method="_on_dice_bag_input_event"]
+[connection signal="mouse_entered" from="Dice_Portal" to="." method="_on_dice_portal_mouse_entered"]
+[connection signal="mouse_exited" from="Dice_Portal" to="." method="_on_dice_portal_mouse_exited"]
 [connection signal="mouse_entered" from="Dice_Container" to="." method="_on_dice_container_mouse_entered"]
 [connection signal="mouse_exited" from="Dice_Container" to="." method="_on_dice_container_mouse_exited"]
