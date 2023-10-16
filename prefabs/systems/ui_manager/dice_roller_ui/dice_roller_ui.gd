@@ -15,10 +15,30 @@ var num_dice_spawned : int = 0
 
 var roll_results = []
 
+var mouse_in_container : bool = false
+var dice_following : bool = false
+@onready var last_mouse_position : Vector2 = get_global_mouse_position()
+
 func _process(delta):
 	# DEBUG - CALL PRIORITY ROLL STRAIGHT AWAY FOR TESTING
 	if num_dice_total == 0 && num_dice_spawned == 0:
 		perform_priority_roll(5, 2)
+
+func _physics_process(delta):
+	if Input.is_action_pressed("click") && mouse_in_container:
+		dice_following = true
+	else:
+		dice_following = false
+	
+	if dice_following:
+		for dice in dice_instances.get_children():
+			dice.global_position = lerp(dice.global_position, get_global_mouse_position(), 25 * delta)
+	elif !dice_following:
+		# TO-DO: CHECK FOR DROP INTO PORTAL
+		for dice in dice_instances.get_children():
+			dice.global_position = lerp(dice.global_position, dice.snap_position, 25 * delta)
+	
+	last_mouse_position = get_global_mouse_position()
 
 func perform_priority_roll(local_result : int, opponent_result : int):
 	state = States.ROLL_PRIORITY
@@ -81,4 +101,8 @@ func _on_dice_bag_input_event(viewport, event, shape_idx):
 			num_dice_spawned += 1
 			update_dice_num_label()
 
+func _on_dice_container_mouse_entered():
+	mouse_in_container = true
 
+func _on_dice_container_mouse_exited():
+	mouse_in_container = false

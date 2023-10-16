@@ -223,3 +223,5 @@ shape = SubResource("RectangleShape2D_5tynj")
 [node name="Dice_Instances" type="Node2D" parent="Dice_Container"]
 
 [connection signal="input_event" from="Dice_Bag" to="." method="_on_dice_bag_input_event"]
+[connection signal="mouse_entered" from="Dice_Container" to="." method="_on_dice_container_mouse_entered"]
+[connection signal="mouse_exited" from="Dice_Container" to="." method="_on_dice_container_mouse_exited"]
