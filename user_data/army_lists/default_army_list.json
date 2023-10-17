@@ -1,7 +1,9 @@
 {
 	"general": "cleric",
 	"heroes": [
-		"cleric"
+		"warmaster",
+		"wizard",
+		"drummer"
 	],
 	"troops": [
 		"infantry",

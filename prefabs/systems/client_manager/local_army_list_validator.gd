@@ -6,7 +6,7 @@ const TROOPS = ['infantry', 'cavalry', 'archers']
 const MAX_HEROES = 3 # does not include the General
 const MIN_INFANTRY = 4
 
-const POINTS_MAX = 150
+const POINTS_MAX = 300
 const POINTS_VALUES = {
 	'infantry': 5,
 	'cavalry': 10,

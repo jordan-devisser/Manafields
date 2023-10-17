@@ -1,13 +1,13 @@
 extends CharacterBody2D
 
 @onready var TEXTURES = {
-	'infantry': preload("res://art/placeholder/spr_infantry.png"),
-	'cavalry': preload("res://art/placeholder/sprite_cavalry.png"),
-	'archers': preload("res://art/placeholder/sprite_archers.png"),
-	'warmaster': preload("res://art/placeholder/sprite_warmaster.png"),
-	'wizard': preload("res://art/placeholder/sprite_wizard.png"),
-	'drummer': preload("res://art/placeholder/sprite_drummer.png"),
-	'cleric': preload("res://art/placeholder/sprite_cleric.png")
+	'infantry': preload("res://art/comissioned_placeholder/infantry_no_anim.png"),
+	'cavalry': preload("res://art/comissioned_placeholder/cavalry_no_anim.png"),
+	'archers': preload("res://art/comissioned_placeholder/archer_no_anim.png"),
+	'warmaster': preload("res://art/comissioned_placeholder/warmaster_no_anim.png"),
+	'wizard': preload("res://art/comissioned_placeholder/wizard_no_anim.png"),
+	'drummer': preload("res://art/comissioned_placeholder/drummer_no_anim.png"),
+	'cleric': preload("res://art/comissioned_placeholder/cleric_no_anim.png")
 }
 
 @onready var sprite = get_node("Sprite2D")
