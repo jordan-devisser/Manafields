@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=27 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -434,6 +434,9 @@ sources/8 = SubResource("TileSetAtlasSource_4a41t")
 sources/9 = SubResource("TileSetAtlasSource_7t2nd")
 sources/0 = SubResource("TileSetAtlasSource_r5teu")
 
+[sub_resource type="LabelSettings" id="LabelSettings_moo38"]
+font_size = 9
+
 [node name="Main" type="Node2D"]
 
 [node name="Server_Facade" parent="." instance=ExtResource("1_vs20d")]
@@ -520,13 +523,14 @@ offset_bottom = 23.0
 text = "CURRENT PLAYER: ??"
 
 [node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
-offset_left = 120.0
-offset_top = 241.0
-offset_right = 316.0
-offset_bottom = 267.0
+offset_left = 121.0
+offset_top = 217.0
+offset_right = 317.0
+offset_bottom = 268.0
 text = "GENERIC MESSAGE LABEL"
+label_settings = SubResource("LabelSettings_moo38")
 
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]
-[connection signal="entered_phase_game_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_game_loop"]
+[connection signal="entered_phase_priority" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_priority"]
 [connection signal="state_ready" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_state_ready"]
 [connection signal="state_ready" from="Event_Bus" to="UI_Manager" method="_on_event_bus_state_ready"]

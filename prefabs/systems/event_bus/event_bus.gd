@@ -3,6 +3,7 @@ extends Node2D
 signal entered_phase_awaiting()
 signal entered_phase_match_setup()
 signal entered_phase_deploy_loop()
+signal entered_phase_priority()
 signal entered_phase_game_loop()
 signal entered_phase_game_over()
 
@@ -20,6 +21,9 @@ func flag_entered_phase_match_setup():
 	
 func flag_entered_phase_deploy_loop():
 	entered_phase_deploy_loop.emit()
+
+func flag_entered_phase_priority():
+	entered_phase_priority.emit()
 	
 func flag_entered_phase_game_loop():
 	entered_phase_game_loop.emit()

@@ -42,6 +42,7 @@ func process_finite_state():
 		pass
 
 func process_phase_priority():
+	# DEBUG - Display status of priority rolls, to be replaced by something more visual for the player
 	var player_1_prio_result = "(waiting)"
 	var player_2_prio_result = "(waiting)"
 	
@@ -53,9 +54,11 @@ func process_phase_priority():
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = "PLAYER 1 PRIO: " + player_1_prio_result + "\nPLAYER 2 PRIO: " + player_2_prio_result
 
 func process_phase_deploy_loop():
+	# detect end of deployment and kick off priority
 	if match_state.is_deploy_loop == false && match_state.is_priority == true:
 		phase = Phase.PRIORITY
-		# kick off dice roller ui for priority roll
+		event_bus.flag_entered_phase_priority()
+		# open dice roller ui for priority roll
 		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
 
 func process_phase_match_setup():
@@ -142,6 +145,11 @@ func new_state_ready(state : Match_State):
 
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
+	
+	# DEBUG - ROTATE HOTSEAT, allow player 2 to roll priority after player 1 has done so
+	if match_state.is_priority && match_state.player_awaiting_priority_roll== [false, true]:
+		DEBUG_rotate_hotseat_player()
+		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
 
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index

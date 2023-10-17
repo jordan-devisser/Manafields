@@ -81,9 +81,9 @@ func notify_dice_roller_completed():
 	dice_roller_ui = null
 	client_manager.notify_roll_completed()
 
-func _on_event_bus_entered_phase_game_loop():
-	close_deployment_tray()
-
 func close_deployment_tray():
 	deployment_tray_ui.queue_free()
 	deployment_tray_ui == null
+
+func _on_event_bus_entered_phase_priority():
+	close_deployment_tray()
