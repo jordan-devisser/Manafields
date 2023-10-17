@@ -2,6 +2,7 @@ extends Node
 class_name Match_State
 
 var is_deploy_loop : bool
+var is_priority : bool
 var is_game_loop : bool
 var is_game_over : bool
 
@@ -10,9 +11,13 @@ var player_score : Array = [0, 0] # int
 
 var player_general_dead : Array = [false, false] # bool
 
+var player_priority_results : Array = [-1, -1] # int range 1-6
+var player_awaiting_priority_roll : Array = [false, false] # bool
+
 var active_player : int # 0 or 1
-var order_points : int
+var order_points_remaining : int
 const MAX_ORDER_POINTS : int = 3
+var active_player_awaiting_combat_roll : bool = false
 
 var turn_summary : Array
 

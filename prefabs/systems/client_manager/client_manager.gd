@@ -1,6 +1,6 @@
 extends Node2D
 
-enum Phase {AWAITING, MATCH_SETUP, DEPLOY_LOOP, GAME_LOOP, GAME_OVER}
+enum Phase {AWAITING, MATCH_SETUP, DEPLOY_LOOP, PRIORITY, GAME_LOOP, GAME_OVER}
 var phase : Phase = Phase.AWAITING
 
 # server assigns a player index that is used to access
@@ -31,7 +31,8 @@ func process_finite_state():
 	elif phase == Phase.MATCH_SETUP:
 		process_phase_match_setup()
 	elif phase == Phase.DEPLOY_LOOP:
-		# DO DEPLOY STUFF
+		process_phase_deploy_loop()
+	elif phase == Phase.PRIORITY:
 		pass
 	elif phase == Phase.GAME_LOOP:
 		# DO GAME LOOP STUFF
@@ -39,6 +40,11 @@ func process_finite_state():
 	elif phase == Phase.GAME_OVER:
 		# DO GAME OVER STUFF
 		pass
+
+func process_phase_deploy_loop():
+	if match_state.is_deploy_loop == false && match_state.is_priority == true:
+		phase = Phase.PRIORITY
+		
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -97,6 +103,10 @@ func DEBUG_army_list_from_json():
 		assert(false, "ERROR! Army list file could not be found.")
 
 func submit_action_deploy_unit(unit : Unit, coords : Vector2):
+	if phase != Phase.DEPLOY_LOOP:
+		assert(false, "ERROR: Attempted to deploy a unit outside of deployment loop!")
+		return
+	
 	# check for valid deployment square (in player's DZ, and not occupied by any units or terrain)
 	if match_state.player_dz_cells[local_player_index].has(coords) && match_state.grid_array[coords.x][coords.y] is int:
 		# check that player is permitted to deploy
@@ -111,9 +121,8 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 				ghost.modulate.a = 0.5
 				
 				# DEBUG - HOT SEAT DEV MODE ONLY - SWITCH LOCAL CLIENT TO DIFFERENT PLAYER (FLIP 0 > 1, 1 > 0)
-				local_player_index = 1 - local_player_index
-				ui_manager.refresh_deployment_tray()
-				ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
+				DEBUG_rotate_hotseat_player()
+				ui_manager.refresh_deployment_tray() # ? also debug - deployment tray should refresh upon new state from server
 
 func new_state_ready(state : Match_State):
 	# TO-DO: 
@@ -122,6 +131,11 @@ func new_state_ready(state : Match_State):
 	
 	self.match_state = state
 	event_bus.submit_state(state)
-	
 
+func notify_roll_completed():
+	pass	
+
+func DEBUG_rotate_hotseat_player():
+	local_player_index = 1 - local_player_index
+	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
 	

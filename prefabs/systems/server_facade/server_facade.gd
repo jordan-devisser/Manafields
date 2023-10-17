@@ -64,7 +64,6 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 			# set player can deploy to false
 			authoritative_match_state.player_can_deploy[player] = false
 			continue_deployment_loop()
-			# send_new_state_to_client()
 
 func continue_deployment_loop():
 	# if both players can_deploy flag is set to false
@@ -85,8 +84,55 @@ func continue_deployment_loop():
 			send_new_state_to_client()
 		# if both player's trays are empty
 		elif authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() == 0):
-			# TO-DO: PUSH OUT NEW STATE, MOVE GAME INTO PRIORITY ROLL
-			pass
-		
+			authoritative_match_state.is_deploy_loop = false
+			initiate_priority_roll()
+
+func initiate_priority_roll():
+	authoritative_match_state.is_priority = true
+	authoritative_match_state.player_priority_results = generate_priority_rolls()
+	authoritative_match_state.player_awaiting_priority_roll = [true, true]
+	send_new_state_to_client()
+
+func generate_priority_rolls():
+	var player_1_roll = 0
+	var player_2_roll = 0
+	
+	# do not allow priority rolls to end in a tie
+	while (player_1_roll == player_2_roll):
+		player_1_roll = RandomNumberGenerator.new().randi_range(1, 6)
+		player_2_roll = RandomNumberGenerator.new().randi_range(1, 6)
+	
+	return [player_1_roll, player_2_roll]
+
+func notify_roll_completed(player : int):
+	# flag players that have completed their roll
+	if authoritative_match_state.is_priority:
+		authoritative_match_state.player_awaiting_priority_roll[player] = false
+	
+	# if both players have completed their roll, begin game loop
+	if authoritative_match_state.player_awaiting_priority_roll.all(func(value): return value == false):
+		authoritative_match_state.is_priority = false
+		initialise_game_loop()
+
+func initialise_game_loop():
+	# set game_loop active, set turn number to 1
+	authoritative_match_state.is_game_loop = true
+	authoritative_match_state.turn_number = 1
+	
+	# determine the player that won priority
+	if authoritative_match_state.player_priority_results[0] > authoritative_match_state.player_priority_results[1]:
+		authoritative_match_state.active_player = 0
+		authoritative_match_state.player_score = [0, 1] # handicap
+	else:
+		authoritative_match_state.active_player = 1
+		authoritative_match_state.player_score = [1, 0] # handicap
+	
+	# top up player's Order Points
+	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS
+	
+	# send state to clients to kick off game loop
+	send_new_state_to_client()
+	
+
 func send_new_state_to_client():
 	client_manager.new_state_ready(authoritative_match_state)

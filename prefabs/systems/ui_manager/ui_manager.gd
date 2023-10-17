@@ -70,6 +70,11 @@ func refresh_deployment_tray():
 		deployment_tray_ui.add_item(unit.unit_name, TEXTURES[unit.unit_name], true)
 		deployment_tray_mapped_objects.append(unit)
 
+func notify_dice_roller_completed():
+	dice_roller_ui.queue_free()
+	dice_roller_ui = null
+	client_manager.notify_roll_completed()
+
 func _on_event_bus_entered_phase_game_loop():
 	close_deployment_tray()
 

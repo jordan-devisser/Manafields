@@ -7,6 +7,8 @@ extends Node2D
 @onready var dice_num_label = get_node("DEBUG_Dice_Num_Label")
 @onready var roll_info_label = get_node("DEBUG_Roll_Info_Label")
 
+var ui_manager = null
+
 # check the value of this state whenever user drops dice into portal
 enum States {READY, ROLL_PRIORITY, PRIORITY_RESULT, ROLL_TO_HIT, REMOVE_HIT_FAILURES, ROLL_TO_BREAK, REMOVE_BREAK_FAILURES, COMBAT_RESULT}
 var state = States.READY
@@ -21,9 +23,16 @@ var dice_following : bool = false
 var mouse_in_portal : bool = false
 
 func _process(delta):
+	# allow user to exit dice roller with ENTER key upon roll completion
+	if state in [States.PRIORITY_RESULT, States.COMBAT_RESULT] && Input.is_action_pressed("ui_accept"):
+		if ui_manager != null:
+			ui_manager.notify_dice_roller_completed()
+		else:
+			assert(false, "ERROR - UI_Manager not injected into Dice_Roller!") 
+	
 	# DEBUG - CALL PRIORITY ROLL STRAIGHT AWAY FOR TESTING
 	if num_dice_total == 0 && num_dice_spawned == 0:
-		init_priority_roll(5)
+		init_priority_roll(null, 5)
 
 func _physics_process(delta):
 	process_dice_follow(delta)
@@ -37,6 +46,8 @@ func process_dice_follow(delta):
 	elif Input.is_action_just_released("click") && mouse_in_portal:
 		dice_following = false
 		destroy_all_dice()
+		
+		# dice have been dropped in portal, process roll in context of state
 		process_roll_state_machine()
 		print("ROLL THE DICE!")
 	
@@ -47,11 +58,19 @@ func process_dice_follow(delta):
 func process_roll_state_machine():
 	if state == States.ROLL_PRIORITY:
 		process_priority_roll()
-		state = States.PRIORITY_RESULT
+	if state == States.PRIORITY_RESULT:
+		process_priority_result_state()
 
 func process_priority_roll():
 	var dice = create_dice_specific_face(roll_results[0], false)
 	dice.set_snap_position(get_random_spawn())
+	
+	# roll has completed, set result state and call state machine again
+	state = States.PRIORITY_RESULT
+	process_roll_state_machine()
+
+func process_priority_result_state():
+	roll_info_label.text = "YOUR ROLL: " + str(roll_results[0]) + ". Press ENTER to continue."
 
 func destroy_all_dice():
 	for dice in dice_instances.get_children():
@@ -62,7 +81,9 @@ func snap_dice_back_to_container(delta):
 	for dice in dice_instances.get_children():
 			dice.global_position = lerp(dice.global_position, dice.snap_position, 25 * delta)
 	
-func init_priority_roll(local_result : int):
+func init_priority_roll(ui_manager : Node2D, local_result : int):
+	# inject ui_manager dependency at runtime
+	self.ui_manager = ui_manager
 	state = States.ROLL_PRIORITY
 	num_dice_total = 1
 	roll_results.append(local_result)
