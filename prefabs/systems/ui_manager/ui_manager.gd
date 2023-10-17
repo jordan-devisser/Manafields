@@ -70,6 +70,12 @@ func refresh_deployment_tray():
 		deployment_tray_ui.add_item(unit.unit_name, TEXTURES[unit.unit_name], true)
 		deployment_tray_mapped_objects.append(unit)
 
+func run_priority_roll(result : int):
+	dice_roller_ui = dice_roller_ui_prefab.instantiate()
+	add_child(dice_roller_ui) # add before init call, else dice_roller cannot get nodes from tree
+	
+	dice_roller_ui.init_priority_roll(self, result)
+
 func notify_dice_roller_completed():
 	dice_roller_ui.queue_free()
 	dice_roller_ui = null

@@ -29,10 +29,6 @@ func _process(delta):
 			ui_manager.notify_dice_roller_completed()
 		else:
 			assert(false, "ERROR - UI_Manager not injected into Dice_Roller!") 
-	
-	# DEBUG - CALL PRIORITY ROLL STRAIGHT AWAY FOR TESTING
-	if num_dice_total == 0 && num_dice_spawned == 0:
-		init_priority_roll(null, 5)
 
 func _physics_process(delta):
 	process_dice_follow(delta)
@@ -81,7 +77,7 @@ func snap_dice_back_to_container(delta):
 	for dice in dice_instances.get_children():
 			dice.global_position = lerp(dice.global_position, dice.snap_position, 25 * delta)
 	
-func init_priority_roll(ui_manager : Node2D, local_result : int):
+func init_priority_roll(ui_manager, local_result : int):
 	# inject ui_manager dependency at runtime
 	self.ui_manager = ui_manager
 	state = States.ROLL_PRIORITY

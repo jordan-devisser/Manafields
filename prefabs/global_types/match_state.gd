@@ -59,7 +59,7 @@ func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array)
 	player_general_dead[1] = false
 	
 	active_player = -1
-	order_points = MAX_ORDER_POINTS
+	order_points_remaining = MAX_ORDER_POINTS
 	
 	turn_summary = []
 	

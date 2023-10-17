@@ -517,7 +517,14 @@ script = ExtResource("16_sf2pl")
 [node name="DEBUG_Active_Player_Label" type="Label" parent="UI_Manager"]
 offset_right = 40.0
 offset_bottom = 23.0
-text = "CURRENT PLAYER: 1"
+text = "CURRENT PLAYER: ??"
+
+[node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
+offset_left = 120.0
+offset_top = 241.0
+offset_right = 316.0
+offset_bottom = 267.0
+text = "GENERIC MESSAGE LABEL"
 
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]
 [connection signal="entered_phase_game_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_game_loop"]

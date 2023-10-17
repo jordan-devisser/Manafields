@@ -33,7 +33,7 @@ func process_finite_state():
 	elif phase == Phase.DEPLOY_LOOP:
 		process_phase_deploy_loop()
 	elif phase == Phase.PRIORITY:
-		pass
+		process_phase_priority()
 	elif phase == Phase.GAME_LOOP:
 		# DO GAME LOOP STUFF
 		pass
@@ -41,10 +41,22 @@ func process_finite_state():
 		# DO GAME OVER STUFF
 		pass
 
+func process_phase_priority():
+	var player_1_prio_result = "(waiting)"
+	var player_2_prio_result = "(waiting)"
+	
+	if match_state.player_awaiting_priority_roll[0] == false:
+		player_1_prio_result = str(match_state.player_priority_results[0])
+	if match_state.player_awaiting_priority_roll[1] == false:
+		player_2_prio_result = str(match_state.player_priority_results[1])
+	
+	ui_manager.get_node("DEBUG_Generic_Message_Label").text = "PLAYER 1 PRIO: " + player_1_prio_result + "\nPLAYER 2 PRIO: " + player_2_prio_result
+
 func process_phase_deploy_loop():
 	if match_state.is_deploy_loop == false && match_state.is_priority == true:
 		phase = Phase.PRIORITY
-		
+		# kick off dice roller ui for priority roll
+		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -125,15 +137,11 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 				ui_manager.refresh_deployment_tray() # ? also debug - deployment tray should refresh upon new state from server
 
 func new_state_ready(state : Match_State):
-	# TO-DO: 
-	#	- set local_player_index from Match_State.active_player (development hotseat mode ONLY)
-	# 	- display local_player_index in UI
-	
 	self.match_state = state
 	event_bus.submit_state(state)
 
 func notify_roll_completed():
-	pass	
+	server_facade.notify_roll_completed(local_player_index)
 
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
