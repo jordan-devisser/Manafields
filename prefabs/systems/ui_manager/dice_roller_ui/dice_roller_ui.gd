@@ -26,6 +26,7 @@ func _process(delta):
 	# allow user to exit dice roller with ENTER key upon roll completion
 	if state in [States.PRIORITY_RESULT, States.COMBAT_RESULT] && Input.is_action_pressed("ui_accept"):
 		if ui_manager != null:
+			print("Calling this from " + str(get_tree().get_root().get_node("Main").get_node("Client_Manager").local_player_index))
 			ui_manager.notify_dice_roller_completed()
 		else:
 			assert(false, "ERROR - UI_Manager not injected into Dice_Roller!") 

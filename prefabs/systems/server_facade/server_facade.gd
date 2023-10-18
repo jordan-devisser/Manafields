@@ -4,7 +4,6 @@ var authoritative_match_state : Match_State = null
 var next_instance_id : int = 0
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
-	
 
 func perform_init_handshake(army_list : Dictionary):
 	var unpacked_army_list = unpack_army_list(army_list)
@@ -133,6 +132,9 @@ func initialise_game_loop():
 	# send state to clients to kick off game loop
 	send_new_state_to_client()
 	
-
 func send_new_state_to_client():
+	client_manager.new_state_ready(authoritative_match_state)
+
+func manual_request_new_state():
+	# TO-DO: You can add some protections here if this gets messy
 	client_manager.new_state_ready(authoritative_match_state)

@@ -42,24 +42,49 @@ func process_finite_state():
 		pass
 
 func process_phase_priority():
+	server_facade.manual_request_new_state()
+	
+	# DEBUG - ROTATE HOTSEAT, allow player 2 to roll priority after player 1 has done so
+	if local_player_index == 0 && match_state.is_priority && match_state.player_awaiting_priority_roll == [false, true]:
+		DEBUG_set_hotseat_player(1)
+		return
+	
+	# NOT DEBUG
+	if match_state.player_awaiting_priority_roll[local_player_index] == true && Input.is_action_just_pressed("ui_accept"):
+		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
+	
 	# DEBUG - Display status of priority rolls, to be replaced by something more visual for the player
-	var player_1_prio_result = "(waiting)"
-	var player_2_prio_result = "(waiting)"
+	var player_prio_result = ["(waiting)", "(waiting)"]
+	
+	if match_state.player_awaiting_priority_roll[local_player_index] == true:
+		player_prio_result[local_player_index] = "PRESS ENTER TO ROLL PRIORITY!"
 	
 	if match_state.player_awaiting_priority_roll[0] == false:
-		player_1_prio_result = str(match_state.player_priority_results[0])
+		player_prio_result[0] = str(match_state.player_priority_results[0])
 	if match_state.player_awaiting_priority_roll[1] == false:
-		player_2_prio_result = str(match_state.player_priority_results[1])
+		player_prio_result[1] = str(match_state.player_priority_results[1])
 	
-	ui_manager.get_node("DEBUG_Generic_Message_Label").text = "PLAYER 1 PRIO: " + player_1_prio_result + "\nPLAYER 2 PRIO: " + player_2_prio_result
+	ui_manager.get_node("DEBUG_Generic_Message_Label").text = "PLAYER 1 PRIO: " + player_prio_result[0] + "\nPLAYER 2 PRIO: " + player_prio_result[1]
 
 func process_phase_deploy_loop():
 	# detect end of deployment and kick off priority
 	if match_state.is_deploy_loop == false && match_state.is_priority == true:
 		phase = Phase.PRIORITY
 		event_bus.flag_entered_phase_priority()
-		# open dice roller ui for priority roll
-		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
+		return
+	
+	# DEBUG - automate deployment (ensuring that grid square is empty)
+	if match_state.player_deployment_tray[local_player_index].size() > 0:
+		var coords = null
+		
+		while (coords == null):
+			var index = RandomNumberGenerator.new().randi_range(0, match_state.player_dz_cells[local_player_index].size() -1)
+			var cell = match_state.player_dz_cells[local_player_index][index]
+			
+			if match_state.grid_array[cell.x][cell.y] is int:
+				coords = cell
+		
+		submit_action_deploy_unit(match_state.player_deployment_tray[local_player_index][0], coords)
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -145,13 +170,13 @@ func new_state_ready(state : Match_State):
 
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
-	
-	# DEBUG - ROTATE HOTSEAT, allow player 2 to roll priority after player 1 has done so
-	if match_state.is_priority && match_state.player_awaiting_priority_roll== [false, true]:
-		DEBUG_rotate_hotseat_player()
-		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
 
+# Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
+	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
+
+func DEBUG_set_hotseat_player(index : int):
+	local_player_index = index
 	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
 	

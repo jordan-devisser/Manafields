@@ -25,20 +25,11 @@ var state : Match_State = null
 
 func _on_Deployment_Tray_item_selected(selection):
 	selected_unit = deployment_tray_mapped_objects[selection]
-	# STEP 1: Create a transparent version of the selected unit that follows the
-	#	cursor and snaps to cells in the grid as the mouse moves (and turns red if
-	# 	it is snapped to a square that is not within the player's DZ)
-	# STEP 2: Allow the player to hit ESC at any time to cancel the selection, or to
-	# 	select an entirely different unit just by clicking on another one
-	# STEP 2: Allow the player to click to (request permission to) place that unit
 
 func _process(delta):
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && selected_unit != null:
 		client_manager.submit_action_deploy_unit(selected_unit, grid_manager.grid_xy_from_mouse())
 
-func deploy_unit():
-	pass
-	
 func _on_event_bus_state_ready(state):
 	self.state = state
 	if deployment_tray_ui != null:
@@ -71,10 +62,12 @@ func refresh_deployment_tray():
 		deployment_tray_mapped_objects.append(unit)
 
 func run_priority_roll(result : int):
-	dice_roller_ui = dice_roller_ui_prefab.instantiate()
-	add_child(dice_roller_ui) # add before init call, else dice_roller cannot get nodes from tree
-	
-	dice_roller_ui.init_priority_roll(self, result)
+	# do not allow new dice rollers to be instantiated while one exists
+	if (dice_roller_ui == null):
+		dice_roller_ui = dice_roller_ui_prefab.instantiate()
+		add_child(dice_roller_ui) # add before init call, else dice_roller cannot get nodes from tree
+		
+		dice_roller_ui.init_priority_roll(self, result)
 
 func notify_dice_roller_completed():
 	dice_roller_ui.queue_free()
@@ -83,7 +76,7 @@ func notify_dice_roller_completed():
 
 func close_deployment_tray():
 	deployment_tray_ui.queue_free()
-	deployment_tray_ui == null
+	deployment_tray_ui = null
 
 func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()
