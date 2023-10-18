@@ -93,6 +93,7 @@ func process_phase_deploy_loop():
 		return
 	
 	# DEBUG - automate deployment (ensuring that grid square is empty)
+	"""
 	if match_state.player_deployment_tray[local_player_index].size() > 0:
 		var coords = null
 		
@@ -104,6 +105,7 @@ func process_phase_deploy_loop():
 				coords = cell
 		
 		submit_action_deploy_unit(match_state.player_deployment_tray[local_player_index][0], coords)
+	"""
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -115,6 +117,9 @@ func process_phase_match_setup():
 	event_bus.submit_state(match_state)
 	phase = Phase.DEPLOY_LOOP
 	event_bus.flag_entered_phase_deploy_loop()
+	
+	# DEBUG - kick off hotseat swapping
+	DEBUG_set_hotseat_player(local_player_index)
 	
 func process_phase_awaiting():
 	# if server handshake has not been made, and local army list has not been
@@ -194,8 +199,14 @@ func notify_roll_completed():
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
 	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
+	
+	if local_player_index == 1:
+		grid_manager.flip_board()
 
 func DEBUG_set_hotseat_player(index : int):
 	local_player_index = index
 	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
+	
+	if local_player_index == 1:
+		grid_manager.flip_board()
 	

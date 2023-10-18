@@ -1,19 +1,25 @@
 extends TileMap
 
+@onready var client_manager = get_parent().get_node("Client_Manager")
+
 @onready var units_container = get_node("Units_Container")
 @onready var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
 
 const DEPLOYMENT_HIGHLIGHT_LAYER_ID = 2
 const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
 
-var initialised : bool = false
+var grid_width : int = 31
+var grid_height : int = 23
 
-func _process(delta):
-	pass
+var initialised : bool = false
+var invert_board : bool = false
 
 # build game board when match data is first initialised
 func _on_event_bus_state_ready(state : Match_State):
 	if initialised == false:
+		grid_width = state.GRID_WIDTH
+		grid_height = state.GRID_HEIGHT
+		# Currently, the shading of deployment zones doesn't need to flip
 		highlight_deployments(state.PLAYER_DZ_RECT[0], state.PLAYER_DZ_RECT[1])
 		initialised = true
 	
@@ -30,6 +36,11 @@ func redraw_all_units(grid_array : Array):
 			if grid_array[x][y] is Unit:
 				create_unit_from_data(grid_array[x][y], Vector2(x, y))
 
+func flip_board():
+	for unit in units_container.get_children():
+		var unit_grid_xy = grid_xy_from_node(unit)
+		unit.position = flip_grid_xy(unit_grid_xy)
+
 func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	# STEP 1: Instantiate unit prefab, set its Sprite, pass its state into it
 	var unit = unit_prefab.instantiate()
@@ -43,7 +54,6 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	
 	# return unit from method in case it needs to be used elsewhere (e.g. for ghosting effects during secret deployment)
 	return unit
-	
 
 func highlight_deployments(player_1_dz : Array, player_2_dz : Array):
 	var player_1_deployment_squares = get_all_cells_in_rect(player_1_dz[0], player_1_dz[1])
@@ -81,7 +91,10 @@ func grid_xy_from_node(node: Node2D):
 	return Vector2(x, y)
 
 func grid_xy_from_mouse():
-	return grid_xy_from_vector(get_global_mouse_position())
+	if client_manager.local_player_index == 0:
+		return grid_xy_from_vector(get_global_mouse_position())
+	elif client_manager.local_player_index == 1:
+		return grid_xy_from_vector(get_global_mouse_position())
 
 func snap_node_to_grid(node: Node2D):
 	# add centering back to x,y for larger sprites
@@ -90,3 +103,6 @@ func snap_node_to_grid(node: Node2D):
 	
 	# multiply by grid size to translate coordinates to game space
 	node.position = Vector2(new_x, new_y) * cell_quadrant_size
+
+func flip_grid_xy(vector : Vector2):
+	return Vector2(grid_width - vector.x - 0.5, grid_height - vector.y - 0.5) * cell_quadrant_size

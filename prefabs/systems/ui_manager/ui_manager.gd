@@ -27,6 +27,7 @@ func _on_Deployment_Tray_item_selected(selection):
 	selected_unit = deployment_tray_mapped_objects[selection]
 
 func _process(delta):
+	# deploy a unit at grid space onclick
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && selected_unit != null:
 		client_manager.submit_action_deploy_unit(selected_unit, grid_manager.grid_xy_from_mouse())
 

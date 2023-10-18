@@ -1,17 +1,17 @@
 extends Node2D
 
 @onready var cell_quadrant_size = get_parent().cell_quadrant_size
+@onready var invert_board : bool = get_parent().invert_board
 
-func spawn_at_vector(prefab_path: String, vector: Vector2):
-	var prefab = load(prefab_path).instantiate()
-	prefab.position = vector
-	snap_node_to_grid(prefab)
-	add_child(prefab)
-	return prefab
+@onready var grid_manager = get_parent()
 
-func spawn_at_grid(prefab_path: String, grid: Vector2):
-	# TO-DO: implement method for spawning at grid coordinates
-	pass
+# IF NOTHING BREAKS, DELETE THIS
+#func spawn_at_vector(prefab_path: String, vector: Vector2):
+	#var prefab = load(prefab_path).instantiate()
+	#prefab.position = vector
+	#snap_node_to_grid(prefab)
+	#add_child(prefab)
+	#return prefab
 	
 func snap_node_to_grid(node: Node2D):
 	# add centering back to x,y for larger sprites
