@@ -35,13 +35,25 @@ func process_finite_state():
 	elif phase == Phase.PRIORITY:
 		process_phase_priority()
 	elif phase == Phase.GAME_LOOP:
-		# DO GAME LOOP STUFF
-		pass
+		process_phase_game_loop()
 	elif phase == Phase.GAME_OVER:
 		# DO GAME OVER STUFF
 		pass
 
+func process_phase_game_loop():
+	# DEBUG HOTSEAT ONLY
+	DEBUG_set_hotseat_player(match_state.active_player)
+	
+	var turn_info = "P1 SCORE: " + str(match_state.player_score[0]) + "\n"
+	turn_info += "P2 SCORE: " + str(match_state.player_score[1]) + "\n\n"
+	turn_info += "TURN: " + str(match_state.turn_number) + "\n\n"
+	turn_info += "ACTIVE_PLAYER: " + str(match_state.active_player + 1) + "\n"
+	turn_info += "ORDER POINTS: " + str(match_state.order_points_remaining)
+	
+	ui_manager.get_node("DEBUG_Generic_Message_Label").text = turn_info
+
 func process_phase_priority():
+	# ? This may only be necessary for DEBUG HOTSEAT sequencing
 	server_facade.manual_request_new_state()
 	
 	# DEBUG - ROTATE HOTSEAT, allow player 2 to roll priority after player 1 has done so
@@ -49,9 +61,13 @@ func process_phase_priority():
 		DEBUG_set_hotseat_player(1)
 		return
 	
-	# NOT DEBUG
+	# NOT DEBUG - if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
 	if match_state.player_awaiting_priority_roll[local_player_index] == true && Input.is_action_just_pressed("ui_accept"):
 		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
+	# if both players have rolled priority, and the local player has pressed the prompt to continue, enter game loop
+	elif match_state.player_awaiting_priority_roll.all(func(value): return value == false) && Input.is_action_just_pressed("ui_accept"):
+		phase = Phase.GAME_LOOP
+		event_bus.flag_entered_phase_game_loop()
 	
 	# DEBUG - Display status of priority rolls, to be replaced by something more visual for the player
 	var player_prio_result = ["(waiting)", "(waiting)"]
@@ -65,6 +81,9 @@ func process_phase_priority():
 		player_prio_result[1] = str(match_state.player_priority_results[1])
 	
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = "PLAYER 1 PRIO: " + player_prio_result[0] + "\nPLAYER 2 PRIO: " + player_prio_result[1]
+	
+	if match_state.player_awaiting_priority_roll.all(func(value): return value == false):
+		ui_manager.get_node("DEBUG_Generic_Message_Label").text += "\nPRESS ENTER TO BEGIN THE GAME!"
 
 func process_phase_deploy_loop():
 	# detect end of deployment and kick off priority

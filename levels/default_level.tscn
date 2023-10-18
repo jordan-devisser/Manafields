@@ -523,10 +523,10 @@ offset_bottom = 23.0
 text = "CURRENT PLAYER: ??"
 
 [node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
-offset_left = 121.0
-offset_top = 217.0
-offset_right = 317.0
-offset_bottom = 268.0
+offset_left = 86.0
+offset_top = 78.0
+offset_right = 282.0
+offset_bottom = 237.0
 text = "GENERIC MESSAGE LABEL"
 label_settings = SubResource("LabelSettings_moo38")
 

@@ -50,7 +50,8 @@ func create_instance_id(unit_name : String):
 	var this_id = next_instance_id
 	next_instance_id += 1
 	return unit_name + str(this_id)
-	
+
+# this method calls continue_deployment_loop() to continue the loop after each deployment	
 func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 	# ensure that player is cleared to deploy a unit
 	if authoritative_match_state.player_can_deploy[player]:
