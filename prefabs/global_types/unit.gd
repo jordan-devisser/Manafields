@@ -3,6 +3,7 @@ class_name Unit
 
 # INSTANCE DETAILS
 var instance_id : String
+var player_index : int
 var is_general : bool
 
 # STATE
@@ -27,8 +28,9 @@ var shooting_to_hit : int
 var shooting_damage : int
 var ability : String
 
-func set_instance_details(instance_id : String, is_general : bool):
+func set_instance_details(instance_id : String, player_index : int, is_general : bool):
 	self.instance_id = instance_id
+	self.player_index = player_index
 	self.is_general = is_general
 
 func set_state(buff_to_hit : bool, buff_to_break : bool, buff_to_armour : bool, hp_lost : int):

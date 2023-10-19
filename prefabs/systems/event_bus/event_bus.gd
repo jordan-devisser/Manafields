@@ -7,6 +7,8 @@ signal entered_phase_priority()
 signal entered_phase_game_loop()
 signal entered_phase_game_over()
 
+signal switched_hotseat_player(player_index : int)
+
 signal state_ready(state : Match_State)
 
 # Client_Manager submits init_state when ready, Event_Bus broadcasts it to listeners
@@ -30,3 +32,6 @@ func flag_entered_phase_game_loop():
 	
 func flag_entered_phase_game_over():
 	entered_phase_game_over.emit()
+
+func flag_switched_hotseat_player(player_index : int):
+	switched_hotseat_player.emit(player_index)

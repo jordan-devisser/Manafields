@@ -92,20 +92,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	# DEBUG - automate deployment (ensuring that grid square is empty)
-	"""
-	if match_state.player_deployment_tray[local_player_index].size() > 0:
-		var coords = null
-		
-		while (coords == null):
-			var index = RandomNumberGenerator.new().randi_range(0, match_state.player_dz_cells[local_player_index].size() -1)
-			var cell = match_state.player_dz_cells[local_player_index][index]
-			
-			if match_state.grid_array[cell.x][cell.y] is int:
-				coords = cell
-		
-		submit_action_deploy_unit(match_state.player_deployment_tray[local_player_index][0], coords)
-	"""
+	#DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -195,18 +182,27 @@ func new_state_ready(state : Match_State):
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
 
+func DEBUG_automate_deployment():
+	if match_state.player_deployment_tray[local_player_index].size() > 0:
+		var coords = null
+		
+		while (coords == null):
+			var index = RandomNumberGenerator.new().randi_range(0, match_state.player_dz_cells[local_player_index].size() -1)
+			var cell = match_state.player_dz_cells[local_player_index][index]
+			
+			if match_state.grid_array[cell.x][cell.y] is int:
+				coords = cell
+		
+		submit_action_deploy_unit(match_state.player_deployment_tray[local_player_index][0], coords)
+
 # Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
 	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
-	
-	if local_player_index == 1:
-		grid_manager.flip_board()
+	event_bus.flag_switched_hotseat_player(local_player_index)
 
 func DEBUG_set_hotseat_player(index : int):
 	local_player_index = index
 	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
-	
-	if local_player_index == 1:
-		grid_manager.flip_board()
+	event_bus.flag_switched_hotseat_player(local_player_index)
 	

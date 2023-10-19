@@ -6,36 +6,34 @@ var next_instance_id : int = 0
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 
 func perform_init_handshake(army_list : Dictionary):
-	var unpacked_army_list = unpack_army_list(army_list)
+	var unpacked_army_list_p1 = unpack_army_list(army_list, 0)
+	var unpacked_army_list_p2 = unpack_army_list(army_list, 1)
 	
 	# TO-DO: WAIT FOR BOTH PLAYERS TO SUBMIT A LIST FIRST
-	return create_new_match_state(unpacked_army_list, unpacked_army_list.duplicate(true))
+	return create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
 
-func unpack_army_list(basic_list : Dictionary):
+func unpack_army_list(basic_list : Dictionary, player_index : int):
 	var unpacked = []
 	
 	var general = Unit.new()
-	general.set_instance_details(create_instance_id(basic_list['general']), true)
+	general.set_instance_details(create_instance_id(basic_list['general']), player_index, true)
 	general.set_state(false, false, false, 0)
 	general.set_unit_type(basic_list['general'])
 	unpacked.append(general)
-	print("DEBUG: Created unit " + general.unit_name + ", marked as the General.")
 	
 	for basic_hero in basic_list['heroes']:
 		var hero = Unit.new()
-		hero.set_instance_details(create_instance_id(basic_hero), false)
+		hero.set_instance_details(create_instance_id(basic_hero), player_index, false)
 		hero.set_state(false, false, false, 0)
 		hero.set_unit_type(basic_hero)
 		unpacked.append(hero)
-		print("DEBUG: Created unit " + hero.unit_name)
 		
 	for basic_troop in basic_list['troops']:
 		var troop = Unit.new()
-		troop.set_instance_details(create_instance_id(basic_troop), false)
+		troop.set_instance_details(create_instance_id(basic_troop), player_index, false)
 		troop.set_state(false, false, false, 0)
 		troop.set_unit_type(basic_troop)
 		unpacked.append(troop)
-		print("DEBUG: Created unit " + troop.unit_name)
 	
 	return unpacked
 

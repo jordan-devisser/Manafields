@@ -534,3 +534,4 @@ label_settings = SubResource("LabelSettings_moo38")
 [connection signal="entered_phase_priority" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_priority"]
 [connection signal="state_ready" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_state_ready"]
 [connection signal="state_ready" from="Event_Bus" to="UI_Manager" method="_on_event_bus_state_ready"]
+[connection signal="switched_hotseat_player" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_switched_hotseat_player"]
