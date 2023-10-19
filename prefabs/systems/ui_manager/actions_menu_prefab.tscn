@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3 uid="uid://daywf6662gfln"]
+
+[ext_resource type="Script" path="res://prefabs/systems/ui_manager/actions_menu_prefab.gd" id="1_ptp66"]
+
+[node name="Actions_Menu_Prefab" type="ItemList"]
+offset_right = 29.0
+offset_bottom = 53.0
+theme_override_font_sizes/font_size = 4
+item_count = 4
+same_column_width = true
+item_0/text = "MOVE"
+item_1/text = "FIGHT"
+item_2/text = "SHOOT"
+item_3/text = "ABILITY"
+script = ExtResource("1_ptp66")

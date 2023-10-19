@@ -1,7 +1,5 @@
 extends TileMap
 
-@onready var client_manager = get_parent().get_node("Client_Manager")
-
 @onready var units_container = get_node("Units_Container")
 @onready var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
 
@@ -91,12 +89,7 @@ func grid_xy_from_node(node: Node2D):
 	return Vector2(x, y)
 
 func grid_xy_from_mouse():
-	if invert_board == false:
-		print(grid_xy_from_vector(get_global_mouse_position()))
 		return grid_xy_from_vector(get_global_mouse_position())
-	elif invert_board == true:
-		print(flip_ATTEMPT(get_global_mouse_position()))
-		return flip_ATTEMPT(get_global_mouse_position())
 
 func snap_node_to_grid(node: Node2D):
 	# add centering back to x,y for larger sprites
@@ -109,14 +102,9 @@ func snap_node_to_grid(node: Node2D):
 func flip_grid_xy(vector : Vector2):
 	return Vector2(grid_width - vector.x - 0.5, grid_height - vector.y - 0.5) * cell_quadrant_size
 
-func flip_ATTEMPT(vector : Vector2):
-	var x = floor((grid_width - vector.x - 1) / cell_quadrant_size)
-	var y = floor((grid_height - vector.y - 1) / cell_quadrant_size)
-	return Vector2(x, y)
-
 func _on_event_bus_switched_hotseat_player(player_index):
-	if player_index == 1:
-		invert_board = true
-		flip_board()
-	elif player_index == 0:
-		invert_board = false
+	#if player_index == 1:
+		#invert_board = true
+		#flip_board()
+	#elif player_index == 0:
+		#invert_board = false
