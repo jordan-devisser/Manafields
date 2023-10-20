@@ -14,7 +14,7 @@ signal state_ready(state : Match_State)
 
 # Client_Manager submits init_state when ready, Event_Bus broadcasts it to listeners
 func submit_state(state : Match_State):
-	print("Event bus received state at: " + str(Time.get_time_string_from_system()))
+	#print("Event bus received state at: " + str(Time.get_time_string_from_system()))
 	state_ready.emit(state)
 
 func flag_entered_phase_awaiting():

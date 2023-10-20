@@ -44,8 +44,6 @@ func init_unit(unit_data : Unit, unit_name : String, is_general : bool, buff_to_
 	self.hp_lost = hp_lost
 
 
-
-
 func _on_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):
-		print("Click!")
+		event_bus.flag_unit_clicked(unit_data, position)

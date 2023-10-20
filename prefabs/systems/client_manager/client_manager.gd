@@ -212,4 +212,4 @@ func DEBUG_set_hotseat_player(index : int):
 func _on_event_bus_unit_clicked(unit_data, unit_position):
 	# TO-DO: Determine whether the player owns the unit, and whether it is their turn,
 	# in order to contextually decide what to show after clicking on a unit
-	print(unit_data.name)
+	print(unit_data.unit_name)
