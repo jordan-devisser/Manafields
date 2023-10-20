@@ -54,6 +54,8 @@ func process_phase_game_loop():
 
 func process_phase_priority():
 	# ? This may only be necessary for DEBUG HOTSEAT sequencing
+	# KNOWN ISSUE: while this is in place, units are being redrawn every single frame,
+	# which means they can't be interacted with during priority...
 	server_facade.manual_request_new_state()
 	
 	# DEBUG - ROTATE HOTSEAT, allow player 2 to roll priority after player 1 has done so
