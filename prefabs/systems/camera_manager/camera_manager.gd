@@ -5,20 +5,20 @@ extends Node2D
 
 @onready var current_cam : Camera2D = static_cam
 
+@onready var grid_manager = get_parent().get_node("Grid_Manager")
+
 var speed = 200
 var margin = 50
 
 func _input(event):
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP && grid_manager.mouse_is_on_game_board():
 			if static_cam.is_current():
-				set_zoom_cam_target()
-				zoom_pan_cam.make_current()
-				current_cam = zoom_pan_cam
+				set_zoom_cam_target_mouse()
+				activate_zoom_pan_cam()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			if zoom_pan_cam.is_current():
-				static_cam.make_current()
-				current_cam = static_cam
+				activate_static_cam()
 
 func follow_mouse(delta):
 	var mouse_pos = get_global_mouse_position()
@@ -37,8 +37,19 @@ func follow_mouse(delta):
 
 	global_position = target_pos
 
-func set_zoom_cam_target():
+func activate_static_cam():
+	static_cam.make_current()
+	current_cam = static_cam
+
+func activate_zoom_pan_cam():
+	zoom_pan_cam.make_current()
+	current_cam = zoom_pan_cam
+
+func set_zoom_cam_target_mouse():
 	# TO-DO: Adjust this so that the target of the zoom is not centered as such, but
 	# remains beneath the cursor upon switching to the zoom cam...
 	zoom_pan_cam.position = get_global_mouse_position()
+
+func set_zoom_cam_target(vector : Vector2):
+	zoom_pan_cam.position = vector
 

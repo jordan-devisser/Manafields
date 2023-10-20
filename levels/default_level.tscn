@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=27 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -14,7 +14,6 @@
 [ext_resource type="Texture2D" uid="uid://bkt60ulq6eakj" path="res://art/placeholder/high-fidelity placeholder/TX Tileset Grass.png" id="12_dy14p"]
 [ext_resource type="Texture2D" uid="uid://c7qm6irhv0oft" path="res://art/placeholder/high-fidelity placeholder/TX Props.png" id="13_3pwkd"]
 [ext_resource type="Script" path="res://prefabs/systems/camera_manager/camera_manager.gd" id="14_gfvfy"]
-[ext_resource type="PackedScene" uid="uid://daywf6662gfln" path="res://prefabs/systems/ui_manager/actions_menu_prefab.tscn" id="16_lq6ga"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
@@ -509,7 +508,7 @@ script = ExtResource("5_23p1v")
 script = ExtResource("14_gfvfy")
 
 [node name="Static_Camera" type="Camera2D" parent="Camera_Manager"]
-position = Vector2(528, 359)
+position = Vector2(303, 367)
 zoom = Vector2(0.33, 0.33)
 
 [node name="Zoom_Pan_Camera" type="Camera2D" parent="Camera_Manager"]
@@ -521,20 +520,20 @@ script = ExtResource("16_sf2pl")
 [node name="DEBUG_Active_Player_Label" type="Label" parent="UI_Manager"]
 offset_right = 40.0
 offset_bottom = 23.0
+theme_override_font_sizes/font_size = 8
 text = "CURRENT PLAYER: ??"
 
 [node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
-offset_left = 86.0
-offset_top = 78.0
-offset_right = 282.0
-offset_bottom = 237.0
-text = "GENERIC MESSAGE LABEL"
+offset_left = 1.0
+offset_top = 93.0
+offset_right = 196.0
+offset_bottom = 129.0
+text = "(DEPLOYING)"
 label_settings = SubResource("LabelSettings_moo38")
-
-[node name="Actions_Menu_Prefab" parent="UI_Manager" instance=ExtResource("16_lq6ga")]
 
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]
 [connection signal="entered_phase_priority" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_priority"]
 [connection signal="state_ready" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_state_ready"]
 [connection signal="state_ready" from="Event_Bus" to="UI_Manager" method="_on_event_bus_state_ready"]
 [connection signal="switched_hotseat_player" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_switched_hotseat_player"]
+[connection signal="unit_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_unit_clicked"]

@@ -7,12 +7,14 @@ signal entered_phase_priority()
 signal entered_phase_game_loop()
 signal entered_phase_game_over()
 
-signal switched_hotseat_player(player_index : int)
+signal unit_clicked(unit_data : Unit, unit_position : Vector2)
 
+signal switched_hotseat_player(player_index : int)
 signal state_ready(state : Match_State)
 
 # Client_Manager submits init_state when ready, Event_Bus broadcasts it to listeners
 func submit_state(state : Match_State):
+	print("Event bus received state at: " + str(Time.get_time_string_from_system()))
 	state_ready.emit(state)
 
 func flag_entered_phase_awaiting():
@@ -35,3 +37,7 @@ func flag_entered_phase_game_over():
 
 func flag_switched_hotseat_player(player_index : int):
 	switched_hotseat_player.emit(player_index)
+
+func flag_unit_clicked(unit_data : Unit, unit_position : Vector2):
+	unit_clicked.emit(unit_data, unit_position)
+	

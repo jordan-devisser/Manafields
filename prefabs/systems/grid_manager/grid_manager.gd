@@ -43,7 +43,7 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	# STEP 1: Instantiate unit prefab, set its Sprite, pass its state into it
 	var unit = unit_prefab.instantiate()
 	units_container.add_child(unit)
-	unit.init_unit(unit_data.unit_name, unit_data.is_general, unit_data.buff_to_hit, unit_data.buff_to_break, unit_data.buff_to_armour, unit_data.hp_lost)
+	unit.init_unit(unit_data, unit_data.unit_name, unit_data.is_general, unit_data.buff_to_hit, unit_data.buff_to_break, unit_data.buff_to_armour, unit_data.hp_lost)
 	
 	# STEP 2: Place it at correct coordinates
 	# STEP 3: Add it as child of Units_Container node
@@ -91,6 +91,12 @@ func grid_xy_from_node(node: Node2D):
 func grid_xy_from_mouse():
 		return grid_xy_from_vector(get_global_mouse_position())
 
+func mouse_is_on_game_board():
+	var mouse_pos = grid_xy_from_mouse()
+	var x_within = mouse_pos.x >= 0 && mouse_pos.x <= grid_width
+	var y_within = mouse_pos.y >= 0 && mouse_pos.y <= grid_height
+	return x_within && y_within
+
 func snap_node_to_grid(node: Node2D):
 	# add centering back to x,y for larger sprites
 	var new_x = grid_xy_from_vector(node.position).x + 0.5 # <- magic number!
@@ -108,3 +114,4 @@ func _on_event_bus_switched_hotseat_player(player_index):
 		#flip_board()
 	#elif player_index == 0:
 		#invert_board = false
+	pass

@@ -59,7 +59,7 @@ func refresh_deployment_tray():
 	var player = client_manager.local_player_index
 	
 	for unit in state.player_deployment_tray[player]:
-		deployment_tray_ui.add_item(unit.unit_name, TEXTURES[unit.unit_name], true)
+		deployment_tray_ui.add_item("", TEXTURES[unit.unit_name], true)
 		deployment_tray_mapped_objects.append(unit)
 
 func run_priority_roll(result : int):

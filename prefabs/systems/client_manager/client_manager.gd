@@ -73,14 +73,14 @@ func process_phase_priority():
 	var player_prio_result = ["(waiting)", "(waiting)"]
 	
 	if match_state.player_awaiting_priority_roll[local_player_index] == true:
-		player_prio_result[local_player_index] = "PRESS ENTER TO ROLL PRIORITY!"
+		player_prio_result[local_player_index] = "\nPRESS ENTER TO ROLL PRIORITY!"
 	
 	if match_state.player_awaiting_priority_roll[0] == false:
 		player_prio_result[0] = str(match_state.player_priority_results[0])
 	if match_state.player_awaiting_priority_roll[1] == false:
 		player_prio_result[1] = str(match_state.player_priority_results[1])
 	
-	ui_manager.get_node("DEBUG_Generic_Message_Label").text = "PLAYER 1 PRIO: " + player_prio_result[0] + "\nPLAYER 2 PRIO: " + player_prio_result[1]
+	ui_manager.get_node("DEBUG_Generic_Message_Label").text = "PLAYER 1 PRIO: " + player_prio_result[0] + "\n\nPLAYER 2 PRIO: " + player_prio_result[1]
 	
 	if match_state.player_awaiting_priority_roll.all(func(value): return value == false):
 		ui_manager.get_node("DEBUG_Generic_Message_Label").text += "\nPRESS ENTER TO BEGIN THE GAME!"
@@ -92,7 +92,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	#DEBUG_automate_deployment()
+	DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -206,3 +206,8 @@ func DEBUG_set_hotseat_player(index : int):
 	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
 	event_bus.flag_switched_hotseat_player(local_player_index)
 	
+
+func _on_event_bus_unit_clicked(unit_data, unit_position):
+	# TO-DO: Determine whether the player owns the unit, and whether it is their turn,
+	# in order to contextually decide what to show after clicking on a unit
+	print(unit_data.name)
