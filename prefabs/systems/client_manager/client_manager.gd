@@ -216,5 +216,8 @@ func _on_event_bus_unit_clicked(unit_data, unit_position):
 	# 2) HIGHLIGHT MOVE / THREAT RANGES
 	
 	# If player owns the unit AND it is their turn
-		# 3) SHOW ACTIONS TRAY (use Turn_Summary to evaluate which Actions are available)
+		# 3) SHOW ACTIONS TRAY
+		# EXTRA: Pass in flags for deactivating 'SHOOT' and 'ABILITY' orders from units that these do not apply to
+		# EXTRA: Pass in a short description of an ABILITY, if the unit has one, to be shown on-hover
+		# EXTRA: Pass in the costs of Orders (including conditionally-affected costs)
 	pass
