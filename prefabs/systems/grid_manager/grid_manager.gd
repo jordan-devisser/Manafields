@@ -3,6 +3,8 @@ extends TileMap
 @onready var units_container = get_node("Units_Container")
 @onready var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
 
+@onready var client_manager = get_parent().get_node("Client_Manager")
+
 const DEPLOYMENT_HIGHLIGHT_LAYER_ID = 2
 const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
 
@@ -32,7 +34,11 @@ func redraw_all_units(grid_array : Array):
 	for x in range(grid_array.size()):
 		for y in range(grid_array[x].size()):
 			if grid_array[x][y] is Unit:
-				create_unit_from_data(grid_array[x][y], Vector2(x, y))
+				var unit = grid_array[x][y]
+				
+				# during deployment, don't create opponent's units (secret deployment)
+				if unit.player_index == client_manager.local_player_index:
+					create_unit_from_data(unit, Vector2(x, y))
 
 func flip_board():
 	for unit in units_container.get_children():

@@ -64,16 +64,12 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 			continue_deployment_loop()
 
 func continue_deployment_loop():
-	# if both players have units left in their deployment tray
-	if authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() > 0):
-		# flip both players back to can_deploy true
-		authoritative_match_state.player_can_deploy[0] = true
-		authoritative_match_state.player_can_deploy[1] = true
-		send_new_state_to_client()
 	# if both player's trays are empty
-	elif authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() == 0):
+	if authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() == 0):
 		authoritative_match_state.is_deploy_loop = false
 		initiate_priority_roll()
+	else:
+		send_new_state_to_client()
 
 func initiate_priority_roll():
 	authoritative_match_state.is_priority = true

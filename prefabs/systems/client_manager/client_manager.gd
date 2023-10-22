@@ -176,6 +176,7 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 				# DEBUG - HOT SEAT DEV MODE ONLY - SWITCH TO PLAYER 2 WHEN PLAYER 1 DEPLOYMENT COMPLETE
 				if local_player_index == 0 && match_state.player_deployment_tray[0].size() == 0:
 					DEBUG_set_hotseat_player(1)
+					server_facade.manual_request_new_state() # ABSOLUTELY DEBUG - this method is dangerous
 					ui_manager.refresh_deployment_tray() # ? also debug - deployment tray should refresh upon new state from server
 
 func new_state_ready(state : Match_State):
