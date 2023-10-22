@@ -94,7 +94,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	DEBUG_automate_deployment()
+	#DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -173,9 +173,10 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 				var ghost = grid_manager.create_unit_from_data(unit, coords)
 				ghost.modulate.a = 0.5
 				
-				# DEBUG - HOT SEAT DEV MODE ONLY - SWITCH LOCAL CLIENT TO DIFFERENT PLAYER (FLIP 0 > 1, 1 > 0)
-				DEBUG_rotate_hotseat_player()
-				ui_manager.refresh_deployment_tray() # ? also debug - deployment tray should refresh upon new state from server
+				# DEBUG - HOT SEAT DEV MODE ONLY - SWITCH TO PLAYER 2 WHEN PLAYER 1 DEPLOYMENT COMPLETE
+				if local_player_index == 0 && match_state.player_deployment_tray[0].size() == 0:
+					DEBUG_set_hotseat_player(1)
+					ui_manager.refresh_deployment_tray() # ? also debug - deployment tray should refresh upon new state from server
 
 func new_state_ready(state : Match_State):
 	self.match_state = state

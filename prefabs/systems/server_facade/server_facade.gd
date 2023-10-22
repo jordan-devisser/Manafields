@@ -60,30 +60,20 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 			# remove unit from player's deployment tray
 			authoritative_match_state.player_deployment_tray[player].erase(unit)
 			# set player can deploy to false
-			authoritative_match_state.player_can_deploy[player] = false
+			#authoritative_match_state.player_can_deploy[player] = false
 			continue_deployment_loop()
 
 func continue_deployment_loop():
-	# if both players can_deploy flag is set to false
-	if authoritative_match_state.player_can_deploy.all(func(boolean): return boolean == false):
-		# if both players have units left in their deployment tray
-		if authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() > 0):
-			# flip both players back to can_deploy true
-			authoritative_match_state.player_can_deploy[0] = true
-			authoritative_match_state.player_can_deploy[1] = true
-			send_new_state_to_client()
-		# if only player 1 has units left to deploy
-		elif authoritative_match_state.player_deployment_tray[0].size() > 0:
-			authoritative_match_state.player_can_deploy[0] = true
-			send_new_state_to_client()
-		# if only player 2 has units left to deploy
-		elif authoritative_match_state.player_deployment_tray[1].size() > 0:
-			authoritative_match_state.player_can_deploy[1] = true
-			send_new_state_to_client()
-		# if both player's trays are empty
-		elif authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() == 0):
-			authoritative_match_state.is_deploy_loop = false
-			initiate_priority_roll()
+	# if both players have units left in their deployment tray
+	if authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() > 0):
+		# flip both players back to can_deploy true
+		authoritative_match_state.player_can_deploy[0] = true
+		authoritative_match_state.player_can_deploy[1] = true
+		send_new_state_to_client()
+	# if both player's trays are empty
+	elif authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() == 0):
+		authoritative_match_state.is_deploy_loop = false
+		initiate_priority_roll()
 
 func initiate_priority_roll():
 	authoritative_match_state.is_priority = true
