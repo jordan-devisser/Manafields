@@ -209,9 +209,12 @@ func DEBUG_set_hotseat_player(index : int):
 	local_player_index = index
 	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
 	event_bus.flag_switched_hotseat_player(local_player_index)
-	
 
+# Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data, unit_position):
-	# TO-DO: Determine whether the player owns the unit, and whether it is their turn,
-	# in order to contextually decide what to show after clicking on a unit
-	print(unit_data.unit_name)
+	# 1) SHOW STATS SHEET
+	# 2) HIGHLIGHT MOVE / THREAT RANGES
+	
+	# If player owns the unit AND it is their turn
+		# 3) SHOW ACTIONS TRAY (use Turn_Summary to evaluate which Actions are available)
+	pass
