@@ -57,6 +57,8 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 		if authoritative_match_state.player_deployment_tray[player].has(unit):
 			# represent deployed unit in data model
 			authoritative_match_state.grid_array[coords.x][coords.y] = unit
+			# record the unit's position in its properties
+			authoritative_match_state.grid_array[coords.x][coords.y].grid_xy = coords
 			# remove unit from player's deployment tray
 			authoritative_match_state.player_deployment_tray[player].erase(unit)
 			# set player can deploy to false

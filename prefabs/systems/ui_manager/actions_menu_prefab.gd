@@ -15,15 +15,15 @@ func init_actions_menu(can_move : bool, can_fight : bool, can_shoot : bool, can_
 func build_menu():
 	clear()
 	
-	add_item("MOVE", null, true)
-	set_item_disabled(0, can_move)
+	if can_move:
+		add_item("MOVE", null, true)
 	
-	add_item("FIGHT", null, true)
-	set_item_disabled(1, can_fight)
+	if can_fight:
+		add_item("FIGHT", null, true)
 	
-	add_item("SHOOT", null, true)
-	set_item_disabled(2, can_shoot)
+	if can_shoot:
+		add_item("SHOOT", null, true)
 	
-	add_item("ABILITY", null, true)
-	set_item_disabled(3, can_ability)
+	if can_ability:
+		add_item("ABILITY", null, true)
 

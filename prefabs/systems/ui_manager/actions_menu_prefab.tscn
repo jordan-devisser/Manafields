@@ -3,15 +3,9 @@
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/actions_menu_prefab.gd" id="1_ptp66"]
 
 [node name="Actions_Menu_Prefab" type="ItemList"]
-offset_left = 240.0
-offset_top = 109.0
-offset_right = 269.0
-offset_bottom = 162.0
+offset_right = 30.0
+offset_bottom = 8.0
 theme_override_font_sizes/font_size = 4
-item_count = 4
+auto_height = true
 same_column_width = true
-item_0/text = "MOVE"
-item_1/text = "FIGHT"
-item_2/text = "SHOOT"
-item_3/text = "ABILITY"
 script = ExtResource("1_ptp66")

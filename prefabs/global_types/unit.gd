@@ -11,6 +11,7 @@ var buff_to_hit : bool = false
 var buff_to_break : bool = false
 var buff_to_armour : bool = false
 var hp_lost : int = 0
+var grid_xy : Vector2
 
 # UNIT TYPE CONSTANTS
 var unit_name : String

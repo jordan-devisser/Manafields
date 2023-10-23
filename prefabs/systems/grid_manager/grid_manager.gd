@@ -23,9 +23,9 @@ func _on_event_bus_state_ready(state : Match_State):
 		highlight_deployments(state.PLAYER_DZ_RECT[0], state.PLAYER_DZ_RECT[1])
 		initialised = true
 	
-	redraw_all_units(state.grid_array)
+	redraw_all_units(state.grid_array, state.is_game_loop)
 
-func redraw_all_units(grid_array : Array):
+func redraw_all_units(grid_array : Array, is_game_loop : bool):
 	# STEP 1: Destroy all units
 	for unit in units_container.get_children():
 		unit.queue_free()
@@ -37,7 +37,9 @@ func redraw_all_units(grid_array : Array):
 				var unit = grid_array[x][y]
 				
 				# during deployment, don't create opponent's units (secret deployment)
-				if unit.player_index == client_manager.local_player_index:
+				if !is_game_loop && unit.player_index == client_manager.local_player_index:
+					create_unit_from_data(unit, Vector2(x, y))
+				elif is_game_loop: # else, during normal game loop, draw all units
 					create_unit_from_data(unit, Vector2(x, y))
 
 func flip_board():

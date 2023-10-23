@@ -8,6 +8,9 @@ var selected_unit : Unit = null
 @onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
 var dice_roller_ui = null
 
+@onready var actions_menu_prefab = preload("res://prefabs/systems/ui_manager/actions_menu_prefab.tscn")
+var actions_menu : ItemList = null
+
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
@@ -78,6 +81,16 @@ func notify_dice_roller_completed():
 func close_deployment_tray():
 	deployment_tray_ui.queue_free()
 	deployment_tray_ui = null
+
+func show_actions_menu(click_position : Vector2, can_move, can_fight, can_shoot, can_ability):
+	if actions_menu != null:
+		actions_menu.queue_free()
+		actions_menu = null
+	
+	actions_menu = actions_menu_prefab.instantiate()
+	add_child(actions_menu)
+	actions_menu.init_actions_menu(can_move, can_fight, can_shoot, can_ability)
+	actions_menu.position = click_position
 
 func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()

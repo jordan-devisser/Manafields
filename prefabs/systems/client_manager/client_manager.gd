@@ -59,9 +59,9 @@ func process_phase_priority():
 	server_facade.manual_request_new_state()
 	
 	# DEBUG - ROTATE HOTSEAT, allow player 2 to roll priority after player 1 has done so
-	if local_player_index == 0 && match_state.is_priority && match_state.player_awaiting_priority_roll == [false, true]:
-		DEBUG_set_hotseat_player(1)
-		return
+	if match_state.player_awaiting_priority_roll[local_player_index] == false:
+		DEBUG_rotate_hotseat_player()
+		#return
 	
 	# NOT DEBUG - if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
 	if match_state.player_awaiting_priority_roll[local_player_index] == true && Input.is_action_just_pressed("ui_accept"):
@@ -94,7 +94,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	#DEBUG_automate_deployment()
+	DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -186,6 +186,7 @@ func new_state_ready(state : Match_State):
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
 
+# THIS IS BROKEN SINCE 1-FOR-1 DEPLOYMENT WAS REMOVED
 func DEBUG_automate_deployment():
 	if match_state.player_deployment_tray[local_player_index].size() > 0:
 		var coords = null
@@ -211,12 +212,18 @@ func DEBUG_set_hotseat_player(index : int):
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
 # Handle player clicking on unit game objects	
-func _on_event_bus_unit_clicked(unit_data, unit_position):
+func _on_event_bus_unit_clicked(unit_data, click_position):
 	# 1) SHOW STATS SHEET
 	# 2) HIGHLIGHT MOVE / THREAT RANGES
 	
 	# If player owns the unit AND it is their turn
+	if match_state.active_player == local_player_index:
 		# 3) SHOW ACTIONS TRAY
+		var can_move = true
+		var can_fight = true # TO-DO: check for enemy in adjacent square first
+		var can_shoot = unit_data.shooting_dice_per_hp > 0
+		var can_ability = unit_data.ability.length() > 0
+		ui_manager.show_actions_menu(click_position, can_move, can_fight, can_shoot, can_ability)
 		# EXTRA: Pass in flags for deactivating 'SHOOT' and 'ABILITY' orders from units that these do not apply to
 		# EXTRA: Pass in a short description of an ABILITY, if the unit has one, to be shown on-hover
 		# EXTRA: Pass in the costs of Orders (including conditionally-affected costs)
