@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=28 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -434,8 +434,11 @@ sources/8 = SubResource("TileSetAtlasSource_4a41t")
 sources/9 = SubResource("TileSetAtlasSource_7t2nd")
 sources/0 = SubResource("TileSetAtlasSource_r5teu")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
+size = Vector2(992, 736)
+
 [sub_resource type="LabelSettings" id="LabelSettings_moo38"]
-font_size = 9
+font_size = 4
 
 [node name="Main" type="Node2D"]
 
@@ -504,6 +507,13 @@ script = ExtResource("5_23p1v")
 
 [node name="Units_Container" type="Node2D" parent="Grid_Manager"]
 
+[node name="Grid_Area" type="Area2D" parent="Grid_Manager"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Grid_Area"]
+visible = false
+position = Vector2(496, 368)
+shape = SubResource("RectangleShape2D_50ouy")
+
 [node name="Camera_Manager" type="Node2D" parent="."]
 script = ExtResource("14_gfvfy")
 
@@ -518,16 +528,52 @@ position = Vector2(496, 367)
 script = ExtResource("16_sf2pl")
 
 [node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
-offset_left = 1.0
-offset_top = 93.0
-offset_right = 196.0
-offset_bottom = 129.0
-text = "(DEPLOYING)"
+offset_left = 7.0
+offset_top = 5.0
+offset_right = 139.0
+offset_bottom = 86.0
+text = "(GENERIC MESSAGE LABEL)
+Line 1
+Line 2
+Line 3
+Line 4"
 label_settings = SubResource("LabelSettings_moo38")
 
+[node name="Action_Button_Container" type="GridContainer" parent="UI_Manager"]
+offset_left = 433.0
+offset_top = 87.0
+offset_right = 469.0
+offset_bottom = 175.0
+
+[node name="Move_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+disabled = true
+text = "MOVE"
+
+[node name="Fight_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+disabled = true
+text = "FIGHT"
+
+[node name="Shoot_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+disabled = true
+text = "SHOOT"
+
+[node name="Ability_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+disabled = true
+text = "ABILITY"
+
+[connection signal="empty_square_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_empty_square_clicked"]
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]
 [connection signal="entered_phase_priority" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_priority"]
 [connection signal="state_ready" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_state_ready"]
 [connection signal="state_ready" from="Event_Bus" to="UI_Manager" method="_on_event_bus_state_ready"]
 [connection signal="switched_hotseat_player" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_switched_hotseat_player"]
 [connection signal="unit_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_unit_clicked"]
+[connection signal="input_event" from="Grid_Manager/Grid_Area" to="Grid_Manager" method="_on_grid_area_input_event"]

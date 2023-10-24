@@ -51,8 +51,8 @@ func process_debug_outputs():
 	var p1_deployed = "(complete)" if match_state.player_deployment_tray[0].size() == 0 else "(waiting)"
 	var p2_deployed = "(complete)" if match_state.player_deployment_tray[1].size() == 0 else "(waiting)"
 	
-	var p1_rolled_prio = str(match_state.player_priority_results[0]) if match_state.player_awaiting_priority_roll[0] == false else "(waiting)"
-	var p2_rolled_prio = str(match_state.player_priority_results[1]) if match_state.player_awaiting_priority_roll[1] == false else "(waiting)"
+	var p1_rolled_prio = str(match_state.player_priority_results[0]) if match_state.player_awaiting_priority_roll[0] == false else "(waiting - press SPACE)"
+	var p2_rolled_prio = str(match_state.player_priority_results[1]) if match_state.player_awaiting_priority_roll[1] == false else "(waiting - press SPACE)"
 	
 	var p1_score = str(match_state.player_score[0])
 	var p2_score = str(match_state.player_score[1])
@@ -66,6 +66,8 @@ func process_debug_outputs():
 	elif phase == Phase.PRIORITY:
 		output_str += "CURRENT PLAYER: " + current_player + "\n"
 		output_str += "P1 PRIORITY: " + p1_rolled_prio + "\nP2 PRIORITY: " + p2_rolled_prio + "\n"
+		if match_state.player_awaiting_priority_roll.all(func(value): return value == false):
+			output_str += "\nPRESS SPACE TO START"
 	elif phase == Phase.GAME_LOOP:
 		output_str += "P1 SCORE: " + p1_score + "\nP2 SCORE: " + p2_score + "\n\n"
 		output_str += "TURN: " + turn_num + "\n\n"
@@ -216,18 +218,24 @@ func DEBUG_set_hotseat_player(index : int):
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data, click_position):
-	# 1) SHOW STATS SHEET
+	# 1) SHOW STATS SHEET (should happen during deploy loop as well as game loop)
 	# 2) HIGHLIGHT MOVE / THREAT RANGES
 	
-	# If player owns the unit AND it is their turn
-	if match_state.active_player == local_player_index:
-		# 3) SHOW ACTIONS TRAY
-		var can_move = true
-		var can_fight = true # TO-DO: check for enemy in adjacent square first
-		var can_shoot = unit_data.shooting_dice_per_hp > 0
-		var can_ability = unit_data.ability.length() > 0
-		ui_manager.show_actions_menu(click_position, can_move, can_fight, can_shoot, can_ability)
-		# EXTRA: Pass in flags for deactivating 'SHOOT' and 'ABILITY' orders from units that these do not apply to
-		# EXTRA: Pass in a short description of an ABILITY, if the unit has one, to be shown on-hover
-		# EXTRA: Pass in the costs of Orders (including conditionally-affected costs)
-	pass
+	# If we are in the game loop:
+	if phase == Phase.GAME_LOOP:
+		# If player owns the unit AND it is their turn
+		if match_state.active_player == local_player_index && unit_data.player_index == local_player_index:
+			# 3) SHOW ACTIONS TRAY
+			var can_move = true
+			var can_fight = true # TO-DO: check for enemy in adjacent square first
+			var can_shoot = unit_data.shooting_dice_per_hp > 0
+			var can_ability = unit_data.ability.length() > 0
+			
+			ui_manager.update_actions_menu(unit_data, can_move, can_fight, can_shoot, can_ability)
+			# EXTRA: Pass in a short description of an ABILITY, if the unit has one, to be shown on-hover
+			# EXTRA: Pass in the costs of Orders (including conditionally-affected costs)
+		else:
+			ui_manager.update_actions_menu(null, false, false, false, false)
+
+func _on_event_bus_empty_square_clicked():
+	ui_manager.update_actions_menu(null, false, false, false, false)

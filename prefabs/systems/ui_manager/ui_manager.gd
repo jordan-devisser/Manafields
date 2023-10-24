@@ -3,13 +3,18 @@ extends CanvasLayer
 @onready var deployment_tray_prefab = preload("res://prefabs/systems/ui_manager/deployment_tray.tscn")
 @onready var deployment_tray_ui : ItemList = null
 var deployment_tray_mapped_objects : Array = []
-var selected_unit : Unit = null
+var deploy_tray_selected_unit : Unit = null
 
 @onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
 var dice_roller_ui = null
 
-@onready var actions_menu_prefab = preload("res://prefabs/systems/ui_manager/actions_menu_prefab.tscn")
-var actions_menu : ItemList = null
+var game_board_selected_unit = null
+
+@onready var action_button_container = get_node("Action_Button_Container")
+@onready var move_button = action_button_container.get_node("Move_Button")
+@onready var fight_button = action_button_container.get_node("Fight_Button")
+@onready var shoot_button = action_button_container.get_node("Shoot_Button")
+@onready var ability_button = action_button_container.get_node("Ability_Button")
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
@@ -27,12 +32,14 @@ var actions_menu : ItemList = null
 var state : Match_State = null
 
 func _on_Deployment_Tray_item_selected(selection):
-	selected_unit = deployment_tray_mapped_objects[selection]
+	deploy_tray_selected_unit = deployment_tray_mapped_objects[selection]
 
 func _process(delta):
-	# deploy a unit at grid space onclick
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && selected_unit != null:
-		client_manager.submit_action_deploy_unit(selected_unit, grid_manager.grid_xy_from_mouse())
+	if state != null:
+		# DEPLOY LOOP: deploy a unit onclick
+		if state.is_deploy_loop && Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && deploy_tray_selected_unit != null:
+			client_manager.submit_action_deploy_unit(deploy_tray_selected_unit, grid_manager.grid_xy_from_mouse())
+		# GAME LOOP: check for an empty space click
 
 func _on_event_bus_state_ready(state):
 	self.state = state
@@ -57,7 +64,7 @@ func refresh_deployment_tray():
 	# clear all items from the tray
 	deployment_tray_ui.clear()
 	deployment_tray_mapped_objects = []
-	selected_unit = null
+	deploy_tray_selected_unit = null
 	
 	var player = client_manager.local_player_index
 	
@@ -82,15 +89,13 @@ func close_deployment_tray():
 	deployment_tray_ui.queue_free()
 	deployment_tray_ui = null
 
-func show_actions_menu(click_position : Vector2, can_move, can_fight, can_shoot, can_ability):
-	if actions_menu != null:
-		actions_menu.queue_free()
-		actions_menu = null
+func update_actions_menu(unit_data, can_move, can_fight, can_shoot, can_ability):
+	game_board_selected_unit = unit_data
 	
-	actions_menu = actions_menu_prefab.instantiate()
-	add_child(actions_menu)
-	actions_menu.init_actions_menu(can_move, can_fight, can_shoot, can_ability)
-	actions_menu.position = click_position
+	move_button.disabled = !can_move
+	fight_button.disabled = !can_fight
+	shoot_button.disabled = !can_shoot
+	ability_button.disabled = !can_ability
 
 func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()

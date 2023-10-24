@@ -6,6 +6,5 @@
 offset_right = 30.0
 offset_bottom = 8.0
 theme_override_font_sizes/font_size = 4
-auto_height = true
 same_column_width = true
 script = ExtResource("1_ptp66")

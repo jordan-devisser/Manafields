@@ -8,6 +8,7 @@ signal entered_phase_game_loop()
 signal entered_phase_game_over()
 
 signal unit_clicked(unit_data : Unit, unit_position : Vector2)
+signal empty_square_clicked()
 
 signal switched_hotseat_player(player_index : int)
 signal state_ready(state : Match_State)
@@ -40,4 +41,6 @@ func flag_switched_hotseat_player(player_index : int):
 
 func flag_unit_clicked(unit_data : Unit, unit_position : Vector2):
 	unit_clicked.emit(unit_data, unit_position)
-	
+
+func flag_empty_square_clicked():
+	empty_square_clicked.emit()

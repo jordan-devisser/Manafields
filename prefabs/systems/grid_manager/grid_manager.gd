@@ -3,7 +3,10 @@ extends TileMap
 @onready var units_container = get_node("Units_Container")
 @onready var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
 
+@onready var grid_area = get_node("Grid_Area")
+
 @onready var client_manager = get_parent().get_node("Client_Manager")
+@onready var event_bus = get_parent().get_node("Event_Bus")
 
 const DEPLOYMENT_HIGHLIGHT_LAYER_ID = 2
 const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
@@ -14,8 +17,12 @@ var grid_height : int = 23
 var initialised : bool = false
 var invert_board : bool = false
 
+var state : Match_State = null
+
 # build game board when match data is first initialised
 func _on_event_bus_state_ready(state : Match_State):
+	self.state = state
+	
 	if initialised == false:
 		grid_width = state.GRID_WIDTH
 		grid_height = state.GRID_HEIGHT
@@ -123,3 +130,10 @@ func _on_event_bus_switched_hotseat_player(player_index):
 	#elif player_index == 0:
 		#invert_board = false
 	pass
+
+# Detect empty square presses
+func _on_grid_area_input_event(viewport, event, shape_idx):
+	if Input.is_action_just_pressed("click"):
+		var mouse_xy = grid_xy_from_mouse()
+		if !state.grid_array[mouse_xy.x][mouse_xy.y] is Unit:
+			event_bus.flag_empty_square_clicked()
