@@ -89,9 +89,7 @@ func close_deployment_tray():
 	deployment_tray_ui.queue_free()
 	deployment_tray_ui = null
 
-func update_actions_menu(unit_data, can_move, can_fight, can_shoot, can_ability):
-	game_board_selected_unit = unit_data
-	
+func update_actions_menu(can_move, can_fight, can_shoot, can_ability):
 	move_button.disabled = !can_move
 	fight_button.disabled = !can_fight
 	shoot_button.disabled = !can_shoot

@@ -218,9 +218,9 @@ func DEBUG_set_hotseat_player(index : int):
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data, click_position):
-	# 1) SHOW STATS SHEET (should happen during deploy loop as well as game loop)
-	# 2) HIGHLIGHT MOVE / THREAT RANGES
-	
+	# 1) SHOW STATS SHEET (should happen during deploy loop as well as game loop)	
+	ui_manager.game_board_selected_unit = unit_data
+
 	# If we are in the game loop:
 	if phase == Phase.GAME_LOOP:
 		# If player owns the unit AND it is their turn
@@ -231,11 +231,14 @@ func _on_event_bus_unit_clicked(unit_data, click_position):
 			var can_shoot = unit_data.shooting_dice_per_hp > 0
 			var can_ability = unit_data.ability.length() > 0
 			
-			ui_manager.update_actions_menu(unit_data, can_move, can_fight, can_shoot, can_ability)
+			ui_manager.update_actions_menu(can_move, can_fight, can_shoot, can_ability)
 			# EXTRA: Pass in a short description of an ABILITY, if the unit has one, to be shown on-hover
 			# EXTRA: Pass in the costs of Orders (including conditionally-affected costs)
+			
+			# NEXT: HIGHLIGHT MOVE SPACES
 		else:
-			ui_manager.update_actions_menu(null, false, false, false, false)
+			ui_manager.update_actions_menu(false, false, false, false)
 
 func _on_event_bus_empty_square_clicked():
-	ui_manager.update_actions_menu(null, false, false, false, false)
+	ui_manager.game_board_selected_unit = null
+	ui_manager.update_actions_menu(false, false, false, false)
