@@ -32,36 +32,58 @@ func process_finite_state():
 		process_phase_match_setup()
 	elif phase == Phase.DEPLOY_LOOP:
 		process_phase_deploy_loop()
+		process_debug_outputs()
 	elif phase == Phase.PRIORITY:
 		process_phase_priority()
+		process_debug_outputs()
 	elif phase == Phase.GAME_LOOP:
 		process_phase_game_loop()
+		process_debug_outputs()
 	elif phase == Phase.GAME_OVER:
 		# DO GAME OVER STUFF
 		pass
 
+func process_debug_outputs():
+	var output_str = ""
+	
+	var current_player = str(local_player_index + 1)
+	
+	var p1_deployed = "(complete)" if match_state.player_deployment_tray[0].size() == 0 else "(waiting)"
+	var p2_deployed = "(complete)" if match_state.player_deployment_tray[1].size() == 0 else "(waiting)"
+	
+	var p1_rolled_prio = str(match_state.player_priority_results[0]) if match_state.player_awaiting_priority_roll[0] == false else "(waiting)"
+	var p2_rolled_prio = str(match_state.player_priority_results[1]) if match_state.player_awaiting_priority_roll[1] == false else "(waiting)"
+	
+	var p1_score = str(match_state.player_score[0])
+	var p2_score = str(match_state.player_score[1])
+	var turn_num = str(match_state.turn_number)
+	var active_player = str(match_state.active_player + 1)
+	var order_points = str(match_state.order_points_remaining)
+	
+	if phase == Phase.DEPLOY_LOOP:
+		output_str += "CURRENT PLAYER: " + current_player + "\n"
+		output_str += "\nP1 DEPLOYED: " + p1_deployed + "\nP2 DEPLOYED: " + p2_deployed + "\n"
+	elif phase == Phase.PRIORITY:
+		output_str += "CURRENT PLAYER: " + current_player + "\n"
+		output_str += "P1 PRIORITY: " + p1_rolled_prio + "\nP2 PRIORITY: " + p2_rolled_prio + "\n"
+	elif phase == Phase.GAME_LOOP:
+		output_str += "P1 SCORE: " + p1_score + "\nP2 SCORE: " + p2_score + "\n\n"
+		output_str += "TURN: " + turn_num + "\n\n"
+		output_str += "ACTIVE PLAYER: " + active_player + "\n"
+		output_str += "ORDER POINTS: " + order_points
+	
+	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
+	
+
 func process_phase_game_loop():
 	# DEBUG HOTSEAT ONLY
-	DEBUG_set_hotseat_player(match_state.active_player)
-	
-	var turn_info = "P1 SCORE: " + str(match_state.player_score[0]) + "\n"
-	turn_info += "P2 SCORE: " + str(match_state.player_score[1]) + "\n\n"
-	turn_info += "TURN: " + str(match_state.turn_number) + "\n\n"
-	turn_info += "ACTIVE_PLAYER: " + str(match_state.active_player + 1) + "\n"
-	turn_info += "ORDER POINTS: " + str(match_state.order_points_remaining)
-	
-	ui_manager.get_node("DEBUG_Generic_Message_Label").text = turn_info
+	if local_player_index != match_state.active_player:
+		DEBUG_set_hotseat_player(match_state.active_player)
 
 func process_phase_priority():
-	# ? This may only be necessary for DEBUG HOTSEAT sequencing
-	# KNOWN ISSUE: while this is in place, units are being redrawn every single frame,
-	# which means they can't be interacted with during priority...
-	server_facade.manual_request_new_state()
-	
-	# DEBUG - ROTATE HOTSEAT, allow player 2 to roll priority after player 1 has done so
-	if match_state.player_awaiting_priority_roll[local_player_index] == false:
+	# DEBUG - ROTATE HOTSEAT, allow other player to roll priority after opponent has done so
+	if match_state.player_awaiting_priority_roll[local_player_index] == false && match_state.player_awaiting_priority_roll[get_passive_player_index()] == true:
 		DEBUG_rotate_hotseat_player()
-		#return
 	
 	# NOT DEBUG - if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
 	if match_state.player_awaiting_priority_roll[local_player_index] == true && Input.is_action_just_pressed("ui_accept"):
@@ -70,22 +92,6 @@ func process_phase_priority():
 	elif match_state.player_awaiting_priority_roll.all(func(value): return value == false) && Input.is_action_just_pressed("ui_accept"):
 		phase = Phase.GAME_LOOP
 		event_bus.flag_entered_phase_game_loop()
-	
-	# DEBUG - Display status of priority rolls, to be replaced by something more visual for the player
-	var player_prio_result = ["(waiting)", "(waiting)"]
-	
-	if match_state.player_awaiting_priority_roll[local_player_index] == true:
-		player_prio_result[local_player_index] = "\nPRESS ENTER TO ROLL PRIORITY!"
-	
-	if match_state.player_awaiting_priority_roll[0] == false:
-		player_prio_result[0] = str(match_state.player_priority_results[0])
-	if match_state.player_awaiting_priority_roll[1] == false:
-		player_prio_result[1] = str(match_state.player_priority_results[1])
-	
-	ui_manager.get_node("DEBUG_Generic_Message_Label").text = "PLAYER 1 PRIO: " + player_prio_result[0] + "\n\nPLAYER 2 PRIO: " + player_prio_result[1]
-	
-	if match_state.player_awaiting_priority_roll.all(func(value): return value == false):
-		ui_manager.get_node("DEBUG_Generic_Message_Label").text += "\nPRESS ENTER TO BEGIN THE GAME!"
 
 func process_phase_deploy_loop():
 	# detect end of deployment and kick off priority
@@ -169,10 +175,6 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 				# submit the deployment to the server
 				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
 				
-				# create a ghost sprite to represent the deployment while waiting for opponent to make their drop
-				var ghost = grid_manager.create_unit_from_data(unit, coords)
-				ghost.modulate.a = 0.5
-				
 				# DEBUG - HOT SEAT DEV MODE ONLY - SWITCH TO PLAYER 2 WHEN PLAYER 1 DEPLOYMENT COMPLETE
 				if local_player_index == 0 && match_state.player_deployment_tray[0].size() == 0:
 					DEBUG_set_hotseat_player(1)
@@ -200,15 +202,16 @@ func DEBUG_automate_deployment():
 		
 		submit_action_deploy_unit(match_state.player_deployment_tray[local_player_index][0], coords)
 
+func get_passive_player_index():
+	return 1 - local_player_index
+
 # Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
-	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
 func DEBUG_set_hotseat_player(index : int):
 	local_player_index = index
-	ui_manager.get_node("DEBUG_Active_Player_Label").text = "CURRENT PLAYER: " + str(local_player_index + 1)
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
 # Handle player clicking on unit game objects	

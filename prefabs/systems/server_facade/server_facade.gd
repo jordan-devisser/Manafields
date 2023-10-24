@@ -123,5 +123,6 @@ func send_new_state_to_client():
 	client_manager.new_state_ready(authoritative_match_state)
 
 func manual_request_new_state():
-	# TO-DO: You can add some protections here if this gets messy
-	client_manager.new_state_ready(authoritative_match_state)
+	# TO-DO: You can add some protections here if this gets messy - this is a dangerous method
+	# that probably should not exist...
+	send_new_state_to_client()

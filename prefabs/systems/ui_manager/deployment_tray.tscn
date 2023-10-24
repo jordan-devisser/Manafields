@@ -1,6 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://bvv63kur1m6h3"]
-
-[ext_resource type="Script" path="res://prefabs/systems/ui_manager/deployment_tray.gd" id="1_txxtq"]
+[gd_scene format=3 uid="uid://bvv63kur1m6h3"]
 
 [node name="Deployment_Tray" type="ItemList"]
 offset_left = 2.0
@@ -12,4 +10,3 @@ allow_search = false
 max_columns = 50
 icon_mode = 0
 fixed_icon_size = Vector2i(16, 16)
-script = ExtResource("1_txxtq")

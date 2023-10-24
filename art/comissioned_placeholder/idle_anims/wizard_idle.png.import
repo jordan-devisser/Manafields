@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2uvgo8gp41yy"
-path="res://.godot/imported/infantry_idle.png-cb78a40405f54ee7b752c3e9451a49f0.ctex"
+uid="uid://c5bejuqag23yk"
+path="res://.godot/imported/wizard_idle.png-9eb8cb99b90d0ba5bb466458a8a8a85f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/comissioned_placeholder/infantry_idle.png"
-dest_files=["res://.godot/imported/infantry_idle.png-cb78a40405f54ee7b752c3e9451a49f0.ctex"]
+source_file="res://art/comissioned_placeholder/idle_anims/wizard_idle.png"
+dest_files=["res://.godot/imported/wizard_idle.png-9eb8cb99b90d0ba5bb466458a8a8a85f.ctex"]
 
 [params]
 

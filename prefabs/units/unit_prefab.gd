@@ -1,13 +1,13 @@
 extends CharacterBody2D
 
 @onready var TEXTURES = {
-	'infantry': preload("res://art/comissioned_placeholder/infantry_no_anim.png"),
-	'cavalry': preload("res://art/comissioned_placeholder/cavalry_no_anim.png"),
-	'archers': preload("res://art/comissioned_placeholder/archer_no_anim.png"),
-	'warmaster': preload("res://art/comissioned_placeholder/warmaster_no_anim.png"),
-	'wizard': preload("res://art/comissioned_placeholder/wizard_no_anim.png"),
-	'drummer': preload("res://art/comissioned_placeholder/drummer_no_anim.png"),
-	'cleric': preload("res://art/comissioned_placeholder/cleric_no_anim.png")
+	'infantry': preload("res://art/comissioned_placeholder/idle_anims/infantry_idle.png"),
+	'cavalry': preload("res://art/comissioned_placeholder/idle_anims/cavalry_idle.png"),
+	'archers': preload("res://art/comissioned_placeholder/idle_anims/archers_idle.png"),
+	'warmaster': preload("res://art/comissioned_placeholder/idle_anims/warmaster_idle.png"),
+	'wizard': preload("res://art/comissioned_placeholder/idle_anims/wizard_idle.png"),
+	'drummer': preload("res://art/comissioned_placeholder/idle_anims/drummer_idle.png"),
+	'cleric': preload("res://art/comissioned_placeholder/idle_anims/cleric_idle.png")
 }
 
 @onready var event_bus = get_tree().get_root().get_node("Main").get_node("Event_Bus")

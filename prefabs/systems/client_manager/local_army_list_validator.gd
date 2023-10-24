@@ -3,7 +3,7 @@ extends Node2D
 const HEROES = ['cleric', 'warmaster', 'drummer', 'wizard']
 const TROOPS = ['infantry', 'cavalry', 'archers']
 
-const MAX_HEROES = 3 # does not include the General
+const MAX_HEROES = 3 # does not include General - should be 2, set as 3 to allow all hero sprites on screen for debug
 const MIN_INFANTRY = 4
 
 const POINTS_MAX = 300

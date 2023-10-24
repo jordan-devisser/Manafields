@@ -508,7 +508,7 @@ script = ExtResource("5_23p1v")
 script = ExtResource("14_gfvfy")
 
 [node name="Static_Camera" type="Camera2D" parent="Camera_Manager"]
-position = Vector2(303, 367)
+position = Vector2(496, 367)
 zoom = Vector2(0.33, 0.33)
 
 [node name="Zoom_Pan_Camera" type="Camera2D" parent="Camera_Manager"]
@@ -516,12 +516,6 @@ position = Vector2(496, 367)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
 script = ExtResource("16_sf2pl")
-
-[node name="DEBUG_Active_Player_Label" type="Label" parent="UI_Manager"]
-offset_right = 40.0
-offset_bottom = 23.0
-theme_override_font_sizes/font_size = 8
-text = "CURRENT PLAYER: ??"
 
 [node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
 offset_left = 1.0
