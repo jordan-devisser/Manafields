@@ -11,6 +11,9 @@ extends TileMap
 const DEPLOYMENT_HIGHLIGHT_LAYER_ID = 2
 const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
 
+const GRID_TILE_LAYER_ID = 7
+const GRID_TILE_ID = 1
+
 const TILE_HIGHLIGHT_LAYER_ID = 8
 const PLAYER_LEGAL_MOVE_TILE_ID = 2
 const OPPONENT_LEGAL_MOVE_TILE_ID = 10
@@ -23,18 +26,23 @@ var invert_board : bool = false
 
 var state : Match_State = null
 
-# build game board when match data is first initialised
 func _on_event_bus_state_ready(state : Match_State):
 	self.state = state
 	
 	if initialised == false:
 		grid_width = state.GRID_WIDTH
 		grid_height = state.GRID_HEIGHT
-		# Currently, the shading of deployment zones doesn't need to flip
+		draw_grid_lines()
 		highlight_deployments(state.PLAYER_DZ_RECT[0], state.PLAYER_DZ_RECT[1])
 		initialised = true
 	
 	redraw_all_units(state.grid_array, state.is_game_loop)
+
+func draw_grid_lines():
+	for x in range(grid_width):
+		for y in range(grid_height):
+			if str(state.grid_array[x][y]) != 'T':
+				set_cell(GRID_TILE_LAYER_ID, Vector2(x,y), GRID_TILE_ID, Vector2i(0,0), 0)
 
 func redraw_all_units(grid_array : Array, is_game_loop : bool):
 	# STEP 1: Destroy all units
@@ -174,9 +182,6 @@ func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 		return
 	
 	var blocked_list = ['T']
-	if other_units_block:
-		# NEEDS IMPLEMENTING - how to represent units?
-		pass
 		
 	var frontier = [] # format: arrays with two values [node, distance]
 	frontier.append([origin, 0])
@@ -191,8 +196,8 @@ func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 		if distance < speed:
 			for next in get_neighbours(current, false):
 				if next not in reached and is_within_grid(next):
-					# skip over cells containing terrains (and possibly units)
-					if client_manager.match_state.grid_array[next.x][next.y] not in blocked_list:
+					# skip over cells containing terrain and units
+					if state.grid_array[next.x][next.y] not in blocked_list && !state.grid_array[next.x][next.y] is Unit:
 						frontier.append([next, distance + 1])
 						# because Godot does not have Sets, manually check before adding to reached:
 						if next not in reached:

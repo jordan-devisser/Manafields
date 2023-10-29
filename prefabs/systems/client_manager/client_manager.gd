@@ -9,6 +9,7 @@ var phase : Phase = Phase.AWAITING
 # to always be the current player. ALSO, display the
 # value of this variable in the UI at all times
 var local_player_index : int = 0
+var selected_unit : Unit = null
 
 var local_army_list = null
 @onready var local_army_list_validator = preload("res://prefabs/systems/client_manager/local_army_list_validator.tscn")
@@ -24,6 +25,8 @@ func _ready():
 
 func _process(delta):
 	process_finite_state()
+	if Input.is_action_just_pressed("ui_focus_next"):
+		DEBUG_rotate_hotseat_player()
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
@@ -60,11 +63,11 @@ func process_debug_outputs():
 	var active_player = str(match_state.active_player + 1)
 	var order_points = str(match_state.order_points_remaining)
 	
+	output_str += "CURRENT PLAYER: " + current_player + "\n"
+	
 	if phase == Phase.DEPLOY_LOOP:
-		output_str += "CURRENT PLAYER: " + current_player + "\n"
 		output_str += "\nP1 DEPLOYED: " + p1_deployed + "\nP2 DEPLOYED: " + p2_deployed + "\n"
 	elif phase == Phase.PRIORITY:
-		output_str += "CURRENT PLAYER: " + current_player + "\n"
 		output_str += "P1 PRIORITY: " + p1_rolled_prio + "\nP2 PRIORITY: " + p2_rolled_prio + "\n"
 		if match_state.player_awaiting_priority_roll.all(func(value): return value == false):
 			output_str += "\nPRESS SPACE TO START"
@@ -78,16 +81,10 @@ func process_debug_outputs():
 	
 
 func process_phase_game_loop():
-	# DEBUG HOTSEAT ONLY
-	if local_player_index != match_state.active_player:
-		DEBUG_set_hotseat_player(match_state.active_player)
+	pass
 
 func process_phase_priority():
-	# DEBUG - ROTATE HOTSEAT, allow other player to roll priority after opponent has done so
-	if match_state.player_awaiting_priority_roll[local_player_index] == false && match_state.player_awaiting_priority_roll[get_passive_player_index()] == true:
-		DEBUG_rotate_hotseat_player()
-	
-	# NOT DEBUG - if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
+	# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
 	if match_state.player_awaiting_priority_roll[local_player_index] == true && Input.is_action_just_pressed("ui_accept"):
 		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
 	# if both players have rolled priority, and the local player has pressed the prompt to continue, enter game loop
@@ -114,9 +111,6 @@ func process_phase_match_setup():
 	event_bus.submit_state(match_state)
 	phase = Phase.DEPLOY_LOOP
 	event_bus.flag_entered_phase_deploy_loop()
-	
-	# DEBUG - kick off hotseat swapping
-	DEBUG_set_hotseat_player(local_player_index)
 	
 func process_phase_awaiting():
 	# if server handshake has not been made, and local army list has not been
@@ -176,12 +170,6 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 			if match_state.player_deployment_tray[local_player_index].has(unit):
 				# submit the deployment to the server
 				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
-				
-				# DEBUG - HOT SEAT DEV MODE ONLY - SWITCH TO PLAYER 2 WHEN PLAYER 1 DEPLOYMENT COMPLETE
-				if local_player_index == 0 && match_state.player_deployment_tray[0].size() == 0:
-					DEBUG_set_hotseat_player(1)
-					server_facade.manual_request_new_state() # ABSOLUTELY DEBUG - this method is dangerous
-					ui_manager.refresh_deployment_tray() # ? also debug - deployment tray should refresh upon new state from server
 
 func new_state_ready(state : Match_State):
 	self.match_state = state
@@ -210,19 +198,15 @@ func get_passive_player_index():
 # Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
-	event_bus.flag_switched_hotseat_player(local_player_index)
-
-func DEBUG_set_hotseat_player(index : int):
-	local_player_index = index
+	reset_selection()
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data, click_position):
 	# clear tile highlights, reset actions menu, unselect unit if any
 	reset_selection()
-	
-	# 1) SHOW STATS SHEET (should happen during deploy loop as well as game loop)	
-	ui_manager.game_board_selected_unit = unit_data
+
+	selected_unit = unit_data
 
 	# If we are in the game loop:
 	if phase == Phase.GAME_LOOP:
@@ -230,23 +214,45 @@ func _on_event_bus_unit_clicked(unit_data, click_position):
 		grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, false)
 		
 		# If player owns the unit AND it is their turn
-		if match_state.active_player == local_player_index && unit_data.player_index == local_player_index:
-			# 3) SHOW ACTIONS TRAY
-			var can_move = true
-			var can_fight = true # TO-DO: check for enemy in adjacent square first
+		if match_state.active_player == local_player_index && own_unit:
+			var move_cost = evaluate_move_cost(unit_data)
+			var can_move = evaluate_can_move(unit_data, move_cost)
+			
+			# SHALLOW - need to perform better checks on all of these
+			var fight_cost = 1
+			var can_fight = true
+			
+			var shoot_cost = 2
 			var can_shoot = unit_data.shooting_dice_per_hp > 0
+			
+			var ability_cost = 1
 			var can_ability = unit_data.ability.length() > 0
 			
-			ui_manager.update_actions_menu(can_move, can_fight, can_shoot, can_ability)
-			# EXTRA: Pass in a short description of an ABILITY, if the unit has one, to be shown on-hover
-			# EXTRA: Pass in the costs of Orders (including conditionally-affected costs)
+			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
 		else:
-			ui_manager.update_actions_menu(false, false, false, false)
+			ui_manager.nullify_actions_menu()
+
+func evaluate_move_cost(unit_data : Unit):
+	# TO-DO: Check for any conditions that would increase the cost of movement (e.g. Undead Passive ability)
+	return 1
+
+func evaluate_can_move(unit_data : Unit, move_cost : int):
+	# 1) is there a legal space to move into
+	var legal_square_exists = grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true).size() > 0
+	
+	# 2) does the player have enough OP
+	var sufficient_order_points = match_state.order_points_remaining >= move_cost
+
+	return legal_square_exists && sufficient_order_points
 
 func reset_selection():
-	ui_manager.game_board_selected_unit = null
-	ui_manager.update_actions_menu(false, false, false, false)
+	selected_unit = null
+	ui_manager.nullify_actions_menu()
 	grid_manager.remove_tile_highlights()
 
 func _on_event_bus_empty_square_clicked():
 	reset_selection()
+
+
+func _on_move_button_pressed():
+	print("Pressed MOVE!")

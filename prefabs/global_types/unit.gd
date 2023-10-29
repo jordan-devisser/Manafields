@@ -47,7 +47,7 @@ func set_unit_type(unit_name_string : String):
 		points_cost = 5
 		hp = 12
 		armour = 4
-		speed = 2
+		speed = 3
 		melee_dice_per_hp = 2
 		melee_to_hit = 5
 		melee_damage = 2
@@ -62,7 +62,7 @@ func set_unit_type(unit_name_string : String):
 		points_cost = 10
 		hp = 10
 		armour = 3
-		speed = 3
+		speed = 4
 		melee_dice_per_hp = 1
 		melee_to_hit = 4
 		melee_damage = 2
@@ -77,7 +77,7 @@ func set_unit_type(unit_name_string : String):
 		points_cost = 15
 		hp = 8
 		armour = 2
-		speed = 2
+		speed = 3
 		melee_dice_per_hp = 1
 		melee_to_hit = 6
 		melee_damage = 2
@@ -92,7 +92,7 @@ func set_unit_type(unit_name_string : String):
 		points_cost = 20
 		hp = 12
 		armour = 4
-		speed = 2
+		speed = 3
 		melee_dice_per_hp = 1
 		melee_to_hit = 4
 		melee_damage = 3
@@ -107,7 +107,7 @@ func set_unit_type(unit_name_string : String):
 		points_cost = 20
 		hp = 5
 		armour = 2
-		speed = 2
+		speed = 3
 		melee_dice_per_hp = 1
 		melee_to_hit = 5
 		melee_damage = 2
@@ -122,7 +122,7 @@ func set_unit_type(unit_name_string : String):
 		points_cost = 20
 		hp = 7
 		armour = 3
-		speed = 2
+		speed = 3
 		melee_dice_per_hp = 2
 		melee_to_hit = 5
 		melee_damage = 2
@@ -137,7 +137,7 @@ func set_unit_type(unit_name_string : String):
 		points_cost = 20
 		hp = 8
 		armour = 3
-		speed = 2
+		speed = 3
 		melee_dice_per_hp = 2
 		melee_to_hit = 5
 		melee_damage = 2

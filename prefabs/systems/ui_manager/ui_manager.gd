@@ -8,8 +8,6 @@ var deploy_tray_selected_unit : Unit = null
 @onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
 var dice_roller_ui = null
 
-var game_board_selected_unit = null
-
 @onready var action_button_container = get_node("Action_Button_Container")
 @onready var move_button = action_button_container.get_node("Move_Button")
 @onready var fight_button = action_button_container.get_node("Fight_Button")
@@ -36,6 +34,8 @@ func _on_Deployment_Tray_item_selected(selection):
 
 func _process(delta):
 	if state != null:
+		
+		
 		# DEPLOY LOOP: deploy a unit onclick
 		if state.is_deploy_loop && Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && deploy_tray_selected_unit != null:
 			client_manager.submit_action_deploy_unit(deploy_tray_selected_unit, grid_manager.grid_xy_from_mouse())
@@ -86,14 +86,37 @@ func notify_dice_roller_completed():
 	client_manager.notify_roll_completed()
 
 func close_deployment_tray():
-	deployment_tray_ui.queue_free()
-	deployment_tray_ui = null
+	if deployment_tray_ui != null:
+		deployment_tray_ui.queue_free()
+		deployment_tray_ui = null
 
-func update_actions_menu(can_move, can_fight, can_shoot, can_ability):
+func nullify_actions_menu():
+	update_actions_menu(false, -1, false, -1, false, -1, false, -1)
+
+func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fight_cost : int, can_shoot : bool, shoot_cost : int, can_ability : bool, ability_cost : int):
 	move_button.disabled = !can_move
+	if move_cost == -1:
+		move_button.text = "MOVE"
+	else:
+		move_button.text = "MOVE (" + str(move_cost) + ")"
+	
 	fight_button.disabled = !can_fight
+	if fight_cost == -1:
+		fight_button.text = "FIGHT"
+	else:
+		fight_button.text = "FIGHT (" + str(fight_cost) + ")"
+	
 	shoot_button.disabled = !can_shoot
+	if shoot_cost == -1:
+		shoot_button.text = "SHOOT"
+	else:
+		shoot_button.text = "SHOOT (" + str(shoot_cost) + ")"
+	
 	ability_button.disabled = !can_ability
+	if ability_cost == -1:
+		ability_button.text = "ABILITY"
+	else:
+		ability_button.text = "ABILITY (" + str(move_cost) + ")"
 
 func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()
