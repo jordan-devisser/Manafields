@@ -206,7 +206,7 @@ func DEBUG_automate_deployment():
 
 func get_passive_player_index():
 	return 1 - local_player_index
-
+	
 # Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
@@ -218,11 +218,17 @@ func DEBUG_set_hotseat_player(index : int):
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data, click_position):
+	# clear tile highlights, reset actions menu, unselect unit if any
+	reset_selection()
+	
 	# 1) SHOW STATS SHEET (should happen during deploy loop as well as game loop)	
 	ui_manager.game_board_selected_unit = unit_data
 
 	# If we are in the game loop:
 	if phase == Phase.GAME_LOOP:
+		var own_unit = unit_data.player_index == local_player_index
+		grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, false)
+		
 		# If player owns the unit AND it is their turn
 		if match_state.active_player == local_player_index && unit_data.player_index == local_player_index:
 			# 3) SHOW ACTIONS TRAY
@@ -234,11 +240,13 @@ func _on_event_bus_unit_clicked(unit_data, click_position):
 			ui_manager.update_actions_menu(can_move, can_fight, can_shoot, can_ability)
 			# EXTRA: Pass in a short description of an ABILITY, if the unit has one, to be shown on-hover
 			# EXTRA: Pass in the costs of Orders (including conditionally-affected costs)
-			
-			# NEXT: HIGHLIGHT MOVE SPACES
 		else:
 			ui_manager.update_actions_menu(false, false, false, false)
 
-func _on_event_bus_empty_square_clicked():
+func reset_selection():
 	ui_manager.game_board_selected_unit = null
 	ui_manager.update_actions_menu(false, false, false, false)
+	grid_manager.remove_tile_highlights()
+
+func _on_event_bus_empty_square_clicked():
+	reset_selection()

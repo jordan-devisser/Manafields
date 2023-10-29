@@ -10,6 +10,8 @@ func perform_init_handshake(army_list : Dictionary):
 	var unpacked_army_list_p2 = unpack_army_list(army_list, 1)
 	
 	# TO-DO: WAIT FOR BOTH PLAYERS TO SUBMIT A LIST FIRST
+	# this probably shouldn't be a return message or else we'll need an await
+	# instead client should just hang until server sends new state??
 	return create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
 
 func unpack_army_list(basic_list : Dictionary, player_index : int):
@@ -120,6 +122,7 @@ func initialise_game_loop():
 	send_new_state_to_client()
 	
 func send_new_state_to_client():
+	print("SERVER: Sent new state at " + Time.get_time_string_from_system())
 	client_manager.new_state_ready(authoritative_match_state)
 
 func manual_request_new_state():

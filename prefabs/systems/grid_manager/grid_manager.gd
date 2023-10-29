@@ -11,6 +11,10 @@ extends TileMap
 const DEPLOYMENT_HIGHLIGHT_LAYER_ID = 2
 const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
 
+const TILE_HIGHLIGHT_LAYER_ID = 8
+const PLAYER_LEGAL_MOVE_TILE_ID = 2
+const OPPONENT_LEGAL_MOVE_TILE_ID = 10
+
 var grid_width : int = 31
 var grid_height : int = 23
 
@@ -130,6 +134,74 @@ func _on_event_bus_switched_hotseat_player(player_index):
 	#elif player_index == 0:
 		#invert_board = false
 	pass
+
+func highlight_move_squares(speed : int, origin : Vector2, own_unit : bool, other_units_block : bool):
+	var tile
+	if own_unit:
+		tile = PLAYER_LEGAL_MOVE_TILE_ID
+	else:
+		tile = OPPONENT_LEGAL_MOVE_TILE_ID
+	
+	var squares = get_legal_squares(speed, origin, other_units_block)
+	for square in squares:
+		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, tile, Vector2i(0,0), 0)
+
+func is_within_grid(coords : Vector2):
+	var width_ok = coords.x >= 0 && coords.x < grid_width
+	var height_ok = coords.y >= 0 && coords.y < grid_height
+	return width_ok && height_ok
+
+func get_neighbours(origin: Vector2, get_diagonals : bool):
+	var north = Vector2(origin.x, origin.y - 1)
+	var south = Vector2(origin.x, origin.y + 1)
+	var east = Vector2(origin.x + 1, origin.y)
+	var west = Vector2(origin.x - 1, origin.y)
+	
+	if get_diagonals == false:
+		return [north, south, east, west]
+	
+	# HAVEN'T CONFIRMED THAT THIS WORKS YET - NEEDS TESTING
+	var northwest = Vector2(origin.x - 1, origin.y - 1)
+	var northeast = Vector2(origin.x + 1, origin.y - 1)
+	var southwest = Vector2(origin.x - 1, origin.y + 1)
+	var southeast = Vector2(origin.x + 1, origin.y + 1)
+	
+	return [north, northeast, northwest, south, southeast, southwest, east, west]
+
+func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
+	if speed < 1:
+		print("Attempted to highlight squares for unit with speed " + str(speed))
+		return
+	
+	var blocked_list = ['T']
+	if other_units_block:
+		# NEEDS IMPLEMENTING - how to represent units?
+		pass
+		
+	var frontier = [] # format: arrays with two values [node, distance]
+	frontier.append([origin, 0])
+	var reached = [] # ... ideally this would be a Set
+	reached.append(origin)
+	
+	while frontier.size() > 0:
+		var popped = frontier.pop_front()
+		var current = popped[0]
+		var distance = popped[1]
+		
+		if distance < speed:
+			for next in get_neighbours(current, false):
+				if next not in reached and is_within_grid(next):
+					# skip over cells containing terrains (and possibly units)
+					if client_manager.match_state.grid_array[next.x][next.y] not in blocked_list:
+						frontier.append([next, distance + 1])
+						# because Godot does not have Sets, manually check before adding to reached:
+						if next not in reached:
+							reached.append(next)
+							
+	return reached
+
+func remove_tile_highlights():
+	clear_layer(TILE_HIGHLIGHT_LAYER_ID)
 
 # Detect empty square presses
 func _on_grid_area_input_event(viewport, event, shape_idx):

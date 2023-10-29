@@ -93,11 +93,7 @@ func init_new_grid():
 		for cell in cells_in_rect:
 			var x = cell.x
 			var y = cell.y
-			grid[x][y] = 'x'
-	
-	for objective in OBJECTIVES:
-		# add terrain piece at the centre of each objective
-		grid[objective.x][objective.y] = 'x'
+			grid[x][y] = 'T'
 	
 	return grid
 
@@ -110,4 +106,4 @@ func get_all_cells_in_rect(top_left : Vector2, bottom_right : Vector2):
 			cells.append(cell)
 	
 	return cells
-	
+
