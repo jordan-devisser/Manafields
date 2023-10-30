@@ -65,7 +65,7 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 			authoritative_match_state.player_deployment_tray[player].erase(unit) # again - how do we know that we are accurately erasing the correct Unit?
 			continue_deployment_loop()
 
-func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vector2):	
+func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vector2):
 	# QUESTION 1: Is it the player's turn?
 	if !authoritative_match_state.active_player != player:
 		return
@@ -127,7 +127,6 @@ func get_authoritative_unit(submitted_unit : Unit):
 	
 	if auth_unit.instance_ID == submitted_unit.instance_ID:
 		return auth_unit
-		
 
 func continue_deployment_loop():
 	# if both player's trays are empty
@@ -138,7 +137,23 @@ func continue_deployment_loop():
 		send_new_state_to_client()
 
 func continue_game_loop():
-	pass
+	# 1) CHECK FOR END OF PLAYER TURN - (FUTURE: E.g. Orcs players may have actions to take even with 0 Order Points remaining)
+	var turn_over = authoritative_match_state.order_points_remaining == 0
+	
+	# 2) IF TURN OVER, CALCULATE SCORE FOR PLAYER
+	if turn_over:
+		var points_this_turn = 0 # TO-DO: CALCULATE PLAYER SCORE THIS TURN
+		authoritative_match_state.player_score[authoritative_match_state.active_player] += points_this_turn
+		print("SERVER: DEBUG - Added " + str(points_this_turn) + " to Player " + str(authoritative_match_state.active_player + 1) + "'s Score!")
+	
+	# 2) CHECK FOR GAME OVER STATE, END GAME IF SO
+	if (authoritative_match_state.player_score[0] - authoritative_match_state.player_score[1] >= 12):
+		print("SERVER: DEBUG - Player 1 has won the game!")
+	elif (authoritative_match_state.player_score[1] - authoritative_match_state.player_score[0] >= 12):
+		print("SERVER: DEBUG - Player 2 has won the game!")
+	
+	# 3) SEND OUT NEW STATE
+	send_new_state_to_client()
 
 func initiate_priority_roll():
 	authoritative_match_state.is_priority = true

@@ -51,12 +51,17 @@ func init_unit(unit_data : Unit, unit_name : String, is_general : bool, buff_to_
 func _on_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):
 		event_bus.flag_unit_clicked(unit_data, global_position)
+		return
 	
-	if Input.is_action_pressed("click"):
+	if !Input.is_action_just_pressed("click") && Input.is_action_pressed("click"):
 		if client_manager.ok_to_drag(unit_data) && client_manager.selected_unit == unit_data:
 			position = get_global_mouse_position()
 			is_being_dragged = true
+	else:
+		is_being_dragged = false
+		grid_manager.redraw_all_units()
 	
 	if is_being_dragged && Input.is_action_just_released("click"):
 		is_being_dragged = false
+		grid_manager.redraw_all_units()
 		client_manager.submit_action_move_unit(unit_data, grid_manager.grid_xy_from_mouse())

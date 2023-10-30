@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://ddjktvdg5h8w6"]
+[gd_scene load_steps=8 format=3 uid="uid://ddjktvdg5h8w6"]
 
 [ext_resource type="Script" path="res://prefabs/units/unit_prefab.gd" id="1_ycyua"]
 [ext_resource type="Texture2D" uid="uid://d0gef7i11n4t1" path="res://art/comissioned_placeholder/idle_anims/infantry_idle.png" id="2_s625a"]
@@ -68,6 +68,8 @@ _data = {
 "idle_animation": SubResource("Animation_u1r1u")
 }
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_3kutb"]
+
 [node name="Unit_Prefab" type="CharacterBody2D"]
 input_pickable = true
 script = ExtResource("1_ycyua")
@@ -87,5 +89,9 @@ reset_on_save = false
 libraries = {
 "": SubResource("AnimationLibrary_wht5g")
 }
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="."]
+position = Vector2(3, -15)
+shape = SubResource("CircleShape2D_3kutb")
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]

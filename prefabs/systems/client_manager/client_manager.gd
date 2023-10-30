@@ -172,13 +172,20 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
 
 func submit_action_move_unit(unit_data : Unit, coords : Vector2):
+	# "snap" unit back to origin before validating move and awaiting new state from server
+	grid_manager.redraw_all_units()
+	selected_unit = null
+	
 	if phase != Phase.GAME_LOOP:
+		print("CLIENT MANAGER: DEBUG - Attempted to move unit outside of game loop.")
 		return
 	
 	if unit_data.player_index != local_player_index:
+		print("CLIENT MANAGER: DEBUG - Attempted to move unit that does not belong to local player.")
 		return
 	
 	if match_state.active_player != local_player_index:
+		print("CLIENT MANAGER: DEBUG - Attempted to move unit while not the active player.")
 		return
 	
 	# the check for Order Points is done inside this call
@@ -188,6 +195,10 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 		var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true)
 		if square_is_legal:
 			server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
+		else:
+			print("CLIENT MANAGER: DEBUG - Attempted to move unit onto illegal square!")
+	else:
+		print("CLIENT MANAGER: DEBUG - Can_move determined to be false.")
 
 func new_state_ready(state : Match_State):
 	self.match_state = state

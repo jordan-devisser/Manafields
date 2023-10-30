@@ -8,6 +8,7 @@ var is_game_over : bool
 
 var turn_number : int
 var player_score : Array = [0, 0] # int
+const WIN_CON_POINTS_LEAD : int = 12
 
 var player_general_dead : Array = [false, false] # bool
 
