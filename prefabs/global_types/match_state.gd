@@ -21,6 +21,7 @@ const MAX_ORDER_POINTS : int = 3
 var active_player_awaiting_combat_roll : bool = false
 
 var turn_summary : Array
+var tick_num : int = 0
 
 var player_deployment_tray : Array = [[], []]
 
@@ -77,6 +78,43 @@ func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array)
 	
 	player_dz_cells[0] = get_all_cells_in_rect(PLAYER_DZ_RECT[0][0], PLAYER_DZ_RECT[0][1])
 	player_dz_cells[1] = get_all_cells_in_rect(PLAYER_DZ_RECT[1][0], PLAYER_DZ_RECT[1][1])
+
+func get_deep_copy():
+	var copy = Match_State.new()
+	
+	copy.is_deploy_loop = is_deploy_loop
+	copy.is_priority = is_priority
+	copy.is_game_loop = is_game_loop
+	copy.is_game_over = is_game_over
+	
+	copy.turn_number = turn_number
+	copy.player_score = player_score.duplicate(true)
+	
+	
+	copy.player_general_dead = player_general_dead.duplicate(true)
+
+	copy.player_priority_results = player_priority_results.duplicate(true)
+	copy.player_awaiting_priority_roll = player_awaiting_priority_roll.duplicate(true)
+
+	copy.active_player = active_player
+	copy.order_points_remaining - order_points_remaining
+	
+	copy.active_player_awaiting_combat_roll = active_player_awaiting_combat_roll
+
+	copy.turn_summary = turn_summary.duplicate(true)
+	copy.tick_num = tick_num
+
+	copy.player_deployment_tray = player_deployment_tray.duplicate(true)
+
+	copy.player_can_deploy = player_can_deploy.duplicate(true)
+	
+	copy.grid_array = grid_array.duplicate(true)
+	
+	copy.player_dz_cells = player_dz_cells.duplicate(true)
+
+	copy.player_army_list = player_army_list.duplicate(true)
+	
+	return copy
 	
 func init_new_grid():
 	var grid = []

@@ -194,13 +194,20 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	if can_move:
 		var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true)
 		if square_is_legal:
-			server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
+			# do not allow a player to "Move" onto the same space
+			if unit_data.grid_xy != coords:
+				server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
 		else:
 			print("CLIENT MANAGER: DEBUG - Attempted to move unit onto illegal square!")
 	else:
 		print("CLIENT MANAGER: DEBUG - Can_move determined to be false.")
 
 func new_state_ready(state : Match_State):
+	print("CLIENT MANAGER: DEBUG - Received state. Local tick num was " + str(self.match_state.tick_num) + " Servr tick num was " + str(state.tick_num))
+	
+	# after each tick or turn roll over, clear tile highlights and unit selections
+	if self.match_state.turn_number != state.turn_number || self.match_state.tick_num != state.tick_num:
+		reset_selection()
 	self.match_state = state
 	event_bus.submit_state(state)
 

@@ -67,16 +67,19 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 
 func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vector2):
 	# QUESTION 1: Is it the player's turn?
-	if !authoritative_match_state.active_player != player:
+	if !authoritative_match_state.active_player == player:
+		print("SERVER FACADE: DEBUG - Attempted to move, but local player is not active player!")
 		return
 		
 	# QUESTION 2: Does this unit exist in our auth state?
 	var auth_unit = get_authoritative_unit(submitted_unit)
 	if auth_unit == null:
+		print("SERVER FACADE: DEBUG - Attempted to move, but no corresponding unit was found in auth state?")
 		return
 
 	# QUESTION 3: Do they own this unit?
-	if !auth_unit.player_index != player:
+	if !auth_unit.player_index == player:
+		print("SERVER FACADE: DEBUG - Attempted to move, but local player does not own this unit!")
 		return
 	
 	# QUESTION 4: What does it cost to Move this unit? - (FUTURE - POSSIBLE THAT MOVES COST MORE THAN 1)
@@ -84,12 +87,16 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	
 	# QUESTION 5: Does the player have enough Order Points for the cost?
 	if authoritative_match_state.order_points_remaining < move_cost:
+		print("SERVER FACADE: DEBUG - Attempted to move, but active player does not have enough Order Points!")
 		return
 	
 	# QUESTION 6: Is the target a legal move square? - (FOR NOW, ACCEPT CLIENT SIDE VALIDATION OF LEGAL SQUARES)
 	var legal_move = true
+	if auth_unit.grid_xy == coords: # Do not allow the player to "Move" onto the square they are already on
+		legal_move = false
 	
 	if !legal_move:
+		print("SERVER FACADE: DEBUG - Attempted to move, but target square is not a legal move!")
 		return
 		
 	# FOLLOWING VALIDATION:
@@ -99,9 +106,11 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	#		- Cost of move
 	#		- Origin space
 	#		- Target space
+	authoritative_match_state.turn_summary.append("PLACEHOLDER - PLAYER " + str(player + 1) + " MOVED A UNIT")
+	authoritative_match_state.tick_num += 1
 	
 	# 2) REMOVE UNIT FROM ORIGIN
-	authoritative_match_state.grid_array[auth_unit.x][auth_unit.y] = 0
+	authoritative_match_state.grid_array[auth_unit.grid_xy.x][auth_unit.grid_xy.y] = 0
 	
 	# 3) UPDATE UNIT'S GRID_XY, AND PLACE UNIT AT TARGET
 	auth_unit.grid_xy = Vector2(coords.x, coords.y)
@@ -125,7 +134,7 @@ func get_authoritative_unit(submitted_unit : Unit):
 		# no unit found at the given unit origin
 		return null
 	
-	if auth_unit.instance_ID == submitted_unit.instance_ID:
+	if auth_unit.instance_id == submitted_unit.instance_id:
 		return auth_unit
 
 func continue_deployment_loop():
@@ -144,7 +153,9 @@ func continue_game_loop():
 	if turn_over:
 		var points_this_turn = 0 # TO-DO: CALCULATE PLAYER SCORE THIS TURN
 		authoritative_match_state.player_score[authoritative_match_state.active_player] += points_this_turn
-		print("SERVER: DEBUG - Added " + str(points_this_turn) + " to Player " + str(authoritative_match_state.active_player + 1) + "'s Score!")
+		
+		#3) ROTATE PLAYER TURN
+		roll_new_turn()
 	
 	# 2) CHECK FOR GAME OVER STATE, END GAME IF SO
 	if (authoritative_match_state.player_score[0] - authoritative_match_state.player_score[1] >= 12):
@@ -154,6 +165,11 @@ func continue_game_loop():
 	
 	# 3) SEND OUT NEW STATE
 	send_new_state_to_client()
+
+func roll_new_turn():
+	authoritative_match_state.active_player = 1 - authoritative_match_state.active_player
+	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS # (FUTURE - E.g. Elves may have 1 extra, or steal 1, etc.)
+	authoritative_match_state.turn_number += 1
 
 func initiate_priority_roll():
 	authoritative_match_state.is_priority = true
@@ -202,8 +218,8 @@ func initialise_game_loop():
 	send_new_state_to_client()
 	
 func send_new_state_to_client():
-	print("SERVER: Sent new state at " + Time.get_time_string_from_system())
-	client_manager.new_state_ready(authoritative_match_state)
+	#print("SERVER: Sent new state at " + Time.get_time_string_from_system())
+	client_manager.new_state_ready(authoritative_match_state.get_deep_copy()) # DEEP COPY ONLY NECESSARY BECAUSE OF FAKING A SERVER
 
 func manual_request_new_state():
 	# TO-DO: You can add some protections here if this gets messy - this is a dangerous method
