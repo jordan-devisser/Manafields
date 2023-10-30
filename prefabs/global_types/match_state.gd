@@ -97,7 +97,7 @@ func get_deep_copy():
 	copy.player_awaiting_priority_roll = player_awaiting_priority_roll.duplicate(true)
 
 	copy.active_player = active_player
-	copy.order_points_remaining - order_points_remaining
+	copy.order_points_remaining = order_points_remaining
 	
 	copy.active_player_awaiting_combat_roll = active_player_awaiting_combat_roll
 

@@ -276,9 +276,11 @@ func evaluate_move_cost(unit_data : Unit):
 func evaluate_can_move(unit_data : Unit, move_cost : int):
 	# 1) is there a legal space to move into
 	var legal_square_exists = grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true).size() > 0
+	print("CLIENT MANAGER: Legal square does not exist")
 	
 	# 2) does the player have enough OP
 	var sufficient_order_points = match_state.order_points_remaining >= move_cost
+	print("CLIENT MANAGER: Player has insufficient Order Points")
 
 	return legal_square_exists && sufficient_order_points
 
