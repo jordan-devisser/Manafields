@@ -34,8 +34,6 @@ func _on_Deployment_Tray_item_selected(selection):
 
 func _process(delta):
 	if state != null:
-		
-		
 		# DEPLOY LOOP: deploy a unit onclick
 		if state.is_deploy_loop && Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && deploy_tray_selected_unit != null:
 			client_manager.submit_action_deploy_unit(deploy_tray_selected_unit, grid_manager.grid_xy_from_mouse())
@@ -120,3 +118,7 @@ func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fig
 
 func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()
+
+func _on_event_bus_switched_hotseat_player(player_index):
+	if state.is_deploy_loop:
+		refresh_deployment_tray()

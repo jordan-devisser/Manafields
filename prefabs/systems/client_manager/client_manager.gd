@@ -171,6 +171,24 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 				# submit the deployment to the server
 				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
 
+func submit_action_move_unit(unit_data : Unit, coords : Vector2):
+	if phase != Phase.GAME_LOOP:
+		return
+	
+	if unit_data.player_index != local_player_index:
+		return
+	
+	if match_state.active_player != local_player_index:
+		return
+	
+	# the check for Order Points is done inside this call
+	var can_move = evaluate_can_move(unit_data, evaluate_move_cost(unit_data))
+	
+	if can_move:
+		var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true)
+		if square_is_legal:
+			server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
+
 func new_state_ready(state : Match_State):
 	self.match_state = state
 	event_bus.submit_state(state)
@@ -210,7 +228,8 @@ func _on_event_bus_unit_clicked(unit_data, click_position):
 
 	# If we are in the game loop:
 	if phase == Phase.GAME_LOOP:
-		var own_unit = unit_data.player_index == local_player_index
+		# only create the "active" highlight if it is the player's turn
+		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
 		grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, false)
 		
 		# If player owns the unit AND it is their turn
@@ -249,6 +268,11 @@ func reset_selection():
 	selected_unit = null
 	ui_manager.nullify_actions_menu()
 	grid_manager.remove_tile_highlights()
+
+func ok_to_drag(unit_data : Unit):
+	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index):
+		return true
+	return false
 
 func _on_event_bus_empty_square_clicked():
 	reset_selection()

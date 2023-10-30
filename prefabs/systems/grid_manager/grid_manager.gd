@@ -36,7 +36,7 @@ func _on_event_bus_state_ready(state : Match_State):
 		highlight_deployments(state.PLAYER_DZ_RECT[0], state.PLAYER_DZ_RECT[1])
 		initialised = true
 	
-	redraw_all_units(state.grid_array, state.is_game_loop)
+	redraw_all_units()
 
 func draw_grid_lines():
 	for x in range(grid_width):
@@ -44,21 +44,21 @@ func draw_grid_lines():
 			if str(state.grid_array[x][y]) != 'T':
 				set_cell(GRID_TILE_LAYER_ID, Vector2(x,y), GRID_TILE_ID, Vector2i(0,0), 0)
 
-func redraw_all_units(grid_array : Array, is_game_loop : bool):
+func redraw_all_units():
 	# STEP 1: Destroy all units
 	for unit in units_container.get_children():
 		unit.queue_free()
 	
 	# STEP 2: Redraw all units from grid array data model
-	for x in range(grid_array.size()):
-		for y in range(grid_array[x].size()):
-			if grid_array[x][y] is Unit:
-				var unit = grid_array[x][y]
+	for x in range(state.grid_array.size()):
+		for y in range(state.grid_array[x].size()):
+			if state.grid_array[x][y] is Unit:
+				var unit = state.grid_array[x][y]
 				
 				# during deployment, don't create opponent's units (secret deployment)
-				if !is_game_loop && unit.player_index == client_manager.local_player_index:
+				if !state.is_game_loop && unit.player_index == client_manager.local_player_index:
 					create_unit_from_data(unit, Vector2(x, y))
-				elif is_game_loop: # else, during normal game loop, draw all units
+				elif state.is_game_loop: # else, during normal game loop, draw all units
 					create_unit_from_data(unit, Vector2(x, y))
 
 func flip_board():
@@ -136,12 +136,8 @@ func flip_grid_xy(vector : Vector2):
 	return Vector2(grid_width - vector.x - 0.5, grid_height - vector.y - 0.5) * cell_quadrant_size
 
 func _on_event_bus_switched_hotseat_player(player_index):
-	#if player_index == 1:
-		#invert_board = true
-		#flip_board()
-	#elif player_index == 0:
-		#invert_board = false
-	pass
+	if state != null:
+		redraw_all_units()
 
 func highlight_move_squares(speed : int, origin : Vector2, own_unit : bool, other_units_block : bool):
 	var tile

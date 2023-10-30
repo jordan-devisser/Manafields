@@ -10,10 +10,14 @@ extends CharacterBody2D
 	'cleric': preload("res://art/comissioned_placeholder/idle_anims/cleric_idle.png")
 }
 
+@onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
+@onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 @onready var event_bus = get_tree().get_root().get_node("Main").get_node("Event_Bus")
 @onready var sprite = get_node("Sprite2D")
 
 var unit_data : Unit
+
+var is_being_dragged : bool = false
 
 # UNIT STATE - For updating it's own visual indicators (health bars, buff icons, etc)
 var unit_name : String
@@ -47,3 +51,12 @@ func init_unit(unit_data : Unit, unit_name : String, is_general : bool, buff_to_
 func _on_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):
 		event_bus.flag_unit_clicked(unit_data, global_position)
+	
+	if Input.is_action_pressed("click"):
+		if client_manager.ok_to_drag(unit_data) && client_manager.selected_unit == unit_data:
+			position = get_global_mouse_position()
+			is_being_dragged = true
+	
+	if is_being_dragged && Input.is_action_just_released("click"):
+		is_being_dragged = false
+		client_manager.submit_action_move_unit(unit_data, grid_manager.grid_xy_from_mouse())

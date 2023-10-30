@@ -56,16 +56,78 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 	# ensure that player is cleared to deploy a unit
 	if authoritative_match_state.player_can_deploy[player]:
 		# check that unit exists in tray
-		if authoritative_match_state.player_deployment_tray[player].has(unit):
+		if authoritative_match_state.player_deployment_tray[player].has(unit): # how do we know we can depend on this check? how are Units compared?
 			# represent deployed unit in data model
 			authoritative_match_state.grid_array[coords.x][coords.y] = unit
 			# record the unit's position in its properties
 			authoritative_match_state.grid_array[coords.x][coords.y].grid_xy = coords
 			# remove unit from player's deployment tray
-			authoritative_match_state.player_deployment_tray[player].erase(unit)
-			# set player can deploy to false
-			#authoritative_match_state.player_can_deploy[player] = false
+			authoritative_match_state.player_deployment_tray[player].erase(unit) # again - how do we know that we are accurately erasing the correct Unit?
 			continue_deployment_loop()
+
+func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vector2):	
+	# QUESTION 1: Is it the player's turn?
+	if !authoritative_match_state.active_player != player:
+		return
+		
+	# QUESTION 2: Does this unit exist in our auth state?
+	var auth_unit = get_authoritative_unit(submitted_unit)
+	if auth_unit == null:
+		return
+
+	# QUESTION 3: Do they own this unit?
+	if !auth_unit.player_index != player:
+		return
+	
+	# QUESTION 4: What does it cost to Move this unit? - (FUTURE - POSSIBLE THAT MOVES COST MORE THAN 1)
+	var move_cost = 1
+	
+	# QUESTION 5: Does the player have enough Order Points for the cost?
+	if authoritative_match_state.order_points_remaining < move_cost:
+		return
+	
+	# QUESTION 6: Is the target a legal move square? - (FOR NOW, ACCEPT CLIENT SIDE VALIDATION OF LEGAL SQUARES)
+	var legal_move = true
+	
+	if !legal_move:
+		return
+		
+	# FOLLOWING VALIDATION:
+	# 1) CREATE A TURN SUMMARY:
+	#		- Player
+	#		- Unit moved
+	#		- Cost of move
+	#		- Origin space
+	#		- Target space
+	
+	# 2) REMOVE UNIT FROM ORIGIN
+	authoritative_match_state.grid_array[auth_unit.x][auth_unit.y] = 0
+	
+	# 3) UPDATE UNIT'S GRID_XY, AND PLACE UNIT AT TARGET
+	auth_unit.grid_xy = Vector2(coords.x, coords.y)
+	authoritative_match_state.grid_array[coords.x][coords.y] = auth_unit
+	
+	# 4) SUBTRACT MOVE COST FROM ACTIVE PLAYER'S ORDER POINTS
+	authoritative_match_state.order_points_remaining -= move_cost
+	
+	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
+	continue_game_loop()
+
+# Never recycle a unit passed from a client back into AUTH STATE - always fetch it from AUTH STATE
+func get_authoritative_unit(submitted_unit : Unit):
+	var unit = null
+	
+	var submitted_x = submitted_unit.grid_xy.x
+	var submitted_y = submitted_unit.grid_xy.y
+	
+	var auth_unit = authoritative_match_state.grid_array[submitted_x][submitted_y]
+	if !auth_unit is Unit:
+		# no unit found at the given unit origin
+		return null
+	
+	if auth_unit.instance_ID == submitted_unit.instance_ID:
+		return auth_unit
+		
 
 func continue_deployment_loop():
 	# if both player's trays are empty
@@ -74,6 +136,9 @@ func continue_deployment_loop():
 		initiate_priority_roll()
 	else:
 		send_new_state_to_client()
+
+func continue_game_loop():
+	pass
 
 func initiate_priority_roll():
 	authoritative_match_state.is_priority = true
