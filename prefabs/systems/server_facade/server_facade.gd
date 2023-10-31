@@ -106,7 +106,15 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	#		- Cost of move
 	#		- Origin space
 	#		- Target space
-	authoritative_match_state.turn_summary.append("PLACEHOLDER - PLAYER " + str(player + 1) + " MOVED A UNIT")
+	update_turn_summary({
+		'order': 'MOVE',
+		'cost': move_cost 
+		'receiving_unit': auth_unit.instance_id,
+		'from_x': auth_unit.grid_xy.x,
+		'from_y': auth_unit.grid_xy.y,
+		'to_x': coords.x,
+		'to_y': coords.y
+	})
 	authoritative_match_state.tick_num += 1
 	
 	# 2) REMOVE UNIT FROM ORIGIN
@@ -186,12 +194,18 @@ func generate_priority_rolls():
 		player_1_roll = RandomNumberGenerator.new().randi_range(1, 6)
 		player_2_roll = RandomNumberGenerator.new().randi_range(1, 6)
 	
+	if player_1_roll > player_2_roll:
+		authoritative_match_state.prio_winner = 0
+	else:
+		authoritative_match_state.prio_winner = 1
+	
 	return [player_1_roll, player_2_roll]
 
 func notify_roll_completed(player : int):
 	# flag players that have completed their roll
 	if authoritative_match_state.is_priority:
 		authoritative_match_state.player_awaiting_priority_roll[player] = false
+		send_new_state_to_client()
 	
 	# if both players have completed their roll, begin game loop
 	if authoritative_match_state.player_awaiting_priority_roll.all(func(value): return value == false):

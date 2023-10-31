@@ -18,8 +18,8 @@ const TILE_HIGHLIGHT_LAYER_ID = 8
 const PLAYER_LEGAL_MOVE_TILE_ID = 2
 const OPPONENT_LEGAL_MOVE_TILE_ID = 10
 
-var grid_width : int = 31
-var grid_height : int = 23
+var grid_width : int
+var grid_height : int
 
 var initialised : bool = false
 var invert_board : bool = false
@@ -208,5 +208,12 @@ func remove_tile_highlights():
 func _on_grid_area_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):
 		var mouse_xy = grid_xy_from_mouse()
-		if !state.grid_array[mouse_xy.x][mouse_xy.y] is Unit:
-			event_bus.flag_empty_square_clicked()
+		if is_within_grid(mouse_xy):
+			if !state.grid_array[mouse_xy.x][mouse_xy.y] is Unit:
+				event_bus.flag_empty_square_clicked()
+
+func hide_grid():
+	set_layer_enabled(GRID_TILE_LAYER_ID, false)
+	
+func show_grid():
+	set_layer_enabled(GRID_TILE_LAYER_ID, true)

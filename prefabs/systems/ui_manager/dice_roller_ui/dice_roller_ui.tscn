@@ -23,9 +23,9 @@ size = Vector2(32, 32)
 [node name="Dice_Roller_UI" type="Node2D"]
 script = ExtResource("1_johgh")
 
-[node name="Rolling_Tray_Background" type="TextureRect" parent="."]
-offset_right = 482.0
-offset_bottom = 271.0
+[node name="TextureRect" type="TextureRect" parent="."]
+offset_right = 480.0
+offset_bottom = 270.0
 texture = ExtResource("1_vcvjm")
 
 [node name="DEBUG_Roll_Info_Label" type="Label" parent="."]

@@ -10,6 +10,9 @@ extends Node2D
 var speed = 200
 var margin = 50
 
+func _ready():
+	activate_static_cam()
+
 func _input(event):
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP && grid_manager.mouse_is_on_game_board():
@@ -38,10 +41,12 @@ func follow_mouse(delta):
 	global_position = target_pos
 
 func activate_static_cam():
+	#grid_manager.hide_grid()
 	static_cam.make_current()
 	current_cam = static_cam
 
 func activate_zoom_pan_cam():
+	#grid_manager.show_grid()
 	zoom_pan_cam.make_current()
 	current_cam = zoom_pan_cam
 

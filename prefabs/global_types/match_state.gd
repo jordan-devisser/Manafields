@@ -7,11 +7,15 @@ var is_game_loop : bool
 var is_game_over : bool
 
 var turn_number : int
+var round_summary : Array
+var tick_num : int = 0
+
 var player_score : Array = [0, 0] # int
 const WIN_CON_POINTS_LEAD : int = 12
 
 var player_general_dead : Array = [false, false] # bool
 
+var prio_winner : int
 var player_priority_results : Array = [-1, -1] # int range 1-6
 var player_awaiting_priority_roll : Array = [false, false] # bool
 
@@ -20,21 +24,18 @@ var order_points_remaining : int
 const MAX_ORDER_POINTS : int = 3
 var active_player_awaiting_combat_roll : bool = false
 
-var turn_summary : Array
-var tick_num : int = 0
-
 var player_deployment_tray : Array = [[], []]
 
 var player_can_deploy : Array = [true, true] # bool
 
-const GRID_WIDTH : int = 31
-const GRID_HEIGHT : int = 23
+const GRID_WIDTH : int = 23
+const GRID_HEIGHT : int = 19
 
 var grid_array : Array
-const OBJECTIVES : Array = [Vector2(5, 11), Vector2(15, 11), Vector2(25, 11)]
+const OBJECTIVES : Array = [Vector2(3, 9), Vector2(11, 9), Vector2(19, 9)]
 const PLAYER_DZ_RECT : Array = [
-	[Vector2(0, 18), Vector2(30, 22)],
-	[Vector2(0, 0), Vector2(30, 4)]
+	[Vector2(0, 16), Vector2(22, 18)],
+	[Vector2(0, 0), Vector2(22, 2)]
 	]
 
 var player_dz_cells : Array = [[], []] # Array of Vector2s
@@ -42,12 +43,12 @@ var player_dz_cells : Array = [[], []] # Array of Vector2s
 var player_army_list : Array = [[], []] # Array of Unit objects
 
 const TERRAIN_RECTS = [
-	[Vector2(1,4), Vector2(3,5)],
-	[Vector2(10,6), Vector2(11,7)],
-	[Vector2(9,13), Vector2(11,19)],
-	[Vector2(19,3), Vector2(21,9)],
-	[Vector2(19,15), Vector2(20,16)],
-	[Vector2(27,17), Vector2(29,18)]
+	[Vector2(1,1), Vector2(2,3)],
+	[Vector2(6,5), Vector2(8,6)],
+	[Vector2(6,12), Vector2(7,16)],
+	[Vector2(15,2), Vector2(16,6)],
+	[Vector2(14,12), Vector2(16,13)],
+	[Vector2(20,15), Vector2(21,17)]
 ]
 
 func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
@@ -93,6 +94,7 @@ func get_deep_copy():
 	
 	copy.player_general_dead = player_general_dead.duplicate(true)
 
+	copy.prio_winner = prio_winner
 	copy.player_priority_results = player_priority_results.duplicate(true)
 	copy.player_awaiting_priority_roll = player_awaiting_priority_roll.duplicate(true)
 
@@ -101,7 +103,7 @@ func get_deep_copy():
 	
 	copy.active_player_awaiting_combat_roll = active_player_awaiting_combat_roll
 
-	copy.turn_summary = turn_summary.duplicate(true)
+	copy.round_summary = round_summary.duplicate(true)
 	copy.tick_num = tick_num
 
 	copy.player_deployment_tray = player_deployment_tray.duplicate(true)
