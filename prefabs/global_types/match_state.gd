@@ -1,6 +1,7 @@
 extends Node
 class_name Match_State
 
+# game phase variables
 var is_deploy_loop : bool
 var is_priority : bool
 var is_game_loop : bool
@@ -20,28 +21,29 @@ var player_awaiting_priority_roll : Array = [false, false] # bool
 
 var active_player : int # 0 or 1
 var order_points_remaining : int
-const MAX_ORDER_POINTS : int = 3
+var MAX_ORDER_POINTS : int = 3
+
+var active_player_hit_results : Array # Array of integers
+var active_player_break_results : Array # Array of integers
 var active_player_awaiting_combat_roll : bool = false
 
-var player_deployment_tray : Array = [[], []]
+var player_army_list : Array = [[], []] # Array containing two Arrays of Unit objects
+var player_deployment_tray : Array = [[], []] # Array containing two Arrays of Unit objects
+var player_dead_units_tray : Array = [[], []] # Array containing two Arrays of Unit objects
 
 var player_can_deploy : Array = [true, true] # bool
 
-const GRID_WIDTH : int = 23
-const GRID_HEIGHT : int = 19
+var GRID_WIDTH : int = 23
+var GRID_HEIGHT : int = 19
 
 var grid_array : Array
-const OBJECTIVES : Array = [Vector2(3, 9), Vector2(11, 9), Vector2(19, 9)]
-const PLAYER_DZ_RECT : Array = [
+var OBJECTIVES : Array = [Vector2(3, 9), Vector2(11, 9), Vector2(19, 9)]
+var PLAYER_DZ_RECT : Array = [
 	[Vector2(0, 16), Vector2(22, 18)],
 	[Vector2(0, 0), Vector2(22, 2)]
 	]
-
-var player_dz_cells : Array = [[], []] # Array of Vector2s
-
-var player_army_list : Array = [[], []] # Array of Unit objects
-
-const TERRAIN_RECTS = [
+	
+var TERRAIN_RECTS = [
 	[Vector2(1,1), Vector2(2,3)],
 	[Vector2(6,5), Vector2(8,6)],
 	[Vector2(6,12), Vector2(7,16)],
@@ -74,9 +76,9 @@ func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array)
 	player_can_deploy[1] = true
 	
 	grid_array = init_new_grid()
-	
-	player_dz_cells[0] = get_all_cells_in_rect(PLAYER_DZ_RECT[0][0], PLAYER_DZ_RECT[0][1])
-	player_dz_cells[1] = get_all_cells_in_rect(PLAYER_DZ_RECT[1][0], PLAYER_DZ_RECT[1][1])
+
+func get_all_player_dz_cells(player_index : int):
+	return get_all_cells_in_rect(PLAYER_DZ_RECT[player_index][0], PLAYER_DZ_RECT[player_index][1])
 
 func get_deep_copy():
 	var copy = Match_State.new()
@@ -109,7 +111,7 @@ func get_deep_copy():
 	
 	copy.grid_array = grid_array.duplicate(true)
 	
-	copy.player_dz_cells = player_dz_cells.duplicate(true)
+	#copy.player_dz_cells = player_dz_cells.duplicate(true)
 
 	copy.player_army_list = player_army_list.duplicate(true)
 	

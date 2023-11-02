@@ -169,7 +169,7 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 		return
 	
 	# check for valid deployment square (in player's DZ, and not occupied by any units or terrain)
-	if match_state.player_dz_cells[local_player_index].has(coords) && match_state.grid_array[coords.x][coords.y] is int:
+	if match_state.get_all_player_dz_cells(local_player_index).has(coords) && match_state.grid_array[coords.x][coords.y] is int:
 		# check that player is permitted to deploy
 		if match_state.player_can_deploy[local_player_index]:
 			# check that this unit still exists in deployment tray
@@ -227,8 +227,8 @@ func DEBUG_automate_deployment():
 		var coords = null
 		
 		while (coords == null):
-			var index = RandomNumberGenerator.new().randi_range(0, match_state.player_dz_cells[local_player_index].size() -1)
-			var cell = match_state.player_dz_cells[local_player_index][index]
+			var index = RandomNumberGenerator.new().randi_range(0, match_state.get_all_player_dz_cells(local_player_index).size() -1)
+			var cell = match_state.get_all_player_dz_cells(local_player_index)[index]
 			
 			if match_state.grid_array[cell.x][cell.y] is int:
 				coords = cell
