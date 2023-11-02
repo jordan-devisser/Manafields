@@ -174,7 +174,7 @@ func get_neighbours(origin: Vector2, get_diagonals : bool):
 
 func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 	if speed < 1:
-		print("Attempted to highlight squares for unit with speed " + str(speed))
+		assert(false, "ERROR - Attempted to highlight squares for unit with speed " + str(speed))
 		return
 	
 	var blocked_list = ['T']
