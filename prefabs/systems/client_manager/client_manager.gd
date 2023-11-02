@@ -25,8 +25,14 @@ func _ready():
 
 func _process(delta):
 	process_finite_state()
+	
+	# DEBUG - Press Tab to switch hotseat player
 	if Input.is_action_just_pressed("ui_focus_next"):
 		DEBUG_rotate_hotseat_player()
+	# DEBUG - Press Backspace to print a turn summary	
+	if Input.is_action_just_pressed("ui_filedialog_up_one_level") && phase == Phase.GAME_LOOP:
+		for turn in match_state.game_summary:
+			print(turn.summarise())
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
@@ -59,7 +65,7 @@ func process_debug_outputs():
 	
 	var p1_score = str(match_state.player_score[0])
 	var p2_score = str(match_state.player_score[1])
-	var turn_num = str(match_state.turn_number)
+	var tick_num = str(match_state.tick_num)
 	var active_player = str(match_state.active_player + 1)
 	var order_points = str(match_state.order_points_remaining)
 	
@@ -73,7 +79,7 @@ func process_debug_outputs():
 			output_str += "\nPRESS SPACE TO START"
 	elif phase == Phase.GAME_LOOP:
 		output_str += "P1 SCORE: " + p1_score + "\nP2 SCORE: " + p2_score + "\n\n"
-		output_str += "TURN: " + turn_num + "\n\n"
+		output_str += "TICK: " + tick_num + "\n\n"
 		output_str += "ACTIVE PLAYER: " + active_player + "\n"
 		output_str += "ORDER POINTS: " + order_points
 	
@@ -203,11 +209,12 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 		print("CLIENT MANAGER: DEBUG - Can_move determined to be false.")
 
 func new_state_ready(state : Match_State):
-	print("CLIENT MANAGER: DEBUG - Received state. Local tick num was " + str(self.match_state.tick_num) + " Servr tick num was " + str(state.tick_num))
+	print("CLIENT MANAGER: DEBUG - Received state. Local tick num was " + str(self.match_state.tick_num) + " Server tick num was " + str(state.tick_num))
 	
 	# after each tick or turn roll over, clear tile highlights and unit selections
-	if self.match_state.turn_number != state.turn_number || self.match_state.tick_num != state.tick_num:
+	if self.match_state.tick_num != state.tick_num:
 		reset_selection()
+		
 	self.match_state = state
 	event_bus.submit_state(state)
 

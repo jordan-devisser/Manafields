@@ -100,14 +100,9 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		return
 		
 	# FOLLOWING VALIDATION:
-	# 1) CREATE A TURN SUMMARY:
-	#		- Player
-	#		- Unit moved
-	#		- Cost of move
-	#		- Origin space
-	#		- Target space
-	#update_turn_summary()
-	authoritative_match_state.tick_num += 1
+	
+	# 1) CREATE AN ORDER SUMMARY (BEFORE STATE CHANGES)
+	var move_order = Move_Order.new(player, move_cost, auth_unit.instance_id, auth_unit.unit_name, auth_unit.grid_xy, coords)
 	
 	# 2) REMOVE UNIT FROM ORIGIN
 	authoritative_match_state.grid_array[auth_unit.grid_xy.x][auth_unit.grid_xy.y] = 0
@@ -119,8 +114,18 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	# 4) SUBTRACT MOVE COST FROM ACTIVE PLAYER'S ORDER POINTS
 	authoritative_match_state.order_points_remaining -= move_cost
 	
+	# 5) ADD ORDER SUMMARY TO PLAYER'S TURN SUMMARY
+	add_order_to_turn_summary(move_order)
+	
 	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
+
+func add_order_to_turn_summary(new_order : Order):
+	authoritative_match_state.game_summary[-1].orders.append(new_order)
+
+func complete_turn_summary(turn_score : int):
+	authoritative_match_state.game_summary[-1].turn_score = turn_score
+	authoritative_match_state.game_summary[-1].turn_complete = true
 
 # Never recycle a unit passed from a client back into AUTH STATE - always fetch it from AUTH STATE
 func get_authoritative_unit(submitted_unit : Unit):
@@ -143,16 +148,17 @@ func continue_deployment_loop():
 		authoritative_match_state.is_deploy_loop = false
 		initiate_priority_roll()
 	else:
-		send_new_state_to_client()
+		send_new_state_to_client(true)
 
 func continue_game_loop():
-	# 1) CHECK FOR END OF PLAYER TURN - (FUTURE: E.g. Orcs players may have actions to take even with 0 Order Points remaining)
-	var turn_over = authoritative_match_state.order_points_remaining == 0
+	# 1) CHECK FOR END OF PLAYER TURN
+	var turn_over = is_turn_over()
 	
 	# 2) IF TURN OVER, CALCULATE SCORE FOR PLAYER
 	if turn_over:
-		var points_this_turn = 0 # TO-DO: CALCULATE PLAYER SCORE THIS TURN
-		authoritative_match_state.player_score[authoritative_match_state.active_player] += points_this_turn
+		var turn_score = 0 # TO-DO: CALCULATE PLAYER SCORE THIS TURN
+		authoritative_match_state.player_score[authoritative_match_state.active_player] += turn_score
+		complete_turn_summary(turn_score)
 		
 		#3) ROTATE PLAYER TURN
 		roll_new_turn()
@@ -160,22 +166,29 @@ func continue_game_loop():
 	# 2) CHECK FOR GAME OVER STATE, END GAME IF SO
 	if (authoritative_match_state.player_score[0] - authoritative_match_state.player_score[1] >= 12):
 		print("SERVER: DEBUG - Player 1 has won the game!")
+		# TO-DO: MOVE TO GAMEOVER STATE
 	elif (authoritative_match_state.player_score[1] - authoritative_match_state.player_score[0] >= 12):
 		print("SERVER: DEBUG - Player 2 has won the game!")
+		# TO-DO: MOVE TO GAMEOVER STATE
 	
 	# 3) SEND OUT NEW STATE
-	send_new_state_to_client()
+	send_new_state_to_client(true)
 
-func roll_new_turn():
-	authoritative_match_state.active_player = 1 - authoritative_match_state.active_player
+func is_turn_over():
+	# TO-DO: Account for situations such as Orcs who may have 0 Order Points but may still be able to issue orders
+	return authoritative_match_state.order_points_remaining <= 0
+
+func roll_new_turn(): # Apart from initialising game loop, this is the only time a new Turn object is ever created
+	var new_player_index = 1 - authoritative_match_state.active_player
+	authoritative_match_state.active_player = new_player_index
 	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS # (FUTURE - E.g. Elves may have 1 extra, or steal 1, etc.)
-	authoritative_match_state.turn_number += 1
+	authoritative_match_state.game_summary.append(Turn.new(new_player_index))
 
 func initiate_priority_roll():
 	authoritative_match_state.is_priority = true
 	authoritative_match_state.player_priority_results = generate_priority_rolls()
 	authoritative_match_state.player_awaiting_priority_roll = [true, true]
-	send_new_state_to_client()
+	send_new_state_to_client(true)
 
 func generate_priority_rolls():
 	var player_1_roll = 0
@@ -197,7 +210,7 @@ func notify_roll_completed(player : int):
 	# flag players that have completed their roll
 	if authoritative_match_state.is_priority:
 		authoritative_match_state.player_awaiting_priority_roll[player] = false
-		send_new_state_to_client()
+		send_new_state_to_client(true)
 	
 	# if both players have completed their roll, begin game loop
 	if authoritative_match_state.player_awaiting_priority_roll.all(func(value): return value == false):
@@ -207,27 +220,30 @@ func notify_roll_completed(player : int):
 func initialise_game_loop():
 	# set game_loop active, set turn number to 1
 	authoritative_match_state.is_game_loop = true
-	authoritative_match_state.turn_number = 1
 	
 	# determine the player that won priority
 	if authoritative_match_state.player_priority_results[0] > authoritative_match_state.player_priority_results[1]:
 		authoritative_match_state.active_player = 0
 		authoritative_match_state.player_score = [0, 1] # handicap
+		authoritative_match_state.game_summary.append(Turn.new(0))
 	else:
 		authoritative_match_state.active_player = 1
 		authoritative_match_state.player_score = [1, 0] # handicap
+		authoritative_match_state.game_summary.append(Turn.new(0))
 	
 	# top up player's Order Points
 	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS
 	
 	# send state to clients to kick off game loop
-	send_new_state_to_client()
+	send_new_state_to_client(true)
 	
-func send_new_state_to_client():
-	#print("SERVER: Sent new state at " + Time.get_time_string_from_system())
+func send_new_state_to_client(increment_tick : bool):
+	# Centralise the tick system to minimise side effects
+	if increment_tick:
+		authoritative_match_state.tick_num += 1
 	client_manager.new_state_ready(authoritative_match_state.get_deep_copy()) # DEEP COPY ONLY NECESSARY BECAUSE OF FAKING A SERVER
 
 func manual_request_new_state():
 	# TO-DO: You can add some protections here if this gets messy - this is a dangerous method
 	# that probably should not exist...
-	send_new_state_to_client()
+	send_new_state_to_client(false)

@@ -6,9 +6,8 @@ var is_priority : bool
 var is_game_loop : bool
 var is_game_over : bool
 
-var turn_number : int
-var round_summary : Array
-var tick_num : int = 0
+var game_summary : Array = [] # Array of Turn objects
+var tick_num : int = 0 # ticks up each time state has changed for any reason (for clients to compare with server)
 
 var player_score : Array = [0, 0] # int
 const WIN_CON_POINTS_LEAD : int = 12
@@ -54,7 +53,6 @@ const TERRAIN_RECTS = [
 func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
 	is_deploy_loop = true
 	
-	turn_number = 0
 	player_score.append(0) # init Player 1 score as 0
 	player_score.append(0) # init Player 2 score as 0
 	
@@ -64,7 +62,7 @@ func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array)
 	active_player = -1
 	order_points_remaining = MAX_ORDER_POINTS
 	
-	round_summary = []
+	game_summary = []
 	
 	player_army_list[0] = player_1_army_list
 	player_army_list[1] = player_2_army_list
@@ -88,7 +86,6 @@ func get_deep_copy():
 	copy.is_game_loop = is_game_loop
 	copy.is_game_over = is_game_over
 	
-	copy.turn_number = turn_number
 	copy.player_score = player_score.duplicate(true)
 	
 	
@@ -103,7 +100,7 @@ func get_deep_copy():
 	
 	copy.active_player_awaiting_combat_roll = active_player_awaiting_combat_roll
 
-	copy.round_summary = round_summary.duplicate(true)
+	copy.game_summary = game_summary.duplicate(true)
 	copy.tick_num = tick_num
 
 	copy.player_deployment_tray = player_deployment_tray.duplicate(true)
