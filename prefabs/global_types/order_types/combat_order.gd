@@ -21,7 +21,7 @@ func _init(player_index : int, cost : int, receiving_unit_instance_id : String, 
 	self.num_breaks = num_breaks
 	self.total_damage = total_damage
 
-func summarise():
+func summarise() -> String:
 	var output = ""
 	output += self.receiving_unit_name + " received a " + self.INTERNAL_ORDER_STRING + " (Cost: " + str(self.cost) + ")\n"
 	output += "Dealt " + str(self.total_damage) + " damage to " + self.target_unit_name

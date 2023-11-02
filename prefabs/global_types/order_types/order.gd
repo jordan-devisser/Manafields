@@ -12,5 +12,6 @@ func _init(player_index : int, cost : int, receiving_unit_instance_id : String, 
 	self.receiving_unit_instance_id = receiving_unit_instance_id
 	self.receiving_unit_name = receiving_unit_name
 
-func summarise():
+func summarise() -> String:
 	assert(false, "ERROR - Attempted to call summarise() on base Order Class. Method should be overridden on child class.")
+	return ""
