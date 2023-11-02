@@ -209,7 +209,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 		print("CLIENT MANAGER: DEBUG - Can_move determined to be false.")
 
 func new_state_ready(state : Match_State):
-	print("CLIENT MANAGER: DEBUG - Received state. Local tick num was " + str(self.match_state.tick_num) + " Server tick num was " + str(state.tick_num))
+	print("CLIENT_M: Received state. Local tick: " + str(self.match_state.tick_num) + " Server tick: " + str(state.tick_num))
 	
 	# after each tick or turn roll over, clear tile highlights and unit selections
 	if self.match_state.tick_num != state.tick_num:

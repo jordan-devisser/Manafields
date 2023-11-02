@@ -3,8 +3,6 @@ extends TileMap
 @onready var units_container = get_node("Units_Container")
 @onready var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
 
-@onready var grid_area = get_node("Grid_Area")
-
 @onready var client_manager = get_parent().get_node("Client_Manager")
 @onready var event_bus = get_parent().get_node("Event_Bus")
 
