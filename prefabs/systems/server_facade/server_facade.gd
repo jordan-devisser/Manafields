@@ -106,15 +106,7 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	#		- Cost of move
 	#		- Origin space
 	#		- Target space
-	update_turn_summary({
-		'order': 'MOVE',
-		'cost': move_cost 
-		'receiving_unit': auth_unit.instance_id,
-		'from_x': auth_unit.grid_xy.x,
-		'from_y': auth_unit.grid_xy.y,
-		'to_x': coords.x,
-		'to_y': coords.y
-	})
+	#update_turn_summary()
 	authoritative_match_state.tick_num += 1
 	
 	# 2) REMOVE UNIT FROM ORIGIN
