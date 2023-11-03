@@ -204,7 +204,7 @@ func remove_tile_highlights():
 
 # Detect empty square presses
 func _on_grid_area_input_event(viewport, event, shape_idx):
-	if Input.is_action_just_pressed("click"):
+	if Input.is_action_just_released("click"):
 		var mouse_xy = grid_xy_from_mouse()
 		if is_within_grid(mouse_xy):
 			if !state.grid_array[mouse_xy.x][mouse_xy.y] is Unit:

@@ -7,53 +7,43 @@ extends Node2D
 
 @onready var grid_manager = get_parent().get_node("Grid_Manager")
 
-var speed = 200
+var speed = 2
 var margin = 50
+
+var mouse_start_pos
+var screen_start_pos
+var dragging : bool
 
 func _ready():
 	activate_static_cam()
 
+func _process(delta):
+	if Input.is_action_just_pressed("scroll_up") && grid_manager.mouse_is_on_game_board():
+		if static_cam.is_current():
+			activate_zoom_pan_cam()
+	elif Input.is_action_just_pressed("scroll_down"):
+		if zoom_pan_cam.is_current():
+			activate_static_cam()
+		dragging = false
+
 func _input(event):
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP && grid_manager.mouse_is_on_game_board():
-			if static_cam.is_current():
-				set_zoom_cam_target_mouse()
-				activate_zoom_pan_cam()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			if zoom_pan_cam.is_current():
-				activate_static_cam()
-
-func follow_mouse(delta):
-	var mouse_pos = get_global_mouse_position()
-	var screen_size = get_viewport_rect().size
-	var target_pos = Vector2(global_position.x, global_position.y)
-
-	if mouse_pos.x < margin:
-		target_pos.x -= speed * delta
-	elif mouse_pos.x > screen_size.x - margin:
-		target_pos.x += speed * delta
-
-	if mouse_pos.y < margin:
-		target_pos.y -= speed * delta
-	elif mouse_pos.y > screen_size.y - margin:
-		target_pos.y += speed * delta
-
-	global_position = target_pos
+	if event.is_action("middle_click") && zoom_pan_cam.is_current():
+		if event.is_pressed():
+			mouse_start_pos = event.position
+			screen_start_pos = zoom_pan_cam.position
+			dragging = true
+		else:
+			dragging = false
+	elif event is InputEventMouseMotion and dragging:
+		zoom_pan_cam.position = ((mouse_start_pos - event.position) + screen_start_pos)
 
 func activate_static_cam():
-	#grid_manager.hide_grid()
 	static_cam.make_current()
 	current_cam = static_cam
 
 func activate_zoom_pan_cam():
-	#grid_manager.show_grid()
 	zoom_pan_cam.make_current()
 	current_cam = zoom_pan_cam
-
-func set_zoom_cam_target_mouse():
-	# TO-DO: Adjust this so that the target of the zoom is not centered as such, but
-	# remains beneath the cursor upon switching to the zoom cam...
-	zoom_pan_cam.position = get_global_mouse_position()
 
 func set_zoom_cam_target(vector : Vector2):
 	zoom_pan_cam.position = vector

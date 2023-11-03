@@ -8,7 +8,6 @@ func write_json_to_file(filepath : String):
 	var file = FileAccess.open(filepath, FileAccess.WRITE)
 	var JSON_string = JSON.stringify(output_dict, '\t')
 	file.store_line(JSON_string)
-	#file.store_string(JSON_string)
 	file.close()
 
 func match_state_to_json(state : Match_State, filepath : String):
