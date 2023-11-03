@@ -84,9 +84,11 @@ func process_debug_outputs():
 		output_str += "ORDER POINTS: " + order_points
 	
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
-	
 
 func process_phase_game_loop():
+	# TO-DO (FUTURE) - If it is not the local player's turn, occasionally poll for updates (? once per ~10 seconds)
+	
+	# TO-DO - Check for game over from match_state and progress Phase
 	pass
 
 func process_phase_priority():
@@ -110,7 +112,7 @@ func process_phase_deploy_loop():
 func process_phase_match_setup():
 	if match_state == null:
 		phase = Phase.AWAITING
-		print("ERROR - Reached match setup without init_data handshake received")
+		assert(false, "ERROR - Entered Phase.MATCH_SETUP before receiving init state from server.")
 		return
 	
 	# send initial game state to event bus for broadcast, kicking off local gameobjects pipeline
@@ -142,6 +144,7 @@ func process_phase_awaiting():
 	if local_army_list != null && match_state == null:
 		var reply = server_facade.perform_init_handshake(local_army_list)
 		
+		# !!!! THIS IS NOT ASYNC - In future, send init handshake with army list, and then poll occasionally for reply
 		if reply == null:
 			# HANDLE: SERVER SAYS NO, INVALID LIST, TRY AGAIN
 			pass
@@ -185,7 +188,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	selected_unit = null
 	
 	if phase != Phase.GAME_LOOP:
-		print("CLIENT MANAGER: DEBUG - Attempted to move unit outside of game loop.")
+		assert(false, "ERROR - Attempted to locally validate Move Order outside of game loop!")
 		return
 	
 	if unit_data.player_index != local_player_index:
@@ -223,7 +226,6 @@ func new_state_ready(state : Match_State):
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
 
-# THIS IS BROKEN SINCE 1-FOR-1 DEPLOYMENT WAS REMOVED
 func DEBUG_automate_deployment():
 	if match_state.player_deployment_tray[local_player_index].size() > 0:
 		var coords = null

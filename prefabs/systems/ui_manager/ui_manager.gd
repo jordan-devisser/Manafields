@@ -37,7 +37,6 @@ func _process(delta):
 		# DEPLOY LOOP: deploy a unit onclick
 		if state.is_deploy_loop && Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && deploy_tray_selected_unit != null:
 			client_manager.submit_action_deploy_unit(deploy_tray_selected_unit, grid_manager.grid_xy_from_mouse())
-		# GAME LOOP: check for an empty space click
 
 func _on_event_bus_state_ready(state):
 	self.state = state
