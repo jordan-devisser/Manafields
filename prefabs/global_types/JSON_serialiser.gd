@@ -73,13 +73,46 @@ func match_state_to_json(state : Match_State, filepath : String):
 	output_dict["active_player_awaiting_combat_roll"] = state.active_player_awaiting_combat_roll as bool
 	
 #	15) player_army_list : Array[Array[Unit]]
-	pass
+	var p1_army_list = []
+	var p2_army_list = []
+	
+	for unit in state.player_army_list[0]:
+		var _unit := unit as Unit
+		p1_army_list.append(serialise_unit(_unit))
+	
+	for unit in state.player_army_list[1]:
+		var _unit := unit as Unit
+		p2_army_list.append(serialise_unit(_unit))
+	
+	output_dict["player_army_list"] = [p1_army_list, p2_army_list]
 
 #	16) player_deployment_tray : Array[Array[Unit]]
-	pass
+	var p1_deploy_tray = []
+	var p2_deploy_tray = []
+	
+	for unit in state.player_deployment_tray[0]:
+		var _unit := unit as Unit
+		p1_deploy_tray.append(serialise_unit(_unit))
+	
+	for unit in state.player_deployment_tray[1]:
+		var _unit := unit as Unit
+		p2_deploy_tray.append(serialise_unit(_unit))
+	
+	output_dict["player_deployment_tray"] = [p1_deploy_tray, p2_deploy_tray]
 
 #	17) player_dead_units_tray : Array[Array[Unit]]
-	pass
+	var p1_dead_tray = []
+	var p2_dead_tray = []
+	
+	for unit in state.player_dead_units_tray[0]:
+		var _unit := unit as Unit
+		p1_dead_tray.append(serialise_unit(_unit))
+	
+	for unit in state.player_dead_units_tray[1]:
+		var _unit := unit as Unit
+		p2_dead_tray.append(serialise_unit(_unit))
+	
+	output_dict["player_dead_units_tray"] = [p1_dead_tray, p2_dead_tray]
 
 #	18) player_can_deploy : Array[bool]
 	output_dict["player_can_deploy"] = [state.player_can_deploy[0] as bool, state.player_can_deploy[1] as bool]
