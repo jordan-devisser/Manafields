@@ -595,13 +595,14 @@ disabled = true
 text = "ABILITY"
 
 [node name="TextureRect" type="TextureRect" parent="UI_Manager"]
-custom_minimum_size = Vector2(80, 80)
+custom_minimum_size = Vector2(48, 32)
 offset_left = 400.0
-offset_top = 184.0
-offset_right = 480.0
-offset_bottom = 264.0
+offset_top = 192.0
+offset_right = 472.0
+offset_bottom = 240.0
 texture = ExtResource("18_nh8i2")
 expand_mode = 1
+stretch_mode = 4
 
 [connection signal="empty_square_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_empty_square_clicked"]
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]

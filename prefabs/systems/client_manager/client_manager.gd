@@ -308,6 +308,5 @@ func ok_to_drag(unit_data : Unit):
 func _on_event_bus_empty_square_clicked():
 	reset_selection()
 
-
 func _on_move_button_pressed():
 	print("Pressed MOVE!")
