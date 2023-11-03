@@ -1,7 +1,7 @@
 extends Order
 class_name Combat_Order
 
-var target_unit : String
+var target_unit_instance_id : String
 var target_unit_name : String
 var target_unit_killed : bool
 var num_hits : int
