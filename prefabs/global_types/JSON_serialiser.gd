@@ -125,7 +125,21 @@ func match_state_to_json(state : Match_State, filepath : String):
 	
 #	21) grid_array : 2D Array [][]
 #		NOTE: The most heavy duty! A 2D Array containing either '0', 'T' or Unit objects that need to be serialised
-	pass
+	var output_grid_arr = []
+	for x in range(state.grid_array.size()):
+		var y_column = []
+		for y in range(state.grid_array[x].size()):
+			if state.grid_array[x][y] == 0:
+				y_column.append(0)
+			elif state.grid_array[x][y] == 'T':
+				y_column.append('T')
+			elif state.grid_array[x][y] is Unit:
+				y_column.append(serialise_unit(state.grid_array[x][y] as Unit) as Dictionary)
+			else:
+				assert(false, "ERROR - Found unexpected value when serialising grid_array. Value: " + str(state.grid_array[x][y]))
+		output_grid_arr.append(y_column)
+	
+	output_dict["grid_array"] = output_grid_arr
 	
 #	22) OBJECTIVES : Array[Vector2]
 	var objectives_array = []
