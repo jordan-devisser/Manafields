@@ -1,0 +1,1673 @@
+{
+	"GRID_HEIGHT": 19,
+	"GRID_WIDTH": 23,
+	"MAX_ORDER_POINTS": 3,
+	"OBJECTIVES": [
+		{
+			"custom_class": "Vector2",
+			"x": 3,
+			"y": 9
+		},
+		{
+			"custom_class": "Vector2",
+			"x": 11,
+			"y": 9
+		},
+		{
+			"custom_class": "Vector2",
+			"x": 19,
+			"y": 9
+		}
+	],
+	"PLAYER_DZ_RECT": [
+		[
+			{
+				"custom_class": "Vector2",
+				"x": 0,
+				"y": 16
+			},
+			{
+				"custom_class": "Vector2",
+				"x": 22,
+				"y": 18
+			}
+		],
+		[
+			{
+				"custom_class": "Vector2",
+				"x": 0,
+				"y": 0
+			},
+			{
+				"custom_class": "Vector2",
+				"x": 22,
+				"y": 2
+			}
+		]
+	],
+	"TERRAIN_RECTS": [
+		[
+			{
+				"custom_class": "Vector2",
+				"x": 1,
+				"y": 1
+			},
+			{
+				"custom_class": "Vector2",
+				"x": 2,
+				"y": 3
+			}
+		],
+		[
+			{
+				"custom_class": "Vector2",
+				"x": 6,
+				"y": 5
+			},
+			{
+				"custom_class": "Vector2",
+				"x": 8,
+				"y": 6
+			}
+		],
+		[
+			{
+				"custom_class": "Vector2",
+				"x": 6,
+				"y": 12
+			},
+			{
+				"custom_class": "Vector2",
+				"x": 7,
+				"y": 16
+			}
+		],
+		[
+			{
+				"custom_class": "Vector2",
+				"x": 15,
+				"y": 2
+			},
+			{
+				"custom_class": "Vector2",
+				"x": 16,
+				"y": 6
+			}
+		],
+		[
+			{
+				"custom_class": "Vector2",
+				"x": 14,
+				"y": 12
+			},
+			{
+				"custom_class": "Vector2",
+				"x": 16,
+				"y": 13
+			}
+		],
+		[
+			{
+				"custom_class": "Vector2",
+				"x": 20,
+				"y": 15
+			},
+			{
+				"custom_class": "Vector2",
+				"x": 21,
+				"y": 17
+			}
+		]
+	],
+	"active_player": 0,
+	"active_player_awaiting_combat_roll": false,
+	"active_player_break_results": [],
+	"active_player_hit_results": [],
+	"custom_class": "Match_State",
+	"game_summary": [
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 4,
+						"y": 13
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "infantry4",
+					"receiving_unit_name": "infantry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 4,
+						"y": 16
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 3,
+						"y": 14
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "cavalry10",
+					"receiving_unit_name": "cavalry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 3,
+						"y": 18
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 8,
+						"y": 13
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "infantry5",
+					"receiving_unit_name": "infantry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 8,
+						"y": 16
+					}
+				}
+			],
+			"player_index": 0,
+			"turn_complete": true,
+			"turn_score": 0
+		},
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 9,
+						"y": 6
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "cavalry25",
+					"receiving_unit_name": "cavalry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 9,
+						"y": 2
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 10,
+						"y": 3
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "drummer19",
+					"receiving_unit_name": "drummer",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 9,
+						"y": 1
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 12,
+						"y": 4
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "cavalry28",
+					"receiving_unit_name": "cavalry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 12,
+						"y": 0
+					}
+				}
+			],
+			"player_index": 1,
+			"turn_complete": true,
+			"turn_score": 0
+		},
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 13,
+						"y": 13
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "archers13",
+					"receiving_unit_name": "archers",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 13,
+						"y": 16
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 18,
+						"y": 13
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "archers14",
+					"receiving_unit_name": "archers",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 18,
+						"y": 16
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 22,
+						"y": 13
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "infantry6",
+					"receiving_unit_name": "infantry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 22,
+						"y": 16
+					}
+				}
+			],
+			"player_index": 0,
+			"turn_complete": true,
+			"turn_score": 0
+		},
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 3,
+						"y": 5
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "infantry23",
+					"receiving_unit_name": "infantry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 3,
+						"y": 2
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 6,
+						"y": 3
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "warmaster17",
+					"receiving_unit_name": "warmaster",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 7,
+						"y": 1
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 0,
+						"y": 5
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "archers30",
+					"receiving_unit_name": "archers",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 0,
+						"y": 2
+					}
+				}
+			],
+			"player_index": 1,
+			"turn_complete": true,
+			"turn_score": 0
+		},
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 4,
+						"y": 10
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "infantry4",
+					"receiving_unit_name": "infantry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 4,
+						"y": 13
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 9,
+						"y": 11
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "infantry5",
+					"receiving_unit_name": "infantry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 8,
+						"y": 13
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 13,
+						"y": 10
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "archers13",
+					"receiving_unit_name": "archers",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 13,
+						"y": 13
+					}
+				}
+			],
+			"player_index": 0,
+			"turn_complete": true,
+			"turn_score": 0
+		},
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 0,
+						"y": 8
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "archers30",
+					"receiving_unit_name": "archers",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 0,
+						"y": 5
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 3,
+						"y": 8
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "infantry23",
+					"receiving_unit_name": "infantry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 3,
+						"y": 5
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 1,
+						"y": 4
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "cavalry27",
+					"receiving_unit_name": "cavalry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 0,
+						"y": 1
+					}
+				}
+			],
+			"player_index": 1,
+			"turn_complete": true,
+			"turn_score": 0
+		},
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 9,
+						"y": 14
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "warmaster1",
+					"receiving_unit_name": "warmaster",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 9,
+						"y": 17
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 14,
+						"y": 14
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "drummer3",
+					"receiving_unit_name": "drummer",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 15,
+						"y": 16
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 11,
+						"y": 14
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "wizard2",
+					"receiving_unit_name": "wizard",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 11,
+						"y": 17
+					}
+				}
+			],
+			"player_index": 0,
+			"turn_complete": true,
+			"turn_score": 0
+		},
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 5,
+						"y": 5
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "warmaster17",
+					"receiving_unit_name": "warmaster",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 6,
+						"y": 3
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 1,
+						"y": 8
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "cavalry27",
+					"receiving_unit_name": "cavalry",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 1,
+						"y": 4
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 10,
+						"y": 6
+					},
+					"player_index": 1,
+					"receiving_unit_instance_id": "drummer19",
+					"receiving_unit_name": "drummer",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 10,
+						"y": 3
+					}
+				}
+			],
+			"player_index": 1,
+			"turn_complete": true,
+			"turn_score": 0
+		},
+		{
+			"custom_class": "Turn",
+			"orders": [
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 11,
+						"y": 11
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "wizard2",
+					"receiving_unit_name": "wizard",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 11,
+						"y": 14
+					}
+				},
+				{
+					"cost": 1,
+					"custom_class": "Order",
+					"custom_subclass": "Move_Order",
+					"end_xy": {
+						"custom_class": "Vector2",
+						"x": 18,
+						"y": 10
+					},
+					"player_index": 0,
+					"receiving_unit_instance_id": "archers14",
+					"receiving_unit_name": "archers",
+					"start_xy": {
+						"custom_class": "Vector2",
+						"x": 18,
+						"y": 13
+					}
+				}
+			],
+			"player_index": 0,
+			"turn_complete": false,
+			"turn_score": 0
+		}
+	],
+	"grid_array": [
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 0,
+					"y": 8
+				},
+				"hp_lost": 0,
+				"instance_id": "archers30",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "archers"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			"T",
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 1,
+					"y": 8
+				},
+				"hp_lost": 0,
+				"instance_id": "cavalry27",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "cavalry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 1,
+					"y": 18
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry7",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "infantry"
+			}
+		],
+		[
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 2,
+					"y": 0
+				},
+				"hp_lost": 0,
+				"instance_id": "wizard18",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "wizard"
+			},
+			"T",
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 3,
+					"y": 8
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry23",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "infantry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 3,
+					"y": 14
+				},
+				"hp_lost": 0,
+				"instance_id": "cavalry10",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "cavalry"
+			},
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 4,
+					"y": 10
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry4",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "infantry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 4,
+					"y": 18
+				},
+				"hp_lost": 0,
+				"instance_id": "cavalry11",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "cavalry"
+			}
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 5,
+					"y": 5
+				},
+				"hp_lost": 0,
+				"instance_id": "warmaster17",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "warmaster"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			"T",
+			"T",
+			"T",
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			"T",
+			"T",
+			"T",
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 9,
+					"y": 0
+				},
+				"hp_lost": 0,
+				"instance_id": "cavalry26",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "cavalry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 9,
+					"y": 6
+				},
+				"hp_lost": 0,
+				"instance_id": "cavalry25",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "cavalry"
+			},
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 9,
+					"y": 11
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry5",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "infantry"
+			},
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 9,
+					"y": 14
+				},
+				"hp_lost": 0,
+				"instance_id": "warmaster1",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "warmaster"
+			},
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 10,
+					"y": 6
+				},
+				"hp_lost": 0,
+				"instance_id": "drummer19",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "drummer"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 10,
+					"y": 17
+				},
+				"hp_lost": 0,
+				"instance_id": "cavalry12",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "cavalry"
+			},
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 11,
+					"y": 11
+				},
+				"hp_lost": 0,
+				"instance_id": "wizard2",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "wizard"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 12,
+					"y": 4
+				},
+				"hp_lost": 0,
+				"instance_id": "cavalry28",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "cavalry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 13,
+					"y": 10
+				},
+				"hp_lost": 0,
+				"instance_id": "archers13",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "archers"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 13,
+					"y": 17
+				},
+				"hp_lost": 0,
+				"instance_id": "cleric0",
+				"is_general": true,
+				"player_index": 0,
+				"unit_name": "cleric"
+			},
+			0
+		],
+		[
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 14,
+					"y": 0
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry20",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "infantry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 14,
+					"y": 14
+				},
+				"hp_lost": 0,
+				"instance_id": "drummer3",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "drummer"
+			},
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			"T",
+			"T",
+			"T",
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			"T",
+			"T",
+			"T",
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 16,
+					"y": 18
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry8",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "infantry"
+			}
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 17,
+					"y": 18
+				},
+				"hp_lost": 0,
+				"instance_id": "archers15",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "archers"
+			}
+		],
+		[
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 18,
+					"y": 2
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry24",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "infantry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 18,
+					"y": 10
+				},
+				"hp_lost": 0,
+				"instance_id": "archers14",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "archers"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 18,
+					"y": 17
+				},
+				"hp_lost": 0,
+				"instance_id": "cavalry9",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "cavalry"
+			},
+			0
+		],
+		[
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 19,
+					"y": 1
+				},
+				"hp_lost": 0,
+				"instance_id": "cleric16",
+				"is_general": true,
+				"player_index": 1,
+				"unit_name": "cleric"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		[
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 20,
+					"y": 2
+				},
+				"hp_lost": 0,
+				"instance_id": "archers31",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "archers"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			"T",
+			0
+		],
+		[
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 21,
+					"y": 1
+				},
+				"hp_lost": 0,
+				"instance_id": "archers29",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "archers"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			"T",
+			"T",
+			"T",
+			0
+		],
+		[
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 22,
+					"y": 0
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry21",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "infantry"
+			},
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 22,
+					"y": 2
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry22",
+				"is_general": false,
+				"player_index": 1,
+				"unit_name": "infantry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			{
+				"buff_to_armour": false,
+				"buff_to_break": false,
+				"buff_to_hit": false,
+				"custom_class": "Unit",
+				"grid_xy": {
+					"custom_class": "Vector2",
+					"x": 22,
+					"y": 13
+				},
+				"hp_lost": 0,
+				"instance_id": "infantry6",
+				"is_general": false,
+				"player_index": 0,
+				"unit_name": "infantry"
+			},
+			0,
+			0,
+			0,
+			0,
+			0
+		]
+	],
+	"is_deploy_loop": false,
+	"is_game_loop": true,
+	"is_game_over": false,
+	"is_priority": false,
+	"order_points_remaining": 1,
+	"player_army_list": [
+		[],
+		[]
+	],
+	"player_awaiting_priority_roll": [
+		false,
+		false
+	],
+	"player_can_deploy": [
+		true,
+		true
+	],
+	"player_dead_units_tray": [
+		[],
+		[]
+	],
+	"player_deployment_tray": [
+		[],
+		[]
+	],
+	"player_general_dead": [
+		false,
+		false
+	],
+	"player_priority_results": [
+		2,
+		1
+	],
+	"player_score": [
+		0,
+		1
+	],
+	"prio_winner": 0,
+	"tick_num": 61
+}

@@ -31,8 +31,8 @@ func _process(delta):
 		DEBUG_rotate_hotseat_player()
 	# DEBUG - Press Backspace to print a turn summary	
 	if Input.is_action_just_pressed("ui_filedialog_up_one_level") && phase == Phase.GAME_LOOP:
-		for turn in match_state.game_summary:
-			print(turn.summarise())
+		var serialiser = JSON_Serialiser.new()
+		serialiser.match_state_to_json(match_state, "res://user_data/state.json")
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
@@ -157,8 +157,10 @@ func DEBUG_army_list_from_json():
 		var parsed = JSON.parse_string(file.get_as_text())
 		
 		if parsed is Dictionary:
+			file.close()
 			return parsed
 		else:
+			file.close()
 			assert(false, "ERROR: Local army list file could not be parsed as JSON!")
 	else:
 		assert(false, "ERROR! Army list file could not be found.")

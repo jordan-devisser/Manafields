@@ -5,7 +5,11 @@ class_name JSON_Serialiser
 var output_dict : Dictionary
 
 func write_json_to_file(filepath : String):
-	pass
+	var file = FileAccess.open(filepath, FileAccess.WRITE)
+	var JSON_string = JSON.stringify(output_dict, '\t')
+	file.store_line(JSON_string)
+	#file.store_string(JSON_string)
+	file.close()
 
 func match_state_to_json(state : Match_State, filepath : String):
 	# reset the output dict
@@ -129,10 +133,16 @@ func match_state_to_json(state : Match_State, filepath : String):
 	for x in range(state.grid_array.size()):
 		var y_column = []
 		for y in range(state.grid_array[x].size()):
-			if state.grid_array[x][y] == 0:
-				y_column.append(0)
-			elif state.grid_array[x][y] == 'T':
-				y_column.append('T')
+			if state.grid_array[x][y] is int:
+				if state.grid_array[x][y] == 0:
+					y_column.append(0)
+				else:
+					assert(false, "ERROR - Found unexpected integer value when serialising grid_array. Value " + str(state.grid_array[x][y]))
+			elif state.grid_array[x][y] is String:
+				if state.grid_array[x][y] == 'T':
+					y_column.append('T')
+				else:
+					assert(false, "ERROR - Found unexpected string value when serialising grid_array. Value " + str(state.grid_array[x][y]))
 			elif state.grid_array[x][y] is Unit:
 				y_column.append(serialise_unit(state.grid_array[x][y] as Unit) as Dictionary)
 			else:
