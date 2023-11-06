@@ -26,6 +26,12 @@ func _ready():
 func _process(delta):
 	process_finite_state()
 	
+	# DEBUG - Press Down Arrow to see currently selected unit
+	if Input.is_action_just_pressed("ui_text_caret_down"):
+		if selected_unit is Unit:
+			print(selected_unit.unit_name)
+		else:
+			print(selected_unit)
 	# DEBUG - Press Tab to switch hotseat player
 	if Input.is_action_just_pressed("ui_focus_next"):
 		DEBUG_rotate_hotseat_player()
@@ -249,7 +255,7 @@ func DEBUG_rotate_hotseat_player():
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
 # Handle player clicking on unit game objects	
-func _on_event_bus_unit_clicked(unit_data, click_position):
+func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	# clear tile highlights, reset actions menu, unselect unit if any
 	reset_selection()
 
@@ -297,6 +303,33 @@ func evaluate_can_move(unit_data : Unit, move_cost : int):
 
 	return legal_square_exists && sufficient_order_points
 
+func highlight_fight_squares():
+	var fight_squares = get_fight_squares(selected_unit)
+	grid_manager.highlight_fight_squares(fight_squares)
+
+func get_fight_squares(unit : Unit):
+	var x = unit.grid_xy.x
+	var y = unit.grid_xy.y
+	
+	if unit.unit_name == "infantry":
+		var northwest = Vector2(x - 1, y - 1)
+		var north = Vector2(x, y - 1)
+		var northeast = Vector2(x + 1, y - 1)
+		var east = Vector2(x + 1, y)
+		var southeast = Vector2(x + 1, y + 1)
+		var south = Vector2(x, y + 1)
+		var southwest = Vector2(x - 1, y + 1)
+		var west = Vector2(x - 1, y)
+		
+		return [northwest, north, northeast, east, southeast, south, southwest, west]
+	else:
+		var north = Vector2(x, y - 1)
+		var east = Vector2(x + 1, y)
+		var south = Vector2(x, y + 1)
+		var west = Vector2(x - 1, y)
+		
+		return [north, south, east, west]
+
 func reset_selection():
 	selected_unit = null
 	ui_manager.nullify_actions_menu()
@@ -312,3 +345,6 @@ func _on_event_bus_empty_square_clicked():
 
 func _on_move_button_pressed():
 	print("Pressed MOVE!")
+
+func _on_fight_button_pressed():
+	highlight_fight_squares()

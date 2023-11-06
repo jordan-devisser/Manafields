@@ -18,20 +18,20 @@ extends TileMap
 # 8 - Terrain 1 (Z-Index: 1)
 # 9 - Terrain 2 (Z-Index: 1)
 
-
-const DEPLOYMENT_HIGHLIGHT_LAYER_ID = 2
+@onready var DEPLOYMENT_HIGHLIGHT_LAYER_ID = get_layer_id_by_name("Deployment")
 const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
 
-const GRID_TILE_LAYER_ID = 5
+@onready var GRID_TILE_LAYER_ID = get_layer_id_by_name("Grid")
 const GRID_TILE_ID = 1
 
-const TILE_HIGHLIGHT_LAYER_ID = 7
+@onready var TILE_HIGHLIGHT_LAYER_ID = get_layer_id_by_name("Legal_Squares")
 const PLAYER_LEGAL_MOVE_TILE_ID = 2
 const OPPONENT_LEGAL_MOVE_TILE_ID = 10
 
+@onready var COMBAT_SQUARE_LAYER_ID = get_layer_id_by_name("Combat_Squares")
 const COMBAT_SQUARE_TILE_ID = 11
 
-const FRIENDLY_UNIT_LAYER_ID = 6
+@onready var FRIENDLY_UNIT_LAYER_ID = get_layer_id_by_name("Ownership_Highlights")
 const FRIENDLY_UNIT_TILE_ID = 12
 
 var grid_width : int
@@ -41,6 +41,12 @@ var initialised : bool = false
 var invert_board : bool = false
 
 var state : Match_State = null
+
+func get_layer_id_by_name(layer_name : String):
+	for i in range(get_layers_count()):
+		if get_layer_name(i) == layer_name:
+			return i 
+	assert(false, "ERROR - Could not find an index for TileMap layer name " + layer_name)
 
 func _on_event_bus_state_ready(state : Match_State):
 	self.state = state
@@ -224,8 +230,13 @@ func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 							
 	return reached
 
+func highlight_fight_squares(squares : Array):
+	for square in squares:
+		set_cell(COMBAT_SQUARE_LAYER_ID, square, COMBAT_SQUARE_TILE_ID, Vector2i(0,0), 0)
+
 func remove_tile_highlights():
 	clear_layer(TILE_HIGHLIGHT_LAYER_ID)
+	clear_layer(COMBAT_SQUARE_LAYER_ID)
 
 # Detect empty square presses
 func _on_grid_area_input_event(viewport, event, shape_idx):
