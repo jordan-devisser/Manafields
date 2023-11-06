@@ -27,9 +27,6 @@ var buff_to_break : bool
 var buff_to_armour : bool
 var hp_lost : int
 
-func _ready():
-	input_pickable = true
-
 func _process(delta):
 	if Input.is_action_pressed("click"):
 		if client_manager.ok_to_drag(unit_data) && client_manager.selected_unit == unit_data:

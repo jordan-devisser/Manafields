@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=39 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://dwupp02cnqeed" path="res://art/placeholder/ui/combat_square.png" id="7_kcbyc"]
 [ext_resource type="Texture2D" uid="uid://bndh810bl5wpq" path="res://art/placeholder/ui/blue_deployment.png" id="8_2qwec"]
 [ext_resource type="Texture2D" uid="uid://c3oitt4gjcyg4" path="res://art/placeholder/ui/friendly_unit_highlight.png" id="8_4px8k"]
+[ext_resource type="Texture2D" uid="uid://ctmwf8kvqas3d" path="res://art/placeholder/ui/selection_highlight.png" id="9_di38e"]
 [ext_resource type="Texture2D" uid="uid://dtrq4b45o3aty" path="res://art/placeholder/ui/objectives.png" id="9_npn4s"]
 [ext_resource type="Texture2D" uid="uid://dr2u2r8kxmqaw" path="res://art/placeholder/high-fidelity placeholder/TX Tileset Wall.png" id="10_w82ke"]
 [ext_resource type="Texture2D" uid="uid://c6sdit8u2ljc" path="res://art/placeholder/high-fidelity placeholder/TX Tileset Stone Ground.png" id="11_hq6qb"]
@@ -116,6 +117,11 @@ texture_region_size = Vector2i(32, 32)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ju4xv"]
 texture = ExtResource("8_4px8k")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_p1rp6"]
+texture = ExtResource("9_di38e")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
@@ -458,6 +464,7 @@ sources/2 = SubResource("TileSetAtlasSource_2p1du")
 sources/10 = SubResource("TileSetAtlasSource_qhdu3")
 sources/11 = SubResource("TileSetAtlasSource_0blak")
 sources/12 = SubResource("TileSetAtlasSource_ju4xv")
+sources/13 = SubResource("TileSetAtlasSource_p1rp6")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
 size = Vector2(992, 736)
@@ -549,6 +556,13 @@ layer_10/y_sort_enabled = false
 layer_10/y_sort_origin = 0
 layer_10/z_index = 0
 layer_10/tile_data = PackedInt32Array()
+layer_11/name = "Selected_Unit"
+layer_11/enabled = true
+layer_11/modulate = Color(1, 1, 1, 1)
+layer_11/y_sort_enabled = false
+layer_11/y_sort_origin = 0
+layer_11/z_index = 3
+layer_11/tile_data = PackedInt32Array()
 script = ExtResource("5_23p1v")
 
 [node name="Units_Container" type="Node2D" parent="Grid_Manager"]

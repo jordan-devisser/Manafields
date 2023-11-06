@@ -191,7 +191,7 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	# "snap" unit back to origin before validating move and awaiting new state from server
 	grid_manager.redraw_all_units()
-	selected_unit = null
+	#selected_unit = null
 	
 	if phase != Phase.GAME_LOOP:
 		assert(false, "ERROR - Attempted to locally validate Move Order outside of game loop!")
@@ -214,9 +214,12 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 			# do not allow a player to "Move" onto the same space
 			if unit_data.grid_xy != coords:
 				server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
+				reset_selection()
 		else:
+			reset_selection()
 			print("CLIENT MANAGER: DEBUG - Attempted to move unit onto illegal square!")
 	else:
+		reset_selection()
 		print("CLIENT MANAGER: DEBUG - Can_move determined to be false.")
 
 func new_state_ready(state : Match_State):
@@ -228,6 +231,10 @@ func new_state_ready(state : Match_State):
 		
 	self.match_state = state
 	event_bus.submit_state(state)
+
+func set_selected_unit(unit_data : Unit):
+	selected_unit = unit_data
+	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
 
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
@@ -259,7 +266,7 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	# clear tile highlights, reset actions menu, unselect unit if any
 	reset_selection()
 
-	selected_unit = unit_data
+	set_selected_unit(unit_data)
 
 	# If we are in the game loop:
 	if phase == Phase.GAME_LOOP:
@@ -311,6 +318,8 @@ func get_fight_squares(unit : Unit):
 	var x = unit.grid_xy.x
 	var y = unit.grid_xy.y
 	
+	var fight_squares = []
+	
 	if unit.unit_name == "infantry":
 		var northwest = Vector2(x - 1, y - 1)
 		var north = Vector2(x, y - 1)
@@ -321,22 +330,32 @@ func get_fight_squares(unit : Unit):
 		var southwest = Vector2(x - 1, y + 1)
 		var west = Vector2(x - 1, y)
 		
-		return [northwest, north, northeast, east, southeast, south, southwest, west]
+		fight_squares = [northwest, north, northeast, east, southeast, south, southwest, west]
 	else:
 		var north = Vector2(x, y - 1)
 		var east = Vector2(x + 1, y)
 		var south = Vector2(x, y + 1)
 		var west = Vector2(x - 1, y)
 		
-		return [north, south, east, west]
+		fight_squares = [north, south, east, west]
+	
+	for square in fight_squares:
+		if match_state.grid_array[square.x][square.y] is Unit:
+			if match_state.grid_array[square.x][square.y].player_index == local_player_index:
+				fight_squares.erase(square)
+		elif match_state.grid_array[square.x][square.y] is String:
+			fight_squares.erase(square)
+	
+	return fight_squares
 
 func reset_selection():
 	selected_unit = null
+	grid_manager.clear_selected_unit_highlight()
 	ui_manager.nullify_actions_menu()
 	grid_manager.remove_tile_highlights()
 
 func ok_to_drag(unit_data : Unit):
-	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index):
+	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index) && grid_manager.mouse_is_on_game_board():
 		return true
 	return false
 
@@ -344,7 +363,8 @@ func _on_event_bus_empty_square_clicked():
 	reset_selection()
 
 func _on_move_button_pressed():
-	print("Pressed MOVE!")
+	var own_unit = (selected_unit.player_index == local_player_index) && match_state.active_player == local_player_index
+	grid_manager.highlight_move_squares(selected_unit.speed, selected_unit.grid_xy, own_unit, false)
 
 func _on_fight_button_pressed():
 	highlight_fight_squares()

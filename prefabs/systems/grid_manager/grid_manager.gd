@@ -6,20 +6,11 @@ extends TileMap
 @onready var client_manager = get_parent().get_node("Client_Manager")
 @onready var event_bus = get_parent().get_node("Event_Bus")
 
-# TILEMAP LAYERS (hate this shit)
-# 0 - Underneath
-# 1 - Ground
-# 2 - Deployment
-# 3 - Terrain 0
-# 4 - Objectives
-# 5 - Grid
-# 6 - Ownership_Highlights
-# 7 - Legal_Squares
-# 8 - Terrain 1 (Z-Index: 1)
-# 9 - Terrain 2 (Z-Index: 1)
-
 @onready var DEPLOYMENT_HIGHLIGHT_LAYER_ID = get_layer_id_by_name("Deployment")
 const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
+
+@onready var SELECTED_UNIT_LAYER_ID = get_layer_id_by_name("Selected_Unit")
+const SELECTED_UNIT_TILE_ID = 13
 
 @onready var GRID_TILE_LAYER_ID = get_layer_id_by_name("Grid")
 const GRID_TILE_ID = 1
@@ -65,6 +56,13 @@ func draw_grid_lines():
 		for y in range(grid_height):
 			if str(state.grid_array[x][y]) != 'T':
 				set_cell(GRID_TILE_LAYER_ID, Vector2(x,y), GRID_TILE_ID, Vector2i(0,0), 0)
+
+func update_selected_unit_highlight(square : Vector2):
+	clear_selected_unit_highlight()
+	set_cell(SELECTED_UNIT_LAYER_ID, square, SELECTED_UNIT_TILE_ID, Vector2i(0,0), 0)
+
+func clear_selected_unit_highlight():
+	clear_layer(SELECTED_UNIT_LAYER_ID)
 
 func redraw_all_units():
 	# STEP 1: Destroy all units
@@ -169,6 +167,8 @@ func _on_event_bus_switched_hotseat_player(player_index):
 		redraw_all_units()
 
 func highlight_move_squares(speed : int, origin : Vector2, own_unit : bool, other_units_block : bool):
+	remove_tile_highlights()
+	
 	var tile
 	if own_unit:
 		tile = PLAYER_LEGAL_MOVE_TILE_ID
@@ -231,8 +231,10 @@ func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 	return reached
 
 func highlight_fight_squares(squares : Array):
+	remove_tile_highlights()
 	for square in squares:
-		set_cell(COMBAT_SQUARE_LAYER_ID, square, COMBAT_SQUARE_TILE_ID, Vector2i(0,0), 0)
+		if is_within_grid(square):
+			set_cell(COMBAT_SQUARE_LAYER_ID, square, COMBAT_SQUARE_TILE_ID, Vector2i(0,0), 0)
 
 func remove_tile_highlights():
 	clear_layer(TILE_HIGHLIGHT_LAYER_ID)
