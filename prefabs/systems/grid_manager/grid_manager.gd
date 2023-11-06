@@ -6,15 +6,33 @@ extends TileMap
 @onready var client_manager = get_parent().get_node("Client_Manager")
 @onready var event_bus = get_parent().get_node("Event_Bus")
 
+# TILEMAP LAYERS (hate this shit)
+# 0 - Underneath
+# 1 - Ground
+# 2 - Deployment
+# 3 - Terrain 0
+# 4 - Objectives
+# 5 - Grid
+# 6 - Ownership_Highlights
+# 7 - Legal_Squares
+# 8 - Terrain 1 (Z-Index: 1)
+# 9 - Terrain 2 (Z-Index: 1)
+
+
 const DEPLOYMENT_HIGHLIGHT_LAYER_ID = 2
 const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
 
-const GRID_TILE_LAYER_ID = 7
+const GRID_TILE_LAYER_ID = 5
 const GRID_TILE_ID = 1
 
-const TILE_HIGHLIGHT_LAYER_ID = 8
+const TILE_HIGHLIGHT_LAYER_ID = 7
 const PLAYER_LEGAL_MOVE_TILE_ID = 2
 const OPPONENT_LEGAL_MOVE_TILE_ID = 10
+
+const COMBAT_SQUARE_TILE_ID = 11
+
+const FRIENDLY_UNIT_LAYER_ID = 6
+const FRIENDLY_UNIT_TILE_ID = 12
 
 var grid_width : int
 var grid_height : int
@@ -46,8 +64,11 @@ func redraw_all_units():
 	# STEP 1: Destroy all units
 	for unit in units_container.get_children():
 		unit.queue_free()
+		
+	# STEP 2: Remove friendly unit tile highlights
+	clear_layer(FRIENDLY_UNIT_LAYER_ID)
 	
-	# STEP 2: Redraw all units from grid array data model
+	# STEP 3: Redraw all units from grid array data model (and draw friendly unit highlight if applicable)
 	for x in range(state.grid_array.size()):
 		for y in range(state.grid_array[x].size()):
 			if state.grid_array[x][y] is Unit:
@@ -58,6 +79,10 @@ func redraw_all_units():
 					create_unit_from_data(unit, Vector2(x, y))
 				elif state.is_game_loop: # else, during normal game loop, draw all units
 					create_unit_from_data(unit, Vector2(x, y))
+				
+				# add friendly unit highlight tile
+				if unit.player_index == client_manager.local_player_index:
+					set_cell(FRIENDLY_UNIT_LAYER_ID, Vector2(x, y), FRIENDLY_UNIT_TILE_ID, Vector2i(0,0), 0)
 
 func flip_board():
 	for unit in units_container.get_children():
