@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=38 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -20,7 +20,6 @@
 [ext_resource type="Texture2D" uid="uid://c7qm6irhv0oft" path="res://art/placeholder/high-fidelity placeholder/TX Props.png" id="13_3pwkd"]
 [ext_resource type="Script" path="res://prefabs/systems/camera_manager/camera_manager.gd" id="14_gfvfy"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
-[ext_resource type="Texture2D" uid="uid://vyklq7joowpa" path="res://art/dice_roller/dice_tray_new.png" id="18_nh8i2"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -629,16 +628,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 7
 disabled = true
 text = "ABILITY"
-
-[node name="TextureRect" type="TextureRect" parent="UI_Manager"]
-custom_minimum_size = Vector2(48, 32)
-offset_left = 402.0
-offset_top = 192.0
-offset_right = 474.0
-offset_bottom = 240.0
-texture = ExtResource("18_nh8i2")
-expand_mode = 1
-stretch_mode = 4
 
 [connection signal="empty_square_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_empty_square_clicked"]
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]

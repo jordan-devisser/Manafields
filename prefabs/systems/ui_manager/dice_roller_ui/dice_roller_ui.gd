@@ -13,8 +13,8 @@ var ui_manager = null
 enum States {READY, ROLL_PRIORITY, PRIORITY_RESULT, ROLL_TO_HIT, REMOVE_HIT_FAILURES, ROLL_TO_BREAK, REMOVE_BREAK_FAILURES, COMBAT_RESULT}
 var state = States.READY
 
-var num_dice_total : int = 0
 var num_dice_spawned : int = 0
+var roll_completed : bool = false
 
 var roll_results = []
 
@@ -31,7 +31,8 @@ func _process(delta):
 			assert(false, "ERROR - UI_Manager not injected into Dice_Roller!") 
 
 func _physics_process(delta):
-	process_dice_follow(delta)
+	if roll_completed == false:
+		process_dice_follow(delta)
 
 func process_dice_follow(delta):
 	if Input.is_action_just_pressed("click") && mouse_in_container:
@@ -62,10 +63,11 @@ func process_priority_roll():
 	
 	# roll has completed, set result state and call state machine again
 	state = States.PRIORITY_RESULT
+	roll_completed = true
 	process_roll_state_machine()
 
 func process_priority_result_state():
-	roll_info_label.text = "YOUR ROLL: " + str(roll_results[0]) + ". Press ENTER to continue."
+	roll_info_label.text = "YOUR ROLL: " + str(roll_results[0]) + ". Press SPACE to continue."
 
 func destroy_all_dice():
 	for dice in dice_instances.get_children():
@@ -80,16 +82,15 @@ func init_priority_roll(ui_manager, local_result : int):
 	# inject ui_manager dependency at runtime
 	self.ui_manager = ui_manager
 	state = States.ROLL_PRIORITY
-	num_dice_total = 1
+	generate_new_dice(1)
 	roll_results.append(local_result)
-	update_dice_num_label()
 	roll_info_label.text = "ROLL OFF FOR PRIORITY!"
 
-func update_dice_num_label():
-	if num_dice_total - num_dice_spawned > 0:
-		dice_num_label.text = str(num_dice_total - num_dice_spawned)
-	else:
-		dice_num_label.text = ""
+func generate_new_dice(num : int):
+	while num_dice_spawned < num:
+		var dice = create_dice_any_face()
+		dice.set_snap_position(get_random_spawn())
+		num_dice_spawned += 1
 
 func create_dice_any_face():
 	var roll = RandomNumberGenerator.new().randi_range(1, 6)
@@ -144,19 +145,6 @@ func get_random_spawn():
 		if taken == false:
 			searching = false
 			return random_spawn_location
-
-func _on_dice_bag_input_event(viewport, event, shape_idx):
-	if state in [States.ROLL_PRIORITY, States.ROLL_TO_HIT, States.ROLL_TO_BREAK]:
-		if (event is InputEventMouseButton && event.is_action_pressed("click")):
-			if num_dice_spawned == 0 && num_dice_total == 0:
-				# abort if user attempts to generate dice before roll details are initialised
-				return
-			
-			if num_dice_spawned < num_dice_total:
-				var dice = create_dice_any_face()
-				dice.set_snap_position(get_random_spawn())
-				num_dice_spawned += 1
-				update_dice_num_label()
 
 func _on_dice_container_mouse_entered():
 	mouse_in_container = true
