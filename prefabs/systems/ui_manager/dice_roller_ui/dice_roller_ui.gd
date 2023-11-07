@@ -4,7 +4,6 @@ extends Node2D
 @onready var dice_spawns = get_node("Dice_Container").get_node("Dice_Spawn_Locations")
 @onready var dice_instances = get_node("Dice_Container").get_node("Dice_Instances")
 
-@onready var dice_num_label = get_node("DEBUG_Dice_Num_Label")
 @onready var roll_info_label = get_node("DEBUG_Roll_Info_Label")
 
 var ui_manager = null
