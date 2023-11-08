@@ -36,7 +36,7 @@ func _physics_process(delta):
 func process_dice_follow(delta):
 	if Input.is_action_just_pressed("click") && mouse_in_container:
 		dice_following = true
-	elif Input.is_action_just_released("click") && !mouse_in_portal || !mouse_in_container:
+	elif Input.is_action_just_released("click") && !mouse_in_portal:
 		dice_following = false
 		snap_dice_back_to_container(delta)
 	elif Input.is_action_just_released("click") && mouse_in_portal:
@@ -75,7 +75,7 @@ func destroy_all_dice():
 
 func snap_dice_back_to_container(delta):
 	for dice in dice_instances.get_children():
-			dice.global_position = lerp(dice.global_position, dice.snap_position, 25 * delta)
+			dice.global_position = dice.snap_position
 	
 func init_priority_roll(ui_manager, local_result : int):
 	# inject ui_manager dependency at runtime

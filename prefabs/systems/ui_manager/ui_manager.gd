@@ -14,6 +14,16 @@ var dice_roller_ui = null
 @onready var shoot_button = action_button_container.get_node("Shoot_Button")
 @onready var ability_button = action_button_container.get_node("Ability_Button")
 
+enum Order_Button {NONE, MOVE, FIGHT, SHOOT, ABILITY}
+var selected_order : Order_Button = Order_Button.NONE
+
+@onready var confirm_order_button_container = get_node("Confirm_Order_Button_Container")
+@onready var confirm_order_button = confirm_order_button_container.get_node("Confirm_Order_Button")
+var confirm_order_container_snap_pos : Vector2
+var confirm_order_container_offscreen_pos : Vector2
+
+var awaiting_confirmation : bool = false
+
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
@@ -29,6 +39,11 @@ var dice_roller_ui = null
 
 var state : Match_State = null
 
+func _ready():
+	confirm_order_container_snap_pos = confirm_order_button_container.position
+	confirm_order_container_offscreen_pos = confirm_order_container_snap_pos + Vector2(0, 45)
+	confirm_order_button_container.position = confirm_order_container_offscreen_pos
+
 func _on_Deployment_Tray_item_selected(selection):
 	deploy_tray_selected_unit = deployment_tray_mapped_objects[selection]
 
@@ -37,6 +52,10 @@ func _process(delta):
 		# DEPLOY LOOP: deploy a unit onclick
 		if state.is_deploy_loop && Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && deploy_tray_selected_unit != null:
 			client_manager.submit_action_deploy_unit(deploy_tray_selected_unit, grid_manager.grid_xy_from_mouse())
+
+func await_confirmation():
+	awaiting_confirmation = true
+	confirm_order_button_container.position = confirm_order_container_snap_pos
 
 func _on_event_bus_state_ready(state):
 	self.state = state
@@ -89,6 +108,7 @@ func close_deployment_tray():
 
 func nullify_actions_menu():
 	update_actions_menu(false, -1, false, -1, false, -1, false, -1)
+	selected_order = Order_Button.NONE
 
 func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fight_cost : int, can_shoot : bool, shoot_cost : int, can_ability : bool, ability_cost : int):
 	move_button.disabled = !can_move
@@ -121,3 +141,42 @@ func _on_event_bus_entered_phase_priority():
 func _on_event_bus_switched_hotseat_player(player_index):
 	if state.is_deploy_loop:
 		refresh_deployment_tray()
+
+func get_selected_order():
+	if selected_order == Order_Button.MOVE:
+		return "MOVE"
+	elif selected_order == Order_Button.FIGHT:
+		return "FIGHT"
+	elif selected_order == Order_Button.SHOOT:
+		return "SHOOT"
+	elif selected_order == Order_Button.ABILITY:
+		return "ABILITY"
+	elif selected_order == Order_Button.NONE:
+		return ""
+
+func set_selected_order(order : String):
+	if order == "MOVE":
+		selected_order = Order_Button.MOVE
+	elif order == "FIGHT":
+		selected_order = Order_Button.FIGHT
+	elif order == "SHOOT":
+		selected_order = Order_Button.SHOOT
+	elif order == "ABILITY":
+		selected_order = Order_Button.ABILITY
+
+func _on_move_button_pressed():
+	selected_order = Order_Button.MOVE
+
+func _on_fight_button_pressed():
+	selected_order = Order_Button.FIGHT
+
+func _on_shoot_button_pressed():
+	selected_order = Order_Button.SHOOT
+
+func _on_ability_button_pressed():
+	selected_order = Order_Button.ABILITY
+
+func _on_confirm_order_button_pressed():
+	awaiting_confirmation = false
+	confirm_order_button_container.position = confirm_order_container_offscreen_pos
+	

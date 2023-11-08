@@ -35,7 +35,7 @@ func _process(delta):
 	
 	if is_being_dragged && Input.is_action_just_released("click"):
 		is_being_dragged = false
-		grid_manager.redraw_all_units()
+		position = grid_manager.grid_xy_from_mouse() # temporarily drop unit at target, wait for confirmation
 		client_manager.submit_action_move_unit(unit_data, grid_manager.grid_xy_from_mouse())
 
 func set_sprite(unit_name : String):

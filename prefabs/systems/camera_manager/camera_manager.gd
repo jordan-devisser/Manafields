@@ -35,7 +35,9 @@ func _input(event):
 		else:
 			dragging = false
 	elif event is InputEventMouseMotion and dragging:
-		zoom_pan_cam.position = ((mouse_start_pos - event.position) + screen_start_pos)
+		var new_position = ((mouse_start_pos - event.position) + screen_start_pos)
+		if grid_manager.is_within_grid(grid_manager.grid_xy_from_vector(new_position)):
+			zoom_pan_cam.position = new_position
 
 func activate_static_cam():
 	static_cam.make_current()

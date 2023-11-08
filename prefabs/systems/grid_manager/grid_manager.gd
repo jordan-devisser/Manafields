@@ -7,7 +7,7 @@ extends TileMap
 @onready var event_bus = get_parent().get_node("Event_Bus")
 
 @onready var DEPLOYMENT_HIGHLIGHT_LAYER_ID = get_layer_id_by_name("Deployment")
-const PLAYER_DEPLOYMENT_TILE_ID = [4, 3]
+const DEPLOYMENT_TILE_ID = 3
 
 @onready var SELECTED_UNIT_LAYER_ID = get_layer_id_by_name("Selected_Unit")
 const SELECTED_UNIT_TILE_ID = 13
@@ -112,10 +112,10 @@ func highlight_deployments(player_1_dz : Array, player_2_dz : Array):
 	var player_2_deployment_squares = get_all_cells_in_rect(player_2_dz[0], player_2_dz[1])
 
 	for grid_xy in player_1_deployment_squares:
-		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, PLAYER_DEPLOYMENT_TILE_ID[0], Vector2i(0,0), 0)
+		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, DEPLOYMENT_TILE_ID, Vector2i(0,0), 0)
 	
 	for grid_xy in player_2_deployment_squares:
-		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, PLAYER_DEPLOYMENT_TILE_ID[1], Vector2i(0,0), 0)
+		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, DEPLOYMENT_TILE_ID, Vector2i(0,0), 0)
 
 func get_all_cells_in_rect(top_left : Vector2, bottom_right : Vector2):
 	var cells = []
@@ -227,7 +227,8 @@ func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 						# because Godot does not have Sets, manually check before adding to reached:
 						if next not in reached:
 							reached.append(next)
-							
+	# do not include the origin square in legal squares
+	reached.erase(origin)
 	return reached
 
 func highlight_fight_squares(squares : Array):
