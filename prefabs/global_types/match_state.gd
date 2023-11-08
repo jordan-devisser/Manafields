@@ -23,9 +23,14 @@ var active_player : int # 0 or 1
 var order_points_remaining : int
 var MAX_ORDER_POINTS : int = 3
 
+var pending_attacker_instance_id : String
+var pending_target_instance_id : String
+
 var active_player_hit_results : Array # Array of integers
 var active_player_break_results : Array # Array of integers
-var active_player_awaiting_combat_roll : bool = false
+var active_player_damage_result : int
+var active_player_awaiting_fight_roll : bool = false
+var active_player_awaiting_shoot_roll : bool = false
 
 var player_army_list : Array = [[], []] # Array containing two Arrays of Unit objects
 var player_deployment_tray : Array = [[], []] # Array containing two Arrays of Unit objects
@@ -100,7 +105,14 @@ func get_deep_copy():
 	copy.active_player = active_player
 	copy.order_points_remaining = order_points_remaining
 	
-	copy.active_player_awaiting_combat_roll = active_player_awaiting_combat_roll
+	copy.pending_attacker_instance_id = pending_attacker_instance_id
+	copy.pending_target_instance_id = pending_target_instance_id
+	
+	copy.active_player_hit_results.duplicate(true)
+	copy.active_player_break_results.duplicate(true)
+	copy.active_player_damage_result = active_player_damage_result
+	copy.active_player_awaiting_fight_roll = active_player_awaiting_fight_roll
+	copy.active_player_awaiting_shoot_roll = active_player_awaiting_shoot_roll
 
 	copy.game_summary = game_summary.duplicate(true)
 	copy.tick_num = tick_num
@@ -110,8 +122,6 @@ func get_deep_copy():
 	copy.player_can_deploy = player_can_deploy.duplicate(true)
 	
 	copy.grid_array = grid_array.duplicate(true)
-	
-	#copy.player_dz_cells = player_dz_cells.duplicate(true)
 
 	copy.player_army_list = player_army_list.duplicate(true)
 	

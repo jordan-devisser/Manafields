@@ -60,22 +60,34 @@ func match_state_to_json(state : Match_State, filepath : String):
 #	11) MAX_ORDER_POINTS : int	
 	output_dict["MAX_ORDER_POINTS"] = state.MAX_ORDER_POINTS as int
 	
-#	12) active_player_hit_results : Array[int]
+#	12) pending_attacker_instance_id : String
+	output_dict["pending_attacker_instance_id"] = state.pending_attacker_instance_id as String
+	
+#	13) pending_target_instance_id : String
+	output_dict["pending_target_instance_id"] = state.pending_target_instance_id as String
+	
+#	14) active_player_hit_results : Array[int]
 	var hit_results = []
 	for result in state.active_player_hit_results:
 		hit_results.append(result as int)
 	output_dict["active_player_hit_results"] = hit_results
 
-#	13) active_player_break_results : Array[int]
+#	15) active_player_break_results : Array[int]
 	var break_results = []
 	for result in state.active_player_break_results:
 		break_results.append(result as int)
 	output_dict["active_player_break_results"] = break_results
 
-#	14) active_player_awaiting_combat_roll : bool
-	output_dict["active_player_awaiting_combat_roll"] = state.active_player_awaiting_combat_roll as bool
+# 	16) active_player_damage_result : int
+	output_dict["active_player_damage_result"] = state.active_player_damage_result as int
+
+#	17) active_player_awaiting_fight_roll : bool
+	output_dict["active_player_awaiting_fight_roll"] = state.active_player_awaiting_fight_roll as bool
+
+#	17) active_player_awaiting_shoot_roll : bool
+	output_dict["active_player_awaiting_shoot_roll"] = state.active_player_awaiting_shoot_roll as bool
 	
-#	15) player_army_list : Array[Array[Unit]]
+#	18) player_army_list : Array[Array[Unit]]
 	var p1_army_list = []
 	var p2_army_list = []
 	
@@ -89,7 +101,7 @@ func match_state_to_json(state : Match_State, filepath : String):
 	
 	output_dict["player_army_list"] = [p1_army_list, p2_army_list]
 
-#	16) player_deployment_tray : Array[Array[Unit]]
+#	17) player_deployment_tray : Array[Array[Unit]]
 	var p1_deploy_tray = []
 	var p2_deploy_tray = []
 	
@@ -103,7 +115,7 @@ func match_state_to_json(state : Match_State, filepath : String):
 	
 	output_dict["player_deployment_tray"] = [p1_deploy_tray, p2_deploy_tray]
 
-#	17) player_dead_units_tray : Array[Array[Unit]]
+#	18) player_dead_units_tray : Array[Array[Unit]]
 	var p1_dead_tray = []
 	var p2_dead_tray = []
 	
@@ -117,16 +129,16 @@ func match_state_to_json(state : Match_State, filepath : String):
 	
 	output_dict["player_dead_units_tray"] = [p1_dead_tray, p2_dead_tray]
 
-#	18) player_can_deploy : Array[bool]
+#	19) player_can_deploy : Array[bool]
 	output_dict["player_can_deploy"] = [state.player_can_deploy[0] as bool, state.player_can_deploy[1] as bool]
 	
-#	19) GRID_WIDTH : int
+#	20) GRID_WIDTH : int
 	output_dict["GRID_WIDTH"] = state.GRID_WIDTH as int
 
-#	20) GRID_HEIGHT : int
+#	21) GRID_HEIGHT : int
 	output_dict["GRID_HEIGHT"] = state.GRID_HEIGHT as int
 	
-#	21) grid_array : 2D Array [][]
+#	22) grid_array : 2D Array [][]
 #		NOTE: The most heavy duty! A 2D Array containing either '0', 'T' or Unit objects that need to be serialised
 	var output_grid_arr = []
 	for x in range(state.grid_array.size()):
@@ -150,13 +162,13 @@ func match_state_to_json(state : Match_State, filepath : String):
 	
 	output_dict["grid_array"] = output_grid_arr
 	
-#	22) OBJECTIVES : Array[Vector2]
+#	23) OBJECTIVES : Array[Vector2]
 	var objectives_array = []
 	for objective in state.OBJECTIVES:
 		objectives_array.append(serialise_vector(objective) as Dictionary)
 	output_dict["OBJECTIVES"] = objectives_array
 	
-#	23) PLAYER_DZ_RECT : Array[Array[Vector2]]
+#	24) PLAYER_DZ_RECT : Array[Array[Vector2]]
 	var player_1_rect = []
 	for vector in state.PLAYER_DZ_RECT[0]:
 		player_1_rect.append(serialise_vector(vector) as Dictionary)
@@ -167,7 +179,7 @@ func match_state_to_json(state : Match_State, filepath : String):
 	
 	output_dict["PLAYER_DZ_RECT"] = [player_1_rect, player_2_rect]
 
-#	24) TERRAIN_RECTS : Array[Array[Vector2]] - Example [ [ V(0,0), V(1,1) ], [ V(0,0), V(1,1) ] ]
+#	25) TERRAIN_RECTS : Array[Array[Vector2]] - Example [ [ V(0,0), V(1,1) ], [ V(0,0), V(1,1) ] ]
 	var terrain_rects = []
 	for terrain_array in state.TERRAIN_RECTS:
 		var inner_array = []
