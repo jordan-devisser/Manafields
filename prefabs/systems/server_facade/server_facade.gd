@@ -120,6 +120,9 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
 
+func submit_action_fight(attacker : Unit, local_player_index : int, target : Unit):
+	
+
 func add_order_to_turn_summary(new_order : Order):
 	authoritative_match_state.game_summary[-1].orders.append(new_order)
 

@@ -10,9 +10,13 @@ var phase : Phase = Phase.AWAITING
 # value of this variable in the UI at all times
 var local_player_index : int = 0
 
+enum Targetting {NONE, FIGHT, SHOOT, ABILITY}
+var target_type : Targetting = Targetting.NONE
+
 var targetting : bool = false
 var valid_targets : Array
 var target_unit : Unit = null
+
 var selected_unit : Unit = null
 
 var local_army_list = null
@@ -228,6 +232,36 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 		reset_selection()
 		print("CLIENT MANAGER: DEBUG - Can_move determined to be false.")
 
+func submit_action_fight(attacker : Unit, target : Unit):
+	if phase != Phase.GAME_LOOP:
+		reset_selection()
+		assert(false, "ERROR - Attempted to locally validate Fight Order outside of game loop!")
+		return
+	
+	if attacker.player_index != local_player_index:
+		reset_selection()
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Fight Order to unit that does not belong to local player.")
+		return
+	
+	if target.player_index == local_player_index || attacker.player_index == target.player_index:
+		reset_selection()
+		print("CLIENT MANAGER: DEBUG - Attempted to select friendly unit as target of a Fight Order.")
+		return
+	
+	if match_state.active_player != local_player_index:
+		reset_selection()
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Fight Order to unit while not the active player.")
+		return
+	
+	# the check for Order Points is done inside this call
+	var can_fight = evaluate_can_fight(attacker, evaluate_fight_cost(attacker))
+	
+	if can_fight:
+		server_facade.submit_action_fight(attacker, local_player_index, target)
+	else:
+		reset_selection()
+		print("CLIENT MANAGER: DEBUG - Can_fight determined to be false.")
+
 func new_state_ready(state : Match_State):
 	print("New state: Tick " + str(self.match_state.tick_num) + " -> " + str(state.tick_num))
 	
@@ -302,11 +336,16 @@ func select_new_unit(unit_data : Unit):
 			ui_manager.nullify_actions_menu()
 
 func target_new_unit(unit_data : Unit):
-	targetting = false
+	if selected_unit == null:
+		assert(false, "ERROR: Attempted to target a unit while selected_unit was null!")
 	
 	if unit_data in valid_targets:
 		target_unit = unit_data
-		valid_targets = []
+	else:
+		return
+	
+	if target_type == Targetting.FIGHT:
+		submit_action_fight(selected_unit, target_unit)
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
@@ -332,9 +371,20 @@ func evaluate_can_move(unit_data : Unit, move_cost : int):
 
 	return legal_square_exists && sufficient_order_points
 
+func evaluate_fight_cost(unit_data : Unit):
+	# TO-DO: Check for any conditions that would influence the cost of fighting (e.g. Orcs Faction Order)
+	return 1
+
+func evaluate_can_fight(unit_data : Unit, fight_cost : int):
+	assert(selected_unit == unit_data, "ERROR - Attempted to evaluate non-selected unit for Fight Order eligibility")
+	generate_fight_squares()
+	return valid_targets.size() > 0 && match_state.order_points_remaining >= fight_cost
+
 func generate_fight_squares():
 	targetting = true
 	valid_targets = []
+	target_type = Targetting.FIGHT
+	
 	var fight_squares = get_fight_squares(selected_unit)
 	grid_manager.highlight_fight_squares(fight_squares)
 	
@@ -374,13 +424,22 @@ func get_fight_squares(unit : Unit):
 		
 		fight_squares = [north, south, east, west]
 	
+	var squares_to_remove = []
+
 	for square in fight_squares:
-		if grid_manager.is_within_grid(square):
-			if match_state.grid_array[square.x][square.y] is Unit:
-				if match_state.grid_array[square.x][square.y].player_index == local_player_index:
-					fight_squares.erase(square)
-			elif match_state.grid_array[square.x][square.y] in ['T']:
-				fight_squares.erase(square)
+		if !grid_manager.is_within_grid(square):
+			squares_to_remove.append(square)
+			break
+
+		if match_state.grid_array[square.x][square.y] is Unit:
+			if match_state.grid_array[square.x][square.y].player_index == local_player_index:
+				squares_to_remove.append(square)
+		elif match_state.grid_array[square.x][square.y] in ["T"]:
+			squares_to_remove.append(square)
+	
+	# Remove non-valid squares (bug previously when performing this inside previous loop)
+	for square in squares_to_remove:
+		fight_squares.erase(square)
 	
 	return fight_squares
 
@@ -393,6 +452,7 @@ func reset_selection():
 	targetting = false
 	valid_targets = []
 	target_unit = null
+	target_type = Targetting.NONE
 
 func ok_to_drag(unit_data : Unit):
 	var target_coords = grid_manager.grid_xy_from_mouse()
