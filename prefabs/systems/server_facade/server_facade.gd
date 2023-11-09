@@ -310,7 +310,7 @@ func resolve_fight_order(player_index : int):
 	
 	# 6) Resolve cavalry push ability if applicable
 	if target_pushed:
-		resolve_push_unit(auth_target, auth_attacker.grid_xy, 1)
+		resolve_cavalry_push(auth_target, auth_attacker.grid_xy, 1)
 	
 	# 5) Create an Order summary
 	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
@@ -329,10 +329,38 @@ func resolve_fight_order(player_index : int):
 	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
 	
-func resolve_push_unit(push_target : Unit, away_from : Vector2, distance : int):
-	# TO-DO: IMPLEMENT PUSHING UNITS
-	print("Pushed unit back " + str(distance) + " squares!")
-	return	
+func resolve_cavalry_push(push_target : Unit, away_from : Vector2, distance : int):
+	# 1) Determine which space the target should be pushed to
+	var target_origin = push_target.grid_xy
+	var new_pos = null
+	
+	if target_origin == Vector2(away_from.x, away_from.y - 1):
+		# target is north from attacker, set new pos to north space
+		new_pos = Vector2(target_origin.x, target_origin.y - 1)
+	elif target_origin == Vector2(away_from.x, away_from.y + 1):
+		# target is south from attacker, set new pos to south space
+		new_pos = Vector2(target_origin.x, target_origin.y + 1)
+	elif target_origin == Vector2(away_from.x + 1, away_from.y):
+		# target is east from attacker, set new pos to east space
+		new_pos = Vector2(target_origin.x + 1, target_origin.y)
+	elif target_origin == Vector2(away_from.x - 1, away_from.y):
+		# target is west from attacker, set new pos to west space
+		new_pos = Vector2(target_origin.x - 1, target_origin.y)
+	
+	if new_pos == null:
+		print("SERVER FACADE: DEBUG - Could not determine pushing cavalry unit's spatial relationship to target.")
+		return
+	
+	# 2) Determine if that space is free
+	var free_space = false
+	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
+		free_space = true
+	
+	# 3) Move target to new space, update target unit's grid_xy property
+	if free_space:
+		push_target.grid_xy = new_pos
+		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = push_target
+		authoritative_match_state.grid_array[target_origin.x][target_origin.y] = 0
 	
 func resolve_dead_unit(unit_data : Unit, player_index : int):
 	# 1) Add unit to dead units tray
