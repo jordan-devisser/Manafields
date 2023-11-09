@@ -142,7 +142,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	DEBUG_automate_deployment()
+	#DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -391,10 +391,12 @@ func target_new_unit(unit_data : Unit):
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
-	if targetting:
-		target_new_unit(unit_data)
-	elif !targetting:
-		select_new_unit(unit_data)
+	# do not allow units to be selected while rolling:
+	if !currently_rolling:
+		if targetting:
+			target_new_unit(unit_data)
+		elif !targetting:
+			select_new_unit(unit_data)
 
 func evaluate_move_cost(unit_data : Unit):
 	# TO-DO: Check for any conditions that would increase the cost of movement (e.g. Undead Passive ability)

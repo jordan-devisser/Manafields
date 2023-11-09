@@ -87,7 +87,7 @@ func process_to_hit_roll():
 	# allow player to remove failures
 	if num_failures_remaining() > 0:
 		state = States.REMOVE_HIT_FAILURES
-	else:
+	else: # skip straight to rolling to break if no failures
 		state = States.ROLL_TO_BREAK
 	process_roll_state_machine()
 
@@ -102,7 +102,7 @@ func process_to_break_roll():
 	# allow player to remove failures
 	if num_failures_remaining() > 0:
 		state = States.REMOVE_BREAK_FAILURES
-	else:
+	else: # skip straight to result if no failures
 		state = States.COMBAT_RESULT
 	roll_completed = true
 	process_roll_state_machine()
@@ -223,7 +223,11 @@ func _on_failure_dice_click(dice_prefab : Node2D):
 	# next frame...
 	if num_failures_remaining() <= 1:
 		if state == States.REMOVE_HIT_FAILURES:
-			state = States.ROLL_TO_BREAK
+			if to_break_roll_results.size() > 0:
+				state = States.ROLL_TO_BREAK
+			else:
+				state = States.COMBAT_RESULT
+				process_roll_state_machine()
 		elif state == States.REMOVE_BREAK_FAILURES:
 			state = States.COMBAT_RESULT
 			process_roll_state_machine()

@@ -202,7 +202,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	var num_dice = (auth_attacker.hp - auth_attacker.hp_lost) * auth_attacker.melee_dice_per_hp
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
-	var TO_HIT_RESULTS = roll_dice(num_dice)
+	var TO_HIT_RESULTS = DEBUG_roll_all_as_value(num_dice, 6) # roll_dice(num_dice)
 	
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.melee_to_hit
@@ -489,6 +489,12 @@ func roll_dice(num_dice : int):
 		var result = RandomNumberGenerator.new().randi_range(1, 6)
 		results.append(result)
 	return results
+
+func DEBUG_roll_all_as_value(num_dice : int, value : int):
+	var output = []
+	for num in num_dice:
+		output.append(value)
+	return output
 
 func count_successful_rolls(roll_results : Array, target_value : int):
 	var count = 0
