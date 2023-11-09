@@ -165,6 +165,17 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	if auth_target.player_index == player:
 		print("SERVER FACADE: DEBUG - Attempted to fight, but local player owns the target unit!")
 		return
+
+	# QUESTION 8: Did the attacker already receive a Fight Order earlier in the turn?
+	var has_fought = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Fight_Order:
+			if order.receiving_unit_instance_id == auth_attacker.instance_id:
+				has_fought = true
+	
+	if has_fought:
+		print("SERVER FACADE: DEBUG - Attempted to fight with a unit that has already fought this turn!")
+		return
 	
 	# QUESTION 8: What does it cost to Fight with this unit? - (FUTURE - POSSIBLE THAT FIGHTS COST 0, OR MORE THAN 1)
 	var fight_cost = 1 # NOTE - THIS CHECK IS PERFORMED AGAIN DURING THE RESOLVE STEP
@@ -246,7 +257,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	#	and the Damage has not been resolved. This gets done later in resolve_fight_order()
 	send_new_state_to_client(true)
 	
-	# DEBUG - SKIP CLIENT DICE ROLL
+	# DEBUG - SKIP CLIENT DICE ROLL !!!!!!!!!!!! DEBUG DEBUG DEBUG
 	resolve_fight_order(player)
 
 func resolve_fight_order(player_index : int):
@@ -278,7 +289,7 @@ func resolve_fight_order(player_index : int):
 	var fight_cost = 1
 	
 	# 2) Subtract the cost from Order Points
-	authoritative_match_state.order_points_remaining - fight_cost
+	authoritative_match_state.order_points_remaining -= fight_cost
 	
 	# 3) Deal damage to the target
 	auth_target.hp_lost += authoritative_match_state.active_player_damage_result

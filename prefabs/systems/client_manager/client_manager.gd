@@ -319,8 +319,8 @@ func select_new_unit(unit_data : Unit):
 			var can_move = evaluate_can_move(unit_data, move_cost)
 			
 			# SHALLOW - need to perform better checks on all of these
-			var fight_cost = 1
-			var can_fight = true
+			var fight_cost = evaluate_fight_cost(unit_data)
+			var can_fight = evaluate_can_fight(unit_data, fight_cost)
 			
 			var shoot_cost = 2
 			var can_shoot = unit_data.shooting_dice_per_hp > 0
@@ -341,7 +341,9 @@ func target_new_unit(unit_data : Unit):
 	
 	if unit_data in valid_targets:
 		target_unit = unit_data
+		targetting = false
 	else:
+		reset_selection()
 		return
 	
 	if target_type == Targetting.FIGHT:
@@ -377,8 +379,16 @@ func evaluate_fight_cost(unit_data : Unit):
 
 func evaluate_can_fight(unit_data : Unit, fight_cost : int):
 	assert(selected_unit == unit_data, "ERROR - Attempted to evaluate non-selected unit for Fight Order eligibility")
-	generate_fight_squares()
-	return valid_targets.size() > 0 && match_state.order_points_remaining >= fight_cost
+	
+	#var has_targets = valid_targets.size() > 0
+	var has_order_points = match_state.order_points_remaining >= fight_cost
+	var fought_this_turn = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Fight_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				fought_this_turn = true
+	
+	return has_order_points && !fought_this_turn # && has_targets
 
 func generate_fight_squares():
 	targetting = true
@@ -389,9 +399,10 @@ func generate_fight_squares():
 	grid_manager.highlight_fight_squares(fight_squares)
 	
 	for square in fight_squares:
-		if match_state.grid_array[square.x][square.y] is Unit:
-			if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
-				valid_targets.append(match_state.grid_array[square.x][square.y])
+		if grid_manager.is_within_grid(square):
+			if match_state.grid_array[square.x][square.y] is Unit:
+				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
+					valid_targets.append(match_state.grid_array[square.x][square.y])
 	
 	# DEBUG - CHECK WHICH UNITS ARE ADDED TO VALID TARGETS
 	var output_str = "Valid targets: "

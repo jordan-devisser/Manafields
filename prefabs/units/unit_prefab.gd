@@ -10,6 +10,8 @@ extends CharacterBody2D
 	'cleric': preload("res://art/comissioned_placeholder/idle_anims/cleric_idle.png")
 }
 
+@onready var hp_status_label = get_node("HP_Status_Label")
+
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 @onready var event_bus = get_tree().get_root().get_node("Main").get_node("Event_Bus")
@@ -54,7 +56,16 @@ func init_unit(unit_data : Unit, unit_name : String, is_general : bool, buff_to_
 	self.buff_to_break = buff_to_break
 	self.buff_to_armour = buff_to_armour
 	self.hp_lost = hp_lost
+	
+	update_hp_label()
 
+func update_hp_label():
+	# Do not apply HP label for full health units
+	if hp_lost == 0:
+		return
+		
+	var remaining = unit_data.hp - hp_lost
+	hp_status_label.text = str(remaining)
 
 func _on_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):
