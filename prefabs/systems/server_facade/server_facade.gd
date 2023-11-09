@@ -198,8 +198,8 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# COMBAT RESOLUTION
 	
-	# 1) Determine number of dice to be rolled
-	var num_dice = auth_attacker.hp * auth_attacker.melee_dice_per_hp
+	# 1) Determine number of dice to be rolled (hp remaining * melee_dice_per_hp)
+	var num_dice = (auth_attacker.hp - auth_attacker.hp_lost) * auth_attacker.melee_dice_per_hp
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
@@ -241,12 +241,12 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	# 2) Set pending attacker and target instance IDs
 	authoritative_match_state.pending_attacker_instance_id = auth_attacker.instance_id
 	authoritative_match_state.pending_target_instance_id = auth_target.instance_id
-	
+
 	# 3) Set hit, break and total damage results
 	authoritative_match_state.active_player_hit_results = TO_HIT_RESULTS
 	authoritative_match_state.active_player_break_results = TO_BREAK_RESULTS
 	authoritative_match_state.active_player_damage_result = TOTAL_DAMAGE
-	
+
 	# DEBUG ONLY!
 	print(auth_attacker.unit_name + " rolled " + str(num_to_hit_successes) + " successful hits against " + auth_target.unit_name)
 	print(auth_attacker.unit_name + " rolled " + str(num_to_break_successes) + " successful breaks against " + auth_target.unit_name)
@@ -256,9 +256,6 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	# 	NOTE: The order has not been added to the Turn, the Order Points have not been subtracted, 
 	#	and the Damage has not been resolved. This gets done later in resolve_fight_order()
 	send_new_state_to_client(true)
-	
-	# DEBUG - SKIP CLIENT DICE ROLL !!!!!!!!!!!! DEBUG DEBUG DEBUG
-	resolve_fight_order(player)
 
 func resolve_fight_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?
@@ -512,7 +509,7 @@ func notify_roll_completed(player : int):
 		initialise_game_loop()
 		return
 	
-	# if a pending combat roll was completed, resolve that combat
+	# if a pending Fight roll was completed, resolve that combat
 	if authoritative_match_state.active_player_awaiting_fight_roll:
 		resolve_fight_order(player)
 		return

@@ -6,10 +6,10 @@
 [ext_resource type="Texture2D" uid="uid://4aej8nqx7rkr" path="res://art/dice_roller/drop_dice_button.png" id="4_5o1um"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fxt1y"]
-size = Vector2(142.5, 29)
+size = Vector2(81, 29)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u5gd8"]
-size = Vector2(480, 173)
+size = Vector2(480, 153)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5tynj"]
 size = Vector2(16, 16)
@@ -48,17 +48,16 @@ position = Vector2(197, 186)
 texture = ExtResource("4_5o1um")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dice_Portal"]
-position = Vector2(198.5, 194)
+position = Vector2(197, 194)
 scale = Vector2(2, 2)
 shape = SubResource("RectangleShape2D_fxt1y")
 
 [node name="Dice_Container" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dice_Container"]
-position = Vector2(240, 147.5)
+position = Vector2(240, 137.5)
 shape = SubResource("RectangleShape2D_u5gd8")
 debug_color = Color(0.854902, 0.32549, 0.443137, 0.419608)
-metadata/_edit_lock_ = true
 
 [node name="Dice_Spawn_Locations" type="Node2D" parent="Dice_Container"]
 

@@ -17,6 +17,8 @@ var targetting : bool = false
 var valid_targets : Array
 var target_unit : Unit = null
 
+var currently_rolling : bool = false
+
 var selected_unit : Unit = null
 
 var local_army_list = null
@@ -101,9 +103,28 @@ func process_debug_outputs():
 
 func process_phase_game_loop():
 	# TO-DO (FUTURE) - If it is not the local player's turn, occasionally poll for updates (? once per ~10 seconds)
-	
 	# TO-DO - Check for game over from match_state and progress Phase
-	pass
+	
+	# Check if the local player has outstanding Fight Order roll
+	if !currently_rolling && match_state.active_player == local_player_index && match_state.active_player_awaiting_fight_roll:
+		process_fight_roll()
+
+func process_fight_roll():
+	var attacker = get_unit_by_instance_id(match_state.pending_attacker_instance_id)
+	var target = get_unit_by_instance_id(match_state.pending_target_instance_id)
+	
+	var buff_to_hit = attacker.buff_to_hit as int
+	var buff_to_break = (attacker.buff_to_break || unit_has_advantage(attacker, target)) as int
+	var buff_to_armour = target.buff_to_armour as int
+	
+	var to_hit_results = match_state.active_player_hit_results
+	var to_break_results = match_state.active_player_break_results
+	var to_hit_target = attacker.melee_to_hit - buff_to_hit
+	var to_break_target = target.armour + buff_to_armour - buff_to_break
+	var total_damage = match_state.active_player_damage_result
+	
+	currently_rolling = true
+	ui_manager.run_fight_roll(to_hit_results, to_hit_target, to_break_results, to_break_target, total_damage)
 
 func process_phase_priority():
 	# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
@@ -121,7 +142,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	#DEBUG_automate_deployment()
+	DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -181,6 +202,24 @@ func DEBUG_army_list_from_json():
 			assert(false, "ERROR: Local army list file could not be parsed as JSON!")
 	else:
 		assert(false, "ERROR! Army list file could not be found.")
+
+func get_unit_by_instance_id(instance_id : String):
+	for x in match_state.grid_array.size():
+		for y in match_state.grid_array[x].size():
+			if match_state.grid_array[x][y] is Unit:
+				if match_state.grid_array[x][y].instance_id == instance_id:
+					return match_state.grid_array[x][y]
+	return null
+
+func unit_has_advantage(attacker : Unit, target : Unit):
+	if attacker.unit_name == "infantry" && target.unit_name == "cavalry":
+		return true
+	elif attacker.unit_name == "cavalry" && target.unit_name == "archers":
+		return true
+	elif attacker.unit_name == "archers" && target.unit_name == "infantry":
+		return true
+	else:
+		return false
 
 func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 	if phase != Phase.DEPLOY_LOOP:
@@ -268,6 +307,7 @@ func new_state_ready(state : Match_State):
 	# after each tick or turn roll over, clear tile highlights and unit selections
 	if self.match_state.tick_num != state.tick_num:
 		reset_selection()
+		currently_rolling = false # assume that new tick means rolling is completed
 		
 	self.match_state = state
 	event_bus.submit_state(state)
@@ -403,12 +443,6 @@ func generate_fight_squares():
 			if match_state.grid_array[square.x][square.y] is Unit:
 				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
 					valid_targets.append(match_state.grid_array[square.x][square.y])
-	
-	# DEBUG - CHECK WHICH UNITS ARE ADDED TO VALID TARGETS
-	var output_str = "Valid targets: "
-	for target in valid_targets:
-		output_str += target.unit_name + " "
-	print(output_str)
 
 func get_fight_squares(unit : Unit):
 	var x = unit.grid_xy.x

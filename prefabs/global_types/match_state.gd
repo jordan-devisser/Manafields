@@ -108,8 +108,8 @@ func get_deep_copy():
 	copy.pending_attacker_instance_id = pending_attacker_instance_id
 	copy.pending_target_instance_id = pending_target_instance_id
 	
-	copy.active_player_hit_results.duplicate(true)
-	copy.active_player_break_results.duplicate(true)
+	copy.active_player_hit_results = active_player_hit_results.duplicate(true)
+	copy.active_player_break_results = active_player_break_results.duplicate(true)
 	copy.active_player_damage_result = active_player_damage_result
 	copy.active_player_awaiting_fight_roll = active_player_awaiting_fight_roll
 	copy.active_player_awaiting_shoot_roll = active_player_awaiting_shoot_roll
