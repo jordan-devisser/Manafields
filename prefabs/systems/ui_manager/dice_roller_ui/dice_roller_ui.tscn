@@ -20,6 +20,7 @@ script = ExtResource("1_johgh")
 [node name="Backdrop_Shadow" type="TextureRect" parent="."]
 offset_right = 480.0
 offset_bottom = 270.0
+mouse_filter = 2
 texture = ExtResource("2_2f6yp")
 
 [node name="Felt_Tray" type="TextureRect" parent="."]
@@ -27,6 +28,7 @@ offset_left = 99.0
 offset_top = 53.0
 offset_right = 385.0
 offset_bottom = 214.0
+mouse_filter = 2
 texture = ExtResource("1_vcvjm")
 expand_mode = 1
 stretch_mode = 4

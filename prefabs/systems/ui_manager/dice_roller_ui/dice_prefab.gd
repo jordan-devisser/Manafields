@@ -8,6 +8,8 @@ var is_fail : bool = false
 @onready var sprite = get_node("Sprite2D")
 var dice_roller_ui = null
 
+signal clicked(dice_prefab : Node2D)
+
 const TEXTURES_NORMAL = [
 	null,
 	preload("res://art/dice_roller/dice_normal/dice face 1.png"),
@@ -28,10 +30,6 @@ const TEXTURES_RED = [
 	preload("res://art/dice_roller/dice_red/dice red face 6.png")
 ]
 
-func _input(event):
-	if event.is_action_pressed("click") && self.is_fail:
-		self.queue_free()
-
 func set_face_value(value : int, is_fail : bool):
 	if value > 0 && value < 7:
 		self.face_value = value
@@ -47,4 +45,9 @@ func set_snap_position(snap_position : Vector2):
 
 func inject_dice_roller_ui(dice_roller_ui : Node2D):
 	self.dice_roller_ui = dice_roller_ui
+	self.connect("clicked", Callable(dice_roller_ui, "_on_failure_dice_click"))
 
+func _on_input_event(viewport, event, shape_idx):
+	if event is InputEventMouseButton:
+		if self.is_fail && dice_roller_ui != null:
+			clicked.emit(self)

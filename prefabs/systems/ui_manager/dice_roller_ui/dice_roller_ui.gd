@@ -15,9 +15,6 @@ var state = States.READY
 var num_dice_spawned : int = 0
 var roll_completed : bool = false
 
-var removing_hit_failures : bool = false
-var removing_break_failures : bool = false
-
 var priority_roll_results = []
 var to_hit_roll_results = []
 var to_break_roll_results = []
@@ -31,15 +28,6 @@ var dice_following : bool = false
 var mouse_in_portal : bool = false
 
 func _process(delta):
-	if removing_hit_failures && !failures_remaining():
-		removing_hit_failures = false
-		state = States.ROLL_TO_BREAK
-		process_roll_state_machine()
-	elif removing_break_failures && !failures_remaining():
-		removing_break_failures = false
-		state = States.COMBAT_RESULT
-		process_roll_state_machine()
-	
 	# allow user to exit dice roller with ENTER key upon roll completion
 	if state in [States.PRIORITY_RESULT, States.COMBAT_RESULT] && Input.is_action_pressed("ui_accept"):
 		if ui_manager != null:
@@ -57,7 +45,7 @@ func process_dice_follow(delta):
 	elif Input.is_action_just_released("click") && !mouse_in_portal && dice_following:
 		dice_following = false
 		snap_dice_back_to_container(delta)
-	elif Input.is_action_just_released("click") && mouse_in_portal && dice_following:
+	elif Input.is_action_just_released("click") && mouse_in_portal && dice_following && state not in [States.REMOVE_HIT_FAILURES, States.REMOVE_BREAK_FAILURES]:
 		dice_following = false
 		destroy_all_dice()
 		
@@ -84,11 +72,11 @@ func process_roll_state_machine():
 	elif state == States.COMBAT_RESULT:
 		process_combat_result()
 
-func failures_remaining():
-	var failures_remaining = false
+func num_failures_remaining():
+	var failures_remaining = 0
 	for dice in dice_instances.get_children():
 		if dice.is_fail:
-			failures_remaining = true
+			failures_remaining += 1
 	return failures_remaining
 
 func process_to_hit_roll():
@@ -102,7 +90,6 @@ func process_to_hit_roll():
 
 func process_remove_hit_failures():
 	roll_info_label.text = "(TO HIT TARGET: " + str(to_hit_target) + "+) - Click to remove failures!"
-	removing_hit_failures = true
 
 func process_to_break_roll():
 	for result in to_break_roll_results:
@@ -116,7 +103,6 @@ func process_to_break_roll():
 
 func process_remove_break_failures():
 	roll_info_label.text = "(TO BREAK TARGET: " + str(to_break_target) + "+) - Click to remove failures!"
-	removing_break_failures = true
 
 func process_priority_roll():
 	var dice = create_dice_specific_face(priority_roll_results[0], false)
@@ -222,6 +208,22 @@ func get_random_spawn():
 		if taken == false:
 			searching = false
 			return random_spawn_location
+
+func _on_failure_dice_click(dice_prefab : Node2D):
+	dice_prefab.queue_free()
+	
+	# check for one or fewer because the dice removed
+	# in the line above is not actually removed until the
+	# next frame...
+	if num_failures_remaining() <= 1:
+		print("No failures remaining!")
+		if state == States.REMOVE_HIT_FAILURES:
+			state = States.ROLL_TO_BREAK
+		elif state == States.REMOVE_BREAK_FAILURES:
+			state = States.COMBAT_RESULT
+			process_roll_state_machine()
+	else:
+		print("Still some failures!")
 
 func _on_dice_container_mouse_entered():
 	mouse_in_container = true
