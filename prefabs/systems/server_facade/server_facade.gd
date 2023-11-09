@@ -248,8 +248,8 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	authoritative_match_state.active_player_damage_result = TOTAL_DAMAGE
 
 	# DEBUG ONLY!
-	print(auth_attacker.unit_name + " rolled " + str(num_to_hit_successes) + " successful hits against " + auth_target.unit_name)
-	print(auth_attacker.unit_name + " rolled " + str(num_to_break_successes) + " successful breaks against " + auth_target.unit_name)
+	print(auth_attacker.unit_name + " rolled " + str(num_to_hit_successes) + " successful hits against " + auth_target.unit_name + ": " + str(TO_HIT_RESULTS))
+	print(auth_attacker.unit_name + " rolled " + str(num_to_break_successes) + " successful breaks against " + auth_target.unit_name + ": " + str(TO_BREAK_RESULTS))
 	print(auth_attacker.unit_name + " dealt " + str(TOTAL_DAMAGE) + " Damage to " + auth_target.unit_name)
 	
 	# 4) Send new state to client
@@ -503,11 +503,11 @@ func notify_roll_completed(player : int):
 		authoritative_match_state.player_awaiting_priority_roll[player] = false
 		send_new_state_to_client(true)
 	
-	# if both players have completed their roll, begin game loop
-	if authoritative_match_state.player_awaiting_priority_roll.all(func(value): return value == false):
-		authoritative_match_state.is_priority = false
-		initialise_game_loop()
-		return
+		# if both players have completed their roll, begin game loop
+		if authoritative_match_state.player_awaiting_priority_roll.all(func(value): return value == false):
+			authoritative_match_state.is_priority = false
+			initialise_game_loop()
+			return
 	
 	# if a pending Fight roll was completed, resolve that combat
 	if authoritative_match_state.active_player_awaiting_fight_roll:

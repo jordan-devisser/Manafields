@@ -85,7 +85,10 @@ func process_to_hit_roll():
 		dice.set_snap_position(get_random_spawn())
 	
 	# allow player to remove failures
-	state = States.REMOVE_HIT_FAILURES
+	if num_failures_remaining() > 0:
+		state = States.REMOVE_HIT_FAILURES
+	else:
+		state = States.ROLL_TO_BREAK
 	process_roll_state_machine()
 
 func process_remove_hit_failures():
@@ -97,7 +100,10 @@ func process_to_break_roll():
 		dice.set_snap_position(get_random_spawn())
 	
 	# allow player to remove failures
-	state = States.REMOVE_BREAK_FAILURES
+	if num_failures_remaining() > 0:
+		state = States.REMOVE_BREAK_FAILURES
+	else:
+		state = States.COMBAT_RESULT
 	roll_completed = true
 	process_roll_state_machine()
 
@@ -216,14 +222,11 @@ func _on_failure_dice_click(dice_prefab : Node2D):
 	# in the line above is not actually removed until the
 	# next frame...
 	if num_failures_remaining() <= 1:
-		print("No failures remaining!")
 		if state == States.REMOVE_HIT_FAILURES:
 			state = States.ROLL_TO_BREAK
 		elif state == States.REMOVE_BREAK_FAILURES:
 			state = States.COMBAT_RESULT
 			process_roll_state_machine()
-	else:
-		print("Still some failures!")
 
 func _on_dice_container_mouse_entered():
 	mouse_in_container = true
