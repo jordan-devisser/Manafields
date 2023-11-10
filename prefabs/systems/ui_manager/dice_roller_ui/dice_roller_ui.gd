@@ -28,30 +28,12 @@ var dice_following : bool = false
 var mouse_in_portal : bool = false
 
 func _process(delta):
-	# allow user to exit dice roller with ENTER key upon roll completion
-	if state in [States.PRIORITY_RESULT, States.COMBAT_RESULT] && Input.is_action_pressed("ui_accept"):
-		if ui_manager != null:
-			ui_manager.notify_dice_roller_completed()
-		else:
-			assert(false, "ERROR - UI_Manager not injected into Dice_Roller!") 
+	update_label()
 
 func _physics_process(delta):
-	if roll_completed == false:
-		process_dice_follow(delta)
+	process_dice_follow(delta)
 
-func process_dice_follow(delta):
-	if Input.is_action_just_pressed("click") && mouse_in_container && state not in [States.REMOVE_HIT_FAILURES, States.REMOVE_BREAK_FAILURES]:
-		dice_following = true
-	elif Input.is_action_just_released("click") && !mouse_in_portal && dice_following:
-		dice_following = false
-		snap_dice_back_to_container(delta)
-	elif Input.is_action_just_released("click") && mouse_in_portal && dice_following && state not in [States.REMOVE_HIT_FAILURES, States.REMOVE_BREAK_FAILURES]:
-		dice_following = false
-		destroy_all_dice()
-		
-		# dice have been dropped in portal, process roll in context of state
-		process_roll_state_machine()
-	
+func process_dice_follow(delta):	
 	if dice_following:
 		for dice in dice_instances.get_children():
 			dice.global_position = lerp(dice.global_position, get_global_mouse_position(), 25 * delta)
@@ -72,6 +54,22 @@ func process_roll_state_machine():
 	elif state == States.COMBAT_RESULT:
 		process_combat_result()
 
+func update_label():
+	if state == States.ROLL_PRIORITY:
+		roll_info_label.text = "ROLL OFF FOR PRIORITY!"
+	elif state == States.PRIORITY_RESULT:
+		roll_info_label.text = ""
+	elif state == States.ROLL_TO_HIT:
+		roll_info_label.text = "ROLL TO HIT! (You need: " + str(to_hit_target) + "+)"
+	elif state == States.REMOVE_HIT_FAILURES:
+		roll_info_label.text = "CLICK TO REMOVE FAILURES. (You need: " + str(to_hit_target) + "+)"
+	elif state == States.ROLL_TO_BREAK:
+		roll_info_label.text = "ROLL TO BREAK! (You need: " + str(to_break_target) + "+)"
+	elif state == States.REMOVE_BREAK_FAILURES:
+		roll_info_label.text = "CLICK TO REMOVE FAILURES. (You need: " + str(to_break_target) + "+)"
+	elif state == States.COMBAT_RESULT:
+		roll_info_label.text = "RESULT: " + str(total_damage) + " DAMAGE."
+
 func num_failures_remaining():
 	var failures_remaining = 0
 	for dice in dice_instances.get_children():
@@ -89,10 +87,9 @@ func process_to_hit_roll():
 		state = States.REMOVE_HIT_FAILURES
 	else: # skip straight to rolling to break if no failures
 		state = States.ROLL_TO_BREAK
-	process_roll_state_machine()
 
 func process_remove_hit_failures():
-	roll_info_label.text = "(TO HIT TARGET: " + str(to_hit_target) + "+) - Click to remove failures!"
+	pass
 
 func process_to_break_roll():
 	for result in to_break_roll_results:
@@ -108,7 +105,7 @@ func process_to_break_roll():
 	process_roll_state_machine()
 
 func process_remove_break_failures():
-	roll_info_label.text = "(TO BREAK TARGET: " + str(to_break_target) + "+) - Click to remove failures!"
+	pass
 
 func process_priority_roll():
 	var dice = create_dice_specific_face(priority_roll_results[0], false)
@@ -120,17 +117,17 @@ func process_priority_roll():
 	process_roll_state_machine()
 
 func process_combat_result():
-	roll_info_label.text = "YOU DID " + str(total_damage) + " DAMAGE! Press SPACE to exit."
+	pass
 
 func process_priority_result_state():
-	roll_info_label.text = "YOUR ROLL: " + str(priority_roll_results[0]) + ". Press SPACE to continue."
+	pass
 
 func destroy_all_dice():
 	for dice in dice_instances.get_children():
 		dice.queue_free()
 	num_dice_spawned = 0
 
-func snap_dice_back_to_container(delta):
+func snap_dice_back_to_container():
 	for dice in dice_instances.get_children():
 			dice.global_position = dice.snap_position
 	
@@ -140,7 +137,6 @@ func init_priority_roll(ui_manager, local_result : int):
 	state = States.ROLL_PRIORITY
 	generate_new_dice(1)
 	priority_roll_results.append(local_result)
-	roll_info_label.text = "ROLL OFF FOR PRIORITY!"
 
 func init_combat_roll(ui_manager, to_hit_results : Array, to_hit_target : int, to_break_results : Array, to_break_target : int, total_damage : int):
 	self.ui_manager = ui_manager
@@ -153,7 +149,6 @@ func init_combat_roll(ui_manager, to_hit_results : Array, to_hit_target : int, t
 	self.total_damage = total_damage
 	
 	generate_new_dice(to_hit_results.size())
-	roll_info_label.text = "ROLL TO HIT! TARGET: " + str(to_hit_target) + "+"
 
 func generate_new_dice(num : int):
 	while num_dice_spawned < num:
@@ -215,8 +210,14 @@ func get_random_spawn():
 			searching = false
 			return random_spawn_location
 
+func flip_failures_red():
+	for dice in dice_instances.get_children():
+		if dice.is_fail:
+			dice.flip_red()
+
 func _on_failure_dice_click(dice_prefab : Node2D):
 	dice_prefab.queue_free()
+	num_dice_spawned -= 1
 	
 	# check for one or fewer because the dice removed
 	# in the line above is not actually removed until the
@@ -227,10 +228,24 @@ func _on_failure_dice_click(dice_prefab : Node2D):
 				state = States.ROLL_TO_BREAK
 			else:
 				state = States.COMBAT_RESULT
-				process_roll_state_machine()
 		elif state == States.REMOVE_BREAK_FAILURES:
 			state = States.COMBAT_RESULT
-			process_roll_state_machine()
+
+func _on_success_dice_click(dice_prefab : Node2D):
+	if mouse_in_container && state not in [States.REMOVE_HIT_FAILURES, States.REMOVE_BREAK_FAILURES]:
+		dice_following = true
+	elif mouse_in_container:
+		flip_failures_red()
+
+func _on_success_dice_release(dice_prefab : Node2D):
+	if !mouse_in_portal && dice_following:
+		dice_following = false
+		snap_dice_back_to_container()
+	elif mouse_in_portal && dice_following && state not in [States.REMOVE_HIT_FAILURES, States.REMOVE_BREAK_FAILURES]:
+		dice_following = false
+		destroy_all_dice()
+		# dice have been dropped in portal, process roll in context of state
+		process_roll_state_machine()
 
 func _on_dice_container_mouse_entered():
 	mouse_in_container = true
@@ -243,3 +258,13 @@ func _on_dice_portal_mouse_entered():
 
 func _on_dice_portal_mouse_exited():
 	mouse_in_portal = false
+
+func _on_outside_tray_input_event(viewport, event, shape_idx):
+	if event is InputEventMouseButton:
+		if event.is_pressed:
+			# allow user to exit dice roller by clicking outside of tray
+			if state in [States.PRIORITY_RESULT, States.COMBAT_RESULT]:
+				if ui_manager != null:
+					ui_manager.notify_dice_roller_completed()
+				else:
+					assert(false, "ERROR - UI_Manager not injected into Dice_Roller!") 

@@ -8,7 +8,11 @@ var is_fail : bool = false
 @onready var sprite = get_node("Sprite2D")
 var dice_roller_ui = null
 
-signal clicked(dice_prefab : Node2D)
+signal fail_clicked(dice_prefab : Node2D)
+signal success_clicked(dice_prefab : Node2D)
+signal success_released(dice_prefab : Node2D)
+
+var is_being_dragged : bool = false
 
 const TEXTURES_NORMAL = [
 	null,
@@ -33,21 +37,31 @@ const TEXTURES_RED = [
 func set_face_value(value : int, is_fail : bool):
 	if value > 0 && value < 7:
 		self.face_value = value
-		if is_fail:
-			self.is_fail = true
-			sprite.texture = TEXTURES_RED[value]
-		else:
-			sprite.texture = TEXTURES_NORMAL[value]
+		self.is_fail = is_fail
+		
+		# even fails spawn white at first
+		sprite.texture = TEXTURES_NORMAL[value]
 
 func set_snap_position(snap_position : Vector2):
 	self.snap_position = snap_position
 	self.position = self.snap_position
 
+func flip_red():
+	sprite.texture = TEXTURES_RED[face_value]
+
 func inject_dice_roller_ui(dice_roller_ui : Node2D):
 	self.dice_roller_ui = dice_roller_ui
-	self.connect("clicked", Callable(dice_roller_ui, "_on_failure_dice_click"))
+	self.connect("fail_clicked", Callable(dice_roller_ui, "_on_failure_dice_click"))
+	self.connect("success_clicked", Callable(dice_roller_ui, "_on_success_dice_click"))
+	self.connect("success_released", Callable(dice_roller_ui, "_on_success_dice_release"))
 
 func _on_input_event(viewport, event, shape_idx):
-	if event is InputEventMouseButton:
-		if self.is_fail && dice_roller_ui != null:
-			clicked.emit(self)
+	if dice_roller_ui != null:
+		if event is InputEventMouseButton:
+			if event.is_pressed():
+				if self.is_fail:
+					fail_clicked.emit(self)
+				elif !self.is_fail:
+					success_clicked.emit(self)
+			elif event.is_released() && !self.is_fail:
+				success_released.emit(self)

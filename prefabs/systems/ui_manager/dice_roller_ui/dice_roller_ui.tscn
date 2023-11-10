@@ -1,15 +1,24 @@
-[gd_scene load_steps=8 format=3 uid="uid://jxqwq2om3bso"]
+[gd_scene load_steps=11 format=3 uid="uid://jxqwq2om3bso"]
 
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.gd" id="1_johgh"]
 [ext_resource type="Texture2D" uid="uid://bkq2coe64pbw1" path="res://art/dice_roller/felt tray.png" id="1_vcvjm"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_2f6yp"]
 [ext_resource type="Texture2D" uid="uid://4aej8nqx7rkr" path="res://art/dice_roller/drop_dice_button.png" id="4_5o1um"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8xvc5"]
+size = Vector2(99, 270)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ourbg"]
+size = Vector2(282, 56.25)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ylrft"]
+size = Vector2(60, 56)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fxt1y"]
 size = Vector2(81, 29)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u5gd8"]
-size = Vector2(480, 153)
+size = Vector2(286, 161)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5tynj"]
 size = Vector2(16, 16)
@@ -35,12 +44,52 @@ stretch_mode = 4
 
 [node name="DEBUG_Roll_Info_Label" type="Label" parent="."]
 offset_left = 72.0
-offset_top = 61.0
+offset_top = 38.0
 offset_right = 412.0
-offset_bottom = 87.0
+offset_bottom = 64.0
 theme_override_font_sizes/font_size = 10
 text = "ROLLING TO ???"
 horizontal_alignment = 1
+
+[node name="Label" type="Label" parent="."]
+offset_left = 387.0
+offset_top = 39.0
+offset_right = 394.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 10
+text = "X"
+
+[node name="Outside_Tray" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Outside_Tray"]
+position = Vector2(49.5, 135)
+shape = SubResource("RectangleShape2D_8xvc5")
+debug_color = Color(0.698039, 0.494118, 0, 0.419608)
+metadata/_edit_lock_ = true
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Outside_Tray"]
+position = Vector2(431, 135)
+shape = SubResource("RectangleShape2D_8xvc5")
+debug_color = Color(0.698039, 0.494118, 0, 0.419608)
+metadata/_edit_lock_ = true
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Outside_Tray"]
+position = Vector2(240, 26.25)
+shape = SubResource("RectangleShape2D_ourbg")
+debug_color = Color(0.721569, 0.478431, 0.0823529, 0.419608)
+metadata/_edit_lock_ = true
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Outside_Tray"]
+position = Vector2(129, 242)
+shape = SubResource("RectangleShape2D_ylrft")
+debug_color = Color(0.709804, 0.486275, 0.0588235, 0.419608)
+metadata/_edit_lock_ = true
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Outside_Tray"]
+position = Vector2(351, 243)
+shape = SubResource("RectangleShape2D_ylrft")
+debug_color = Color(0.709804, 0.486275, 0.0588235, 0.419608)
+metadata/_edit_lock_ = true
 
 [node name="Dice_Portal" type="Area2D" parent="."]
 position = Vector2(43, 49)
@@ -53,13 +102,15 @@ texture = ExtResource("4_5o1um")
 position = Vector2(197, 194)
 scale = Vector2(2, 2)
 shape = SubResource("RectangleShape2D_fxt1y")
+metadata/_edit_lock_ = true
 
 [node name="Dice_Container" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dice_Container"]
-position = Vector2(240, 137.5)
+position = Vector2(242, 133.5)
 shape = SubResource("RectangleShape2D_u5gd8")
 debug_color = Color(0.854902, 0.32549, 0.443137, 0.419608)
+metadata/_edit_lock_ = true
 
 [node name="Dice_Spawn_Locations" type="Node2D" parent="Dice_Container"]
 
@@ -265,6 +316,7 @@ shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="Dice_Instances" type="Node2D" parent="Dice_Container"]
 
+[connection signal="input_event" from="Outside_Tray" to="." method="_on_outside_tray_input_event"]
 [connection signal="mouse_entered" from="Dice_Portal" to="." method="_on_dice_portal_mouse_entered"]
 [connection signal="mouse_exited" from="Dice_Portal" to="." method="_on_dice_portal_mouse_exited"]
 [connection signal="mouse_entered" from="Dice_Container" to="." method="_on_dice_container_mouse_entered"]
