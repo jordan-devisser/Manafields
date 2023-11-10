@@ -12,6 +12,8 @@ var ui_manager = null
 enum States {READY, ROLL_PRIORITY, PRIORITY_RESULT, ROLL_TO_HIT, REMOVE_HIT_FAILURES, ROLL_TO_BREAK, REMOVE_BREAK_FAILURES, COMBAT_RESULT}
 var state = States.READY
 
+var frame_delay : int = 0
+
 var num_dice_spawned : int = 0
 var roll_completed : bool = false
 
@@ -29,6 +31,15 @@ var mouse_in_portal : bool = false
 
 func _process(delta):
 	update_label()
+	
+	if frame_delay >= 0:
+		if Input.is_action_just_pressed("click") && num_failures_remaining() == 0:
+				# allow user to exit dice roller by clicking outside of tray
+				if state in [States.PRIORITY_RESULT, States.COMBAT_RESULT]:
+					if ui_manager != null:
+						ui_manager.notify_dice_roller_completed()
+	else:
+		frame_delay = 0
 
 func _physics_process(delta):
 	process_dice_follow(delta)
@@ -223,6 +234,7 @@ func _on_failure_dice_click(dice_prefab : Node2D):
 	# in the line above is not actually removed until the
 	# next frame...
 	if num_failures_remaining() <= 1:
+		frame_delay = 1
 		if state == States.REMOVE_HIT_FAILURES:
 			if to_break_roll_results.size() > 0:
 				state = States.ROLL_TO_BREAK
@@ -259,12 +271,3 @@ func _on_dice_portal_mouse_entered():
 func _on_dice_portal_mouse_exited():
 	mouse_in_portal = false
 
-func _on_outside_tray_input_event(viewport, event, shape_idx):
-	if event is InputEventMouseButton:
-		if event.is_pressed:
-			# allow user to exit dice roller by clicking outside of tray
-			if state in [States.PRIORITY_RESULT, States.COMBAT_RESULT]:
-				if ui_manager != null:
-					ui_manager.notify_dice_roller_completed()
-				else:
-					assert(false, "ERROR - UI_Manager not injected into Dice_Roller!") 

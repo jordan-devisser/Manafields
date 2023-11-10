@@ -1,18 +1,9 @@
-[gd_scene load_steps=11 format=3 uid="uid://jxqwq2om3bso"]
+[gd_scene load_steps=8 format=3 uid="uid://jxqwq2om3bso"]
 
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.gd" id="1_johgh"]
 [ext_resource type="Texture2D" uid="uid://bkq2coe64pbw1" path="res://art/dice_roller/felt tray.png" id="1_vcvjm"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_2f6yp"]
 [ext_resource type="Texture2D" uid="uid://4aej8nqx7rkr" path="res://art/dice_roller/drop_dice_button.png" id="4_5o1um"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_8xvc5"]
-size = Vector2(99, 270)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ourbg"]
-size = Vector2(282, 56.25)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ylrft"]
-size = Vector2(60, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fxt1y"]
 size = Vector2(81, 29)
@@ -59,38 +50,6 @@ offset_bottom = 56.0
 theme_override_font_sizes/font_size = 10
 text = "X"
 
-[node name="Outside_Tray" type="Area2D" parent="."]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Outside_Tray"]
-position = Vector2(49.5, 135)
-shape = SubResource("RectangleShape2D_8xvc5")
-debug_color = Color(0.698039, 0.494118, 0, 0.419608)
-metadata/_edit_lock_ = true
-
-[node name="CollisionShape2D3" type="CollisionShape2D" parent="Outside_Tray"]
-position = Vector2(431, 135)
-shape = SubResource("RectangleShape2D_8xvc5")
-debug_color = Color(0.698039, 0.494118, 0, 0.419608)
-metadata/_edit_lock_ = true
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="Outside_Tray"]
-position = Vector2(240, 26.25)
-shape = SubResource("RectangleShape2D_ourbg")
-debug_color = Color(0.721569, 0.478431, 0.0823529, 0.419608)
-metadata/_edit_lock_ = true
-
-[node name="CollisionShape2D4" type="CollisionShape2D" parent="Outside_Tray"]
-position = Vector2(129, 242)
-shape = SubResource("RectangleShape2D_ylrft")
-debug_color = Color(0.709804, 0.486275, 0.0588235, 0.419608)
-metadata/_edit_lock_ = true
-
-[node name="CollisionShape2D5" type="CollisionShape2D" parent="Outside_Tray"]
-position = Vector2(351, 243)
-shape = SubResource("RectangleShape2D_ylrft")
-debug_color = Color(0.709804, 0.486275, 0.0588235, 0.419608)
-metadata/_edit_lock_ = true
-
 [node name="Dice_Portal" type="Area2D" parent="."]
 position = Vector2(43, 49)
 
@@ -115,11 +74,11 @@ metadata/_edit_lock_ = true
 [node name="Dice_Spawn_Locations" type="Node2D" parent="Dice_Container"]
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(151, 96)
+position = Vector2(163, 111)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D5" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(181, 111)
+position = Vector2(191, 107)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D6" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -131,7 +90,7 @@ position = Vector2(193, 136)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D10" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(200, 90)
+position = Vector2(208, 81)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D13" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -143,7 +102,7 @@ position = Vector2(171, 84)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D15" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(120, 99)
+position = Vector2(138, 100)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D16" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -151,7 +110,7 @@ position = Vector2(214, 114)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D17" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(140, 129)
+position = Vector2(146, 134)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D18" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -159,7 +118,7 @@ position = Vector2(125, 153)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D19" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(155, 163)
+position = Vector2(153, 161)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D22" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -171,15 +130,15 @@ position = Vector2(262, 110)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D24" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(133, 179)
+position = Vector2(125, 182)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D25" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(190, 166)
+position = Vector2(181, 160)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D26" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(162, 190)
+position = Vector2(157, 189)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D27" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -187,7 +146,7 @@ position = Vector2(257, 141)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D28" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(226, 165)
+position = Vector2(235, 160)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D29" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -203,7 +162,7 @@ position = Vector2(257, 162)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D34" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(280, 129)
+position = Vector2(282, 129)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D37" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -271,7 +230,7 @@ position = Vector2(281, 181)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D53" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
-position = Vector2(255, 187)
+position = Vector2(260, 189)
 shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="CollisionShape2D54" type="CollisionShape2D" parent="Dice_Container/Dice_Spawn_Locations"]
@@ -316,7 +275,6 @@ shape = SubResource("RectangleShape2D_5tynj")
 
 [node name="Dice_Instances" type="Node2D" parent="Dice_Container"]
 
-[connection signal="input_event" from="Outside_Tray" to="." method="_on_outside_tray_input_event"]
 [connection signal="mouse_entered" from="Dice_Portal" to="." method="_on_dice_portal_mouse_entered"]
 [connection signal="mouse_exited" from="Dice_Portal" to="." method="_on_dice_portal_mouse_exited"]
 [connection signal="mouse_entered" from="Dice_Container" to="." method="_on_dice_container_mouse_entered"]
