@@ -351,22 +351,24 @@ func select_new_unit(unit_data : Unit):
 	if phase == Phase.GAME_LOOP:
 		# only create the "active" highlight if it is the player's turn
 		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
-		grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, false)
 		
 		# If player owns the unit AND it is their turn
 		if match_state.active_player == local_player_index && own_unit:
 			var move_cost = evaluate_move_cost(unit_data)
 			var can_move = evaluate_can_move(unit_data, move_cost)
 			
-			# SHALLOW - need to perform better checks on all of these
 			var fight_cost = evaluate_fight_cost(unit_data)
 			var can_fight = evaluate_can_fight(unit_data, fight_cost)
 			
+			# SHALLOW - need to perform better checks on all of these
 			var shoot_cost = 2
 			var can_shoot = unit_data.shooting_dice_per_hp > 0
 			
 			var ability_cost = 1
 			var can_ability = unit_data.ability.length() > 0
+			
+			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
+				grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, false)
 			
 			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
 			
@@ -374,6 +376,9 @@ func select_new_unit(unit_data : Unit):
 			ui_manager.set_selected_order("MOVE")
 		else:
 			ui_manager.nullify_actions_menu()
+			
+			# Apply a non-active move highlight to enemy units, or friendly units when selected off-turn
+			grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, false, false)
 
 func target_new_unit(unit_data : Unit):
 	if selected_unit == null:
@@ -398,9 +403,48 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		elif !targetting:
 			select_new_unit(unit_data)
 
+func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
+	var x = unit_data.grid_xy.x
+	var y = unit_data.grid_xy.y
+	
+	var northwest = Vector2(x - 1, y - 1)
+	var north = Vector2(x, y - 1)
+	var northeast = Vector2(x + 1, y - 1)
+	var east = Vector2(x + 1, y)
+	var southeast = Vector2(x + 1, y + 1)
+	var south = Vector2(x, y + 1)
+	var southwest = Vector2(x - 1, y + 1)
+	var west = Vector2(x - 1, y)
+	
+	var squares_to_check
+	
+	if include_diagonals:
+		squares_to_check = [northwest, north, northeast, east, southeast, south, southwest, west]
+	else:
+		squares_to_check = [north, south, east, west]
+	
+	var adjacent_units = []
+	
+	for square in squares_to_check:
+		if grid_manager.is_within_grid(square):
+			if match_state.grid_array[square.x][square.y] is Unit:
+				adjacent_units.append(match_state.grid_array[square.x][square.y])
+	
+	return adjacent_units
+
 func evaluate_move_cost(unit_data : Unit):
-	# TO-DO: Check for any conditions that would increase the cost of movement (e.g. Undead Passive ability)
-	return 1
+	# Set Move Order to its default of 1, before checking special conditions
+	var move_cost = 1
+	
+	# Check for enemy units (FUTURE - EXEMPT ELVES FROM THESE CHECKS, FOR EXAMPLE)
+	var adjacent_units = get_adjacent_units(unit_data, true)
+	
+	for adj_unit in adjacent_units:
+		if adj_unit.player_index != unit_data.player_index:
+			move_cost = 2
+			break
+	
+	return move_cost
 
 func evaluate_can_move(unit_data : Unit, move_cost : int):
 	# 1) is there a legal space to move into

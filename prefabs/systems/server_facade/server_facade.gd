@@ -92,7 +92,7 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		return
 	
 	# QUESTION 5: What does it cost to Move this unit? - (FUTURE - POSSIBLE THAT MOVES COST MORE THAN 1)
-	var move_cost = 1
+	var move_cost = evaluate_move_cost(auth_unit)
 	
 	# QUESTION 6: Does the player have enough Order Points for the cost?
 	if authoritative_match_state.order_points_remaining < move_cost:
@@ -128,6 +128,36 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	
 	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
+
+func evaluate_move_cost(unit_data: Unit):
+	var move_cost = 1
+	
+	# FUTURE - Remember to exempt elves from the checks below!
+	
+	var x = unit_data.grid_xy.x
+	var y = unit_data.grid_xy.y
+	
+	var northwest = Vector2(x - 1, y - 1)
+	var north = Vector2(x, y - 1)
+	var northeast = Vector2(x + 1, y - 1)
+	var east = Vector2(x + 1, y)
+	var southeast = Vector2(x + 1, y + 1)
+	var south = Vector2(x, y + 1)
+	var southwest = Vector2(x - 1, y + 1)
+	var west = Vector2(x - 1, y)
+	
+	var squares_to_check = [northwest, north, northeast, east, southeast, south, southwest, west]
+	
+	var adjacent_units = []
+	
+	for square in squares_to_check:
+		if is_within_grid(square):
+			if authoritative_match_state.grid_array[square.x][square.y] is Unit:
+				if authoritative_match_state.grid_array[square.x][square.y].player_index != unit_data.player_index:
+					move_cost = 2
+					break
+	
+	return move_cost
 
 func submit_action_fight(submitted_attacker : Unit, player : int, submitted_target : Unit):
 	# QUESTION 1: Is it currently the game loop?
@@ -460,6 +490,11 @@ func roll_new_turn(): # Apart from initialising game loop, this is the only time
 	authoritative_match_state.active_player = new_player_index
 	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS # (FUTURE - E.g. Elves may have 1 extra, or steal 1, etc.)
 	authoritative_match_state.game_summary.append(Turn.new(new_player_index))
+
+func is_within_grid(coords : Vector2):
+	var width_ok = coords.x >= 0 && coords.x < authoritative_match_state.GRID_WIDTH
+	var height_ok = coords.y >= 0 && coords.y < authoritative_match_state.GRID_HEIGHT
+	return width_ok && height_ok
 
 func initiate_priority_roll():
 	authoritative_match_state.is_priority = true
