@@ -140,7 +140,7 @@ func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fig
 	if ability_cost == -1:
 		ability_button.text = "ABILITY"
 	else:
-		ability_button.text = "ABILITY (" + str(move_cost) + ")"
+		ability_button.text = "ABILITY (" + str(ability_cost) + ")"
 
 func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()

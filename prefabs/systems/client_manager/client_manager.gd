@@ -344,12 +344,11 @@ func DEBUG_rotate_hotseat_player():
 func select_new_unit(unit_data : Unit):
 	# clear tile highlights, reset actions menu, unselect unit if any
 	reset_selection()
-
 	set_selected_unit(unit_data)
 
 	# If we are in the game loop:
 	if phase == Phase.GAME_LOOP:
-		# only create the "active" highlight if it is the player's turn
+		# determine if the clicked unit belongs to the local player
 		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
 		
 		# If player owns the unit AND it is their turn
@@ -360,10 +359,10 @@ func select_new_unit(unit_data : Unit):
 			var fight_cost = evaluate_fight_cost(unit_data)
 			var can_fight = evaluate_can_fight(unit_data, fight_cost)
 			
-			# SHALLOW - need to perform better checks on all of these
-			var shoot_cost = 2
-			var can_shoot = unit_data.shooting_dice_per_hp > 0
+			var shoot_cost = evaluate_shoot_cost(unit_data)
+			var can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
 			
+			# SHALLOW - need to perform better checks on all of these
 			var ability_cost = 1
 			var can_ability = unit_data.ability.length() > 0
 			
@@ -466,7 +465,6 @@ func evaluate_fight_cost(unit_data : Unit):
 func evaluate_can_fight(unit_data : Unit, fight_cost : int):
 	assert(selected_unit == unit_data, "ERROR - Attempted to evaluate non-selected unit for Fight Order eligibility")
 	
-	#var has_targets = valid_targets.size() > 0
 	var has_order_points = match_state.order_points_remaining >= fight_cost
 	var fought_this_turn = false
 	for order in match_state.game_summary[-1].orders:
@@ -474,7 +472,39 @@ func evaluate_can_fight(unit_data : Unit, fight_cost : int):
 			if order.receiving_unit_instance_id == unit_data.instance_id:
 				fought_this_turn = true
 	
-	return has_order_points && !fought_this_turn # && has_targets
+	return has_order_points && !fought_this_turn
+
+func evaluate_shoot_cost(unit_data : Unit):
+	var shoot_cost = 2
+	
+	# if the unit is archers, check to see if they have moved in the turn
+	if unit_data.unit_name == "archers":
+		var has_moved = false
+		var this_turn = match_state.game_summary[-1]
+		for order in this_turn.orders:
+			if order is Move_Order && order.receiving_unit_instance_id == unit_data.instance_id:
+				has_moved = true
+		
+		if has_moved == false:
+			shoot_cost = 1
+	
+	return shoot_cost
+
+func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
+	assert(selected_unit == unit_data, "ERROR - Attempted to evaluate non-selected unit for Shoot Order eligibility")
+	
+	if unit_data.shooting_range < 1:
+		print("CLIENT MANAGER: DEBUG - Attempted to evaluate shooting eligibility for a unit with no shooting profile!")
+		return false
+	
+	var has_order_points = match_state.order_points_remaining >= shoot_cost
+	var shot_this_turn = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Shoot_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				shot_this_turn = true
+	
+	return has_order_points && !shot_this_turn
 
 func generate_fight_squares():
 	targetting = true
@@ -551,7 +581,8 @@ func ok_to_drag(unit_data : Unit):
 	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index) && grid_manager.mouse_is_on_game_board():
 		if ui_manager.get_selected_order() == "MOVE":
 			if target_coords in grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true):
-				return true
+				if evaluate_can_move(unit_data, evaluate_move_cost(unit_data)):
+					return true
 	return false
 
 func _on_event_bus_empty_square_clicked():

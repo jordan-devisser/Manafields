@@ -862,9 +862,9 @@ Line 4"
 label_settings = SubResource("LabelSettings_moo38")
 
 [node name="Action_Button_Container" type="GridContainer" parent="UI_Manager"]
-offset_left = 433.0
+offset_left = 417.0
 offset_top = 87.0
-offset_right = 469.0
+offset_right = 453.0
 offset_bottom = 175.0
 
 [node name="Move_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
