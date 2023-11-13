@@ -497,6 +497,12 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 		print("CLIENT MANAGER: DEBUG - Attempted to evaluate shooting eligibility for a unit with no shooting profile!")
 		return false
 	
+	# CORE RULE: Units cannot shoot while adjacent to enemies
+	var adj_units = get_adjacent_units(unit_data, true)
+	for unit in adj_units:
+		if unit.player_index != unit_data.player_index:
+			return false
+	
 	var has_order_points = match_state.order_points_remaining >= shoot_cost
 	var shot_this_turn = false
 	for order in match_state.game_summary[-1].orders:
@@ -512,7 +518,7 @@ func generate_fight_squares():
 	target_type = Targetting.FIGHT
 	
 	var fight_squares = get_fight_squares(selected_unit)
-	grid_manager.highlight_fight_squares(fight_squares)
+	grid_manager.highlight_combat_squares(fight_squares)
 	
 	for square in fight_squares:
 		if grid_manager.is_within_grid(square):
@@ -553,7 +559,7 @@ func get_fight_squares(unit : Unit):
 			break
 
 		if match_state.grid_array[square.x][square.y] is Unit:
-			if match_state.grid_array[square.x][square.y].player_index == local_player_index:
+			if match_state.grid_array[square.x][square.y].player_index == unit.player_index:
 				squares_to_remove.append(square)
 		elif match_state.grid_array[square.x][square.y] in ["T"]:
 			squares_to_remove.append(square)
@@ -563,6 +569,64 @@ func get_fight_squares(unit : Unit):
 		fight_squares.erase(square)
 	
 	return fight_squares
+
+func generate_shoot_squares():
+	targetting = true
+	valid_targets = []
+	target_type = Targetting.SHOOT
+	
+	var shoot_squares = get_shoot_squares(selected_unit)
+	
+	# CORE RULE: Ensure that Heroes that are adjacent to friendly troops cannot be targeted
+	for square in shoot_squares:
+		if grid_manager.is_within_grid(square):
+			if match_state.grid_array[square.x][square.y] is Unit:
+				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
+					if match_state.grid_array[square.x][square.y].is_hero == false:
+						valid_targets.append(match_state.grid_array[square.x][square.y])
+					else:
+						var unit = match_state.grid_array[square.x][square.y]
+						var adj_units = get_adjacent_units(unit, true)
+						
+						var can_be_shot = true
+						
+						for adj in adj_units:
+							if adj.player_index == unit.player_index && adj.is_hero == false:
+								can_be_shot = false
+						
+						if can_be_shot:
+							valid_targets.append(match_state.grid_array[square.x][square.y])
+						else:
+							# remove the hero square from shoot_squares before applying tile highlights
+							shoot_squares.erase(square)
+	
+	grid_manager.highlight_combat_squares(shoot_squares)
+
+func get_shoot_squares(unit_data : Unit):
+	if unit_data.shooting_range < 1:
+		assert(false, "ERROR - Attempted to highlight shooting squares for unit with no shooting profile!")
+		return
+	
+	# Uses the same BFS algo as movement squares, but includes a 'false' flag that does not allow units to block
+	var shoot_squares = grid_manager.get_legal_squares(unit_data.shooting_range, unit_data.grid_xy, false)
+	
+	var squares_to_remove = []
+
+	# Remove highlights from invalid squares or friendly unit squares
+	for square in shoot_squares:
+		if !grid_manager.is_within_grid(square):
+			squares_to_remove.append(square)
+			break
+
+		if match_state.grid_array[square.x][square.y] is Unit:
+			if match_state.grid_array[square.x][square.y].player_index == unit_data.player_index:
+				squares_to_remove.append(square)
+	
+	# Remove non-valid squares (bug previously when performing this inside previous loop)
+	for square in squares_to_remove:
+		shoot_squares.erase(square)
+	
+	return shoot_squares
 
 func reset_selection():
 	selected_unit = null
@@ -594,3 +658,6 @@ func _on_move_button_pressed():
 
 func _on_fight_button_pressed():
 	generate_fight_squares()
+
+func _on_shoot_button_pressed():
+	generate_shoot_squares()

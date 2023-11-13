@@ -221,17 +221,19 @@ func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 		if distance < speed:
 			for next in get_neighbours(current, false):
 				if next not in reached and is_within_grid(next):
-					# skip over cells containing terrain and units
-					if state.grid_array[next.x][next.y] not in blocked_list && !state.grid_array[next.x][next.y] is Unit:
-						frontier.append([next, distance + 1])
-						# because Godot does not have Sets, manually check before adding to reached:
-						if next not in reached:
-							reached.append(next)
+					# skip over cells containing terrain
+					if state.grid_array[next.x][next.y] not in blocked_list:
+						# depending on boolean flag, do or do not skip over squares containing units
+						if (other_units_block && !state.grid_array[next.x][next.y] is Unit) || !other_units_block:
+							frontier.append([next, distance + 1])
+							# because Godot does not have Sets, manually check before adding to reached:
+							if next not in reached:
+								reached.append(next)
 	# do not include the origin square in legal squares
 	reached.erase(origin)
 	return reached
 
-func highlight_fight_squares(squares : Array):
+func highlight_combat_squares(squares : Array):
 	remove_tile_highlights()
 	for square in squares:
 		if is_within_grid(square):
