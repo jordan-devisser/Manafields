@@ -412,7 +412,7 @@ func select_new_unit(unit_data : Unit):
 			var can_ability = unit_data.ability.length() > 0
 			
 			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
-				grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, false)
+				grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, true)
 			
 			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
 			
