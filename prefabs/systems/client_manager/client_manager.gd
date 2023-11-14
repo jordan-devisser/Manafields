@@ -301,6 +301,35 @@ func submit_action_fight(attacker : Unit, target : Unit):
 		reset_selection()
 		print("CLIENT MANAGER: DEBUG - Can_fight determined to be false.")
 
+func submit_action_shoot(attacker : Unit, target : Unit):
+	if phase != Phase.GAME_LOOP:
+		reset_selection()
+		assert(false, "ERROR - Attempted to locally validate Shoot Order outside of game loop!")
+		return
+	
+	if attacker.player_index != local_player_index:
+		reset_selection()
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Shoot Order to unit that does not belong to local player.")
+		return
+	
+	if target.player_index == local_player_index || attacker.player_index == target.player_index:
+		reset_selection()
+		print("CLIENT MANAGER: DEBUG - Attempted to select friendly unit as target of a Shoot Order.")
+		return
+	
+	if match_state.active_player != local_player_index:
+		reset_selection()
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Shoot Order to unit while not the active player.")
+		return
+
+	var can_shoot = evaluate_can_shoot(attacker, evaluate_shoot_cost(attacker))
+	
+	if can_shoot:
+		server_facade.submit_action_shoot(attacker, local_player_index, target)
+	else:
+		reset_selection()
+		print("CLIENT MANAGER: DEBUG _ Can_shoot determined to be false.")
+
 func new_state_ready(state : Match_State):
 	print("New state: Tick " + str(self.match_state.tick_num) + " -> " + str(state.tick_num))
 	
@@ -392,6 +421,8 @@ func target_new_unit(unit_data : Unit):
 	
 	if target_type == Targetting.FIGHT:
 		submit_action_fight(selected_unit, target_unit)
+	elif target_type == Targetting.SHOOT:
+		submit_action_shoot(selected_unit, target_unit)
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):

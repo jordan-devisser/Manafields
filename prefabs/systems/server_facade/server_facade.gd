@@ -191,7 +191,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 		print("SERVER FACADE: DEBUG - Attempted to fight, but local player does not own the attacking unit!")
 		return
 	
-	# QUESTION 7: Do they not own the target?
+	# QUESTION 7: Does their opponent own the target?
 	if auth_target.player_index == player:
 		print("SERVER FACADE: DEBUG - Attempted to fight, but local player owns the target unit!")
 		return
@@ -355,6 +355,179 @@ func resolve_fight_order(player_index : int):
 	
 	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
+
+func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_target : Unit):
+	# QUESTION 1: Is it currently the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but it is not the game loop.")
+		return
+	
+	# QUESTION 2: Is it the player's turn?
+	if !authoritative_match_state.active_player == player:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but local player is not active player!")
+		return
+
+	# QUESTION 3: Is there already a combat order pending?
+	if authoritative_match_state.active_player_awaiting_fight_roll || authoritative_match_state.active_player_awaiting_shoot_roll:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but a combat roll is already pending in match state.")
+	
+	# QUESTION 4: Does the attacking unit exist in auth_state?
+	var auth_attacker = get_authoritative_unit(submitted_attacker)
+	if auth_attacker == null:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but no corresponding unit was found in auth state for the attacker.")
+		return
+	
+	# QUESTION 5: Does the targetted unit exist in auth_state?
+	var auth_target = get_authoritative_unit(submitted_target)
+	if auth_target == null:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but no corresponding unit was found in auth state for the target.")
+		return
+	
+	# QUESTION 6: Does the player own the attacking unit?
+	if !auth_attacker.player_index == player:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but local player does not own the attacking unit!")
+		return
+	
+	# QUESTION 7: Does the target belong to their opponent?
+	if auth_target.player_index == player:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but local player owns the target unit!")
+		return
+	
+	# QUESTION 8: Does the attacker have a shooting profile?
+	if auth_attacker.shooting_range < 1:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but the unit does not have a shooting profile!")
+		return
+	
+	# QUESTION 9: Did the attacker already receive a Shoot Order this turn?
+	var has_shot = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Shoot_Order:
+			if order.receiving_unit_instance_id == auth_attacker.instance_id:
+				has_shot = true
+	
+	if has_shot:
+		print("SERVER FACADE: DEBUG - Attempted to shoot with a unit that has already shot this turn!")
+		return
+	
+	# QUESTION 10: Is the attacker adjacent to an enemy unit?
+	var is_in_combat = false
+	var adj_units = get_adjacent_units(auth_attacker, true)
+	for adj in adj_units:
+		if adj.player_index != auth_attacker.player_index:
+			is_in_combat = true
+	
+	if is_in_combat:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but unit is adjacent to an enemy!")
+		return
+			
+	# QUESTION 11: What does it cost to shoot with this unit?
+	var shoot_cost = evaluate_shoot_cost(auth_attacker)
+	
+	# QUESTION 12: Does the player have enough Order Points to shoot?
+	if authoritative_match_state.order_points_remaining < shoot_cost:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but active player does not have enough Order Points!")
+		return
+	
+	# QUESTION 13: Is the target a Hero, and if so are they adjacent to a friendly Troops unit?
+	var has_adjacent_allies = false
+	if auth_target.is_hero:
+		var target_adj_units = get_adjacent_units(auth_target, true)
+		for adj_unit in target_adj_units:
+			if adj_unit.player_index == auth_target.player_index && adj_unit.is_hero == false:
+				has_adjacent_allies = true
+	
+	if has_adjacent_allies:
+		print("SEVER FACADE: DEBUG - Attempted to shoot, but target is a Hero and adjacent to an allied Troops unit.")
+		return
+	
+	# QUESTION 14: Is the target in range / line of sight?
+	var target_in_range = true # TO-DO: ADD SERVER-SIDE VALIDATION OF RANGE / TARGETTING!
+	
+	# VALIDATION COMPLETE!
+	
+	# FOLLOWING VALIDATION:
+	# - Unlike a Move Order, the order is not resolved immediately. Results must be rolled server side, sent to
+	# the client, and the client then prompted to roll the results. Client rolls, then calls resolve_shoot_order()
+	
+	# COMBAT RESOLUTION
+	
+	# 1) Determine number of dice to be rolled (hp remaining * melee_dice_per_hp)
+	var num_dice = (auth_attacker.hp - auth_attacker.hp_lost) * auth_attacker.shooting_dice_per_hp
+	
+	# 2) Roll num dice To Hit, receive results as an Array of ints
+	var TO_HIT_RESULTS = roll_dice(num_dice)
+	
+	# 3) Determine the target value, and any buffs To Hit
+	var to_hit_target = auth_attacker.shooting_to_hit
+	var buff_to_hit = auth_attacker.buff_to_hit
+	
+	# 3a) Apply the buffs if applicable
+	if buff_to_hit:
+		to_hit_target -= 1
+	
+	# 4) Inspect To Hit results, taking To Hit buffs into account, determine number of successes
+	var num_to_hit_successes = count_successful_rolls(TO_HIT_RESULTS, to_hit_target)
+	
+	# 5) Roll the successes again To Break, receive results as an Array of ints
+	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
+	
+	# 6) Determine if the attacker has +1 To Break vs the target
+	var buff_to_break = unit_has_advantage(auth_attacker, auth_target) || auth_attacker.buff_to_break
+	
+	# 7) Determine if the target has +1 To Armour
+	var buff_to_armour = auth_target.buff_to_armour
+	
+	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
+	var to_break_target = auth_target.armour + (buff_to_armour as int) - (buff_to_break as int)
+	
+	# 9) Inspect To Break results, taking modifiers into account, determine number of successes
+	var num_to_break_successes = count_successful_rolls(TO_BREAK_RESULTS, to_break_target)
+	
+	# 10) Calculate total damage (Damage * number of To Break successes)
+	var TOTAL_DAMAGE = auth_attacker.shooting_damage * num_to_break_successes
+	
+	# MATCH STATE UPDATE
+	
+	# 1) Set awaiting combat roll (used on the client side to initiate dice roll procedure)
+	authoritative_match_state.active_player_awaiting_shoot_roll = true
+	
+	# 2) Set pending attacker and target instance IDs
+	authoritative_match_state.pending_attacker_instance_id = auth_attacker.instance_id
+	authoritative_match_state.pending_target_instance_id = auth_target.instance_id
+
+	# 3) Set hit, break and total damage results
+	authoritative_match_state.active_player_hit_results = TO_HIT_RESULTS
+	authoritative_match_state.active_player_break_results = TO_BREAK_RESULTS
+	authoritative_match_state.active_player_damage_result = TOTAL_DAMAGE
+
+	# DEBUG ONLY!
+	print(auth_attacker.unit_name + " rolled " + str(num_to_hit_successes) + " successful hits against " + auth_target.unit_name + ": " + str(TO_HIT_RESULTS))
+	print(auth_attacker.unit_name + " rolled " + str(num_to_break_successes) + " successful breaks against " + auth_target.unit_name + ": " + str(TO_BREAK_RESULTS))
+	print(auth_attacker.unit_name + " dealt " + str(TOTAL_DAMAGE) + " Damage to " + auth_target.unit_name)
+	
+	# 4) Send new state to client
+	# 	NOTE: The order has not been added to the Turn, the Order Points have not been subtracted, 
+	#	and the Damage has not been resolved. This gets done later in resolve_shoot_order()
+	send_new_state_to_client(true)
+
+func evaluate_shoot_cost(unit_data : Unit):
+	var shoot_cost = 2
+	
+	# if the unit is archers, check to see if they have moved in the turn
+	if unit_data.unit_name == "archers":
+		var has_moved = false
+		var this_turn = authoritative_match_state.game_summary[-1]
+		for order in this_turn.orders:
+			if order is Move_Order && order.receiving_unit_instance_id == unit_data.instance_id:
+				has_moved = true
+		
+		if has_moved == false:
+			shoot_cost = 1
+	
+	return shoot_cost
+
+func resolve_shoot_order(player_index : int):
+	pass
 	
 func resolve_cavalry_push(push_target : Unit, away_from : Vector2, distance : int):
 	# 1) Determine which space the target should be pushed to
@@ -448,6 +621,35 @@ func get_unit_by_instance_id(instance_id : String):
 				if authoritative_match_state.grid_array[x][y].instance_id == instance_id:
 					return authoritative_match_state.grid_array[x][y]
 	return null
+
+func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
+	var x = unit_data.grid_xy.x
+	var y = unit_data.grid_xy.y
+	
+	var northwest = Vector2(x - 1, y - 1)
+	var north = Vector2(x, y - 1)
+	var northeast = Vector2(x + 1, y - 1)
+	var east = Vector2(x + 1, y)
+	var southeast = Vector2(x + 1, y + 1)
+	var south = Vector2(x, y + 1)
+	var southwest = Vector2(x - 1, y + 1)
+	var west = Vector2(x - 1, y)
+	
+	var squares_to_check
+	
+	if include_diagonals:
+		squares_to_check = [northwest, north, northeast, east, southeast, south, southwest, west]
+	else:
+		squares_to_check = [north, south, east, west]
+	
+	var adjacent_units = []
+	
+	for square in squares_to_check:
+		if is_within_grid(square):
+			if authoritative_match_state.grid_array[square.x][square.y] is Unit:
+				adjacent_units.append(authoritative_match_state.grid_array[square.x][square.y])
+	
+	return adjacent_units
 
 func continue_deployment_loop():
 	# if both player's trays are empty
