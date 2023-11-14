@@ -96,7 +96,7 @@ func run_priority_roll(result : int):
 		
 		dice_roller_ui.init_priority_roll(self, result)
 
-func run_fight_roll(to_hit_results : Array, to_hit_target : int, to_break_results : Array, to_break_target : int, total_damage : int):
+func run_combat_roll(to_hit_results : Array, to_hit_target : int, to_break_results : Array, to_break_target : int, total_damage : int):
 	if (dice_roller_ui == null):
 		dice_roller_ui = dice_roller_ui_prefab.instantiate()
 		add_child(dice_roller_ui)

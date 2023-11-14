@@ -339,7 +339,7 @@ func resolve_fight_order(player_index : int):
 	if target_pushed:
 		resolve_cavalry_push(auth_target, auth_attacker.grid_xy, 1)
 	
-	# 5) Create an Order summary
+	# 7) Create an Order summary
 	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
 	auth_target.unit_name, target_killed, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
 	authoritative_match_state.active_player_damage_result, target_pushed)
@@ -347,13 +347,13 @@ func resolve_fight_order(player_index : int):
 	if target_killed:
 		resolve_dead_unit(auth_target, player_index)
 	
-	# 6) Remove all pending combat roll state
+	# 8) Remove all pending combat roll state
 	reset_pending_combat_state()
 	
-	# 7) Add order to Turn summary
+	# 9) Add order to Turn summary
 	add_order_to_turn_summary(fight_order)
 	
-	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
+	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
 
 func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_target : Unit):
@@ -527,7 +527,58 @@ func evaluate_shoot_cost(unit_data : Unit):
 	return shoot_cost
 
 func resolve_shoot_order(player_index : int):
-	pass
+	# QUESTION 1) Is there a Shoot Order pending resolution?
+	if !authoritative_match_state.active_player_awaiting_shoot_roll:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a shoot order, but no shoot roll was pending in match state.")
+		return
+	
+	# QUESTION 2) Do the roll results exist?
+	# Note: There is a minimum guarantee of 1 To Hit results, but To Break results are not guaranteed, nor is Damage
+	if authoritative_match_state.active_player_hit_results.size() < 1:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a shoot order, but no roll results were found in match state.")
+		return
+	
+	# VALIDATED, NOW RESOLVE
+	
+	# 0) Fetch the attacker and target by instance id
+	var auth_attacker = get_unit_by_instance_id(authoritative_match_state.pending_attacker_instance_id)
+	if auth_attacker == null:
+		print("SERVER FACADE: DEBUG - Attempted to fetch pending attacker when resolving Shoot Order, but no unit was found.")
+		return
+	
+	var auth_target = get_unit_by_instance_id(authoritative_match_state.pending_target_instance_id)
+	if auth_target == null:
+		print("SERVER FACADE: DEBUG - Attempted to fetch pending target when resolving Shoot Order, but no unit was found.")
+		return
+	
+	# 1) Calculate the cost of the Fight Order (FUTURE - FIGHT ORDERS COULD COST VARIABLE AMOUNT)
+	var shoot_cost = evaluate_shoot_cost(auth_attacker)
+	
+	# 2) Subtract the cost from Order Points
+	authoritative_match_state.order_points_remaining -= shoot_cost
+	
+	# 3) Deal damage to the target
+	auth_target.hp_lost += authoritative_match_state.active_player_damage_result
+	
+	# 4) Determine if target was killed, resolve dead unit if so
+	var target_killed = auth_target.hp_lost >= auth_target.hp
+	
+	# 7) Create an Order summary
+	var shoot_order = Shoot_Order.new(player_index, shoot_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
+	auth_target.unit_name, target_killed, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
+	authoritative_match_state.active_player_damage_result)
+	
+	if target_killed:
+		resolve_dead_unit(auth_target, player_index)
+	
+	# 8) Remove all pending combat roll state
+	reset_pending_combat_state()
+	
+	# 9) Add order to Turn summary
+	add_order_to_turn_summary(shoot_order)
+	
+	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
+	continue_game_loop()
 	
 func resolve_cavalry_push(push_target : Unit, away_from : Vector2, distance : int):
 	# 1) Determine which space the target should be pushed to
@@ -755,6 +806,11 @@ func notify_roll_completed(player : int):
 	# if a pending Fight roll was completed, resolve that combat
 	if authoritative_match_state.active_player_awaiting_fight_roll:
 		resolve_fight_order(player)
+		return
+	
+	# if a pending Shoot roll was completed, resolve that combat
+	if authoritative_match_state.active_player_awaiting_shoot_roll:
+		resolve_shoot_order(player)
 		return
 
 func initialise_game_loop():

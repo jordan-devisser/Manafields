@@ -106,10 +106,10 @@ func process_phase_game_loop():
 	# TO-DO - Check for game over from match_state and progress Phase
 	
 	# Check if the local player has outstanding Fight Order roll
-	if !currently_rolling && match_state.active_player == local_player_index && match_state.active_player_awaiting_fight_roll:
-		process_fight_roll()
+	if !currently_rolling && match_state.active_player == local_player_index && (match_state.active_player_awaiting_fight_roll || match_state.active_player_awaiting_shoot_roll):
+		process_combat_roll()
 
-func process_fight_roll():
+func process_combat_roll():
 	var attacker = get_unit_by_instance_id(match_state.pending_attacker_instance_id)
 	var target = get_unit_by_instance_id(match_state.pending_target_instance_id)
 	
@@ -124,7 +124,7 @@ func process_fight_roll():
 	var total_damage = match_state.active_player_damage_result
 	
 	currently_rolling = true
-	ui_manager.run_fight_roll(to_hit_results, to_hit_target, to_break_results, to_break_target, total_damage)
+	ui_manager.run_combat_roll(to_hit_results, to_hit_target, to_break_results, to_break_target, total_damage)
 
 func process_phase_priority():
 	# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
