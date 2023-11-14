@@ -110,6 +110,15 @@ func process_phase_game_loop():
 		process_combat_roll()
 
 func process_combat_roll():
+	var combat_type
+	if match_state.active_player_awaiting_fight_roll && !match_state.active_player_awaiting_shoot_roll:
+		combat_type = "MELEE"
+	elif match_state.active_player_awaiting_shoot_roll && !match_state.active_player_awaiting_fight_roll:
+		combat_type = "SHOOT"
+	else:
+		assert(false, "ERROR - Unexpected combination of values in match state between awaiting_fight_roll and awaiting_shoot_roll")
+		return
+	
 	var attacker = get_unit_by_instance_id(match_state.pending_attacker_instance_id)
 	var target = get_unit_by_instance_id(match_state.pending_target_instance_id)
 	
@@ -119,8 +128,15 @@ func process_combat_roll():
 	
 	var to_hit_results = match_state.active_player_hit_results
 	var to_break_results = match_state.active_player_break_results
-	var to_hit_target = attacker.melee_to_hit - buff_to_hit
+	
+	var to_hit_target
 	var to_break_target = target.armour + buff_to_armour - buff_to_break
+
+	if combat_type == "MELEE":
+		to_hit_target = attacker.melee_to_hit - buff_to_hit
+	elif combat_type == "SHOOT":
+		to_hit_target = attacker.shooting_to_hit - buff_to_hit
+	
 	var total_damage = match_state.active_player_damage_result
 	
 	currently_rolling = true
