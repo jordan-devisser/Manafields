@@ -6,6 +6,8 @@ var orders : Array
 var turn_complete : bool
 var turn_score : int
 
+var player_general_died_this_turn : Array = [false, false]
+
 func _init(player_index : int):
 	self.player_index = player_index
 

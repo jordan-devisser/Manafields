@@ -162,11 +162,12 @@ func match_state_to_json(state : Match_State, filepath : String):
 	
 	output_dict["grid_array"] = output_grid_arr
 	
-#	23) OBJECTIVES : Array[Vector2]
+#	23) OBJECTIVES : Array[Vector2] & OBJECTIVE_SIZE : int
 	var objectives_array = []
 	for objective in state.OBJECTIVES:
 		objectives_array.append(serialise_vector(objective) as Dictionary)
 	output_dict["OBJECTIVES"] = objectives_array
+	output_dict["OBJECTIVE_SIZE"] = state.OBJECTIVE_SIZE as int
 	
 #	24) PLAYER_DZ_RECT : Array[Array[Vector2]]
 	var player_1_rect = []
@@ -200,6 +201,11 @@ func serialise_turn(turn : Turn):
 	turn_dict["player_index"] = turn.player_index as int
 	turn_dict["turn_complete"] = turn.turn_complete as bool
 	turn_dict["turn_score"] = turn.turn_score as int
+	
+	var dead_general_bools = []
+	for value in turn.player_general_died_this_turn:
+		dead_general_bools.append(value as bool)
+	turn_dict["player_general_died_this_turn"] = dead_general_bools
 	
 	turn_dict["orders"] = []
 	

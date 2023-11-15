@@ -193,7 +193,6 @@ func get_neighbours(origin: Vector2, get_diagonals : bool):
 	if get_diagonals == false:
 		return [north, south, east, west]
 	
-	# HAVEN'T CONFIRMED THAT THIS WORKS YET - NEEDS TESTING
 	var northwest = Vector2(origin.x - 1, origin.y - 1)
 	var northeast = Vector2(origin.x + 1, origin.y - 1)
 	var southwest = Vector2(origin.x - 1, origin.y + 1)

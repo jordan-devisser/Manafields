@@ -43,10 +43,11 @@ var GRID_HEIGHT : int = 19
 
 var grid_array : Array
 var OBJECTIVES : Array = [Vector2(3, 9), Vector2(11, 9), Vector2(19, 9)]
+var OBJECTIVE_SIZE : int = 2
 var PLAYER_DZ_RECT : Array = [
 	[Vector2(0, 16), Vector2(22, 18)],
 	[Vector2(0, 0), Vector2(22, 2)]
-	]
+]
 	
 var TERRAIN_RECTS = [
 	[Vector2(1,1), Vector2(2,3)],
@@ -74,8 +75,8 @@ func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array)
 	player_army_list[0] = player_1_army_list
 	player_army_list[1] = player_2_army_list
 	
-	player_deployment_tray[0] = player_army_list[0]
-	player_deployment_tray[1] = player_army_list[1]
+	player_deployment_tray[0] = player_army_list[0].duplicate(true)
+	player_deployment_tray[1] = player_army_list[1].duplicate(true)
 	
 	player_can_deploy[0] = true
 	player_can_deploy[1] = true

@@ -617,7 +617,12 @@ func resolve_dead_unit(unit_data : Unit, player_index : int):
 	# 1) Add unit to dead units tray
 	authoritative_match_state.player_dead_units_tray[player_index].append(unit_data)
 	
-	# 2) Remove unit from board
+	# 2) If unit was the General, add flag
+	if unit_data.is_general:
+		authoritative_match_state.game_summary[-1].player_general_died_this_turn[player_index] = true
+		authoritative_match_state.player_general_dead[player_index] = true
+	
+	# 3) Remove unit from board
 	var x = unit_data.grid_xy.x
 	var y = unit_data.grid_xy.y
 	authoritative_match_state.grid_array[x][y] = 0
@@ -673,6 +678,18 @@ func get_unit_by_instance_id(instance_id : String):
 					return authoritative_match_state.grid_array[x][y]
 	return null
 
+func get_players_general(player_index : int):
+	var general = null
+	
+	for unit in authoritative_match_state.player_army_list[player_index]:
+		if unit.is_general:
+			general = get_unit_by_instance_id(unit.instance_id)
+		else:
+			print("DEBUG - " + unit.instance_id + " was not deemed to be the general")
+	
+	# will be null if the player's general is dead
+	return general
+
 func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 	var x = unit_data.grid_xy.x
 	var y = unit_data.grid_xy.y
@@ -702,6 +719,66 @@ func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 	
 	return adjacent_units
 
+func get_neighbouring_squares(origin: Vector2, get_diagonals : bool):
+	var north = Vector2(origin.x, origin.y - 1)
+	var south = Vector2(origin.x, origin.y + 1)
+	var east = Vector2(origin.x + 1, origin.y)
+	var west = Vector2(origin.x - 1, origin.y)
+	
+	if get_diagonals == false:
+		return [north, south, east, west]
+	
+	var northwest = Vector2(origin.x - 1, origin.y - 1)
+	var northeast = Vector2(origin.x + 1, origin.y - 1)
+	var southwest = Vector2(origin.x - 1, origin.y + 1)
+	var southeast = Vector2(origin.x + 1, origin.y + 1)
+	
+	return [north, northeast, northwest, south, southeast, southwest, east, west]
+
+func get_legal_squares(speed : int, origin : Vector2, include_origin : bool, terrain_blocks : bool, other_units_block : bool):
+	if speed < 1:
+		assert(false, "ERROR - Server Facade attempted to get legal squares for non-valid distance " + str(speed))
+		return
+	
+	var blocked_list = []
+	
+	if terrain_blocks:
+		blocked_list.append('T')
+		
+	var frontier = [] # format: arrays with two values [node, distance]
+	frontier.append([origin, 0])
+	var reached = [] # ... ideally this would be a Set
+	reached.append(origin)
+	
+	while frontier.size() > 0:
+		var popped = frontier.pop_front()
+		var current = popped[0]
+		var distance = popped[1]
+		
+		if distance < speed:
+			for next in get_neighbouring_squares(current, false):
+				if next not in reached and is_within_grid(next):
+					# skip over cells containing terrain
+					if authoritative_match_state.grid_array[next.x][next.y] not in blocked_list:
+						# depending on boolean flag, do or do not skip over squares containing units
+						if (other_units_block && !authoritative_match_state.grid_array[next.x][next.y] is Unit) || !other_units_block:
+							frontier.append([next, distance + 1])
+							# because Godot does not have Sets, manually check before adding to reached:
+							if next not in reached:
+								reached.append(next)
+	
+	if !include_origin:
+		# do not include the origin square in legal squares
+		reached.erase(origin)
+	return reached
+
+func get_unit_on_square(square : Vector2):
+	if is_within_grid(square):
+		if authoritative_match_state.grid_array[square.x][square.y] is Unit:
+			return authoritative_match_state.grid_array[square.x][square.y]
+		else:
+			return null
+
 func continue_deployment_loop():
 	# if both player's trays are empty
 	if authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() == 0):
@@ -716,7 +793,7 @@ func continue_game_loop():
 	
 	# 2) IF TURN OVER, CALCULATE SCORE FOR PLAYER
 	if turn_over:
-		var turn_score = 0 # TO-DO: CALCULATE PLAYER SCORE THIS TURN
+		var turn_score = calculate_turn_score()
 		authoritative_match_state.player_score[authoritative_match_state.active_player] += turn_score
 		complete_turn_summary(turn_score)
 		
@@ -733,6 +810,61 @@ func continue_game_loop():
 	
 	# 3) SEND OUT NEW STATE
 	send_new_state_to_client(true)
+
+func calculate_turn_score():
+	var player_index = authoritative_match_state.active_player
+	var general = get_players_general(player_index)
+	
+	var top_dz_y = authoritative_match_state.PLAYER_DZ_RECT[1][1].y
+	var bottom_dz_y = authoritative_match_state.PLAYER_DZ_RECT[0][0].y
+	
+	# 1) Is General over the deployment line (or dead)?
+	var general_over_line = false
+	if general != null:
+		if general.grid_xy.y > top_dz_y && general.grid_xy.y < bottom_dz_y:
+			general_over_line = true
+	elif authoritative_match_state.player_general_dead[player_index]:
+		general_over_line = true
+	else:
+		assert(false, "ERROR - Could not fetch the general from match state to evaluate player's score!")
+	
+	# 2) For each objective: are there more friendly units than enemy units on the objective? (Is the General on one the player controls?)
+	var points_from_objectives = 0
+	
+	# (do not bother checking objectives if General is in deployment)
+	if general_over_line:
+		for obj in authoritative_match_state.OBJECTIVES:
+			var obj_squares = get_legal_squares(2, obj, true, false, false)
+			var general_on_objective = false
+			
+			var units_on_obj = []
+			for square in obj_squares:
+				var unit = get_unit_on_square(square)
+				if unit != null:
+					units_on_obj.append(unit)
+			
+			var player_num_units = [0, 0]
+			for unit in units_on_obj:
+				if unit.player_index == authoritative_match_state.active_player && unit.is_general:
+					general_on_objective = true
+				player_num_units[unit.player_index] += 1
+			
+			if authoritative_match_state.active_player == 0:
+				if player_num_units[0] > player_num_units[1]:
+					points_from_objectives += 1
+					if general_on_objective:
+						points_from_objectives += 1
+			elif authoritative_match_state.active_player == 1:
+				if player_num_units[1] > player_num_units[0]:
+					points_from_objectives += 1
+					if general_on_objective:
+						points_from_objectives += 1
+	
+	# 3) Was the enemy General slain this turn?
+	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index] as int
+	
+	# 4) Return the total score: points_from_obj + general_slain
+	return general_slain_this_turn + points_from_objectives
 
 func is_turn_over():
 	# TO-DO: Account for situations such as Orcs who may have 0 Order Points but may still be able to issue orders
