@@ -142,8 +142,8 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		
 	# FOLLOWING VALIDATION:
 	
-	# 1) CREATE AN ORDER SUMMARY (BEFORE STATE CHANGES)
-	var move_order = Move_Order.new(player, move_cost, auth_unit.instance_id, auth_unit.unit_name, auth_unit.grid_xy, coords)
+	# 1) CREATE AN ORDER SUMMARY
+	var move_order = Move_Order.new(player, move_cost, auth_unit.instance_id, auth_unit.unit_name)
 
 	# 2) RESOLVE UNIT MOVE
 	resolve_move_unit(auth_unit, coords)
@@ -229,7 +229,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	var has_fought = false
 	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Fight_Order:
-			if order.receiving_unit_instance_id == auth_attacker.instance_id:
+			if order.attacker_instance_id == auth_attacker.instance_id:
 				has_fought = true
 	
 	if has_fought:
@@ -369,9 +369,9 @@ func resolve_fight_order(player_index : int):
 		resolve_cavalry_push(auth_target, auth_attacker.grid_xy, 1)
 
 	# 6) Create an Order summary
-	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
-	auth_target.unit_name, target_killed, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
-	authoritative_match_state.active_player_damage_result, target_pushed)
+	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name,
+	auth_target.instance_id, auth_target.unit_name, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
+	authoritative_match_state.active_player_damage_result, target_killed)
 	
 	# 7) Resolve damage or death
 	if target_killed:
@@ -434,7 +434,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	var has_shot = false
 	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Shoot_Order:
-			if order.receiving_unit_instance_id == auth_attacker.instance_id:
+			if order.attacker_instance_id == auth_attacker.instance_id:
 				has_shot = true
 	
 	if has_shot:
@@ -553,8 +553,9 @@ func evaluate_shoot_cost(unit_data : Unit):
 		var has_moved = false
 		var this_turn = authoritative_match_state.game_summary[-1]
 		for order in this_turn.orders:
-			if order is Move_Order && order.receiving_unit_instance_id == unit_data.instance_id:
-				has_moved = true
+			if order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					has_moved = true
 		
 		if has_moved == false:
 			shoot_cost = 1
@@ -597,8 +598,8 @@ func resolve_shoot_order(player_index : int):
 	
 	# 4) Create an Order summary
 	var shoot_order = Shoot_Order.new(player_index, shoot_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
-	auth_target.unit_name, target_killed, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
-	authoritative_match_state.active_player_damage_result)
+	auth_target.unit_name, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
+	authoritative_match_state.active_player_damage_result, target_killed)
 	
 	# 5) Resolve damage / death
 	if target_killed:
@@ -943,6 +944,8 @@ func calculate_turn_score():
 	
 	# 3) Was the enemy General slain this turn?
 	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index]
+	
+	print("CALCULATED TURN SCORE TO BE " + str(general_slain_this_turn as int + points_from_objectives))
 	
 	# 4) Return the total score: points_from_obj + general_slain
 	return (general_slain_this_turn as int) + points_from_objectives

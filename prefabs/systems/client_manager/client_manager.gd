@@ -399,8 +399,12 @@ func select_new_unit(unit_data : Unit):
 			var fight_cost = evaluate_fight_cost(unit_data)
 			var can_fight = evaluate_can_fight(unit_data, fight_cost)
 			
-			var shoot_cost = evaluate_shoot_cost(unit_data)
-			var can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
+			var shoot_cost = -1
+			var can_shoot = false
+			
+			if unit_data.shooting != null:
+				shoot_cost = evaluate_shoot_cost(unit_data)
+				can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
 			
 			# SHALLOW - need to perform better checks on all of these
 			var ability_cost = -1
@@ -520,7 +524,7 @@ func evaluate_can_fight(unit_data : Unit, fight_cost : int):
 	var fought_this_turn = false
 	for order in match_state.game_summary[-1].orders:
 		if order is Fight_Order:
-			if order.receiving_unit_instance_id == unit_data.instance_id:
+			if order.attacker_instance_id == unit_data.instance_id:
 				fought_this_turn = true
 	
 	return has_order_points && !fought_this_turn
@@ -558,7 +562,7 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	var shot_this_turn = false
 	for order in match_state.game_summary[-1].orders:
 		if order is Shoot_Order:
-			if order.receiving_unit_instance_id == unit_data.instance_id:
+			if order.attacker_instance_id == unit_data.instance_id:
 				shot_this_turn = true
 	
 	return has_order_points && !shot_this_turn
