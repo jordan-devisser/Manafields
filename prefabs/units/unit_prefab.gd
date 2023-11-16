@@ -67,7 +67,7 @@ func update_hp_label():
 	if hp_lost == 0:
 		return
 		
-	var remaining = unit_data.hp - hp_lost
+	var remaining = unit_data.hp_total - hp_lost
 	hp_status_label.text = str(remaining)
 
 func _on_input_event(viewport, event, shape_idx):

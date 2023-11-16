@@ -283,7 +283,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 
 	# 7) Determine if the target has +1 To Armour - ie. 1) Is Human, 2) Is adjacent to allies
 	var buff_to_armour = false
-	if auth_target.faction == "humans" && get_adjacent_allies(auth_target, true) > 0:
+	if auth_target.faction == "humans" && get_adjacent_allies(auth_target, true).size() > 0:
 		buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
@@ -350,13 +350,10 @@ func resolve_fight_order(player_index : int):
 	# 2) Subtract the cost from Order Points
 	authoritative_match_state.order_points_remaining -= fight_cost
 	
-	# 3) Deal damage to the target
-	resolve_unit_damage(auth_target, authoritative_match_state.active_player_damage_result)
+	# 3) Determine if target was killed, resolve dead unit if so
+	var target_killed = (auth_target.hp_lost + authoritative_match_state.active_player_damage_result) >= auth_target.hp_total
 	
-	# 4) Determine if target was killed, resolve dead unit if so
-	var target_killed = auth_target.hp_lost >= auth_target.hp_total
-	
-	# 5) Determine whether cavalry push ability is in effect
+	# 4) Determine whether cavalry push ability is in effect
 	var target_pushed = false
 	if !target_killed:
 		if auth_attacker.unit_name == "cavalry":
@@ -367,17 +364,20 @@ func resolve_fight_order(player_index : int):
 						if order.receiving_unit_instance_id == auth_attacker.instance_id:
 							target_pushed = true
 	
-	# 6) Resolve cavalry push ability if applicable
+	# 5) Resolve cavalry push ability if applicable
 	if target_pushed:
 		resolve_cavalry_push(auth_target, auth_attacker.grid_xy, 1)
 
-	# 7) Create an Order summary
+	# 6) Create an Order summary
 	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
 	auth_target.unit_name, target_killed, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
 	authoritative_match_state.active_player_damage_result, target_pushed)
 	
+	# 7) Resolve damage or death
 	if target_killed:
 		resolve_dead_unit(auth_target, player_index)
+	elif authoritative_match_state.active_player_damage_result > 0:
+		resolve_unit_damage(auth_target, authoritative_match_state.active_player_damage_result)
 	
 	# 8) Remove all pending combat roll state
 	reset_pending_combat_state()
@@ -509,7 +509,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# 7) Determine if the target has +1 To Armour
 	var buff_to_armour = false
-	if auth_target.faction == "humans" && get_adjacent_allies(auth_target, true) > 0:
+	if auth_target.faction == "humans" && get_adjacent_allies(auth_target, true).size() > 0:
 		buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
@@ -593,7 +593,7 @@ func resolve_shoot_order(player_index : int):
 	authoritative_match_state.order_points_remaining -= shoot_cost
 
 	# 3) Determine if target was killed
-	var target_killed = (auth_target.hp_lost + authoritative_match_state.active_player_damage_result) >= auth_target.hp
+	var target_killed = (auth_target.hp_lost + authoritative_match_state.active_player_damage_result) >= auth_target.hp_total
 	
 	# 4) Create an Order summary
 	var shoot_order = Shoot_Order.new(player_index, shoot_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
@@ -670,9 +670,10 @@ func resolve_dead_unit(unit_data : Unit, player_index : int):
 	authoritative_match_state.player_dead_units_tray[player_index].append(unit_data)
 	
 	# 2) If unit was the General, add flag
-	if unit_data.is_general:
-		authoritative_match_state.game_summary[-1].player_general_died_this_turn[player_index] = true
-		authoritative_match_state.player_general_dead[player_index] = true
+	if unit_data is Hero_Unit:
+		if unit_data.is_general:
+			authoritative_match_state.game_summary[-1].player_general_died_this_turn[player_index] = true
+			authoritative_match_state.player_general_dead[player_index] = true
 	
 	# 3) Create Event for dead unit
 	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))

@@ -903,6 +903,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 7
 text = "CONFIRM"
 
+[connection signal="empty_square_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_empty_square_clicked"]
+[connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]
+[connection signal="entered_phase_priority" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_priority"]
+[connection signal="state_ready" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_state_ready"]
+[connection signal="state_ready" from="Event_Bus" to="UI_Manager" method="_on_event_bus_state_ready"]
+[connection signal="switched_hotseat_player" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_switched_hotseat_player"]
+[connection signal="switched_hotseat_player" from="Event_Bus" to="UI_Manager" method="_on_event_bus_switched_hotseat_player"]
+[connection signal="unit_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_unit_clicked"]
 [connection signal="input_event" from="Grid_Manager/Grid_Area" to="Grid_Manager" method="_on_grid_area_input_event"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Move_Button" to="Client_Manager" method="_on_move_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Move_Button" to="UI_Manager" method="_on_move_button_pressed"]
