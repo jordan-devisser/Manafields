@@ -36,19 +36,12 @@ func _ready():
 func _process(delta):
 	process_finite_state()
 	
-	# DEBUG - Press Down Arrow to see currently selected unit
-	if Input.is_action_just_pressed("ui_text_caret_down"):
-		if selected_unit is Unit:
-			print(selected_unit.unit_name)
-		else:
-			print(selected_unit)
 	# DEBUG - Press Tab to switch hotseat player
 	if Input.is_action_just_pressed("ui_focus_next"):
 		DEBUG_rotate_hotseat_player()
 	# DEBUG - Press Backspace to print a turn summary	
 	if Input.is_action_just_pressed("ui_filedialog_up_one_level") && phase == Phase.GAME_LOOP:
-		var serialiser = JSON_Serialiser.new()
-		serialiser.match_state_to_json(match_state, "res://user_data/state.json")
+		print("DEBUG - REMOVED JSON SERIALISER!")
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
@@ -122,9 +115,11 @@ func process_combat_roll():
 	var attacker = get_unit_by_instance_id(match_state.pending_attacker_instance_id)
 	var target = get_unit_by_instance_id(match_state.pending_target_instance_id)
 	
-	var buff_to_hit = attacker.buff_to_hit as int
-	var buff_to_break = (attacker.buff_to_break || unit_has_advantage(attacker, target)) as int
-	var buff_to_armour = target.buff_to_armour as int
+	var buff_to_hit = false as int # TO-DO! CHECK FOR +1 HIT FROM OBJECTIVES
+	print("CLIENT MANAGER: DEBUG - NEED TO IMPLEMENT +1 HIT CHECK IN process_combat_roll()!")
+	var buff_to_break = unit_has_advantage(attacker, target) as int
+	var buff_to_armour = false as int # TO-DO! CHECK FOR +1 TO ARMOUR FOR HUMANS
+	print("CLIENT MANAGER: DEBUG - NEED TO IMPLEMENT +1 ARMOUR FOR HUMANS!")
 	
 	var to_hit_results = match_state.active_player_hit_results
 	var to_break_results = match_state.active_player_break_results
@@ -133,9 +128,9 @@ func process_combat_roll():
 	var to_break_target = target.armour + buff_to_armour - buff_to_break
 
 	if combat_type == "MELEE":
-		to_hit_target = attacker.melee_to_hit - buff_to_hit
+		to_hit_target = attacker.melee.to_hit - buff_to_hit
 	elif combat_type == "SHOOT":
-		to_hit_target = attacker.shooting_to_hit - buff_to_hit
+		to_hit_target = attacker.shooting.to_hit - buff_to_hit
 	
 	var total_damage = match_state.active_player_damage_result
 	
@@ -158,7 +153,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	DEBUG_automate_deployment()
+	#DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -228,11 +223,11 @@ func get_unit_by_instance_id(instance_id : String):
 	return null
 
 func unit_has_advantage(attacker : Unit, target : Unit):
-	if attacker.unit_name == "infantry" && target.unit_name == "cavalry":
+	if attacker is Infantry_Unit && target is Cavalry_Unit:
 		return true
-	elif attacker.unit_name == "cavalry" && target.unit_name == "archers":
+	elif attacker is Cavalry_Unit && target is Archers_Unit:
 		return true
-	elif attacker.unit_name == "archers" && target.unit_name == "infantry":
+	elif attacker is Archers_Unit && target is Infantry_Unit:
 		return true
 	else:
 		return false
@@ -347,7 +342,7 @@ func submit_action_shoot(attacker : Unit, target : Unit):
 		print("CLIENT MANAGER: DEBUG _ Can_shoot determined to be false.")
 
 func new_state_ready(state : Match_State):
-	print("New state: Tick " + str(self.match_state.tick_num) + " -> " + str(state.tick_num))
+	#print("New state: Tick " + str(self.match_state.tick_num) + " -> " + str(state.tick_num))
 	
 	# after each tick or turn roll over, clear tile highlights and unit selections
 	if self.match_state.tick_num != state.tick_num:
@@ -408,8 +403,16 @@ func select_new_unit(unit_data : Unit):
 			var can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
 			
 			# SHALLOW - need to perform better checks on all of these
-			var ability_cost = 1
-			var can_ability = unit_data.ability.length() > 0
+			var ability_cost = -1
+			var can_ability = false
+			
+			if unit_data is Hero_Unit:
+				ability_cost = 1 # evaluate_ability_cost(unit_data)
+				can_ability = true # evaluate_can_ability(unit_data, ability_cost)
+			
+			# TO-DO: faction ability cost / can faction ability
+			
+			# TO-DO: march cost / can march
 			
 			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
 				grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, true)
@@ -482,13 +485,14 @@ func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
 	var move_cost = 1
 	
-	# Check for enemy units (FUTURE - EXEMPT ELVES FROM THESE CHECKS, FOR EXAMPLE)
-	var adjacent_units = get_adjacent_units(unit_data, true)
-	
-	for adj_unit in adjacent_units:
-		if adj_unit.player_index != unit_data.player_index:
-			move_cost = 2
-			break
+	if unit_data.faction != "elves":
+		# If enemy units are adjacent, move cost becomes 2
+		var adjacent_units = get_adjacent_units(unit_data, true)
+		
+		for adj_unit in adjacent_units:
+			if adj_unit.player_index != unit_data.player_index:
+				move_cost = 2
+				break
 	
 	return move_cost
 
@@ -525,7 +529,7 @@ func evaluate_shoot_cost(unit_data : Unit):
 	var shoot_cost = 2
 	
 	# if the unit is archers, check to see if they have moved in the turn
-	if unit_data.unit_name == "archers":
+	if unit_data is Archers_Unit:
 		var has_moved = false
 		var this_turn = match_state.game_summary[-1]
 		for order in this_turn.orders:
@@ -540,7 +544,7 @@ func evaluate_shoot_cost(unit_data : Unit):
 func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	assert(selected_unit == unit_data, "ERROR - Attempted to evaluate non-selected unit for Shoot Order eligibility")
 	
-	if unit_data.shooting_range < 1:
+	if unit_data.shooting == null:
 		print("CLIENT MANAGER: DEBUG - Attempted to evaluate shooting eligibility for a unit with no shooting profile!")
 		return false
 	
@@ -579,7 +583,7 @@ func get_fight_squares(unit : Unit):
 	
 	var fight_squares = []
 	
-	if unit.unit_name == "infantry":
+	if unit is Infantry_Unit:
 		var northwest = Vector2(x - 1, y - 1)
 		var north = Vector2(x, y - 1)
 		var northeast = Vector2(x + 1, y - 1)
@@ -629,7 +633,7 @@ func generate_shoot_squares():
 		if grid_manager.is_within_grid(square):
 			if match_state.grid_array[square.x][square.y] is Unit:
 				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
-					if match_state.grid_array[square.x][square.y].is_hero == false:
+					if match_state.grid_array[square.x][square.y] is Hero_Unit == false:
 						valid_targets.append(match_state.grid_array[square.x][square.y])
 					else:
 						var unit = match_state.grid_array[square.x][square.y]
@@ -638,7 +642,7 @@ func generate_shoot_squares():
 						var can_be_shot = true
 						
 						for adj in adj_units:
-							if adj.player_index == unit.player_index && adj.is_hero == false:
+							if adj.player_index == unit.player_index && adj is Hero_Unit == false:
 								can_be_shot = false
 						
 						if can_be_shot:
@@ -650,12 +654,12 @@ func generate_shoot_squares():
 	grid_manager.highlight_combat_squares(shoot_squares)
 
 func get_shoot_squares(unit_data : Unit):
-	if unit_data.shooting_range < 1:
+	if unit_data.shooting == null:
 		assert(false, "ERROR - Attempted to highlight shooting squares for unit with no shooting profile!")
 		return
 	
 	# Uses the same BFS algo as movement squares, but includes a 'false' flag that does not allow units to block
-	var shoot_squares = grid_manager.get_legal_squares(unit_data.shooting_range, unit_data.grid_xy, false)
+	var shoot_squares = grid_manager.get_legal_squares(unit_data.shooting.range, unit_data.grid_xy, false)
 	
 	var squares_to_remove = []
 

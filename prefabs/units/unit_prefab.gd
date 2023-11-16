@@ -46,16 +46,19 @@ func set_sprite(unit_name : String):
 	else:
 		assert(false, "ERROR: Invalid unit name given when attempting to load sprite texture")
 
-func init_unit(unit_data : Unit, unit_name : String, is_general : bool, buff_to_hit : bool, buff_to_break : bool, buff_to_armour : bool, hp_lost : int):
-	set_sprite(unit_name)
+func init_unit(unit_data : Unit):
+	set_sprite(unit_data.unit_name)
 	self.unit_data = unit_data
 	
-	self.unit_name = unit_name
-	self.is_general = is_general
-	self.buff_to_hit = buff_to_hit
-	self.buff_to_break = buff_to_break
-	self.buff_to_armour = buff_to_armour
-	self.hp_lost = hp_lost
+	self.unit_name = unit_data.unit_name
+	if unit_data is Hero_Unit:
+		self.is_general = unit_data.is_general
+	else:
+		self.is_general = false
+	self.buff_to_hit = false
+	self.buff_to_break = false
+	self.buff_to_armour = false
+	self.hp_lost = unit_data.hp_lost
 	
 	update_hp_label()
 
