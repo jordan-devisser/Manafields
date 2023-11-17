@@ -415,8 +415,12 @@ func select_new_unit(unit_data : Unit):
 				can_ability = true # evaluate_can_ability(unit_data, ability_cost)
 			
 			# TO-DO: faction ability cost / can faction ability
+			var faction_cost = -1
+			var can_faction = false
 			
 			# TO-DO: march cost / can march
+			var march_cost = -1
+			var can_march = false
 			
 			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
 				grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, true)
