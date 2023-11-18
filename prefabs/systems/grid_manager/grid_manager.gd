@@ -97,7 +97,7 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	# STEP 1: Instantiate unit prefab, set its Sprite, pass its state into it
 	var unit = unit_prefab.instantiate()
 	units_container.add_child(unit)
-	unit.init_unit(unit_data, unit_data.unit_name, unit_data.is_general, unit_data.buff_to_hit, unit_data.buff_to_break, unit_data.buff_to_armour, unit_data.hp_lost)
+	unit.init_unit(unit_data)
 	
 	# STEP 2: Place it at correct coordinates
 	# STEP 3: Add it as child of Units_Container node

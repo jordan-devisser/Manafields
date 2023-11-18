@@ -8,6 +8,8 @@ var is_game_loop : bool
 var is_game_over : bool
 
 var game_summary : Array = [] # Array of Turn objects
+var events_last_turn : Array = [] # Array of Event objects
+var events_this_turn : Array = [] # Array of Event objects
 var tick_num : int = 0 # ticks up each time state has changed for any reason (for clients to compare with server)
 
 var player_score : Array = [0, 0] # int

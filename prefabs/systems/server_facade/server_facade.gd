@@ -17,27 +17,59 @@ func perform_init_handshake(army_list : Dictionary):
 func unpack_army_list(basic_list : Dictionary, player_index : int):
 	var unpacked = []
 	
-	var general = Unit.new()
-	general.set_instance_details(create_instance_id(basic_list['general']), player_index, true)
-	general.set_state(false, false, false, 0)
-	general.set_unit_type(basic_list['general'])
+	var faction
+	if basic_list["faction"] in ["humans", "elves", "orcs", "undead"]:
+		faction = basic_list["faction"]
+	else:
+		assert(false, "ERROR - Could not resolve specified faction from army list.")
+		return false
+	
+	var general = create_new_hero(basic_list['general'], faction, create_instance_id(basic_list['general'], player_index), player_index, true)
 	unpacked.append(general)
 	
 	for basic_hero in basic_list['heroes']:
-		var hero = Unit.new()
-		hero.set_instance_details(create_instance_id(basic_hero), player_index, false)
-		hero.set_state(false, false, false, 0)
-		hero.set_unit_type(basic_hero)
+		var hero = create_new_hero(basic_hero, faction, create_instance_id(basic_hero, player_index), player_index, false)
 		unpacked.append(hero)
 		
 	for basic_troop in basic_list['troops']:
-		var troop = Unit.new()
-		troop.set_instance_details(create_instance_id(basic_troop), player_index, false)
-		troop.set_state(false, false, false, 0)
-		troop.set_unit_type(basic_troop)
+		var troop = create_new_troop(basic_troop, faction, create_instance_id(basic_troop, player_index), player_index)
 		unpacked.append(troop)
 	
 	return unpacked
+
+func create_new_hero(unit_name : String, faction : String, instance_id : String, player_index : int, is_general : bool):
+	var hero : Hero_Unit = null
+	
+	if unit_name == 'warmaster':
+		hero = Warmaster_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0), is_general)
+	elif unit_name == 'wizard':
+		hero = Wizard_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0), is_general)
+	elif unit_name == 'drummer':
+		hero = Drummer_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0), is_general)
+	elif unit_name == 'cleric':
+		hero = Cleric_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0), is_general)
+	else:
+		assert(false, "ERROR - Did not recognise simple unit name string when attempting to create a Hero.")
+		return null
+	
+	return hero
+
+func create_new_troop(unit_name : String, faction : String, instance_id : String, player_index : int):
+	var troop : Troops_Unit = null
+	
+	if unit_name == "infantry":
+		troop = Infantry_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "cavalry":
+		troop = Cavalry_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "archers":
+		troop = Archers_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "zombie":
+		troop = Zombie_Unit.new(player_index, instance_id, 0, Vector2(0,0))
+	else:
+		assert(false, "ERROR - Did not recognise simple unit name string when attempting to create a Troop.")
+		return null
+	
+	return troop
 
 # Expect an array of Unit objects
 func create_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
@@ -46,10 +78,10 @@ func create_new_match_state(player_1_army_list : Array, player_2_army_list : Arr
 	authoritative_match_state = match_state
 	return match_state
 
-func create_instance_id(unit_name : String):
+func create_instance_id(unit_name : String, player_index : int):
 	var this_id = next_instance_id
 	next_instance_id += 1
-	return unit_name + str(this_id)
+	return unit_name + "-" + str(player_index) + "-" + str(this_id)
 
 # this method calls continue_deployment_loop() to continue the loop after each deployment	
 func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
@@ -91,7 +123,7 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		print("SERVER FACADE: DEBUG - Attempted to move, but local player does not own this unit!")
 		return
 	
-	# QUESTION 5: What does it cost to Move this unit? - (FUTURE - POSSIBLE THAT MOVES COST MORE THAN 1)
+	# QUESTION 5: What does it cost to Move this unit?
 	var move_cost = evaluate_move_cost(auth_unit)
 	
 	# QUESTION 6: Does the player have enough Order Points for the cost?
@@ -110,15 +142,11 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		
 	# FOLLOWING VALIDATION:
 	
-	# 1) CREATE AN ORDER SUMMARY (BEFORE STATE CHANGES)
-	var move_order = Move_Order.new(player, move_cost, auth_unit.instance_id, auth_unit.unit_name, auth_unit.grid_xy, coords)
-	
-	# 2) REMOVE UNIT FROM ORIGIN
-	authoritative_match_state.grid_array[auth_unit.grid_xy.x][auth_unit.grid_xy.y] = 0
-	
-	# 3) UPDATE UNIT'S GRID_XY, AND PLACE UNIT AT TARGET
-	auth_unit.grid_xy = Vector2(coords.x, coords.y)
-	authoritative_match_state.grid_array[coords.x][coords.y] = auth_unit
+	# 1) CREATE AN ORDER SUMMARY
+	var move_order = Move_Order.new(player, move_cost, auth_unit.instance_id, auth_unit.unit_name)
+
+	# 2) RESOLVE UNIT MOVE
+	resolve_move_unit(auth_unit, coords)
 	
 	# 4) SUBTRACT MOVE COST FROM ACTIVE PLAYER'S ORDER POINTS
 	authoritative_match_state.order_points_remaining -= move_cost
@@ -150,12 +178,13 @@ func evaluate_move_cost(unit_data: Unit):
 	
 	var adjacent_units = []
 	
-	for square in squares_to_check:
-		if is_within_grid(square):
-			if authoritative_match_state.grid_array[square.x][square.y] is Unit:
-				if authoritative_match_state.grid_array[square.x][square.y].player_index != unit_data.player_index:
-					move_cost = 2
-					break
+	if unit_data.faction != "elves":
+		for square in squares_to_check:
+			if is_within_grid(square):
+				if authoritative_match_state.grid_array[square.x][square.y] is Unit:
+					if authoritative_match_state.grid_array[square.x][square.y].player_index != unit_data.player_index:
+						move_cost = 2
+						break
 	
 	return move_cost
 
@@ -200,7 +229,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	var has_fought = false
 	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Fight_Order:
-			if order.receiving_unit_instance_id == auth_attacker.instance_id:
+			if order.attacker_instance_id == auth_attacker.instance_id:
 				has_fought = true
 	
 	if has_fought:
@@ -229,14 +258,15 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	# COMBAT RESOLUTION
 	
 	# 1) Determine number of dice to be rolled (hp remaining * melee_dice_per_hp)
-	var num_dice = (auth_attacker.hp - auth_attacker.hp_lost) * auth_attacker.melee_dice_per_hp
+	var num_dice = (auth_attacker.hp_total - auth_attacker.hp_lost) * auth_attacker.melee.dice_per_hp
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
 	
 	# 3) Determine the target value, and any buffs To Hit
-	var to_hit_target = auth_attacker.melee_to_hit
-	var buff_to_hit = auth_attacker.buff_to_hit
+	var to_hit_target = auth_attacker.melee.to_hit
+	var buff_to_hit = false # auth_attacker.buff_to_hit
+	print("SERVER FACADE: DEBUG - [!!!] NEED TO FIX CHECK FOR OBJECTIVE +1 TO HIT ABILITY")
 	
 	# 3a) Apply the buffs if applicable
 	if buff_to_hit:
@@ -249,10 +279,12 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
 	# 6) Determine if the attacker has +1 To Break vs the target
-	var buff_to_break = unit_has_advantage(auth_attacker, auth_target) || auth_attacker.buff_to_break
-	
-	# 7) Determine if the target has +1 To Armour
-	var buff_to_armour = auth_target.buff_to_armour
+	var buff_to_break = unit_has_advantage(auth_attacker, auth_target)
+
+	# 7) Determine if the target has +1 To Armour - ie. 1) Is Human, 2) Is adjacent to allies
+	var buff_to_armour = false
+	if auth_target.faction == "humans" && get_adjacent_allies(auth_target, true).size() > 0:
+		buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int) - (buff_to_break as int)
@@ -261,7 +293,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	var num_to_break_successes = count_successful_rolls(TO_BREAK_RESULTS, to_break_target)
 	
 	# 10) Calculate total damage (Damage * number of To Break successes)
-	var TOTAL_DAMAGE = auth_attacker.melee_damage * num_to_break_successes
+	var TOTAL_DAMAGE = auth_attacker.melee.damage * num_to_break_successes
 	
 	# MATCH STATE UPDATE
 	
@@ -318,13 +350,10 @@ func resolve_fight_order(player_index : int):
 	# 2) Subtract the cost from Order Points
 	authoritative_match_state.order_points_remaining -= fight_cost
 	
-	# 3) Deal damage to the target
-	auth_target.hp_lost += authoritative_match_state.active_player_damage_result
+	# 3) Determine if target was killed, resolve dead unit if so
+	var target_killed = (auth_target.hp_lost + authoritative_match_state.active_player_damage_result) >= auth_target.hp_total
 	
-	# 4) Determine if target was killed, resolve dead unit if so
-	var target_killed = auth_target.hp_lost >= auth_target.hp
-	
-	# 5) Determine whether cavalry push ability is in effect
+	# 4) Determine whether cavalry push ability is in effect
 	var target_pushed = false
 	if !target_killed:
 		if auth_attacker.unit_name == "cavalry":
@@ -335,17 +364,20 @@ func resolve_fight_order(player_index : int):
 						if order.receiving_unit_instance_id == auth_attacker.instance_id:
 							target_pushed = true
 	
-	# 6) Resolve cavalry push ability if applicable
+	# 5) Resolve cavalry push ability if applicable
 	if target_pushed:
 		resolve_cavalry_push(auth_target, auth_attacker.grid_xy, 1)
+
+	# 6) Create an Order summary
+	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name,
+	auth_target.instance_id, auth_target.unit_name, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
+	authoritative_match_state.active_player_damage_result, target_killed)
 	
-	# 7) Create an Order summary
-	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
-	auth_target.unit_name, target_killed, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
-	authoritative_match_state.active_player_damage_result, target_pushed)
-	
+	# 7) Resolve damage or death
 	if target_killed:
 		resolve_dead_unit(auth_target, player_index)
+	elif authoritative_match_state.active_player_damage_result > 0:
+		resolve_unit_damage(auth_target, authoritative_match_state.active_player_damage_result)
 	
 	# 8) Remove all pending combat roll state
 	reset_pending_combat_state()
@@ -394,7 +426,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 		return
 	
 	# QUESTION 8: Does the attacker have a shooting profile?
-	if auth_attacker.shooting_range < 1:
+	if auth_attacker.shooting == null:
 		print("SERVER FACADE: DEBUG - Attempted to shoot, but the unit does not have a shooting profile!")
 		return
 	
@@ -402,7 +434,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	var has_shot = false
 	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Shoot_Order:
-			if order.receiving_unit_instance_id == auth_attacker.instance_id:
+			if order.attacker_instance_id == auth_attacker.instance_id:
 				has_shot = true
 	
 	if has_shot:
@@ -430,10 +462,10 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# QUESTION 13: Is the target a Hero, and if so are they adjacent to a friendly Troops unit?
 	var has_adjacent_allies = false
-	if auth_target.is_hero:
+	if auth_target is Hero_Unit:
 		var target_adj_units = get_adjacent_units(auth_target, true)
 		for adj_unit in target_adj_units:
-			if adj_unit.player_index == auth_target.player_index && adj_unit.is_hero == false:
+			if adj_unit.player_index == auth_target.player_index && adj_unit is Hero_Unit == false:
 				has_adjacent_allies = true
 	
 	if has_adjacent_allies:
@@ -452,14 +484,15 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	# COMBAT RESOLUTION
 	
 	# 1) Determine number of dice to be rolled (hp remaining * melee_dice_per_hp)
-	var num_dice = (auth_attacker.hp - auth_attacker.hp_lost) * auth_attacker.shooting_dice_per_hp
+	var num_dice = (auth_attacker.hp_total - auth_attacker.hp_lost) * auth_attacker.shooting.dice_per_hp
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
 	
 	# 3) Determine the target value, and any buffs To Hit
-	var to_hit_target = auth_attacker.shooting_to_hit
-	var buff_to_hit = auth_attacker.buff_to_hit
+	var to_hit_target = auth_attacker.shooting.to_hit
+	var buff_to_hit = false # auth_attacker.buff_to_hit
+	print("SERVER FACADE: DEBUG - NEED TO IMPLEMENT OBJECTIVE +1 TO HIT FOR SHOOTING AS WELL")
 	
 	# 3a) Apply the buffs if applicable
 	if buff_to_hit:
@@ -472,10 +505,12 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
 	# 6) Determine if the attacker has +1 To Break vs the target
-	var buff_to_break = unit_has_advantage(auth_attacker, auth_target) || auth_attacker.buff_to_break
+	var buff_to_break = unit_has_advantage(auth_attacker, auth_target)
 	
 	# 7) Determine if the target has +1 To Armour
-	var buff_to_armour = auth_target.buff_to_armour
+	var buff_to_armour = false
+	if auth_target.faction == "humans" && get_adjacent_allies(auth_target, true).size() > 0:
+		buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int) - (buff_to_break as int)
@@ -484,7 +519,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	var num_to_break_successes = count_successful_rolls(TO_BREAK_RESULTS, to_break_target)
 	
 	# 10) Calculate total damage (Damage * number of To Break successes)
-	var TOTAL_DAMAGE = auth_attacker.shooting_damage * num_to_break_successes
+	var TOTAL_DAMAGE = auth_attacker.shooting.damage * num_to_break_successes
 	
 	# MATCH STATE UPDATE
 	
@@ -514,12 +549,13 @@ func evaluate_shoot_cost(unit_data : Unit):
 	var shoot_cost = 2
 	
 	# if the unit is archers, check to see if they have moved in the turn
-	if unit_data.unit_name == "archers":
+	if unit_data is Archers_Unit:
 		var has_moved = false
 		var this_turn = authoritative_match_state.game_summary[-1]
 		for order in this_turn.orders:
-			if order is Move_Order && order.receiving_unit_instance_id == unit_data.instance_id:
-				has_moved = true
+			if order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					has_moved = true
 		
 		if has_moved == false:
 			shoot_cost = 1
@@ -556,20 +592,20 @@ func resolve_shoot_order(player_index : int):
 	
 	# 2) Subtract the cost from Order Points
 	authoritative_match_state.order_points_remaining -= shoot_cost
+
+	# 3) Determine if target was killed
+	var target_killed = (auth_target.hp_lost + authoritative_match_state.active_player_damage_result) >= auth_target.hp_total
 	
-	# 3) Deal damage to the target
-	auth_target.hp_lost += authoritative_match_state.active_player_damage_result
-	
-	# 4) Determine if target was killed, resolve dead unit if so
-	var target_killed = auth_target.hp_lost >= auth_target.hp
-	
-	# 7) Create an Order summary
+	# 4) Create an Order summary
 	var shoot_order = Shoot_Order.new(player_index, shoot_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
-	auth_target.unit_name, target_killed, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
-	authoritative_match_state.active_player_damage_result)
+	auth_target.unit_name, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
+	authoritative_match_state.active_player_damage_result, target_killed)
 	
+	# 5) Resolve damage / death
 	if target_killed:
 		resolve_dead_unit(auth_target, player_index)
+	elif authoritative_match_state.active_player_damage_result > 0:
+		resolve_unit_damage(auth_target, authoritative_match_state.active_player_damage_result)
 	
 	# 8) Remove all pending combat roll state
 	reset_pending_combat_state()
@@ -607,32 +643,53 @@ func resolve_cavalry_push(push_target : Unit, away_from : Vector2, distance : in
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
 		free_space = true
 	
-	# 3) Move target to new space, update target unit's grid_xy property
+	# 3) Resolve unit's move to new space
 	if free_space:
-		push_target.grid_xy = new_pos
-		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = push_target
-		authoritative_match_state.grid_array[target_origin.x][target_origin.y] = 0
+		resolve_move_unit(push_target, new_pos)
+
+func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
+	# ensure that the space they are moving into is empty
+	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
+		var old_pos = unit_data.grid_xy
+		unit_data.grid_xy = new_pos
+		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = unit_data
+		authoritative_match_state.grid_array[old_pos.x][old_pos.y] = 0
+		
+		# create an Event
+		authoritative_match_state.events_this_turn.append(Unit_Moved_Event.new(unit_data.instance_id, old_pos, new_pos))
+
+func resolve_unit_damage(unit_data : Unit, damage_amount : int):
+	if unit_data.hp_lost + damage_amount >= unit_data.hp_total:
+		assert(false, "ERROR - Entered resolve_unit_damage when the damage should kill the unit instead!")
+		return
+		
+	unit_data.hp_lost += damage_amount
+	authoritative_match_state.events_this_turn.append(Unit_Damaged_Event.new(unit_data.instance_id, damage_amount))
 	
 func resolve_dead_unit(unit_data : Unit, player_index : int):
 	# 1) Add unit to dead units tray
 	authoritative_match_state.player_dead_units_tray[player_index].append(unit_data)
 	
 	# 2) If unit was the General, add flag
-	if unit_data.is_general:
-		authoritative_match_state.game_summary[-1].player_general_died_this_turn[player_index] = true
-		authoritative_match_state.player_general_dead[player_index] = true
+	if unit_data is Hero_Unit:
+		if unit_data.is_general:
+			authoritative_match_state.game_summary[-1].player_general_died_this_turn[player_index] = true
+			authoritative_match_state.player_general_dead[player_index] = true
 	
-	# 3) Remove unit from board
+	# 3) Create Event for dead unit
+	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))
+	
+	# 4) Remove unit from board
 	var x = unit_data.grid_xy.x
 	var y = unit_data.grid_xy.y
 	authoritative_match_state.grid_array[x][y] = 0
 
 func unit_has_advantage(attacker : Unit, target : Unit):
-	if attacker.unit_name == "infantry" && target.unit_name == "cavalry":
+	if attacker is Infantry_Unit && target is Cavalry_Unit:
 		return true
-	elif attacker.unit_name == "cavalry" && target.unit_name == "archers":
+	elif attacker is Cavalry_Unit && target is Archers_Unit:
 		return true
-	elif attacker.unit_name == "archers" && target.unit_name == "infantry":
+	elif attacker is Archers_Unit && target is Infantry_Unit:
 		return true
 	else:
 		return false
@@ -682,10 +739,9 @@ func get_players_general(player_index : int):
 	var general = null
 	
 	for unit in authoritative_match_state.player_army_list[player_index]:
-		if unit.is_general:
-			general = get_unit_by_instance_id(unit.instance_id)
-		else:
-			print("DEBUG - " + unit.instance_id + " was not deemed to be the general")
+		if unit is Hero_Unit:
+			if unit.is_general:
+				general = get_unit_by_instance_id(unit.instance_id)
 	
 	# will be null if the player's general is dead
 	return general
@@ -718,6 +774,36 @@ func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 				adjacent_units.append(authoritative_match_state.grid_array[square.x][square.y])
 	
 	return adjacent_units
+
+func get_adjacent_allies(unit_data : Unit, include_diagonals : bool):
+	var allies = []
+	var adj_units = get_adjacent_units(unit_data, include_diagonals)
+	for adj_unit in adj_units:
+		if adj_unit.player_index == unit_data.player_index:
+			allies.append(adj_unit)
+	return allies
+
+func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
+	var enemies = []
+	var adj_units = get_adjacent_units(unit_data, include_diagonals)
+	for adj_unit in adj_units:
+		if adj_unit.player_index != unit_data.player_index:
+			enemies.append(adj_unit)
+	return enemies
+
+func get_units_on_objective(centre_square : Vector2):
+	if centre_square in authoritative_match_state.OBJECTIVES:
+		var obj_squares = get_legal_squares(2, centre_square, true, false, false)
+		
+		var units_on_obj = []
+		for square in obj_squares:
+			var unit = get_unit_on_square(square)
+			if unit != null:
+				units_on_obj.append(unit)
+		
+		return units_on_obj
+	else:
+		assert(false, "ERROR - Attempted to check for units on objective, but objective centre square was invalid.")
 
 func get_neighbouring_squares(origin: Vector2, get_diagonals : bool):
 	var north = Vector2(origin.x, origin.y - 1)
@@ -834,19 +920,15 @@ func calculate_turn_score():
 	# (do not bother checking objectives if General is in deployment)
 	if general_over_line:
 		for obj in authoritative_match_state.OBJECTIVES:
-			var obj_squares = get_legal_squares(2, obj, true, false, false)
 			var general_on_objective = false
 			
-			var units_on_obj = []
-			for square in obj_squares:
-				var unit = get_unit_on_square(square)
-				if unit != null:
-					units_on_obj.append(unit)
+			var units_on_obj = get_units_on_objective(obj)
 			
 			var player_num_units = [0, 0]
 			for unit in units_on_obj:
-				if unit.player_index == authoritative_match_state.active_player && unit.is_general:
-					general_on_objective = true
+				if unit is Hero_Unit:
+					if unit.player_index == authoritative_match_state.active_player && unit.is_general:
+						general_on_objective = true
 				player_num_units[unit.player_index] += 1
 			
 			if authoritative_match_state.active_player == 0:
@@ -861,10 +943,12 @@ func calculate_turn_score():
 						points_from_objectives += 1
 	
 	# 3) Was the enemy General slain this turn?
-	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index] as int
+	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index]
+	
+	print("CALCULATED TURN SCORE TO BE " + str(general_slain_this_turn as int + points_from_objectives))
 	
 	# 4) Return the total score: points_from_obj + general_slain
-	return general_slain_this_turn + points_from_objectives
+	return (general_slain_this_turn as int) + points_from_objectives
 
 func is_turn_over():
 	# TO-DO: Account for situations such as Orcs who may have 0 Order Points but may still be able to issue orders
@@ -873,8 +957,12 @@ func is_turn_over():
 func roll_new_turn(): # Apart from initialising game loop, this is the only time a new Turn object is ever created
 	var new_player_index = 1 - authoritative_match_state.active_player
 	authoritative_match_state.active_player = new_player_index
-	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS # (FUTURE - E.g. Elves may have 1 extra, or steal 1, etc.)
+	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS
 	authoritative_match_state.game_summary.append(Turn.new(new_player_index))
+	
+	# shift Events from this_turn to last_turn, and clear events_this_turn
+	authoritative_match_state.events_last_turn = authoritative_match_state.events_this_turn
+	authoritative_match_state.events_this_turn = []
 
 func is_within_grid(coords : Vector2):
 	var width_ok = coords.x >= 0 && coords.x < authoritative_match_state.GRID_WIDTH
@@ -969,7 +1057,7 @@ func send_new_state_to_client(increment_tick : bool):
 	# Centralise the tick system to minimise side effects
 	if increment_tick:
 		authoritative_match_state.tick_num += 1
-	client_manager.new_state_ready(authoritative_match_state.get_deep_copy()) # DEEP COPY ONLY NECESSARY BECAUSE OF FAKING A SERVER
+	client_manager.new_state_ready(authoritative_match_state.get_deep_copy()) # DEBUG ONLY - DEEP COPY ONLY NECESSARY BECAUSE OF FAKING A SERVER
 
 func manual_request_new_state():
 	# TO-DO: You can add some protections here if this gets messy - this is a dangerous method

@@ -1,36 +1,29 @@
 extends Order
 class_name Combat_Order
 
-var target_unit_instance_id : String
-var target_unit_name : String
-var target_unit_killed : bool
+var attacker_instance_id : String
+var attacker_name : String
+var target_instance_id : String
+var target_name : String
 var num_hits : int
 var num_breaks : int
 var total_damage : int
+var target_killed : bool
 
-var INTERNAL_ORDER_STRING = ""
-
-func _init(player_index : int, cost : int, receiving_unit_instance_id : String, receiving_unit_name : String,
-			target_unit_instance_id : String, target_unit_name : String, target_unit_killed : bool, num_hits : int,
-			num_breaks : int, total_damage : int):
-	super(player_index, cost, receiving_unit_instance_id, receiving_unit_name)
-	self.target_unit_instance_id = target_unit_instance_id
-	self.target_unit_name = target_unit_name
-	self.target_unit_killed = target_unit_killed
+func _init(player_index : int, cost : int, attacker_instance_id : String, attacker_name : String,
+			target_instance_id : String, target_name : String,
+			num_hits : int, num_breaks : int, total_damage : int, target_killed : bool):
+	super(player_index, cost)
+	self.attacker_instance_id = attacker_instance_id
+	self.attacker_name = attacker_name
+	self.target_instance_id = target_instance_id
+	self.target_name = target_name
 	self.num_hits = num_hits
 	self.num_breaks = num_breaks
 	self.total_damage = total_damage
+	self.target_killed = target_killed
 
 func summarise() -> String:
-	var output = ""
-	output += self.receiving_unit_name + " received a " + self.INTERNAL_ORDER_STRING + " (Cost: " + str(self.cost) + ")\n"
-	output += "Dealt " + str(self.total_damage) + " damage to " + self.target_unit_name
-	
-	if self.target_unit_killed:
-		output += ", killing them."
-	else:
-		output += "."
-	
-	return output
-
+	assert(false, "ERROR - Attempted to call summarise() on Combat_Order abstract class, call on concrete class instead.")
+	return ""
 
