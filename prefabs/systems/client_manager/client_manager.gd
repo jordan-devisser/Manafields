@@ -269,7 +269,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	var can_move = evaluate_can_move(unit_data, evaluate_move_cost(unit_data))
 	
 	if can_move:
-		var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true)
+		var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, true)
 		if square_is_legal:
 			# do not allow a player to "Move" onto the same space
 			if unit_data.grid_xy != coords:
@@ -423,7 +423,7 @@ func select_new_unit(unit_data : Unit):
 			var can_march = false
 			
 			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
-				grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, own_unit, true)
+				grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, own_unit, true)
 			
 			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
 			
@@ -433,7 +433,7 @@ func select_new_unit(unit_data : Unit):
 			ui_manager.nullify_actions_menu()
 			
 			# Apply a non-active move highlight to enemy units, or friendly units when selected off-turn
-			grid_manager.highlight_move_squares(unit_data.speed, unit_data.grid_xy, false, false)
+			grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, false)
 
 func target_new_unit(unit_data : Unit):
 	if selected_unit == null:
@@ -493,20 +493,23 @@ func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
 	var move_cost = 1
 	
-	if unit_data.faction != "elves":
-		# If enemy units are adjacent, move cost becomes 2
-		var adjacent_units = get_adjacent_units(unit_data, true)
-		
-		for adj_unit in adjacent_units:
-			if adj_unit.player_index != unit_data.player_index:
-				move_cost = 2
-				break
+	# If enemy units are adjacent, move cost becomes 2
+	var adjacent_units = get_adjacent_units(unit_data, true)
+	
+	for adj_unit in adjacent_units:
+		if adj_unit.player_index != unit_data.player_index:
+			move_cost = 2
+			break
+	
+	if unit_data.faction == "elves":
+		if elves_passive_applies(unit_data):
+			move_cost = 0
 	
 	return move_cost
 
 func evaluate_can_move(unit_data : Unit, move_cost : int):
 	# 1) is there a legal space to move into
-	var legal_square_exists = grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true).size() > 0
+	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, true).size() > 0
 	if !legal_square_exists:
 		print("CLIENT MANAGER: evaluate_can_move() failed - Legal square does not exist")
 	
@@ -667,7 +670,7 @@ func get_shoot_squares(unit_data : Unit):
 		return
 	
 	# Uses the same BFS algo as movement squares, but includes a 'false' flag that does not allow units to block
-	var shoot_squares = grid_manager.get_legal_squares(unit_data.shooting.range, unit_data.grid_xy, false)
+	var shoot_squares = grid_manager.get_legal_squares(unit_data.player_index, unit_data.shooting.range, unit_data.grid_xy, false)
 	
 	var squares_to_remove = []
 
@@ -687,6 +690,30 @@ func get_shoot_squares(unit_data : Unit):
 	
 	return shoot_squares
 
+func elves_passive_applies(unit_data : Unit):
+	if unit_data.player_index != match_state.active_player:
+		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
+	
+	var applies = false
+	
+	# Was this unit the first to receive a Fight Order this turn?
+	var is_first_fighter = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Fight_Order:
+			if order.attacker_instance_id == unit_data.instance_id:
+				is_first_fighter = true
+			# stopping checking orders after the first Fight Order is discovered
+			break
+	
+	# Has this unit already received a Move Order for 0 OP this turn?
+	var has_moved_for_free = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Move_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id && order.cost == 0:
+				has_moved_for_free = true
+	
+	return is_first_fighter && !has_moved_for_free
+
 func reset_selection():
 	selected_unit = null
 	grid_manager.clear_selected_unit_highlight()
@@ -703,7 +730,7 @@ func ok_to_drag(unit_data : Unit):
 	
 	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index) && grid_manager.mouse_is_on_game_board():
 		if ui_manager.get_selected_order() == "MOVE":
-			if target_coords in grid_manager.get_legal_squares(unit_data.speed, unit_data.grid_xy, true):
+			if target_coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, true):
 				if evaluate_can_move(unit_data, evaluate_move_cost(unit_data)):
 					return true
 	return false
@@ -713,7 +740,7 @@ func _on_event_bus_empty_square_clicked():
 
 func _on_move_button_pressed():
 	var own_unit = (selected_unit.player_index == local_player_index) && match_state.active_player == local_player_index
-	grid_manager.highlight_move_squares(selected_unit.speed, selected_unit.grid_xy, own_unit, false)
+	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, own_unit, true)
 
 func _on_fight_button_pressed():
 	generate_fight_squares()

@@ -166,7 +166,7 @@ func _on_event_bus_switched_hotseat_player(player_index):
 	if state != null:
 		redraw_all_units()
 
-func highlight_move_squares(speed : int, origin : Vector2, own_unit : bool, other_units_block : bool):
+func highlight_move_squares(player_index : int, speed : int, origin : Vector2, own_unit : bool, other_units_block : bool):
 	remove_tile_highlights()
 	
 	var tile
@@ -175,7 +175,7 @@ func highlight_move_squares(speed : int, origin : Vector2, own_unit : bool, othe
 	else:
 		tile = OPPONENT_LEGAL_MOVE_TILE_ID
 	
-	var squares = get_legal_squares(speed, origin, other_units_block)
+	var squares = get_legal_squares(player_index, speed, origin, other_units_block)
 	for square in squares:
 		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, tile, Vector2i(0,0), 0)
 
@@ -200,7 +200,7 @@ func get_neighbours(origin: Vector2, get_diagonals : bool):
 	
 	return [north, northeast, northwest, south, southeast, southwest, east, west]
 
-func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
+func get_legal_squares(player_index : int, speed : int, origin : Vector2, other_units_block : bool):
 	if speed < 1:
 		assert(false, "ERROR - Attempted to highlight squares for unit with speed " + str(speed))
 		return
@@ -212,6 +212,9 @@ func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 	var reached = [] # ... ideally this would be a Set
 	reached.append(origin)
 	
+	# collect allied zombie squares for removal after loop (so that units can move through them but not on top of them)
+	var allied_zombie_squares = []
+	
 	while frontier.size() > 0:
 		var popped = frontier.pop_front()
 		var current = popped[0]
@@ -222,15 +225,30 @@ func get_legal_squares(speed : int, origin : Vector2, other_units_block : bool):
 				if next not in reached and is_within_grid(next):
 					# skip over cells containing terrain
 					if state.grid_array[next.x][next.y] not in blocked_list:
-						# depending on boolean flag, do or do not skip over squares containing units
-						if (other_units_block && !state.grid_array[next.x][next.y] is Unit) || !other_units_block:
+						# ignore allied zombies
+						var is_allied_zombie = false
+						if state.grid_array[next.x][next.y] is Zombie_Unit && other_units_block:
+							if state.grid_array[next.x][next.y].player_index == player_index:
+								allied_zombie_squares.append(next)
+								is_allied_zombie = true
+						
+						# if units DON'T block - or, if units DO block, but the square 1) isn't a unit, 2) is an allied zombie - add square to frontier
+						if !other_units_block || other_units_block && (!state.grid_array[next.x][next.y] is Unit || is_allied_zombie):
 							frontier.append([next, distance + 1])
 							# because Godot does not have Sets, manually check before adding to reached:
 							if next not in reached:
 								reached.append(next)
+
 	# do not include the origin square in legal squares
 	reached.erase(origin)
-	return reached
+	
+	# needed to create a separate array to avoid erasing from an array while iterating over it
+	var legal_squares = []
+	for square in reached:
+		if square not in allied_zombie_squares:
+			legal_squares.append(square)
+	
+	return legal_squares
 
 func highlight_combat_squares(squares : Array):
 	remove_tile_highlights()
