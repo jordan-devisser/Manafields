@@ -25,7 +25,7 @@ var order_points_remaining : int
 
 var pending_combat_data : Pending_Combat_Data = null # Pending_Melee_Data / Pending_Shoot_Data
 
-var player_army_list : Array = [[], []] # Array containing two Arrays of Unit objects
+var player_army_list : Array = [] # Array containing two Army_List objects
 var player_deployment_tray : Array = [[], []] # Array containing two Arrays of Unit objects
 var player_dead_units_tray : Array = [[], []] # Array containing two Arrays of Unit objects
 
@@ -54,7 +54,7 @@ var TERRAIN_RECTS = [
 var MAX_ORDER_POINTS : int = 3
 const WIN_CON_POINTS_LEAD : int = 12
 
-func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
+func set_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
 	is_deploy_loop = true
 	
 	player_score.append(0) # init Player 1 score as 0
@@ -68,11 +68,12 @@ func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array)
 	
 	game_summary = []
 	
-	player_army_list[0] = player_1_army_list
-	player_army_list[1] = player_2_army_list
+	player_army_list = []
+	player_army_list.append(player_1_army_list)
+	player_army_list.append(player_2_army_list)
 	
-	player_deployment_tray[0] = player_army_list[0].duplicate(true)
-	player_deployment_tray[1] = player_army_list[1].duplicate(true)
+	player_deployment_tray[0] = player_army_list[0].get_all_units().duplicate(true)
+	player_deployment_tray[1] = player_army_list[1].get_all_units().duplicate(true)
 	
 	player_can_deploy[0] = true
 	player_can_deploy[1] = true

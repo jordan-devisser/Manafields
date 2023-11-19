@@ -15,8 +15,6 @@ func perform_init_handshake(army_list : Dictionary):
 	return create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
 
 func unpack_army_list(basic_list : Dictionary, player_index : int):
-	var unpacked = []
-	
 	var faction
 	if basic_list["faction"] in ["humans", "elves", "orcs", "undead"]:
 		faction = basic_list["faction"]
@@ -25,17 +23,18 @@ func unpack_army_list(basic_list : Dictionary, player_index : int):
 		return false
 	
 	var general = create_new_hero(basic_list['general'], faction, create_instance_id(basic_list['general'], player_index), player_index, true)
-	unpacked.append(general)
 	
+	var heroes = []
 	for basic_hero in basic_list['heroes']:
 		var hero = create_new_hero(basic_hero, faction, create_instance_id(basic_hero, player_index), player_index, false)
-		unpacked.append(hero)
-		
+		heroes.append(hero)
+	
+	var troops = []	
 	for basic_troop in basic_list['troops']:
 		var troop = create_new_troop(basic_troop, faction, create_instance_id(basic_troop, player_index), player_index)
-		unpacked.append(troop)
+		troops.append(troop)
 	
-	return unpacked
+	return Army_List.new(player_index, faction, general, heroes, troops)
 
 func create_new_hero(unit_name : String, faction : String, instance_id : String, player_index : int, is_general : bool):
 	var hero : Hero_Unit = null
@@ -72,7 +71,7 @@ func create_new_troop(unit_name : String, faction : String, instance_id : String
 	return troop
 
 # Expect an array of Unit objects
-func create_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
+func create_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
 	var match_state = Match_State.new()
 	match_state.set_new_match_state(player_1_army_list, player_2_army_list)
 	authoritative_match_state = match_state
@@ -749,10 +748,10 @@ func get_unit_by_instance_id(instance_id : String):
 func get_players_general(player_index : int):
 	var general = null
 	
-	for unit in authoritative_match_state.player_army_list[player_index]:
-		if unit is Hero_Unit:
-			if unit.is_general:
-				general = get_unit_by_instance_id(unit.instance_id)
+	var unit = authoritative_match_state.player_army_list[player_index].general
+	if unit is Hero_Unit:
+		if unit.is_general:
+			general = get_unit_by_instance_id(unit.instance_id)
 	
 	# will be null if the player's general is dead
 	return general
@@ -1063,11 +1062,24 @@ func calculate_turn_score():
 	return (general_slain_this_turn as int) + points_from_objectives
 
 func is_turn_over():
+	# Immediately exit this check if Order Points > 0
+	if authoritative_match_state.order_points_remaining > 0:
+		return false
+	
 	var turn_is_over = false
+	var active_player = authoritative_match_state.active_player
 	
 	# 4 POSSIBLE REASONS THAT A TURN MAY BE ON-GOING DESPITE ZERO ORDER POINTS:
 	# 1) Player is Orcs and has activated their Faction Ability, but eligible units are remaining that can fight for 0 OP
 	# 2) Player is Elves and has Infantry/Heroes that fought and are eligible for a 0 OP Move Order
+	if authoritative_match_state.player_army_list[active_player].faction == "elves":
+
+		# Get each unit that received a Fight Order this turn, then check them for eligibility:
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Fight_Order:
+				if elves_passive_applies(get_unit_by_instance_id(order.attacker_instance_id)):
+					return false
+	
 	# 3) A Player (any faction) has a Faction Ability available that they may want to use
 	# 4) A player's General has not used their free Heroic Ability
 	
