@@ -353,39 +353,24 @@ func resolve_fight_order(player_index : int):
 	# 3) Determine if target was killed, resolve dead unit if so
 	var target_killed = (auth_target.hp_lost + authoritative_match_state.active_player_damage_result) >= auth_target.hp_total
 	
-	# 4) Determine whether cavalry push ability is in effect
-	var target_pushed = false
-	if !target_killed:
-		if auth_attacker.unit_name == "cavalry":
-			var last_turn = authoritative_match_state.game_summary[-1]
-			if last_turn.player_index == auth_attacker.player_index:
-				for order in last_turn.orders:
-					if order is Move_Order:
-						if order.receiving_unit_instance_id == auth_attacker.instance_id:
-							target_pushed = true
-	
-	# 5) Resolve cavalry push ability if applicable
-	if target_pushed:
-		resolve_cavalry_push(auth_target, auth_attacker.grid_xy, 1)
-
-	# 6) Create an Order summary
+	# 4) Create an Order summary
 	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name,
 	auth_target.instance_id, auth_target.unit_name, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
 	authoritative_match_state.active_player_damage_result, target_killed)
 	
-	# 7) Resolve damage or death
+	# 5) Resolve damage or death
 	if target_killed:
 		resolve_dead_unit(auth_target, player_index)
 	elif authoritative_match_state.active_player_damage_result > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.active_player_damage_result)
 	
-	# 8) Remove all pending combat roll state
+	# 6) Remove all pending combat roll state
 	reset_pending_combat_state()
 	
-	# 9) Add order to Turn summary
+	# 7) Add order to Turn summary
 	add_order_to_turn_summary(fight_order)
 	
-	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
+	# 8) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
 
 func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_target : Unit):
@@ -616,37 +601,6 @@ func resolve_shoot_order(player_index : int):
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
 	
-func resolve_cavalry_push(push_target : Unit, away_from : Vector2, distance : int):
-	# 1) Determine which space the target should be pushed to
-	var target_origin = push_target.grid_xy
-	var new_pos = null
-	
-	if target_origin == Vector2(away_from.x, away_from.y - 1):
-		# target is north from attacker, set new pos to north space
-		new_pos = Vector2(target_origin.x, target_origin.y - 1)
-	elif target_origin == Vector2(away_from.x, away_from.y + 1):
-		# target is south from attacker, set new pos to south space
-		new_pos = Vector2(target_origin.x, target_origin.y + 1)
-	elif target_origin == Vector2(away_from.x + 1, away_from.y):
-		# target is east from attacker, set new pos to east space
-		new_pos = Vector2(target_origin.x + 1, target_origin.y)
-	elif target_origin == Vector2(away_from.x - 1, away_from.y):
-		# target is west from attacker, set new pos to west space
-		new_pos = Vector2(target_origin.x - 1, target_origin.y)
-	
-	if new_pos == null:
-		print("SERVER FACADE: DEBUG - Could not determine pushing cavalry unit's spatial relationship to target.")
-		return
-	
-	# 2) Determine if that space is free
-	var free_space = false
-	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
-		free_space = true
-	
-	# 3) Resolve unit's move to new space
-	if free_space:
-		resolve_move_unit(push_target, new_pos)
-
 func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	# ensure that the space they are moving into is empty
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
