@@ -178,13 +178,16 @@ func evaluate_move_cost(unit_data: Unit):
 	
 	var adjacent_units = []
 	
-	if unit_data.faction != "elves":
-		for square in squares_to_check:
-			if is_within_grid(square):
-				if authoritative_match_state.grid_array[square.x][square.y] is Unit:
-					if authoritative_match_state.grid_array[square.x][square.y].player_index != unit_data.player_index:
-						move_cost = 2
-						break
+	for square in squares_to_check:
+		if is_within_grid(square):
+			if authoritative_match_state.grid_array[square.x][square.y] is Unit:
+				if authoritative_match_state.grid_array[square.x][square.y].player_index != unit_data.player_index:
+					move_cost = 2
+					break
+	
+	if unit_data.faction == "elves":
+		if elves_passive_applies(unit_data):
+			move_cost = 0
 	
 	return move_cost
 
@@ -283,8 +286,9 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 
 	# 7) Determine if the target has +1 To Armour - ie. 1) Is Human, 2) Is adjacent to allies
 	var buff_to_armour = false
-	if auth_target.faction == "humans" && get_adjacent_allies(auth_target, true).size() > 0:
-		buff_to_armour = true
+	if auth_target.faction == "humans":
+		if humans_passive_applies(auth_target):
+			buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int) - (buff_to_break as int)
@@ -494,8 +498,9 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# 7) Determine if the target has +1 To Armour
 	var buff_to_armour = false
-	if auth_target.faction == "humans" && get_adjacent_allies(auth_target, true).size() > 0:
-		buff_to_armour = true
+	if auth_target.faction == "humans":
+		if humans_passive_applies(auth_target):
+			buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int) - (buff_to_break as int)
@@ -600,10 +605,66 @@ func resolve_shoot_order(player_index : int):
 	
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
+
+func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_pos : Vector2):
+	# NOTE: The check for whether the cavalry unit began the move adjacent to enemies is performed in the resolve_move_unit() method
+	
+	# 1) ONLY RESOLVE CAV IMPACTS ON ACTIVE PLAYER'S TURN (ie do not trigger if unit is pushed or pulled on enemy turn)
+	if cav_unit.player_index != authoritative_match_state.active_player:
+		return
+	
+	# 2) Ensure that the move wasn't somehow in place
+	if start_pos == end_pos:
+		return
+	
+	# 3) Ensure that the move was in a straight line
+	var straight_line = false
+	if (start_pos.x == end_pos.x) || (start_pos.y == end_pos.y):
+		straight_line = true
+	
+	if !straight_line:
+		return
+	
+	# 4) Determine distance of move and target enemy square
+	var check_square := Vector2(0,0)
+	var distance := 0
+	
+	if start_pos.x == end_pos.x && start_pos.y > end_pos.y:
+		# MOVING UP
+		check_square = Vector2(end_pos.x, end_pos.y - 1)
+		distance = start_pos.y - end_pos.y
+	elif start_pos.x == end_pos.x && start_pos.y < end_pos.y:
+		# MOVING DOWN
+		check_square = Vector2(end_pos.x, end_pos.y + 1)
+		distance = end_pos.y - start_pos.y
+	elif start_pos.x < end_pos.x && start_pos.y == end_pos.y:
+		# MOVING RIGHT
+		check_square = Vector2(end_pos.x + 1, end_pos.y)
+		distance = end_pos.x - start_pos.x
+	elif start_pos.x > end_pos.x && start_pos.y == end_pos.y:
+		# MOVING LEFT
+		check_square = Vector2(end_pos.x - 1, end_pos.y)
+		distance = start_pos.x - end_pos.x
+	else:
+		return
+	
+	# 5) Look for an enemy unit in that space
+	var target_unit : Unit = get_unit_on_square(check_square)
+	if target_unit == null:
+		return
+	elif target_unit.player_index == cav_unit.player_index:
+		# do not apply impact hits to allies
+		return
+
+	# 6) Calculate and deal damage (never below 0)
+	var damage = max(0, distance - 1)
+	resolve_unit_damage(target_unit, damage)
 	
 func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	# ensure that the space they are moving into is empty
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
+		var began_move_near_enemies = get_adjacent_enemies(unit_data, true).size() > 0
+		
 		var old_pos = unit_data.grid_xy
 		unit_data.grid_xy = new_pos
 		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = unit_data
@@ -611,8 +672,15 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 		
 		# create an Event
 		authoritative_match_state.events_this_turn.append(Unit_Moved_Event.new(unit_data.instance_id, old_pos, new_pos))
+		
+		# perform Cavalry impact hits if applicable (is cav, did not start move in combat)
+		if unit_data is Cavalry_Unit && !began_move_near_enemies:
+			resolve_cavalry_impact(unit_data, old_pos, new_pos)
 
 func resolve_unit_damage(unit_data : Unit, damage_amount : int):
+	if damage_amount < 0:
+		assert(false, "ERROR - Attempted to assign negative damage to a unit!")
+	
 	if unit_data.hp_lost + damage_amount >= unit_data.hp_total:
 		assert(false, "ERROR - Entered resolve_unit_damage when the damage should kill the unit instead!")
 		return
@@ -699,6 +767,37 @@ func get_players_general(player_index : int):
 	
 	# will be null if the player's general is dead
 	return general
+
+func get_units_in_range(unit_data : Unit, distance : int):
+	var squares = get_legal_squares(unit_data.player_index, distance, unit_data.grid_xy, false, false, false)
+	
+	var units = []
+	
+	for square in squares:
+		if authoritative_match_state.grid_array[square.x][square.y] is Unit:
+			units.append(authoritative_match_state.grid_array[square.x][square.y])
+	
+	return units
+
+func get_allies_in_range(unit_data : Unit, distance : int):
+	var units_in_range = get_units_in_range(unit_data, distance)
+	var allies = []
+	
+	for unit in units_in_range:
+		if unit.player_index == unit_data.player_index:
+			allies.append(unit)
+	
+	return allies
+
+func get_enemies_in_range(unit_data : Unit, distance : int):
+	var units_in_range = get_units_in_range(unit_data, distance)
+	var enemies = []
+	
+	for unit in units_in_range:
+		if unit.player_index != unit_data.player_index:
+			enemies.append(unit)
+	
+	return enemies
 
 func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 	var x = unit_data.grid_xy.x
@@ -835,6 +934,43 @@ func get_unit_on_square(square : Vector2):
 			return authoritative_match_state.grid_array[square.x][square.y]
 		else:
 			return null
+
+func humans_passive_applies(unit_data : Unit):
+	if unit_data.faction != "humans":
+		assert(false, "ERROR - Attempted to check for human passive buff, but the unit was not a human.")
+	
+	var allies_in_range = get_allies_in_range(unit_data, 2)
+	var hero_in_range = false
+	
+	for ally in allies_in_range:
+		if ally is Hero_Unit:
+			hero_in_range = true
+	
+	return hero_in_range
+
+func elves_passive_applies(unit_data : Unit):
+	if unit_data.player_index != authoritative_match_state.active_player:
+		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
+	
+	var applies = false
+	
+	# Was this unit the first to receive a Fight Order this turn?
+	var is_first_fighter = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Fight_Order:
+			if order.attacker_instance_id == unit_data.instance_id:
+				is_first_fighter = true
+			# stopping checking orders after the first Fight Order is discovered
+			break
+	
+	# Has this unit already received a Move Order for 0 OP this turn?
+	var has_moved_for_free = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Move_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id && order.cost == 0:
+				has_moved_for_free = true
+	
+	return is_first_fighter && !has_moved_for_free
 
 func continue_deployment_loop():
 	# if both player's trays are empty

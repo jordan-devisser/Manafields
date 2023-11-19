@@ -493,14 +493,17 @@ func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
 	var move_cost = 1
 	
-	if unit_data.faction != "elves":
-		# If enemy units are adjacent, move cost becomes 2
-		var adjacent_units = get_adjacent_units(unit_data, true)
-		
-		for adj_unit in adjacent_units:
-			if adj_unit.player_index != unit_data.player_index:
-				move_cost = 2
-				break
+	# If enemy units are adjacent, move cost becomes 2
+	var adjacent_units = get_adjacent_units(unit_data, true)
+	
+	for adj_unit in adjacent_units:
+		if adj_unit.player_index != unit_data.player_index:
+			move_cost = 2
+			break
+	
+	if unit_data.faction == "elves":
+		if elves_passive_applies(unit_data):
+			move_cost = 0
 	
 	return move_cost
 
@@ -686,6 +689,30 @@ func get_shoot_squares(unit_data : Unit):
 		shoot_squares.erase(square)
 	
 	return shoot_squares
+
+func elves_passive_applies(unit_data : Unit):
+	if unit_data.player_index != match_state.active_player:
+		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
+	
+	var applies = false
+	
+	# Was this unit the first to receive a Fight Order this turn?
+	var is_first_fighter = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Fight_Order:
+			if order.attacker_instance_id == unit_data.instance_id:
+				is_first_fighter = true
+			# stopping checking orders after the first Fight Order is discovered
+			break
+	
+	# Has this unit already received a Move Order for 0 OP this turn?
+	var has_moved_for_free = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Move_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id && order.cost == 0:
+				has_moved_for_free = true
+	
+	return is_first_fighter && !has_moved_for_free
 
 func reset_selection():
 	selected_unit = null
