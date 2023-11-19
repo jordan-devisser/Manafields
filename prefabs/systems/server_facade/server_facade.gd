@@ -601,8 +601,6 @@ func resolve_shoot_order(player_index : int):
 	continue_game_loop()
 
 func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_pos : Vector2):
-	# NOTE: The check for whether the cavalry unit began the move adjacent to enemies is performed in the resolve_move_unit() method
-	
 	# 1) ONLY RESOLVE CAV IMPACTS ON ACTIVE PLAYER'S TURN (ie do not trigger if unit is pushed or pulled on enemy turn)
 	if cav_unit.player_index != authoritative_match_state.active_player:
 		return
@@ -649,16 +647,19 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	elif target_unit.player_index == cav_unit.player_index:
 		# do not apply impact hits to allies
 		return
-
-	# 6) Calculate and deal damage (never below 0)
-	var damage = max(0, distance - 1)
+	
+	# 6) Calculate and deal damage - (reduced damage vs Infantry) (never below 0)
+	var damage = 0
+	if target_unit is Infantry_Unit:
+		damage = max(0, distance - 2)
+	else:
+		damage = max(0, distance - 1)
+		
 	resolve_unit_damage(target_unit, damage)
 	
 func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	# ensure that the space they are moving into is empty
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
-		var began_move_near_enemies = get_adjacent_enemies(unit_data, true).size() > 0
-		
 		var old_pos = unit_data.grid_xy
 		unit_data.grid_xy = new_pos
 		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = unit_data
@@ -668,7 +669,7 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 		authoritative_match_state.events_this_turn.append(Unit_Moved_Event.new(unit_data.instance_id, old_pos, new_pos))
 		
 		# perform Cavalry impact hits if applicable (is cav, did not start move in combat)
-		if unit_data is Cavalry_Unit && !began_move_near_enemies:
+		if unit_data is Cavalry_Unit:
 			resolve_cavalry_impact(unit_data, old_pos, new_pos)
 
 func resolve_unit_damage(unit_data : Unit, damage_amount : int):
@@ -940,16 +941,18 @@ func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != authoritative_match_state.active_player:
 		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
 	
+	# Unit must be an Infantry or a Hero to receive this pasive!	
+	if !(unit_data is Infantry_Unit || unit_data is Hero_Unit):
+		return false
+	
 	var applies = false
 	
 	# Was this unit the first to receive a Fight Order this turn?
-	var is_first_fighter = false
+	var has_fought = false
 	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Fight_Order:
 			if order.attacker_instance_id == unit_data.instance_id:
-				is_first_fighter = true
-			# stopping checking orders after the first Fight Order is discovered
-			break
+				has_fought = true
 	
 	# Has this unit already received a Move Order for 0 OP this turn?
 	var has_moved_for_free = false
@@ -958,7 +961,7 @@ func elves_passive_applies(unit_data : Unit):
 			if order.receiving_unit_instance_id == unit_data.instance_id && order.cost == 0:
 				has_moved_for_free = true
 	
-	return is_first_fighter && !has_moved_for_free
+	return has_fought && !has_moved_for_free
 
 func continue_deployment_loop():
 	# if both player's trays are empty
@@ -1046,8 +1049,18 @@ func calculate_turn_score():
 	return (general_slain_this_turn as int) + points_from_objectives
 
 func is_turn_over():
-	# TO-DO: Account for situations such as Orcs who may have 0 Order Points but may still be able to issue orders
-	return authoritative_match_state.order_points_remaining <= 0
+	var turn_is_over = false
+	
+	# 4 POSSIBLE REASONS THAT A TURN MAY BE ON-GOING DESPITE ZERO ORDER POINTS:
+	# 1) Player is Orcs and has activated their Faction Ability, but eligible units are remaining that can fight for 0 OP
+	# 2) Player is Elves and has Infantry/Heroes that fought and are eligible for a 0 OP Move Order
+	# 3) A Player (any faction) has a Faction Ability available that they may want to use
+	# 4) A player's General has not used their free Heroic Ability
+	
+	# ELSE: If Order Points are 0, rotate the turn
+	turn_is_over = authoritative_match_state.order_points_remaining <= 0
+	
+	return turn_is_over
 
 func roll_new_turn(): # Apart from initialising game loop, this is the only time a new Turn object is ever created
 	var new_player_index = 1 - authoritative_match_state.active_player

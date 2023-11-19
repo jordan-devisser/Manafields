@@ -672,16 +672,21 @@ func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != match_state.active_player:
 		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
 	
+	if unit_data.faction != "elves":
+		assert(false, "ERROR - Attempted to check for elves passive on a non-elves unit!")
+	
+	# Unit must be an Infantry or a Hero to receive this pasive!	
+	if !(unit_data is Infantry_Unit || unit_data is Hero_Unit):
+		return false
+	
 	var applies = false
 	
-	# Was this unit the first to receive a Fight Order this turn?
-	var is_first_fighter = false
+	# Has the unit fought this turn?
+	var has_fought = false
 	for order in match_state.game_summary[-1].orders:
 		if order is Fight_Order:
 			if order.attacker_instance_id == unit_data.instance_id:
-				is_first_fighter = true
-			# stopping checking orders after the first Fight Order is discovered
-			break
+				has_fought = true
 	
 	# Has this unit already received a Move Order for 0 OP this turn?
 	var has_moved_for_free = false
@@ -690,7 +695,7 @@ func elves_passive_applies(unit_data : Unit):
 			if order.receiving_unit_instance_id == unit_data.instance_id && order.cost == 0:
 				has_moved_for_free = true
 	
-	return is_first_fighter && !has_moved_for_free
+	return has_fought && !has_moved_for_free
 
 func reset_selection():
 	selected_unit = null
