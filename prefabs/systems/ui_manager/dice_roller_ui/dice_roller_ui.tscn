@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3 uid="uid://jxqwq2om3bso"]
+[gd_scene load_steps=9 format=3 uid="uid://jxqwq2om3bso"]
 
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.gd" id="1_johgh"]
 [ext_resource type="Texture2D" uid="uid://bkq2coe64pbw1" path="res://art/dice_roller/felt tray.png" id="1_vcvjm"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_2f6yp"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="4_2x3xe"]
 [ext_resource type="Texture2D" uid="uid://4aej8nqx7rkr" path="res://art/dice_roller/drop_dice_button.png" id="4_5o1um"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fxt1y"]
@@ -38,6 +39,7 @@ offset_left = 72.0
 offset_top = 38.0
 offset_right = 412.0
 offset_bottom = 64.0
+theme_override_fonts/font = ExtResource("4_2x3xe")
 theme_override_font_sizes/font_size = 10
 text = "ROLLING TO ???"
 horizontal_alignment = 1
@@ -47,6 +49,7 @@ offset_left = 387.0
 offset_top = 39.0
 offset_right = 394.0
 offset_bottom = 56.0
+theme_override_fonts/font = ExtResource("4_2x3xe")
 theme_override_font_sizes/font_size = 10
 text = "X"
 

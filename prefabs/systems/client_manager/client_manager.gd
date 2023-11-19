@@ -99,43 +99,21 @@ func process_phase_game_loop():
 	# TO-DO - Check for game over from match_state and progress Phase
 	
 	# Check if the local player has outstanding Fight Order roll
-	if !currently_rolling && match_state.active_player == local_player_index && (match_state.active_player_awaiting_fight_roll || match_state.active_player_awaiting_shoot_roll):
+	if !currently_rolling && match_state.active_player == local_player_index && match_state.pending_combat_data != null:
 		process_combat_roll()
 
 func process_combat_roll():
-	var combat_type
-	if match_state.active_player_awaiting_fight_roll && !match_state.active_player_awaiting_shoot_roll:
-		combat_type = "MELEE"
-	elif match_state.active_player_awaiting_shoot_roll && !match_state.active_player_awaiting_fight_roll:
-		combat_type = "SHOOT"
-	else:
-		assert(false, "ERROR - Unexpected combination of values in match state between awaiting_fight_roll and awaiting_shoot_roll")
+	if match_state.pending_combat_data == null:
+		assert(false, "ERROR - Attempted to launch dice roller without a Pending_Combat_Data in match state!")
 		return
 	
-	var attacker = get_unit_by_instance_id(match_state.pending_attacker_instance_id)
-	var target = get_unit_by_instance_id(match_state.pending_target_instance_id)
+	var data : Pending_Combat_Data = match_state.pending_combat_data
 	
-	var buff_to_hit = false as int # TO-DO! CHECK FOR +1 HIT FROM OBJECTIVES
-	print("CLIENT MANAGER: DEBUG - NEED TO IMPLEMENT +1 HIT CHECK IN process_combat_roll()!")
-	var buff_to_break = unit_has_advantage(attacker, target) as int
-	var buff_to_armour = false as int # TO-DO! CHECK FOR +1 TO ARMOUR FOR HUMANS
-	print("CLIENT MANAGER: DEBUG - NEED TO IMPLEMENT +1 ARMOUR FOR HUMANS!")
-	
-	var to_hit_results = match_state.active_player_hit_results
-	var to_break_results = match_state.active_player_break_results
-	
-	var to_hit_target
-	var to_break_target = target.armour + buff_to_armour - buff_to_break
+	#var attacker = get_unit_by_instance_id(data.attacker_instance_id)
+	#var target = get_unit_by_instance_id(data.target_instance_id)
 
-	if combat_type == "MELEE":
-		to_hit_target = attacker.melee.to_hit - buff_to_hit
-	elif combat_type == "SHOOT":
-		to_hit_target = attacker.shooting.to_hit - buff_to_hit
-	
-	var total_damage = match_state.active_player_damage_result
-	
 	currently_rolling = true
-	ui_manager.run_combat_roll(to_hit_results, to_hit_target, to_break_results, to_break_target, total_damage)
+	ui_manager.run_combat_roll(data.to_hit_results, data.to_hit_target, data.to_break_results, data.to_break_target, data.total_damage)
 
 func process_phase_priority():
 	# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
@@ -348,7 +326,7 @@ func new_state_ready(state : Match_State):
 	if self.match_state.tick_num != state.tick_num:
 		reset_selection()
 		currently_rolling = false # assume that new tick means rolling is completed
-		
+	
 	self.match_state = state
 	event_bus.submit_state(state)
 
@@ -632,6 +610,14 @@ func get_fight_squares(unit : Unit):
 	
 	return fight_squares
 
+func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
+	var enemies = []
+	var adj_units = get_adjacent_units(unit_data, include_diagonals)
+	for adj_unit in adj_units:
+		if adj_unit.player_index != unit_data.player_index:
+			enemies.append(adj_unit)
+	return enemies
+
 func generate_shoot_squares():
 	targetting = true
 	valid_targets = []
@@ -694,25 +680,41 @@ func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != match_state.active_player:
 		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
 	
-	var applies = false
+	if unit_data.faction != "elves":
+		assert(false, "ERROR - Attempted to check for elves passive on a non-elves unit!")
 	
-	# Was this unit the first to receive a Fight Order this turn?
-	var is_first_fighter = false
-	for order in match_state.game_summary[-1].orders:
-		if order is Fight_Order:
-			if order.attacker_instance_id == unit_data.instance_id:
-				is_first_fighter = true
-			# stopping checking orders after the first Fight Order is discovered
-			break
+	# Check that at least one other order has been given, to avoid out of bounds checks:
+	if match_state.game_summary[-1].orders.size() == 0:
+		return false
+	
+	# Unit cannot be Cavalry!	
+	if unit_data is Cavalry_Unit:
+		return false
+	
+	# Did the unit receive a Fight Order this turn?
+	var fought_just_now = false
+	var latest_order = match_state.game_summary[-1].orders[-1]
+	if latest_order is Fight_Order:
+		if latest_order.attacker_instance_id == unit_data.instance_id:
+			fought_just_now = true
+		else:
+			return false
+	else:
+		return false
+	
+	# Is the unit still adjacent to enemies?
+	if get_adjacent_enemies(unit_data, true).size() <= 0:
+		return false
 	
 	# Has this unit already received a Move Order for 0 OP this turn?
-	var has_moved_for_free = false
+	var is_eligible = true
 	for order in match_state.game_summary[-1].orders:
 		if order is Move_Order:
 			if order.receiving_unit_instance_id == unit_data.instance_id && order.cost == 0:
-				has_moved_for_free = true
+				is_eligible = false
+				break
 	
-	return is_first_fighter && !has_moved_for_free
+	return is_eligible
 
 func reset_selection():
 	selected_unit = null

@@ -15,8 +15,6 @@ func perform_init_handshake(army_list : Dictionary):
 	return create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
 
 func unpack_army_list(basic_list : Dictionary, player_index : int):
-	var unpacked = []
-	
 	var faction
 	if basic_list["faction"] in ["humans", "elves", "orcs", "undead"]:
 		faction = basic_list["faction"]
@@ -25,17 +23,18 @@ func unpack_army_list(basic_list : Dictionary, player_index : int):
 		return false
 	
 	var general = create_new_hero(basic_list['general'], faction, create_instance_id(basic_list['general'], player_index), player_index, true)
-	unpacked.append(general)
 	
+	var heroes = []
 	for basic_hero in basic_list['heroes']:
 		var hero = create_new_hero(basic_hero, faction, create_instance_id(basic_hero, player_index), player_index, false)
-		unpacked.append(hero)
-		
+		heroes.append(hero)
+	
+	var troops = []	
 	for basic_troop in basic_list['troops']:
 		var troop = create_new_troop(basic_troop, faction, create_instance_id(basic_troop, player_index), player_index)
-		unpacked.append(troop)
+		troops.append(troop)
 	
-	return unpacked
+	return Army_List.new(player_index, faction, general, heroes, troops)
 
 func create_new_hero(unit_name : String, faction : String, instance_id : String, player_index : int, is_general : bool):
 	var hero : Hero_Unit = null
@@ -72,7 +71,7 @@ func create_new_troop(unit_name : String, faction : String, instance_id : String
 	return troop
 
 # Expect an array of Unit objects
-func create_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
+func create_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
 	var match_state = Match_State.new()
 	match_state.set_new_match_state(player_1_army_list, player_2_army_list)
 	authoritative_match_state = match_state
@@ -109,7 +108,7 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		return
 		
 	# QUESTION 3: Is there already a combat order pending? (FUTURE - Check for any other kind of orders that are not instantly resolved)
-	if authoritative_match_state.active_player_awaiting_fight_roll || authoritative_match_state.active_player_awaiting_shoot_roll:
+	if authoritative_match_state.pending_combat_data != null:
 		print("SERVER FACADE: DEBUG - Attempted to move, but a combat roll is already pending in match state.")
 		
 	# QUESTION 3: Does this unit exist in our auth state?
@@ -203,7 +202,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 		return
 	
 	# QUESTION 3: Is there already a combat order pending?
-	if authoritative_match_state.active_player_awaiting_fight_roll || authoritative_match_state.active_player_awaiting_shoot_roll:
+	if authoritative_match_state.pending_combat_data != null:
 		print("SERVER FACADE: DEBUG - Attempted to fight, but a combat roll is already pending in match state.")
 		
 	# QUESTION 4: Does the attacking unit exist in our auth state?
@@ -301,49 +300,46 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# MATCH STATE UPDATE
 	
-	# 1) Set awaiting combat roll (used on the client side to initiate dice roll procedure)
-	authoritative_match_state.active_player_awaiting_fight_roll = true
-	
-	# 2) Set pending attacker and target instance IDs
-	authoritative_match_state.pending_attacker_instance_id = auth_attacker.instance_id
-	authoritative_match_state.pending_target_instance_id = auth_target.instance_id
-
-	# 3) Set hit, break and total damage results
-	authoritative_match_state.active_player_hit_results = TO_HIT_RESULTS
-	authoritative_match_state.active_player_break_results = TO_BREAK_RESULTS
-	authoritative_match_state.active_player_damage_result = TOTAL_DAMAGE
+	# 1) Generate pending combat data
+	var data = Pending_Melee_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
+	buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
+	TO_BREAK_RESULTS, TOTAL_DAMAGE)
+	authoritative_match_state.pending_combat_data = data
 
 	# DEBUG ONLY!
 	print(auth_attacker.unit_name + " rolled " + str(num_to_hit_successes) + " successful hits against " + auth_target.unit_name + ": " + str(TO_HIT_RESULTS))
 	print(auth_attacker.unit_name + " rolled " + str(num_to_break_successes) + " successful breaks against " + auth_target.unit_name + ": " + str(TO_BREAK_RESULTS))
 	print(auth_attacker.unit_name + " dealt " + str(TOTAL_DAMAGE) + " Damage to " + auth_target.unit_name)
 	
-	# 4) Send new state to client
+	# 2) Send new state to client
 	# 	NOTE: The order has not been added to the Turn, the Order Points have not been subtracted, 
 	#	and the Damage has not been resolved. This gets done later in resolve_fight_order()
 	send_new_state_to_client(true)
 
 func resolve_fight_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?
-	if !authoritative_match_state.active_player_awaiting_fight_roll:
-		print("SERVER FACADE: DEBUG - Attempted to resolve a fight order, but no fight roll was pending in match state.")
+	if authoritative_match_state.pending_combat_data == null:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a Fight Order, but pending combat data was null.")
+		return
+	elif !authoritative_match_state.pending_combat_data is Pending_Melee_Data:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a Fight Order, but found an unexpected type in pending data.")
 		return
 	
 	# QUESTION 2) Do the roll results exist?
 	# Note: There is a minimum guarantee of 1 To Hit results, but To Break results are not guaranteed, nor is Damage
-	if authoritative_match_state.active_player_hit_results.size() < 1:
+	if authoritative_match_state.pending_combat_data.to_hit_results.size() < 1:
 		print("SERVER FACADE: DEBUG - Attempted to resolve a fight order, but no roll results were found in match state.")
 		return
 	
 	# VALIDATED, NOW RESOLVE
 	
 	# 0) Fetch the attacker and target by instance id
-	var auth_attacker = get_unit_by_instance_id(authoritative_match_state.pending_attacker_instance_id)
+	var auth_attacker = get_unit_by_instance_id(authoritative_match_state.pending_combat_data.attacker_instance_id)
 	if auth_attacker == null:
 		print("SERVER FACADE: DEBUG - Attempted to fetch pending attacker when resolving Fight Order, but no unit was found.")
 		return
 	
-	var auth_target = get_unit_by_instance_id(authoritative_match_state.pending_target_instance_id)
+	var auth_target = get_unit_by_instance_id(authoritative_match_state.pending_combat_data.target_instance_id)
 	if auth_target == null:
 		print("SERVER FACADE: DEBUG - Attempted to fetch pending target when resolving Fight Order, but no unit was found.")
 		return
@@ -355,18 +351,18 @@ func resolve_fight_order(player_index : int):
 	authoritative_match_state.order_points_remaining -= fight_cost
 	
 	# 3) Determine if target was killed, resolve dead unit if so
-	var target_killed = (auth_target.hp_lost + authoritative_match_state.active_player_damage_result) >= auth_target.hp_total
+	var target_killed = (auth_target.hp_lost + authoritative_match_state.pending_combat_data.total_damage) >= auth_target.hp_total
 	
 	# 4) Create an Order summary
 	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name,
-	auth_target.instance_id, auth_target.unit_name, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
-	authoritative_match_state.active_player_damage_result, target_killed)
+	auth_target.instance_id, auth_target.unit_name, authoritative_match_state.pending_combat_data.to_hit_results.size(), authoritative_match_state.pending_combat_data.to_break_results.size(),
+	authoritative_match_state.pending_combat_data.total_damage, target_killed)
 	
 	# 5) Resolve damage or death
 	if target_killed:
 		resolve_dead_unit(auth_target, player_index)
-	elif authoritative_match_state.active_player_damage_result > 0:
-		resolve_unit_damage(auth_target, authoritative_match_state.active_player_damage_result)
+	elif authoritative_match_state.pending_combat_data.total_damage > 0:
+		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
 	
 	# 6) Remove all pending combat roll state
 	reset_pending_combat_state()
@@ -389,7 +385,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 		return
 
 	# QUESTION 3: Is there already a combat order pending?
-	if authoritative_match_state.active_player_awaiting_fight_roll || authoritative_match_state.active_player_awaiting_shoot_roll:
+	if authoritative_match_state.pending_combat_data != null:
 		print("SERVER FACADE: DEBUG - Attempted to shoot, but a combat roll is already pending in match state.")
 	
 	# QUESTION 4: Does the attacking unit exist in auth_state?
@@ -513,18 +509,12 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# MATCH STATE UPDATE
 	
-	# 1) Set awaiting combat roll (used on the client side to initiate dice roll procedure)
-	authoritative_match_state.active_player_awaiting_shoot_roll = true
+	# 1) Generate pending combat data
+	var data = Pending_Shoot_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
+	buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
+	TO_BREAK_RESULTS, TOTAL_DAMAGE)
+	authoritative_match_state.pending_combat_data = data
 	
-	# 2) Set pending attacker and target instance IDs
-	authoritative_match_state.pending_attacker_instance_id = auth_attacker.instance_id
-	authoritative_match_state.pending_target_instance_id = auth_target.instance_id
-
-	# 3) Set hit, break and total damage results
-	authoritative_match_state.active_player_hit_results = TO_HIT_RESULTS
-	authoritative_match_state.active_player_break_results = TO_BREAK_RESULTS
-	authoritative_match_state.active_player_damage_result = TOTAL_DAMAGE
-
 	# DEBUG ONLY!
 	print(auth_attacker.unit_name + " rolled " + str(num_to_hit_successes) + " successful hits against " + auth_target.unit_name + ": " + str(TO_HIT_RESULTS))
 	print(auth_attacker.unit_name + " rolled " + str(num_to_break_successes) + " successful breaks against " + auth_target.unit_name + ": " + str(TO_BREAK_RESULTS))
@@ -553,26 +543,29 @@ func evaluate_shoot_cost(unit_data : Unit):
 	return shoot_cost
 
 func resolve_shoot_order(player_index : int):
-	# QUESTION 1) Is there a Shoot Order pending resolution?
-	if !authoritative_match_state.active_player_awaiting_shoot_roll:
-		print("SERVER FACADE: DEBUG - Attempted to resolve a shoot order, but no shoot roll was pending in match state.")
+	# QUESTION 1) Is there a Fight Order pending resolution?
+	if authoritative_match_state.pending_combat_data == null:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a Shoot Order, but pending combat data was null.")
+		return
+	elif !authoritative_match_state.pending_combat_data is Pending_Shoot_Data:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a Shoot Order, but found an unexpected type in pending data.")
 		return
 	
 	# QUESTION 2) Do the roll results exist?
 	# Note: There is a minimum guarantee of 1 To Hit results, but To Break results are not guaranteed, nor is Damage
-	if authoritative_match_state.active_player_hit_results.size() < 1:
-		print("SERVER FACADE: DEBUG - Attempted to resolve a shoot order, but no roll results were found in match state.")
+	if authoritative_match_state.pending_combat_data.to_hit_results.size() < 1:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a fight order, but no roll results were found in match state.")
 		return
 	
 	# VALIDATED, NOW RESOLVE
 	
 	# 0) Fetch the attacker and target by instance id
-	var auth_attacker = get_unit_by_instance_id(authoritative_match_state.pending_attacker_instance_id)
+	var auth_attacker = get_unit_by_instance_id(authoritative_match_state.pending_combat_data.attacker_instance_id)
 	if auth_attacker == null:
 		print("SERVER FACADE: DEBUG - Attempted to fetch pending attacker when resolving Shoot Order, but no unit was found.")
 		return
 	
-	var auth_target = get_unit_by_instance_id(authoritative_match_state.pending_target_instance_id)
+	var auth_target = get_unit_by_instance_id(authoritative_match_state.pending_combat_data.target_instance_id)
 	if auth_target == null:
 		print("SERVER FACADE: DEBUG - Attempted to fetch pending target when resolving Shoot Order, but no unit was found.")
 		return
@@ -584,18 +577,18 @@ func resolve_shoot_order(player_index : int):
 	authoritative_match_state.order_points_remaining -= shoot_cost
 
 	# 3) Determine if target was killed
-	var target_killed = (auth_target.hp_lost + authoritative_match_state.active_player_damage_result) >= auth_target.hp_total
+	var target_killed = (auth_target.hp_lost + authoritative_match_state.pending_combat_data.total_damage) >= auth_target.hp_total
 	
 	# 4) Create an Order summary
 	var shoot_order = Shoot_Order.new(player_index, shoot_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
-	auth_target.unit_name, authoritative_match_state.active_player_hit_results.size(), authoritative_match_state.active_player_break_results.size(),
-	authoritative_match_state.active_player_damage_result, target_killed)
+	auth_target.unit_name, authoritative_match_state.pending_combat_data.to_hit_results.size(), authoritative_match_state.pending_combat_data.to_break_results.size(),
+	authoritative_match_state.pending_combat_data.total_damage, target_killed)
 	
 	# 5) Resolve damage / death
 	if target_killed:
 		resolve_dead_unit(auth_target, player_index)
-	elif authoritative_match_state.active_player_damage_result > 0:
-		resolve_unit_damage(auth_target, authoritative_match_state.active_player_damage_result)
+	elif authoritative_match_state.pending_combat_data.total_damage > 0:
+		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
 	
 	# 8) Remove all pending combat roll state
 	reset_pending_combat_state()
@@ -607,8 +600,6 @@ func resolve_shoot_order(player_index : int):
 	continue_game_loop()
 
 func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_pos : Vector2):
-	# NOTE: The check for whether the cavalry unit began the move adjacent to enemies is performed in the resolve_move_unit() method
-	
 	# 1) ONLY RESOLVE CAV IMPACTS ON ACTIVE PLAYER'S TURN (ie do not trigger if unit is pushed or pulled on enemy turn)
 	if cav_unit.player_index != authoritative_match_state.active_player:
 		return
@@ -655,16 +646,26 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	elif target_unit.player_index == cav_unit.player_index:
 		# do not apply impact hits to allies
 		return
-
-	# 6) Calculate and deal damage (never below 0)
-	var damage = max(0, distance - 1)
-	resolve_unit_damage(target_unit, damage)
+	
+	# 6) Calculate damage (Infantry take less, don't allow damage to go below 0)
+	var damage = 0
+	if target_unit is Infantry_Unit:
+		damage = max(0, distance - 2)
+	else:
+		damage = max(0, distance - 1)
+	
+	if damage <= 0:
+		return
+	
+	# 7) If the damage would kill the target, resolve death, otherwise resolve damage
+	if target_unit.hp_lost + damage >= target_unit.hp_total:
+		resolve_dead_unit(target_unit, target_unit.player_index)
+	else:
+		resolve_unit_damage(target_unit, damage)
 	
 func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	# ensure that the space they are moving into is empty
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
-		var began_move_near_enemies = get_adjacent_enemies(unit_data, true).size() > 0
-		
 		var old_pos = unit_data.grid_xy
 		unit_data.grid_xy = new_pos
 		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = unit_data
@@ -674,7 +675,7 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 		authoritative_match_state.events_this_turn.append(Unit_Moved_Event.new(unit_data.instance_id, old_pos, new_pos))
 		
 		# perform Cavalry impact hits if applicable (is cav, did not start move in combat)
-		if unit_data is Cavalry_Unit && !began_move_near_enemies:
+		if unit_data is Cavalry_Unit:
 			resolve_cavalry_impact(unit_data, old_pos, new_pos)
 
 func resolve_unit_damage(unit_data : Unit, damage_amount : int):
@@ -717,13 +718,7 @@ func unit_has_advantage(attacker : Unit, target : Unit):
 		return false
 
 func reset_pending_combat_state():
-	authoritative_match_state.pending_attacker_instance_id = ""
-	authoritative_match_state.pending_target_instance_id = ""
-	authoritative_match_state.active_player_awaiting_fight_roll = false
-	authoritative_match_state.active_player_awaiting_shoot_roll = false
-	authoritative_match_state.active_player_hit_results = []
-	authoritative_match_state.active_player_break_results = []
-	authoritative_match_state.active_player_damage_result = 0
+	authoritative_match_state.pending_combat_data = null
 
 func add_order_to_turn_summary(new_order : Order):
 	authoritative_match_state.game_summary[-1].orders.append(new_order)
@@ -760,10 +755,10 @@ func get_unit_by_instance_id(instance_id : String):
 func get_players_general(player_index : int):
 	var general = null
 	
-	for unit in authoritative_match_state.player_army_list[player_index]:
-		if unit is Hero_Unit:
-			if unit.is_general:
-				general = get_unit_by_instance_id(unit.instance_id)
+	var unit = authoritative_match_state.player_army_list[player_index].general
+	if unit is Hero_Unit:
+		if unit.is_general:
+			general = get_unit_by_instance_id(unit.instance_id)
 	
 	# will be null if the player's general is dead
 	return general
@@ -952,25 +947,41 @@ func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != authoritative_match_state.active_player:
 		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
 	
-	var applies = false
+	if unit_data.faction != "elves":
+		assert(false, "ERROR - Attempted to check for elves passive on a non-elves unit!")
 	
-	# Was this unit the first to receive a Fight Order this turn?
-	var is_first_fighter = false
-	for order in authoritative_match_state.game_summary[-1].orders:
-		if order is Fight_Order:
-			if order.attacker_instance_id == unit_data.instance_id:
-				is_first_fighter = true
-			# stopping checking orders after the first Fight Order is discovered
-			break
+	# Check that at least one other order has been given, to avoid out of bounds checks:
+	if authoritative_match_state.game_summary[-1].orders.size() == 0:
+		return false
+	
+	# Unit cannot be Cavalry!	
+	if unit_data is Cavalry_Unit:
+		return false
+	
+	# Did the unit receive a Fight Order this turn?
+	var fought_just_now = false
+	var latest_order = authoritative_match_state.game_summary[-1].orders[-1]
+	if latest_order is Fight_Order:
+		if latest_order.attacker_instance_id == unit_data.instance_id:
+			fought_just_now = true
+		else:
+			return false
+	else:
+		return false
+	
+	# Is the unit still adjacent to enemies?
+	if get_adjacent_enemies(unit_data, true).size() <= 0:
+		return false
 	
 	# Has this unit already received a Move Order for 0 OP this turn?
-	var has_moved_for_free = false
+	var is_eligible = true
 	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Move_Order:
 			if order.receiving_unit_instance_id == unit_data.instance_id && order.cost == 0:
-				has_moved_for_free = true
+				is_eligible = false
+				break
 	
-	return is_first_fighter && !has_moved_for_free
+	return is_eligible
 
 func continue_deployment_loop():
 	# if both player's trays are empty
@@ -1058,8 +1069,31 @@ func calculate_turn_score():
 	return (general_slain_this_turn as int) + points_from_objectives
 
 func is_turn_over():
-	# TO-DO: Account for situations such as Orcs who may have 0 Order Points but may still be able to issue orders
-	return authoritative_match_state.order_points_remaining <= 0
+	# Immediately exit this check if Order Points > 0
+	if authoritative_match_state.order_points_remaining > 0:
+		return false
+	
+	var turn_is_over = false
+	var active_player = authoritative_match_state.active_player
+	
+	# 4 POSSIBLE REASONS THAT A TURN MAY BE ON-GOING DESPITE ZERO ORDER POINTS:
+	# 1) Player is Orcs and has activated their Faction Ability, but eligible units are remaining that can fight for 0 OP
+	# 2) Player is Elves and has Infantry/Heroes that fought and are eligible for a 0 OP Move Order
+	if authoritative_match_state.player_army_list[active_player].faction == "elves":
+
+		# Get each unit that received a Fight Order this turn, then check them for eligibility:
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Fight_Order:
+				if elves_passive_applies(get_unit_by_instance_id(order.attacker_instance_id)):
+					return false
+	
+	# 3) A Player (any faction) has a Faction Ability available that they may want to use
+	# 4) A player's General has not used their free Heroic Ability
+	
+	# ELSE: If Order Points are 0, rotate the turn
+	turn_is_over = authoritative_match_state.order_points_remaining <= 0
+	
+	return turn_is_over
 
 func roll_new_turn(): # Apart from initialising game loop, this is the only time a new Turn object is ever created
 	var new_player_index = 1 - authoritative_match_state.active_player
@@ -1131,14 +1165,16 @@ func notify_roll_completed(player : int):
 			return
 	
 	# if a pending Fight roll was completed, resolve that combat
-	if authoritative_match_state.active_player_awaiting_fight_roll:
-		resolve_fight_order(player)
-		return
+	if authoritative_match_state.pending_combat_data != null:
+		if authoritative_match_state.pending_combat_data is Pending_Melee_Data:
+			resolve_fight_order(player)
+			return
 	
 	# if a pending Shoot roll was completed, resolve that combat
-	if authoritative_match_state.active_player_awaiting_shoot_roll:
-		resolve_shoot_order(player)
-		return
+	if authoritative_match_state.pending_combat_data != null:
+		if authoritative_match_state.pending_combat_data is Pending_Shoot_Data:
+			resolve_shoot_order(player)
+			return
 
 func initialise_game_loop():
 	# set game_loop active, set turn number to 1
@@ -1164,9 +1200,11 @@ func send_new_state_to_client(increment_tick : bool):
 	# Centralise the tick system to minimise side effects
 	if increment_tick:
 		authoritative_match_state.tick_num += 1
+
 	client_manager.new_state_ready(authoritative_match_state.get_deep_copy()) # DEBUG ONLY - DEEP COPY ONLY NECESSARY BECAUSE OF FAKING A SERVER
 
 func manual_request_new_state():
+	print("WARNING! CALLED manual_request_new_state()!")
 	# TO-DO: You can add some protections here if this gets messy - this is a dangerous method
 	# that probably should not exist...
 	send_new_state_to_client(false)

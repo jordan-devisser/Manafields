@@ -13,7 +13,6 @@ var events_this_turn : Array = [] # Array of Event objects
 var tick_num : int = 0 # ticks up each time state has changed for any reason (for clients to compare with server)
 
 var player_score : Array = [0, 0] # int
-const WIN_CON_POINTS_LEAD : int = 12
 
 var player_general_dead : Array = [false, false] # bool
 
@@ -23,18 +22,10 @@ var player_awaiting_priority_roll : Array = [false, false] # bool
 
 var active_player : int # 0 or 1
 var order_points_remaining : int
-var MAX_ORDER_POINTS : int = 3
 
-var pending_attacker_instance_id : String
-var pending_target_instance_id : String
+var pending_combat_data : Pending_Combat_Data = null # Pending_Melee_Data / Pending_Shoot_Data
 
-var active_player_hit_results : Array # Array of integers
-var active_player_break_results : Array # Array of integers
-var active_player_damage_result : int
-var active_player_awaiting_fight_roll : bool = false
-var active_player_awaiting_shoot_roll : bool = false
-
-var player_army_list : Array = [[], []] # Array containing two Arrays of Unit objects
+var player_army_list : Array = [] # Array containing two Army_List objects
 var player_deployment_tray : Array = [[], []] # Array containing two Arrays of Unit objects
 var player_dead_units_tray : Array = [[], []] # Array containing two Arrays of Unit objects
 
@@ -60,7 +51,10 @@ var TERRAIN_RECTS = [
 	[Vector2(20,15), Vector2(21,17)]
 ]
 
-func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array):
+var MAX_ORDER_POINTS : int = 3
+const WIN_CON_POINTS_LEAD : int = 12
+
+func set_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
 	is_deploy_loop = true
 	
 	player_score.append(0) # init Player 1 score as 0
@@ -74,11 +68,12 @@ func set_new_match_state(player_1_army_list : Array, player_2_army_list : Array)
 	
 	game_summary = []
 	
-	player_army_list[0] = player_1_army_list
-	player_army_list[1] = player_2_army_list
+	player_army_list = []
+	player_army_list.append(player_1_army_list)
+	player_army_list.append(player_2_army_list)
 	
-	player_deployment_tray[0] = player_army_list[0].duplicate(true)
-	player_deployment_tray[1] = player_army_list[1].duplicate(true)
+	player_deployment_tray[0] = player_army_list[0].get_all_units().duplicate(true)
+	player_deployment_tray[1] = player_army_list[1].get_all_units().duplicate(true)
 	
 	player_can_deploy[0] = true
 	player_can_deploy[1] = true
@@ -108,14 +103,7 @@ func get_deep_copy():
 	copy.active_player = active_player
 	copy.order_points_remaining = order_points_remaining
 	
-	copy.pending_attacker_instance_id = pending_attacker_instance_id
-	copy.pending_target_instance_id = pending_target_instance_id
-	
-	copy.active_player_hit_results = active_player_hit_results.duplicate(true)
-	copy.active_player_break_results = active_player_break_results.duplicate(true)
-	copy.active_player_damage_result = active_player_damage_result
-	copy.active_player_awaiting_fight_roll = active_player_awaiting_fight_roll
-	copy.active_player_awaiting_shoot_roll = active_player_awaiting_shoot_roll
+	copy.pending_combat_data = pending_combat_data
 
 	copy.game_summary = game_summary.duplicate(true)
 	copy.tick_num = tick_num

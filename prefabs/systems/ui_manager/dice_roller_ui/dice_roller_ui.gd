@@ -33,7 +33,7 @@ func _process(delta):
 	update_label()
 	
 	if frame_delay >= 0:
-		if Input.is_action_just_pressed("click") && num_failures_remaining() == 0:
+		if Input.is_action_just_pressed("click") && num_failures_remaining() <= 1:
 				# allow user to exit dice roller by clicking outside of tray
 				if state in [States.PRIORITY_RESULT, States.COMBAT_RESULT]:
 					if ui_manager != null:
@@ -234,7 +234,7 @@ func _on_failure_dice_click(dice_prefab : Node2D):
 	# in the line above is not actually removed until the
 	# next frame...
 	if num_failures_remaining() <= 1:
-		frame_delay = 1
+		frame_delay = 2
 		if state == States.REMOVE_HIT_FAILURES:
 			if to_break_roll_results.size() > 0:
 				state = States.ROLL_TO_BREAK
