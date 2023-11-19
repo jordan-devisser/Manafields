@@ -647,14 +647,21 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 		# do not apply impact hits to allies
 		return
 	
-	# 6) Calculate and deal damage - (reduced damage vs Infantry) (never below 0)
+	# 6) Calculate damage (Infantry take less, don't allow damage to go below 0)
 	var damage = 0
 	if target_unit is Infantry_Unit:
 		damage = max(0, distance - 2)
 	else:
 		damage = max(0, distance - 1)
-		
-	resolve_unit_damage(target_unit, damage)
+	
+	if damage <= 0:
+		return
+	
+	# 7) If the damage would kill the target, resolve death, otherwise resolve damage
+	if target_unit.hp_lost + damage >= target_unit.hp_total:
+		resolve_dead_unit(target_unit, target_unit.player_index)
+	else:
+		resolve_unit_damage(target_unit, damage)
 	
 func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	# ensure that the space they are moving into is empty
