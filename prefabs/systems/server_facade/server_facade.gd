@@ -131,7 +131,7 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		print("SERVER FACADE: DEBUG - Attempted to move, but active player does not have enough Order Points!")
 		return
 	
-	# QUESTION 7: Is the target a legal move square? - (FOR NOW, ACCEPT CLIENT SIDE VALIDATION OF LEGAL SQUARES)
+	# QUESTION 7: Is the target a legal move square? - (FUTURE - NEED TO ADD CLIENT-SIDE VALIDATION OF LEGAL MOVE SQUARES!!)
 	var legal_move = true
 	if auth_unit.grid_xy == coords: # Do not allow the player to "Move" onto the square they are already on
 		legal_move = false
@@ -793,7 +793,7 @@ func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 
 func get_units_on_objective(centre_square : Vector2):
 	if centre_square in authoritative_match_state.OBJECTIVES:
-		var obj_squares = get_legal_squares(2, centre_square, true, false, false)
+		var obj_squares = get_legal_squares(-1, 2, centre_square, true, false, false)
 		
 		var units_on_obj = []
 		for square in obj_squares:
@@ -821,7 +821,7 @@ func get_neighbouring_squares(origin: Vector2, get_diagonals : bool):
 	
 	return [north, northeast, northwest, south, southeast, southwest, east, west]
 
-func get_legal_squares(speed : int, origin : Vector2, include_origin : bool, terrain_blocks : bool, other_units_block : bool):
+func get_legal_squares(player_index : int, speed : int, origin : Vector2, include_origin : bool, terrain_blocks : bool, other_units_block : bool):
 	if speed < 1:
 		assert(false, "ERROR - Server Facade attempted to get legal squares for non-valid distance " + str(speed))
 		return
@@ -836,6 +836,9 @@ func get_legal_squares(speed : int, origin : Vector2, include_origin : bool, ter
 	var reached = [] # ... ideally this would be a Set
 	reached.append(origin)
 	
+	# collect all allied zombie unit squares for removal after loop
+	var allied_zombie_squares = []
+	
 	while frontier.size() > 0:
 		var popped = frontier.pop_front()
 		var current = popped[0]
@@ -846,8 +849,15 @@ func get_legal_squares(speed : int, origin : Vector2, include_origin : bool, ter
 				if next not in reached and is_within_grid(next):
 					# skip over cells containing terrain
 					if authoritative_match_state.grid_array[next.x][next.y] not in blocked_list:
-						# depending on boolean flag, do or do not skip over squares containing units
-						if (other_units_block && !authoritative_match_state.grid_array[next.x][next.y] is Unit) || !other_units_block:
+						# ignore allied zombies
+						var is_allied_zombie = false
+						if authoritative_match_state.grid_array[next.x][next.y] is Zombie_Unit && other_units_block:
+							if authoritative_match_state.grid_array[next.x][next.y].player_index == player_index:
+								allied_zombie_squares.append(next)
+								is_allied_zombie = true
+						
+						# if units DON'T block - or, if units DO block, but the square 1) isn't a unit, 2) is an allied zombie - add square to frontier
+						if !other_units_block || other_units_block && (!authoritative_match_state.grid_array[next.x][next.y] is Unit || is_allied_zombie):
 							frontier.append([next, distance + 1])
 							# because Godot does not have Sets, manually check before adding to reached:
 							if next not in reached:
@@ -856,7 +866,14 @@ func get_legal_squares(speed : int, origin : Vector2, include_origin : bool, ter
 	if !include_origin:
 		# do not include the origin square in legal squares
 		reached.erase(origin)
-	return reached
+	
+	# needed to create a separate array to avoid erasing from an array while iterating over it
+	var legal_squares = []
+	for square in reached:
+		if square not in allied_zombie_squares:
+			legal_squares.append(square)
+	
+	return legal_squares
 
 func get_unit_on_square(square : Vector2):
 	if is_within_grid(square):
