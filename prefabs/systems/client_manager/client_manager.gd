@@ -610,6 +610,14 @@ func get_fight_squares(unit : Unit):
 	
 	return fight_squares
 
+func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
+	var enemies = []
+	var adj_units = get_adjacent_units(unit_data, include_diagonals)
+	for adj_unit in adj_units:
+		if adj_unit.player_index != unit_data.player_index:
+			enemies.append(adj_unit)
+	return enemies
+
 func generate_shoot_squares():
 	targetting = true
 	valid_targets = []
@@ -675,27 +683,38 @@ func elves_passive_applies(unit_data : Unit):
 	if unit_data.faction != "elves":
 		assert(false, "ERROR - Attempted to check for elves passive on a non-elves unit!")
 	
-	# Unit must be an Infantry or a Hero to receive this pasive!	
-	if !(unit_data is Infantry_Unit || unit_data is Hero_Unit):
+	# Check that at least one other order has been given, to avoid out of bounds checks:
+	if match_state.game_summary[-1].orders.size() == 0:
 		return false
 	
-	var applies = false
+	# Unit cannot be Cavalry!	
+	if unit_data is Cavalry_Unit:
+		return false
 	
-	# Has the unit fought this turn?
-	var has_fought = false
-	for order in match_state.game_summary[-1].orders:
-		if order is Fight_Order:
-			if order.attacker_instance_id == unit_data.instance_id:
-				has_fought = true
+	# Did the unit receive a Fight Order this turn?
+	var fought_just_now = false
+	var latest_order = match_state.game_summary[-1].orders[-1]
+	if latest_order is Fight_Order:
+		if latest_order.attacker_instance_id == unit_data.instance_id:
+			fought_just_now = true
+		else:
+			return false
+	else:
+		return false
+	
+	# Is the unit still adjacent to enemies?
+	if get_adjacent_enemies(unit_data, true).size() <= 0:
+		return false
 	
 	# Has this unit already received a Move Order for 0 OP this turn?
-	var has_moved_for_free = false
+	var is_eligible = true
 	for order in match_state.game_summary[-1].orders:
 		if order is Move_Order:
 			if order.receiving_unit_instance_id == unit_data.instance_id && order.cost == 0:
-				has_moved_for_free = true
+				is_eligible = false
+				break
 	
-	return has_fought && !has_moved_for_free
+	return is_eligible
 
 func reset_selection():
 	selected_unit = null
