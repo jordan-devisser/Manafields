@@ -39,8 +39,10 @@ func set_face_value(value : int, is_fail : bool):
 		self.face_value = value
 		self.is_fail = is_fail
 		
-		# even fails spawn white at first
-		sprite.texture = TEXTURES_NORMAL[value]
+		if is_fail:
+			flip_red()
+		else:
+			sprite.texture = TEXTURES_NORMAL[value]
 
 func set_snap_position(snap_position : Vector2):
 	self.snap_position = snap_position
