@@ -671,8 +671,8 @@ func resolve_heal_unit(unit_data : Unit, heal_amount : int):
 	if unit_data.hp_lost - heal_amount <= 0:
 		unit_data.hp_lost = 0
 	else:
-		unit_data.hp_lost - heal_amount
-	
+		unit_data.hp_lost -= heal_amount
+		
 	authoritative_match_state.events_this_turn.append(Unit_Healed_Event.new(unit_data.instance_id, heal_amount))
 
 func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_pos : Vector2):
@@ -785,7 +785,7 @@ func resolve_dead_unit(unit_data : Unit, player_index : int):
 	# 4) If the opponent's faction is Undead, check for passive (create a Zombie), resolve after unit is removed
 	var undead_passive_applies = false
 	if authoritative_match_state.player_army_list[1 - unit_data.player_index].faction in ["undead"]:
-		undead_passive_applies = undead_passive_applies(unit_data):
+		undead_passive_applies = undead_passive_applies(unit_data)
 
 	# 5) Remove unit from board
 	var x = unit_data.grid_xy.x
@@ -889,7 +889,7 @@ func get_enemies_in_range(unit_data : Unit, distance : int):
 	return enemies
 
 func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
-	return get_adjacent_units_at_position(unit_data.grid_xy)
+	return get_adjacent_units_at_position(unit_data.grid_xy, include_diagonals)
 
 func get_adjacent_units_at_position(pos : Vector2, include_diagonals : bool):
 	var x = pos.x
