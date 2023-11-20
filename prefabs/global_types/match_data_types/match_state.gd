@@ -7,13 +7,14 @@ var is_priority : bool
 var is_game_loop : bool
 var is_game_over : bool
 
+var scenario : Scenario_Data
+
 var game_summary : Array = [] # Array of Turn objects
 var events_last_turn : Array = [] # Array of Event objects
 var events_this_turn : Array = [] # Array of Event objects
 var tick_num : int = 0 # ticks up each time state has changed for any reason (for clients to compare with server)
 
 var player_score : Array = [0, 0] # int
-
 var player_general_dead : Array = [false, false] # bool
 
 var prio_winner : int
@@ -28,33 +29,17 @@ var pending_combat_data : Pending_Combat_Data = null # Pending_Melee_Data / Pend
 var player_army_list : Array = [] # Array containing two Army_List objects
 var player_deployment_tray : Array = [[], []] # Array containing two Arrays of Unit objects
 var player_dead_units_tray : Array = [[], []] # Array containing two Arrays of Unit objects
-
 var player_can_deploy : Array = [true, true] # bool
 
-var GRID_WIDTH : int = 23
-var GRID_HEIGHT : int = 19
-
 var grid_array : Array
-var OBJECTIVES : Array = [Vector2(3, 9), Vector2(11, 9), Vector2(19, 9)]
-var OBJECTIVE_SIZE : int = 2
-var PLAYER_DZ_RECT : Array = [
-	[Vector2(0, 16), Vector2(22, 18)],
-	[Vector2(0, 0), Vector2(22, 2)]
-]
-	
-var TERRAIN_RECTS = [
-	[Vector2(1,1), Vector2(2,3)],
-	[Vector2(6,5), Vector2(8,6)],
-	[Vector2(6,12), Vector2(7,16)],
-	[Vector2(15,2), Vector2(16,6)],
-	[Vector2(14,12), Vector2(16,13)],
-	[Vector2(20,15), Vector2(21,17)]
-]
 
 var MAX_ORDER_POINTS : int = 3
 const WIN_CON_POINTS_LEAD : int = 12
 
-func set_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
+func set_new_match_state(scenario_name : String, player_1_army_list : Army_List, player_2_army_list : Army_List):
+	# TO-DO: ACTUALLY CHECK SCENARIO TYPE
+	scenario = Scenario_The_Clearing.new()
+
 	is_deploy_loop = true
 	
 	player_score.append(0) # init Player 1 score as 0
@@ -78,10 +63,7 @@ func set_new_match_state(player_1_army_list : Army_List, player_2_army_list : Ar
 	player_can_deploy[0] = true
 	player_can_deploy[1] = true
 	
-	grid_array = init_new_grid()
-
-func get_all_player_dz_cells(player_index : int):
-	return get_all_cells_in_rect(PLAYER_DZ_RECT[player_index][0], PLAYER_DZ_RECT[player_index][1])
+	grid_array = scenario.init_grid()
 
 func get_deep_copy():
 	var copy = Match_State.new()
@@ -93,7 +75,6 @@ func get_deep_copy():
 	
 	copy.player_score = player_score.duplicate(true)
 	
-	
 	copy.player_general_dead = player_general_dead.duplicate(true)
 
 	copy.prio_winner = prio_winner
@@ -103,7 +84,9 @@ func get_deep_copy():
 	copy.active_player = active_player
 	copy.order_points_remaining = order_points_remaining
 	
-	copy.pending_combat_data = pending_combat_data
+	copy.pending_combat_data = pending_combat_data # DANGEROUS - PASSED BY REFERENCE
+
+	copy.scenario = scenario # DANGEROUS - PASSED BY REFERENCE
 
 	copy.game_summary = game_summary.duplicate(true)
 	copy.tick_num = tick_num
@@ -117,34 +100,5 @@ func get_deep_copy():
 	copy.player_army_list = player_army_list.duplicate(true)
 	
 	return copy
-	
-func init_new_grid():
-	var grid = []
-	
-	# build 2D array representing game grid
-	for i in range(GRID_WIDTH):
-		var y_column = []
-		for j in range(GRID_HEIGHT):
-			y_column.append(0)
-		grid.append(y_column)
-	
-	# mark terrain (with: 'x')
-	for terrain in TERRAIN_RECTS:
-		var cells_in_rect = get_all_cells_in_rect(terrain[0], terrain[1])
-		for cell in cells_in_rect:
-			var x = cell.x
-			var y = cell.y
-			grid[x][y] = 'T'
-	
-	return grid
 
-func get_all_cells_in_rect(top_left : Vector2, bottom_right : Vector2):
-	var cells = []
-	
-	for x in range(top_left.x, bottom_right.x + 1):
-		for y in range(top_left.y, bottom_right.y + 1):
-			var cell = Vector2(x, y)
-			cells.append(cell)
-	
-	return cells
 

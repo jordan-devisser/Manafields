@@ -73,7 +73,7 @@ func create_new_troop(unit_name : String, faction : String, instance_id : String
 # Expect an array of Unit objects
 func create_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
 	var match_state = Match_State.new()
-	match_state.set_new_match_state(player_1_army_list, player_2_army_list)
+	match_state.set_new_match_state("The Clearing", player_1_army_list, player_2_army_list)
 	authoritative_match_state = match_state
 	return match_state
 
@@ -1019,19 +1019,12 @@ func calculate_turn_score():
 	var player_index = authoritative_match_state.active_player
 	var general = get_players_general(player_index)
 	
-	var top_dz_y = authoritative_match_state.PLAYER_DZ_RECT[1][1].y
-	var bottom_dz_y = authoritative_match_state.PLAYER_DZ_RECT[0][0].y
-	
 	# 1) Is General over the deployment line (or dead)?
-	var general_over_line = false
+	var general_over_line = true
 	if general != null:
-		if general.grid_xy.y > top_dz_y && general.grid_xy.y < bottom_dz_y:
-			general_over_line = true
-	elif authoritative_match_state.player_general_dead[player_index]:
-		general_over_line = true
-	else:
-		assert(false, "ERROR - Could not fetch the general from match state to evaluate player's score!")
-	
+		if general.grid_xy in authoritative_match_state.scenario.player_deployment_squares[player_index]:
+			general_over_line = false
+
 	# 2) For each objective: are there more friendly units than enemy units on the objective? (Is the General on one the player controls?)
 	var points_from_objectives = 0
 	
@@ -1106,8 +1099,8 @@ func roll_new_turn(): # Apart from initialising game loop, this is the only time
 	authoritative_match_state.events_this_turn = []
 
 func is_within_grid(coords : Vector2):
-	var width_ok = coords.x >= 0 && coords.x < authoritative_match_state.GRID_WIDTH
-	var height_ok = coords.y >= 0 && coords.y < authoritative_match_state.GRID_HEIGHT
+	var width_ok = coords.x >= 0 && coords.x < authoritative_match_state.scenario.grid_width
+	var height_ok = coords.y >= 0 && coords.y < authoritative_match_state.scenario.grid_height
 	return width_ok && height_ok
 
 func initiate_priority_roll():
@@ -1200,11 +1193,4 @@ func send_new_state_to_client(increment_tick : bool):
 	# Centralise the tick system to minimise side effects
 	if increment_tick:
 		authoritative_match_state.tick_num += 1
-
-	client_manager.new_state_ready(authoritative_match_state.get_deep_copy()) # DEBUG ONLY - DEEP COPY ONLY NECESSARY BECAUSE OF FAKING A SERVER
-
-func manual_request_new_state():
-	print("WARNING! CALLED manual_request_new_state()!")
-	# TO-DO: You can add some protections here if this gets messy - this is a dangerous method
-	# that probably should not exist...
-	send_new_state_to_client(false)
+	client_manager.new_state_ready(authoritative_match_state.get_deep_copy()) # get_deep_copy() is busted and hacky!!! DEBUG ONLY

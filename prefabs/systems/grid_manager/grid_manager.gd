@@ -43,10 +43,10 @@ func _on_event_bus_state_ready(state : Match_State):
 	self.state = state
 	
 	if initialised == false:
-		grid_width = state.GRID_WIDTH
-		grid_height = state.GRID_HEIGHT
+		grid_width = state.scenario.grid_width
+		grid_height = state.scenario.grid_height
 		draw_grid_lines()
-		highlight_deployments(state.PLAYER_DZ_RECT[0], state.PLAYER_DZ_RECT[1])
+		highlight_deployments(state.scenario.player_deployment_squares[0], state.scenario.player_deployment_squares[1])
 		initialised = true
 	
 	redraw_all_units()
@@ -54,7 +54,7 @@ func _on_event_bus_state_ready(state : Match_State):
 func draw_grid_lines():
 	for x in range(grid_width):
 		for y in range(grid_height):
-			if str(state.grid_array[x][y]) != 'T':
+			if str(state.grid_array[x][y]) not in ['BT', 'OT']:
 				set_cell(GRID_TILE_LAYER_ID, Vector2(x,y), GRID_TILE_ID, Vector2i(0,0), 0)
 
 func update_selected_unit_highlight(square : Vector2):
@@ -107,14 +107,11 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	# return unit from method in case it needs to be used elsewhere (e.g. for ghosting effects during secret deployment)
 	return unit
 
-func highlight_deployments(player_1_dz : Array, player_2_dz : Array):
-	var player_1_deployment_squares = get_all_cells_in_rect(player_1_dz[0], player_1_dz[1])
-	var player_2_deployment_squares = get_all_cells_in_rect(player_2_dz[0], player_2_dz[1])
-
-	for grid_xy in player_1_deployment_squares:
+func highlight_deployments(player_0_dz : Array, player_1_dz : Array):
+	for grid_xy in player_0_dz:
 		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, DEPLOYMENT_TILE_ID, Vector2i(0,0), 0)
 	
-	for grid_xy in player_2_deployment_squares:
+	for grid_xy in player_1_dz:
 		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, DEPLOYMENT_TILE_ID, Vector2i(0,0), 0)
 
 func get_all_cells_in_rect(top_left : Vector2, bottom_right : Vector2):
