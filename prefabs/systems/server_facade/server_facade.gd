@@ -840,18 +840,15 @@ func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 	return enemies
 
 func get_units_on_objective(centre_square : Vector2):
-	if centre_square in authoritative_match_state.OBJECTIVES:
-		var obj_squares = get_legal_squares(-1, 2, centre_square, true, false, false, false)
-		
-		var units_on_obj = []
-		for square in obj_squares:
-			var unit = get_unit_on_square(square)
-			if unit != null:
-				units_on_obj.append(unit)
-		
-		return units_on_obj
-	else:
-		assert(false, "ERROR - Attempted to check for units on objective, but objective centre square was invalid.")
+	var obj_squares = get_legal_squares(-1, 2, centre_square, true, false, false, false)
+	
+	var units_on_obj = []
+	for square in obj_squares:
+		var unit = get_unit_on_square(square)
+		if unit != null:
+			units_on_obj.append(unit)
+	
+	return units_on_obj
 
 func get_neighbouring_squares(origin: Vector2, get_diagonals : bool):
 	var north = Vector2(origin.x, origin.y - 1)
@@ -1039,10 +1036,10 @@ func calculate_turn_score():
 	
 	# (do not bother checking objectives if General is in deployment)
 	if general_over_line:
-		for obj in authoritative_match_state.OBJECTIVES:
+		for obj in authoritative_match_state.scenario.objectives:
 			var general_on_objective = false
 			
-			var units_on_obj = get_units_on_objective(obj)
+			var units_on_obj = get_units_on_objective(obj.centre_square)
 			
 			var player_num_units = [0, 0]
 			for unit in units_on_obj:
