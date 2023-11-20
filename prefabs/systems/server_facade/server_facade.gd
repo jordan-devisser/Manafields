@@ -363,6 +363,10 @@ func resolve_fight_order(player_index : int):
 	elif authoritative_match_state.pending_combat_data.total_damage > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
 	
+	# 6) Resolve orcs passive IF they killed or did damage to their target
+	if auth_attacker.faction == "orcs" && (authoritative_match_state.pending_combat_data.total_damage > 0 || target_killed):
+		resolve_orcs_passive(auth_attacker, auth_target)
+
 	# 6) Remove all pending combat roll state
 	reset_pending_combat_state()
 	
@@ -596,6 +600,19 @@ func resolve_shoot_order(player_index : int):
 	
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
+
+func resolve_orcs_passive(orc_unit : Unit, fight_target : Unit):
+	if orc_unit.faction != "orcs":
+		assert(false, "ERROR - Attempted to resolve orcs passive, but the unit was not an orc!")
+	
+	const ORC_PASSIVE_DAMAGE : int = 2
+
+	var adjacent_enemies = get_adjacent_enemies(orc_unit, true)
+
+	for enemy in adjacent_enemies:
+		if enemy.instance_id != fight_target.instance_id:
+			resolve_unit_damage(enemy, ORC_PASSIVE_DAMAGE)
+
 
 func resolve_objective_healing():
 	# For each objective:
