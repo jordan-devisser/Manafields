@@ -608,6 +608,10 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	if start_pos == end_pos:
 		return
 	
+	# 3) Ensure that the move didn't begin adjacent to enemies
+	if get_adjacent_enemies_at_position(start_pos, cav_unit.player_index, true).size() > 0:
+		return
+	
 	# 3) Ensure that the move was in a straight line
 	var straight_line = false
 	if (start_pos.x == end_pos.x) || (start_pos.y == end_pos.y):
@@ -795,8 +799,11 @@ func get_enemies_in_range(unit_data : Unit, distance : int):
 	return enemies
 
 func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
-	var x = unit_data.grid_xy.x
-	var y = unit_data.grid_xy.y
+	return get_adjacent_units_at_position(unit_data.grid_xy)
+
+func get_adjacent_units_at_position(pos : Vector2, include_diagonals : bool):
+	var x = pos.x
+	var y = pos.y
 	
 	var northwest = Vector2(x - 1, y - 1)
 	var north = Vector2(x, y - 1)
@@ -823,6 +830,7 @@ func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 	
 	return adjacent_units
 
+
 func get_adjacent_allies(unit_data : Unit, include_diagonals : bool):
 	var allies = []
 	var adj_units = get_adjacent_units(unit_data, include_diagonals)
@@ -836,6 +844,14 @@ func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 	var adj_units = get_adjacent_units(unit_data, include_diagonals)
 	for adj_unit in adj_units:
 		if adj_unit.player_index != unit_data.player_index:
+			enemies.append(adj_unit)
+	return enemies
+
+func get_adjacent_enemies_at_position(pos : Vector2, player_index : int, include_diagonals : bool):
+	var enemies = []
+	var adj_units = get_adjacent_units_at_position(pos, include_diagonals)
+	for adj_unit in adj_units:
+		if adj_unit.player_index != player_index:
 			enemies.append(adj_unit)
 	return enemies
 
