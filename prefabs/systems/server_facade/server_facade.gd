@@ -267,8 +267,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.melee.to_hit
-	var buff_to_hit = false # auth_attacker.buff_to_hit
-	print("SERVER FACADE: DEBUG - [!!!] NEED TO FIX CHECK FOR OBJECTIVE +1 TO HIT ABILITY")
+	var buff_to_hit = objective_to_hit_buff_applies(auth_attacker)
 	
 	# 3a) Apply the buffs if applicable
 	if buff_to_hit:
@@ -476,8 +475,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.shooting.to_hit
-	var buff_to_hit = false # auth_attacker.buff_to_hit
-	print("SERVER FACADE: DEBUG - NEED TO IMPLEMENT OBJECTIVE +1 TO HIT FOR SHOOTING AS WELL")
+	var buff_to_hit = objective_to_hit_buff_applies(auth_attacker)
 	
 	# 3a) Apply the buffs if applicable
 	if buff_to_hit:
@@ -1049,6 +1047,21 @@ func elves_passive_applies(unit_data : Unit):
 				break
 	
 	return is_eligible
+
+func objective_to_hit_buff_applies(unit_data : Unit):
+	# Determine which objective (if any) the unit is standing on
+	for objective in authoritative_match_state.scenario.objectives:
+		var squares = objective.get_all_squares()
+
+		# Unit was found on this objective, now check for Hero
+		if unit_data.grid_xy in squares:
+			for square in squares:
+				var value = authoritative_match_state.grid_array[square.x][square.y]
+				if value is Hero_Unit:
+					if value.player_index == unit_data.player_index:
+						return true
+	
+	return false
 
 func continue_deployment_loop():
 	# if both player's trays are empty
