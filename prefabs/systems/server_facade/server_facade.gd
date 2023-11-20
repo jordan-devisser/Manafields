@@ -613,6 +613,22 @@ func resolve_orcs_passive(orc_unit : Unit, fight_target : Unit):
 		if enemy.instance_id != fight_target.instance_id:
 			resolve_unit_damage(enemy, ORC_PASSIVE_DAMAGE)
 
+func resolve_undead_passive(spawn_pos : Vector2, undead_player_index : int):
+	# ASSUME THAT ELIGIBILITY HAS ALREADY BEEN CHECKED INSIDE undead_passive_applies()
+
+	# Ensure that the space is empty
+	if authoritative_match_state.grid_array[spawn_pos.x][spawn_pos.y] not in [0]:
+		assert(false, "ERROR - Attempted to make a Zombie in a non-empty square!")
+	
+	# Create the new zombie
+	var new_instance_id = create_instance_id("zombie", undead_player_index)
+	var zombie = Zombie_Unit.new(undead_player_index, new_instance_id, 0, spawn_pos)
+
+	# Add them to the grid_array
+	authoritative_match_state.grid_array[spawn_pos.x][spawn_pos.y] = zombie
+
+	# Return the new instance ID from this method for use elswhere (e.g. Unit_State_Events)
+	return new_instance_id
 
 func resolve_objective_healing():
 	# For each objective:
@@ -766,10 +782,24 @@ func resolve_dead_unit(unit_data : Unit, player_index : int):
 	# 3) Create Event for dead unit
 	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))
 	
-	# 4) Remove unit from board
+	# 4) If the opponent's faction is Undead, check for passive (create a Zombie), resolve after unit is removed
+	var undead_passive_applies = false
+	if authoritative_match_state.player_army_list[1 - unit_data.player_index].faction in ["undead"]:
+		undead_passive_applies = undead_passive_applies(unit_data):
+
+	# 5) Remove unit from board
 	var x = unit_data.grid_xy.x
 	var y = unit_data.grid_xy.y
 	authoritative_match_state.grid_array[x][y] = 0
+
+	# 6) Resolve undead passive
+	if undead_passive_applies:
+		# Resolve the creation of the new zombie, capture the new instance_id
+		var zombie_instance_id : String = resolve_undead_passive(Vector2(x, y), 1 - player_index)
+
+		# Create Event for newly created Zombie unit
+		authoritative_match_state.events_this_turn.append(Unit_Zombified_Event.new(unit_data.instance_id, zombie_instance_id))
+
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
@@ -1064,6 +1094,27 @@ func elves_passive_applies(unit_data : Unit):
 				break
 	
 	return is_eligible
+
+func undead_passive_applies(dead_unit : Unit):
+	if authoritative_match_state.player_army_list[1 - dead_unit.player_index] not in ["undead"]:
+		assert(false, "ERROR - Attempted to check eligibility for undead passive when opponent faction is not undead.")
+
+	const UNDEAD_PASSIVE_RANGE : int = 4
+
+	# 1) Check if an enemy is within range of the unit that died
+	var enemies = get_enemies_in_range(dead_unit, UNDEAD_PASSIVE_RANGE)
+
+	# 2) Check whether there is a Hero in that collection of enemies
+	var is_hero = false
+	for enemy in enemies:
+		if enemy is Hero_Unit:
+			is_hero = true
+			break
+	
+	if is_hero:
+		return true
+	else:
+		return false
 
 func objective_to_hit_buff_applies(unit_data : Unit):
 	# Determine which objective (if any) the unit is standing on
