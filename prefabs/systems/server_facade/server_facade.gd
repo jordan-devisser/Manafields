@@ -599,6 +599,51 @@ func resolve_shoot_order(player_index : int):
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
 
+func resolve_objective_healing():
+	# For each objective:
+	# 1) Get all units on objective, collect in two arrays (one for each player)
+	# 2) Check for at least one Hero in each array
+	# 3) If a Hero exists, heal 1 on all units in that array
+
+	const HEAL_AMOUNT : int = 1
+
+	for objective in authoritative_match_state.scenario.objectives:
+		var squares = objective.get_all_squares()
+		var units = [[], []]
+		var has_hero = [false, false]
+
+		# Get the values from all objective squares in the grid array
+		for square in squares:
+			var value = authoritative_match_state.grid_array[square.x][square.y]
+
+			# If the value is a unit, add it to the player's array
+			if value is Unit:
+				units[value.player_index].append(value)
+		
+		# Flag whether or not a Hero is in the array
+		for player_units in units:
+			for unit in player_units:
+				if unit is Hero_Unit:
+					has_hero[unit.player_index] = true
+		
+		# Heal eligible units (that have lost HP)
+		for i in units.size():
+			if has_hero[i]:
+				for eligible_unit in units[i]:
+					if eligible_unit.hp_lost > 0:
+						resolve_heal_unit(eligible_unit, HEAL_AMOUNT)
+
+func resolve_heal_unit(unit_data : Unit, heal_amount : int):
+	if unit_data.hp_lost <= 0:
+		return
+	
+	if unit_data.hp_lost - heal_amount <= 0:
+		unit_data.hp_lost = 0
+	else:
+		unit_data.hp_lost - heal_amount
+	
+	authoritative_match_state.events_this_turn.append(Unit_Healed_Event.new(unit_data.instance_id, heal_amount))
+
 func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_pos : Vector2):
 	# 1) ONLY RESOLVE CAV IMPACTS ON ACTIVE PLAYER'S TURN (ie do not trigger if unit is pushed or pulled on enemy turn)
 	if cav_unit.player_index != authoritative_match_state.active_player:
@@ -1119,6 +1164,9 @@ func roll_new_turn(): # Apart from initialising game loop, this is the only time
 	# shift Events from this_turn to last_turn, and clear events_this_turn
 	authoritative_match_state.events_last_turn = authoritative_match_state.events_this_turn
 	authoritative_match_state.events_this_turn = []
+
+	# resolve start-of-turn objective healing
+	resolve_objective_healing()
 
 func is_within_grid(coords : Vector2):
 	var width_ok = coords.x >= 0 && coords.x < authoritative_match_state.scenario.grid_width
