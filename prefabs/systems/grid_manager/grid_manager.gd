@@ -172,7 +172,7 @@ func highlight_move_squares(player_index : int, speed : int, origin : Vector2, o
 	else:
 		tile = OPPONENT_LEGAL_MOVE_TILE_ID
 	
-	var squares = get_legal_squares(player_index, speed, origin, other_units_block)
+	var squares = get_legal_squares(player_index, speed, origin, false, other_units_block)
 	for square in squares:
 		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, tile, Vector2i(0,0), 0)
 
@@ -197,20 +197,25 @@ func get_neighbours(origin: Vector2, get_diagonals : bool):
 	
 	return [north, northeast, northwest, south, southeast, southwest, east, west]
 
-func get_legal_squares(player_index : int, speed : int, origin : Vector2, other_units_block : bool):
+func get_legal_squares(player_index : int, speed : int, origin : Vector2, allow_open_terrain : bool, other_units_block : bool):
 	if speed < 1:
 		assert(false, "ERROR - Attempted to highlight squares for unit with speed " + str(speed))
 		return
 	
-	var blocked_list = ['T']
+	var blocked_list = ['BT']
+	
+	if !allow_open_terrain:
+		blocked_list.append('OT')
 		
 	var frontier = [] # format: arrays with two values [node, distance]
 	frontier.append([origin, 0])
 	var reached = [] # ... ideally this would be a Set
 	reached.append(origin)
 	
-	# collect allied zombie squares for removal after loop (so that units can move through them but not on top of them)
+	# collect all allied zombie unit squares, and open terrain squares, for removal after loop
+	# (these squares can be moved or measured through but should not be highlighted etc)
 	var allied_zombie_squares = []
+	var open_terrain_squares = []
 	
 	while frontier.size() > 0:
 		var popped = frontier.pop_front()
@@ -229,6 +234,10 @@ func get_legal_squares(player_index : int, speed : int, origin : Vector2, other_
 								allied_zombie_squares.append(next)
 								is_allied_zombie = true
 						
+						# collect Open Terrain squares for removal after the loop
+						if state.grid_array[next.x][next.y] in ['OT']:
+							open_terrain_squares.append(next)
+						
 						# if units DON'T block - or, if units DO block, but the square 1) isn't a unit, 2) is an allied zombie - add square to frontier
 						if !other_units_block || other_units_block && (!state.grid_array[next.x][next.y] is Unit || is_allied_zombie):
 							frontier.append([next, distance + 1])
@@ -242,7 +251,7 @@ func get_legal_squares(player_index : int, speed : int, origin : Vector2, other_
 	# needed to create a separate array to avoid erasing from an array while iterating over it
 	var legal_squares = []
 	for square in reached:
-		if square not in allied_zombie_squares:
+		if square not in allied_zombie_squares && square not in open_terrain_squares:
 			legal_squares.append(square)
 	
 	return legal_squares

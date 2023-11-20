@@ -764,7 +764,7 @@ func get_players_general(player_index : int):
 	return general
 
 func get_units_in_range(unit_data : Unit, distance : int):
-	var squares = get_legal_squares(unit_data.player_index, distance, unit_data.grid_xy, false, false, false)
+	var squares = get_legal_squares(unit_data.player_index, distance, unit_data.grid_xy, false, false, false, false)
 	
 	var units = []
 	
@@ -841,7 +841,7 @@ func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 
 func get_units_on_objective(centre_square : Vector2):
 	if centre_square in authoritative_match_state.OBJECTIVES:
-		var obj_squares = get_legal_squares(-1, 2, centre_square, true, false, false)
+		var obj_squares = get_legal_squares(-1, 2, centre_square, true, false, false, false)
 		
 		var units_on_obj = []
 		for square in obj_squares:
@@ -869,23 +869,28 @@ func get_neighbouring_squares(origin: Vector2, get_diagonals : bool):
 	
 	return [north, northeast, northwest, south, southeast, southwest, east, west]
 
-func get_legal_squares(player_index : int, speed : int, origin : Vector2, include_origin : bool, terrain_blocks : bool, other_units_block : bool):
+func get_legal_squares(player_index : int, speed : int, origin : Vector2, include_origin : bool, blocking_terrain_blocks : bool, open_terrain_blocks : bool, other_units_block : bool):
 	if speed < 1:
 		assert(false, "ERROR - Server Facade attempted to get legal squares for non-valid distance " + str(speed))
 		return
 	
 	var blocked_list = []
 	
-	if terrain_blocks:
-		blocked_list.append('T')
+	if open_terrain_blocks:
+		blocked_list.append('OT')
+	
+	if blocking_terrain_blocks:
+		blocked_list.append('BT')
 		
 	var frontier = [] # format: arrays with two values [node, distance]
 	frontier.append([origin, 0])
 	var reached = [] # ... ideally this would be a Set
 	reached.append(origin)
 	
-	# collect all allied zombie unit squares for removal after loop
+	# collect all allied zombie unit squares, and open terrain squares, for removal after loop
+	# (these squares can be moved or measured through but should not be highlighted etc)
 	var allied_zombie_squares = []
+	var open_terrain_squares = []
 	
 	while frontier.size() > 0:
 		var popped = frontier.pop_front()
@@ -904,6 +909,10 @@ func get_legal_squares(player_index : int, speed : int, origin : Vector2, includ
 								allied_zombie_squares.append(next)
 								is_allied_zombie = true
 						
+						# collect Open Terrain squares for removal after the loop
+						if authoritative_match_state.grid_array[next.x][next.y] in ['OT']:
+							open_terrain_squares.append(next)
+						
 						# if units DON'T block - or, if units DO block, but the square 1) isn't a unit, 2) is an allied zombie - add square to frontier
 						if !other_units_block || other_units_block && (!authoritative_match_state.grid_array[next.x][next.y] is Unit || is_allied_zombie):
 							frontier.append([next, distance + 1])
@@ -918,7 +927,7 @@ func get_legal_squares(player_index : int, speed : int, origin : Vector2, includ
 	# needed to create a separate array to avoid erasing from an array while iterating over it
 	var legal_squares = []
 	for square in reached:
-		if square not in allied_zombie_squares:
+		if square not in allied_zombie_squares && square not in open_terrain_squares:
 			legal_squares.append(square)
 	
 	return legal_squares

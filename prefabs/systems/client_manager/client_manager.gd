@@ -247,7 +247,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	var can_move = evaluate_can_move(unit_data, evaluate_move_cost(unit_data))
 	
 	if can_move:
-		var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, true)
+		var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
 		if square_is_legal:
 			# do not allow a player to "Move" onto the same space
 			if unit_data.grid_xy != coords:
@@ -488,7 +488,7 @@ func evaluate_move_cost(unit_data : Unit):
 
 func evaluate_can_move(unit_data : Unit, move_cost : int):
 	# 1) is there a legal space to move into
-	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, true).size() > 0
+	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true).size() > 0
 	if !legal_square_exists:
 		print("CLIENT MANAGER: evaluate_can_move() failed - Legal square does not exist")
 	
@@ -657,7 +657,7 @@ func get_shoot_squares(unit_data : Unit):
 		return
 	
 	# Uses the same BFS algo as movement squares, but includes a 'false' flag that does not allow units to block
-	var shoot_squares = grid_manager.get_legal_squares(unit_data.player_index, unit_data.shooting.range, unit_data.grid_xy, false)
+	var shoot_squares = grid_manager.get_legal_squares(unit_data.player_index, unit_data.shooting.range, unit_data.grid_xy, true, false)
 	
 	var squares_to_remove = []
 
@@ -733,7 +733,7 @@ func ok_to_drag(unit_data : Unit):
 	
 	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index) && grid_manager.mouse_is_on_game_board():
 		if ui_manager.get_selected_order() == "MOVE":
-			if target_coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, true):
+			if target_coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true):
 				if evaluate_can_move(unit_data, evaluate_move_cost(unit_data)):
 					return true
 	return false
