@@ -7,7 +7,8 @@ extends CharacterBody2D
 	'warmaster': preload("res://art/comissioned_placeholder/idle_anims/warmaster_idle.png"),
 	'wizard': preload("res://art/comissioned_placeholder/idle_anims/wizard_idle.png"),
 	'drummer': preload("res://art/comissioned_placeholder/idle_anims/drummer_idle.png"),
-	'cleric': preload("res://art/comissioned_placeholder/idle_anims/cleric_idle.png")
+	'cleric': preload("res://art/comissioned_placeholder/idle_anims/cleric_idle.png"),
+	'zombie': preload("res://art/comissioned_placeholder/idle_anims/zombie_idle_PLACEHOLDER.png")
 }
 
 @onready var hp_status_label = get_node("HP_Status_Label")

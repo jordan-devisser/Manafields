@@ -359,7 +359,7 @@ func resolve_fight_order(player_index : int):
 	
 	# 5) Resolve damage or death
 	if target_killed:
-		resolve_dead_unit(auth_target, player_index)
+		resolve_dead_unit(auth_target)
 	elif authoritative_match_state.pending_combat_data.total_damage > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
 	
@@ -588,7 +588,7 @@ func resolve_shoot_order(player_index : int):
 	
 	# 5) Resolve damage / death
 	if target_killed:
-		resolve_dead_unit(auth_target, player_index)
+		resolve_dead_unit(auth_target)
 	elif authoritative_match_state.pending_combat_data.total_damage > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
 	
@@ -621,6 +621,7 @@ func resolve_undead_passive(spawn_pos : Vector2, undead_player_index : int):
 		assert(false, "ERROR - Attempted to make a Zombie in a non-empty square!")
 	
 	# Create the new zombie
+	print("Assigning zombie to player " + str(undead_player_index + 1))
 	var new_instance_id = create_instance_id("zombie", undead_player_index)
 	var zombie = Zombie_Unit.new(undead_player_index, new_instance_id, 0, spawn_pos)
 
@@ -739,7 +740,7 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	
 	# 7) If the damage would kill the target, resolve death, otherwise resolve damage
 	if target_unit.hp_lost + damage >= target_unit.hp_total:
-		resolve_dead_unit(target_unit, target_unit.player_index)
+		resolve_dead_unit(target_unit)
 	else:
 		resolve_unit_damage(target_unit, damage)
 	
@@ -769,15 +770,15 @@ func resolve_unit_damage(unit_data : Unit, damage_amount : int):
 	unit_data.hp_lost += damage_amount
 	authoritative_match_state.events_this_turn.append(Unit_Damaged_Event.new(unit_data.instance_id, damage_amount))
 	
-func resolve_dead_unit(unit_data : Unit, player_index : int):
+func resolve_dead_unit(unit_data : Unit):
 	# 1) Add unit to dead units tray
-	authoritative_match_state.player_dead_units_tray[player_index].append(unit_data)
+	authoritative_match_state.player_dead_units_tray[unit_data.player_index].append(unit_data)
 	
 	# 2) If unit was the General, add flag
 	if unit_data is Hero_Unit:
 		if unit_data.is_general:
-			authoritative_match_state.game_summary[-1].player_general_died_this_turn[player_index] = true
-			authoritative_match_state.player_general_dead[player_index] = true
+			authoritative_match_state.game_summary[-1].player_general_died_this_turn[unit_data.player_index] = true
+			authoritative_match_state.player_general_dead[unit_data.player_index] = true
 	
 	# 3) Create Event for dead unit
 	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))
@@ -795,7 +796,7 @@ func resolve_dead_unit(unit_data : Unit, player_index : int):
 	# 6) Resolve undead passive
 	if undead_passive_applies:
 		# Resolve the creation of the new zombie, capture the new instance_id
-		var zombie_instance_id : String = resolve_undead_passive(Vector2(x, y), 1 - player_index)
+		var zombie_instance_id : String = resolve_undead_passive(Vector2(x, y), 1 - unit_data.player_index)
 
 		# Create Event for newly created Zombie unit
 		authoritative_match_state.events_this_turn.append(Unit_Zombified_Event.new(unit_data.instance_id, zombie_instance_id))
@@ -1096,7 +1097,7 @@ func elves_passive_applies(unit_data : Unit):
 	return is_eligible
 
 func undead_passive_applies(dead_unit : Unit):
-	if authoritative_match_state.player_army_list[1 - dead_unit.player_index] not in ["undead"]:
+	if authoritative_match_state.player_army_list[1 - dead_unit.player_index].faction not in ["undead"]:
 		assert(false, "ERROR - Attempted to check eligibility for undead passive when opponent faction is not undead.")
 
 	const UNDEAD_PASSIVE_RANGE : int = 4
