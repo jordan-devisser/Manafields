@@ -782,6 +782,10 @@ func resolve_dead_unit(unit_data : Unit):
 	# 3) Create Event for dead unit
 	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))
 	
+	# 4) Award a Morale point to the opponent, if the unit is not a Zombie
+	if unit_data is not Zombie_Unit:
+		resolve_award_morale(1 - unit_data.player_index)
+
 	# 4) If the opponent's faction is Undead, check for passive (create a Zombie), resolve after unit is removed
 	var undead_passive_applies = false
 	if authoritative_match_state.player_data[1 - unit_data.player_index].faction in ["undead"]:
@@ -800,6 +804,13 @@ func resolve_dead_unit(unit_data : Unit):
 		# Create Event for newly created Zombie unit
 		authoritative_match_state.events_this_turn.append(Unit_Zombified_Event.new(unit_data.instance_id, zombie_instance_id))
 
+func resolve_award_morale(player_index : int):
+	# 1) Ensure that the player is not already at their maximum Morale
+	if authoritative_match_state.player_data[player_index].morale + 1 > authoritative_match_state.MAX_MORALE:
+		return
+	
+	# 2) Award the morale
+	authoritative_match_state.player_data[player_index].morale += authoritative_match_state.MORALE_PER_KILL
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
