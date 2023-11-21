@@ -85,15 +85,15 @@ func create_instance_id(unit_name : String, player_index : int):
 # this method calls continue_deployment_loop() to continue the loop after each deployment	
 func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 	# ensure that player is cleared to deploy a unit
-	if authoritative_match_state.player_can_deploy[player]:
+	if authoritative_match_state.player_data[player].can_deploy:
 		# check that unit exists in tray
-		if authoritative_match_state.player_deployment_tray[player].has(unit): # how do we know we can depend on this check? how are Units compared?
+		if authoritative_match_state.player_data[player].deployment_tray.has(unit): # how do we know we can depend on this check? how are Units compared?
 			# represent deployed unit in data model
 			authoritative_match_state.grid_array[coords.x][coords.y] = unit
 			# record the unit's position in its properties
 			authoritative_match_state.grid_array[coords.x][coords.y].grid_xy = coords
 			# remove unit from player's deployment tray
-			authoritative_match_state.player_deployment_tray[player].erase(unit) # again - how do we know that we are accurately erasing the correct Unit?
+			authoritative_match_state.player_data[player].deployment_tray.erase(unit) # again - how do we know that we are accurately erasing the correct Unit?
 			continue_deployment_loop()
 
 func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vector2):
@@ -771,20 +771,24 @@ func resolve_unit_damage(unit_data : Unit, damage_amount : int):
 	
 func resolve_dead_unit(unit_data : Unit):
 	# 1) Add unit to dead units tray
-	authoritative_match_state.player_dead_units_tray[unit_data.player_index].append(unit_data)
+	authoritative_match_state.player_data[unit_data.player_index].dead_unit_tray.append(unit_data)
 	
 	# 2) If unit was the General, add flag
 	if unit_data is Hero_Unit:
 		if unit_data.is_general:
 			authoritative_match_state.game_summary[-1].player_general_died_this_turn[unit_data.player_index] = true
-			authoritative_match_state.player_general_dead[unit_data.player_index] = true
+			authoritative_match_state.player_data[unit_data.player_index].general_dead = true
 	
 	# 3) Create Event for dead unit
 	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))
 	
+	# 4) Award a Morale point to the opponent, if the unit is not a Zombie
+	if !unit_data is Zombie_Unit:
+		resolve_award_morale(1 - unit_data.player_index)
+
 	# 4) If the opponent's faction is Undead, check for passive (create a Zombie), resolve after unit is removed
 	var undead_passive_applies = false
-	if authoritative_match_state.player_army_list[1 - unit_data.player_index].faction in ["undead"]:
+	if authoritative_match_state.player_data[1 - unit_data.player_index].faction in ["undead"]:
 		undead_passive_applies = undead_passive_applies(unit_data)
 
 	# 5) Remove unit from board
@@ -800,6 +804,13 @@ func resolve_dead_unit(unit_data : Unit):
 		# Create Event for newly created Zombie unit
 		authoritative_match_state.events_this_turn.append(Unit_Zombified_Event.new(unit_data.instance_id, zombie_instance_id))
 
+func resolve_award_morale(player_index : int):
+	# 1) Ensure that the player is not already at their maximum Morale
+	if authoritative_match_state.player_data[player_index].morale + 1 > authoritative_match_state.MAX_MORALE:
+		return
+	
+	# 2) Award the morale
+	authoritative_match_state.player_data[player_index].morale += authoritative_match_state.MORALE_PER_KILL
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
@@ -849,10 +860,10 @@ func get_unit_by_instance_id(instance_id : String):
 func get_players_general(player_index : int):
 	var general = null
 	
-	var unit = authoritative_match_state.player_army_list[player_index].general
-	if unit is Hero_Unit:
-		if unit.is_general:
-			general = get_unit_by_instance_id(unit.instance_id)
+	var unit_from_army_list = authoritative_match_state.player_data[player_index].army_list.general
+	if unit_from_army_list is Hero_Unit:
+		if unit_from_army_list.is_general:
+			general = get_unit_by_instance_id(unit_from_army_list.instance_id)
 	
 	# will be null if the player's general is dead
 	return general
@@ -1096,7 +1107,7 @@ func elves_passive_applies(unit_data : Unit):
 	return is_eligible
 
 func undead_passive_applies(dead_unit : Unit):
-	if authoritative_match_state.player_army_list[1 - dead_unit.player_index].faction not in ["undead"]:
+	if authoritative_match_state.player_data[1 - dead_unit.player_index].faction not in ["undead"]:
 		assert(false, "ERROR - Attempted to check eligibility for undead passive when opponent faction is not undead.")
 
 	const UNDEAD_PASSIVE_RANGE : int = 4
@@ -1133,7 +1144,7 @@ func objective_to_hit_buff_applies(unit_data : Unit):
 
 func continue_deployment_loop():
 	# if both player's trays are empty
-	if authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() == 0):
+	if authoritative_match_state.player_data[0].deployment_tray.size() == 0 && authoritative_match_state.player_data[1].deployment_tray.size() == 0:
 		authoritative_match_state.is_deploy_loop = false
 		initiate_priority_roll()
 	else:
@@ -1146,17 +1157,17 @@ func continue_game_loop():
 	# 2) IF TURN OVER, CALCULATE SCORE FOR PLAYER
 	if turn_over:
 		var turn_score = calculate_turn_score()
-		authoritative_match_state.player_score[authoritative_match_state.active_player] += turn_score
+		authoritative_match_state.player_data[authoritative_match_state.active_player].score += turn_score
 		complete_turn_summary(turn_score)
 		
 		#3) ROTATE PLAYER TURN
 		roll_new_turn()
 	
 	# 2) CHECK FOR GAME OVER STATE, END GAME IF SO
-	if (authoritative_match_state.player_score[0] - authoritative_match_state.player_score[1] >= authoritative_match_state.WIN_CON_POINTS_LEAD):
+	if (authoritative_match_state.player_data[0].score - authoritative_match_state.player_data[1].score >= authoritative_match_state.WIN_CON_POINTS_LEAD):
 		print("SERVER: DEBUG - Player 1 has won the game!")
 		# TO-DO: MOVE TO GAMEOVER STATE
-	elif (authoritative_match_state.player_score[1] - authoritative_match_state.player_score[0] >= authoritative_match_state.WIN_CON_POINTS_LEAD):
+	elif (authoritative_match_state.player_data[1].score - authoritative_match_state.player_data[0].score >= authoritative_match_state.WIN_CON_POINTS_LEAD):
 		print("SERVER: DEBUG - Player 2 has won the game!")
 		# TO-DO: MOVE TO GAMEOVER STATE
 	
@@ -1210,17 +1221,19 @@ func calculate_turn_score():
 	return (general_slain_this_turn as int) + points_from_objectives
 
 func is_turn_over():
+	# NOTE: This method returns true any time that the turn can appropriately be auto-rotated.
+	# Returning False from this method indicates that the player still has some actions available to them on this turn.
+
 	# Immediately exit this check if Order Points > 0
 	if authoritative_match_state.order_points_remaining > 0:
 		return false
-	
-	var turn_is_over = false
+
 	var active_player = authoritative_match_state.active_player
 	
 	# 4 POSSIBLE REASONS THAT A TURN MAY BE ON-GOING DESPITE ZERO ORDER POINTS:
 	# 1) Player is Orcs and has activated their Faction Ability, but eligible units are remaining that can fight for 0 OP
 	# 2) Player is Elves and has Infantry/Heroes that fought and are eligible for a 0 OP Move Order
-	if authoritative_match_state.player_army_list[active_player].faction == "elves":
+	if authoritative_match_state.player_data[active_player].faction == "elves":
 
 		# Get each unit that received a Fight Order this turn, then check them for eligibility:
 		for order in authoritative_match_state.game_summary[-1].orders:
@@ -1229,12 +1242,28 @@ func is_turn_over():
 					return false
 	
 	# 3) A Player (any faction) has a Faction Ability available that they may want to use
+	"""
+	if authoritative_match_state.player_data[active_player].morale >= authoritative_match_state.MAX_MORALE:
+		return false
+	""" # NEED TO IMPLEMENT MANUAL END TURN BUTTON BEFORE UNCOMMENTING THIS CHECK
+
 	# 4) A player's General has not used their free Heroic Ability
-	
+	"""
+	if authoritative_match_state.player_data[active_player].general_dead == false:
+		var general = get_unit_by_instance_id(authoritative_match_state.player_data[active_player].army_list.general.instance_id)
+		var used_ability = false
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Ability_Order:
+				if order.receiving_unit_instance_id == general.instance_id:
+					used_ability = true
+		
+		if !used_ability:
+			return false
+	""" # NEED TO IMPLEMENT MANUAL END TURN BUTTON BEFORE UNCOMMENTING THIS CHECK
+
+
 	# ELSE: If Order Points are 0, rotate the turn
-	turn_is_over = authoritative_match_state.order_points_remaining <= 0
-	
-	return turn_is_over
+	return authoritative_match_state.order_points_remaining <= 0
 
 func roll_new_turn(): # Apart from initialising game loop, this is the only time a new Turn object is ever created
 	var new_player_index = 1 - authoritative_match_state.active_player
@@ -1256,8 +1285,11 @@ func is_within_grid(coords : Vector2):
 
 func initiate_priority_roll():
 	authoritative_match_state.is_priority = true
-	authoritative_match_state.player_priority_results = generate_priority_rolls()
-	authoritative_match_state.player_awaiting_priority_roll = [true, true]
+	var priority_results = generate_priority_rolls()
+	authoritative_match_state.player_data[0].prio_result = priority_results[0]
+	authoritative_match_state.player_data[1].prio_result = priority_results[1]
+	authoritative_match_state.player_data[0].awaiting_prio = true
+	authoritative_match_state.player_data[1].awaiting_prio = true
 	send_new_state_to_client(true)
 
 func generate_priority_rolls():
@@ -1268,11 +1300,6 @@ func generate_priority_rolls():
 	while (player_1_roll == player_2_roll):
 		player_1_roll = roll_dice(1)[0]
 		player_2_roll = roll_dice(1)[0]
-	
-	if player_1_roll > player_2_roll:
-		authoritative_match_state.prio_winner = 0
-	else:
-		authoritative_match_state.prio_winner = 1
 	
 	return [player_1_roll, player_2_roll]
 
@@ -1299,11 +1326,11 @@ func count_successful_rolls(roll_results : Array, target_value : int):
 func notify_roll_completed(player : int):
 	# flag players that have completed their roll
 	if authoritative_match_state.is_priority:
-		authoritative_match_state.player_awaiting_priority_roll[player] = false
+		authoritative_match_state.player_data[player].awaiting_prio = false
 		send_new_state_to_client(true)
 	
 		# if both players have completed their roll, begin game loop
-		if authoritative_match_state.player_awaiting_priority_roll.all(func(value): return value == false):
+		if authoritative_match_state.player_data[0].awaiting_prio == false && authoritative_match_state.player_data[1].awaiting_prio == false:
 			authoritative_match_state.is_priority = false
 			initialise_game_loop()
 			return
@@ -1323,20 +1350,30 @@ func notify_roll_completed(player : int):
 func initialise_game_loop():
 	# set game_loop active, set turn number to 1
 	authoritative_match_state.is_game_loop = true
+
+	var PLAYER_HANDICAP : int = 1
 	
 	# determine the player that won priority
-	if authoritative_match_state.player_priority_results[0] > authoritative_match_state.player_priority_results[1]:
+	if authoritative_match_state.player_data[0].prio_result > authoritative_match_state.player_data[1].prio_result:
 		authoritative_match_state.active_player = 0
-		authoritative_match_state.player_score = [0, 1] # handicap
+		authoritative_match_state.player_data[0].score = 0
+		authoritative_match_state.player_data[1].score = PLAYER_HANDICAP
+
 		authoritative_match_state.game_summary.append(Turn.new(0))
 	else:
 		authoritative_match_state.active_player = 1
-		authoritative_match_state.player_score = [1, 0] # handicap
-		authoritative_match_state.game_summary.append(Turn.new(0))
+		authoritative_match_state.player_data[0].score = PLAYER_HANDICAP
+		authoritative_match_state.player_data[1].score = 0
+
+		authoritative_match_state.game_summary.append(Turn.new(1))
 	
 	# top up player's Order Points
 	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS
 	
+	# give players their start-of-game Morale
+	authoritative_match_state.player_data[0].morale = authoritative_match_state.STARTING_MORALE
+	authoritative_match_state.player_data[1].morale = authoritative_match_state.STARTING_MORALE
+
 	# send state to clients to kick off game loop
 	send_new_state_to_client(true)
 	

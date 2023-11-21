@@ -3,11 +3,6 @@ extends Node2D
 enum Phase {AWAITING, MATCH_SETUP, DEPLOY_LOOP, PRIORITY, GAME_LOOP, GAME_OVER}
 var phase : Phase = Phase.AWAITING
 
-# server assigns a player index that is used to access
-# player-specific data from Match_State objects.
-# DURING DEV: hotseat multiplayer requires this value
-# to always be the current player. ALSO, display the
-# value of this variable in the UI at all times
 var local_player_index : int = 0
 
 enum Targetting {NONE, FIGHT, SHOOT, ABILITY}
@@ -66,14 +61,18 @@ func process_debug_outputs():
 	
 	var current_player = str(local_player_index + 1)
 	
-	var p1_deployed = "(complete)" if match_state.player_deployment_tray[0].size() == 0 else "(waiting)"
-	var p2_deployed = "(complete)" if match_state.player_deployment_tray[1].size() == 0 else "(waiting)"
+	var p1_deployed = "(complete)" if match_state.player_data[0].deployment_tray.size() == 0 else "(waiting)"
+	var p2_deployed = "(complete)" if match_state.player_data[1].deployment_tray.size() == 0 else "(waiting)"
 	
-	var p1_rolled_prio = str(match_state.player_priority_results[0]) if match_state.player_awaiting_priority_roll[0] == false else "(waiting - press SPACE)"
-	var p2_rolled_prio = str(match_state.player_priority_results[1]) if match_state.player_awaiting_priority_roll[1] == false else "(waiting - press SPACE)"
+	var p1_rolled_prio = str(match_state.player_data[0].prio_result) if match_state.player_data[0].awaiting_prio == false else "(waiting - press SPACE)"
+	var p2_rolled_prio = str(match_state.player_data[1].prio_result) if match_state.player_data[1].awaiting_prio == false else "(waiting - press SPACE)"
 	
-	var p1_score = str(match_state.player_score[0])
-	var p2_score = str(match_state.player_score[1])
+	var p1_score = str(match_state.player_data[0].score)
+	var p2_score = str(match_state.player_data[1].score)
+
+	var p1_morale = str(match_state.player_data[0].morale)
+	var p2_morale = str(match_state.player_data[1].morale)
+
 	var tick_num = str(match_state.tick_num)
 	var active_player = str(match_state.active_player + 1)
 	var order_points = str(match_state.order_points_remaining)
@@ -84,10 +83,11 @@ func process_debug_outputs():
 		output_str += "\nP1 DEPLOYED: " + p1_deployed + "\nP2 DEPLOYED: " + p2_deployed + "\n"
 	elif phase == Phase.PRIORITY:
 		output_str += "P1 PRIORITY: " + p1_rolled_prio + "\nP2 PRIORITY: " + p2_rolled_prio + "\n"
-		if match_state.player_awaiting_priority_roll.all(func(value): return value == false):
+		if match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
 			output_str += "\nPRESS SPACE TO START"
 	elif phase == Phase.GAME_LOOP:
-		output_str += "P1 SCORE: " + p1_score + "\nP2 SCORE: " + p2_score + "\n\n"
+		output_str += "[PLAYER 1]\nSCORE: " + p1_score + "\nMORALE: " + p1_morale + "\n\n"
+		output_str += "[PLAYER 2]\nSCORE: " + p2_score + "\nMORALE: " + p2_morale + "\n\n"
 		output_str += "TICK: " + tick_num + "\n\n"
 		output_str += "ACTIVE PLAYER: " + active_player + "\n"
 		output_str += "ORDER POINTS: " + order_points
@@ -116,13 +116,14 @@ func process_combat_roll():
 	ui_manager.run_combat_roll(data.to_hit_results, data.to_hit_target, data.to_break_results, data.to_break_target, data.total_damage)
 
 func process_phase_priority():
-	# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
-	if match_state.player_awaiting_priority_roll[local_player_index] == true && Input.is_action_just_pressed("ui_accept"):
-		ui_manager.run_priority_roll(match_state.player_priority_results[local_player_index])
-	# if both players have rolled priority, and the local player has pressed the prompt to continue, enter game loop
-	elif match_state.player_awaiting_priority_roll.all(func(value): return value == false) && Input.is_action_just_pressed("ui_accept"):
-		phase = Phase.GAME_LOOP
-		event_bus.flag_entered_phase_game_loop()
+	if Input.is_action_just_pressed("ui_accept"):
+		# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
+		if match_state.player_data[local_player_index].awaiting_prio == true:
+			ui_manager.run_priority_roll(match_state.player_data[local_player_index].prio_result)
+		# if both players have rolled priority, and the local player has pressed the prompt to continue, enter game loop
+		elif match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
+			phase = Phase.GAME_LOOP
+			event_bus.flag_entered_phase_game_loop()
 
 func process_phase_deploy_loop():
 	# detect end of deployment and kick off priority
@@ -218,9 +219,9 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 	# check for valid deployment square (in player's DZ, and not occupied by any units or terrain)
 	if match_state.scenario.player_deployment_squares[local_player_index].has(coords) && match_state.grid_array[coords.x][coords.y] is int:
 		# check that player is permitted to deploy
-		if match_state.player_can_deploy[local_player_index]:
+		if match_state.player_data[local_player_index].can_deploy:
 			# check that this unit still exists in deployment tray
-			if match_state.player_deployment_tray[local_player_index].has(unit):
+			if match_state.player_data[local_player_index].deployment_tray.has(unit):
 				# submit the deployment to the server
 				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
 
@@ -339,7 +340,7 @@ func notify_roll_completed():
 	currently_rolling = false
 
 func DEBUG_automate_deployment():
-	if match_state.player_deployment_tray[local_player_index].size() > 0:
+	if match_state.player_data[local_player_index].deployment_tray.size() > 0:
 		var coords = null
 
 		while (coords == null):
@@ -349,7 +350,7 @@ func DEBUG_automate_deployment():
 			if match_state.grid_array[cell.x][cell.y] is int:
 				coords = cell
 		
-		submit_action_deploy_unit(match_state.player_deployment_tray[local_player_index][0], coords)
+		submit_action_deploy_unit(match_state.player_data[local_player_index].deployment_tray[0], coords)
 
 func get_passive_player_index():
 	return 1 - local_player_index
@@ -718,6 +719,10 @@ func elves_passive_applies(unit_data : Unit):
 	return is_eligible
 
 func reset_selection():
+	# FOR CONTEXT_MODE REFACTOR:
+	# All of this should be handled in the cleanup() method on the Context_Mode object,
+	# after which this method will reset the Context_Mode to either the Active or Inactive_Player_Select_Mode
+
 	selected_unit = null
 	grid_manager.clear_selected_unit_highlight()
 	ui_manager.nullify_actions_menu()
@@ -737,6 +742,10 @@ func ok_to_drag(unit_data : Unit):
 				if evaluate_can_move(unit_data, evaluate_move_cost(unit_data)):
 					return true
 	return false
+
+func dragging_unit_dropped(unit_data : Unit, coords : Vector2):
+	print("CLIENT MANAGER: DEBUG - Now routing dropped units through dragging_unit_dropped, to be handled by Context_Mode! Needs implementation.")
+	submit_action_move_unit(unit_data, coords) # TEMPORARY - REMOVE THIS!
 
 func _on_event_bus_empty_square_clicked():
 	reset_selection()
