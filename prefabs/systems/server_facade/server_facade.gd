@@ -267,8 +267,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.melee.to_hit
-	var buff_to_hit = false # auth_attacker.buff_to_hit
-	print("SERVER FACADE: DEBUG - [!!!] NEED TO FIX CHECK FOR OBJECTIVE +1 TO HIT ABILITY")
+	var buff_to_hit = objective_to_hit_buff_applies(auth_attacker)
 	
 	# 3a) Apply the buffs if applicable
 	if buff_to_hit:
@@ -360,10 +359,14 @@ func resolve_fight_order(player_index : int):
 	
 	# 5) Resolve damage or death
 	if target_killed:
-		resolve_dead_unit(auth_target, player_index)
+		resolve_dead_unit(auth_target)
 	elif authoritative_match_state.pending_combat_data.total_damage > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
 	
+	# 6) Resolve orcs passive IF they killed or did damage to their target
+	if auth_attacker.faction == "orcs" && (authoritative_match_state.pending_combat_data.total_damage > 0 || target_killed):
+		resolve_orcs_passive(auth_attacker, auth_target)
+
 	# 6) Remove all pending combat roll state
 	reset_pending_combat_state()
 	
@@ -476,8 +479,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.shooting.to_hit
-	var buff_to_hit = false # auth_attacker.buff_to_hit
-	print("SERVER FACADE: DEBUG - NEED TO IMPLEMENT OBJECTIVE +1 TO HIT FOR SHOOTING AS WELL")
+	var buff_to_hit = objective_to_hit_buff_applies(auth_attacker)
 	
 	# 3a) Apply the buffs if applicable
 	if buff_to_hit:
@@ -531,10 +533,9 @@ func evaluate_shoot_cost(unit_data : Unit):
 	# if the unit is archers, check to see if they have moved in the turn
 	if unit_data is Archers_Unit:
 		var has_moved = false
-		var this_turn = authoritative_match_state.game_summary[-1]
-		for order in this_turn.orders:
-			if order is Move_Order:
-				if order.receiving_unit_instance_id == unit_data.instance_id:
+		for event in authoritative_match_state.events_this_turn:
+			if event is Unit_Moved_Event:
+				if event.unit_instance_id == unit_data.instance_id:
 					has_moved = true
 		
 		if has_moved == false:
@@ -586,7 +587,7 @@ func resolve_shoot_order(player_index : int):
 	
 	# 5) Resolve damage / death
 	if target_killed:
-		resolve_dead_unit(auth_target, player_index)
+		resolve_dead_unit(auth_target)
 	elif authoritative_match_state.pending_combat_data.total_damage > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
 	
@@ -599,6 +600,81 @@ func resolve_shoot_order(player_index : int):
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
 
+func resolve_orcs_passive(orc_unit : Unit, fight_target : Unit):
+	if orc_unit.faction != "orcs":
+		assert(false, "ERROR - Attempted to resolve orcs passive, but the unit was not an orc!")
+	
+	const ORC_PASSIVE_DAMAGE : int = 2
+
+	var adjacent_enemies = get_adjacent_enemies(orc_unit, true)
+
+	for enemy in adjacent_enemies:
+		if enemy.instance_id != fight_target.instance_id:
+			resolve_unit_damage(enemy, ORC_PASSIVE_DAMAGE)
+
+func resolve_undead_passive(spawn_pos : Vector2, undead_player_index : int):
+	# ASSUME THAT ELIGIBILITY HAS ALREADY BEEN CHECKED INSIDE undead_passive_applies()
+
+	# Ensure that the space is empty
+	if authoritative_match_state.grid_array[spawn_pos.x][spawn_pos.y] not in [0]:
+		assert(false, "ERROR - Attempted to make a Zombie in a non-empty square!")
+	
+	# Create the new zombie
+	print("Assigning zombie to player " + str(undead_player_index + 1))
+	var new_instance_id = create_instance_id("zombie", undead_player_index)
+	var zombie = Zombie_Unit.new(undead_player_index, new_instance_id, 0, spawn_pos)
+
+	# Add them to the grid_array
+	authoritative_match_state.grid_array[spawn_pos.x][spawn_pos.y] = zombie
+
+	# Return the new instance ID from this method for use elswhere (e.g. Unit_State_Events)
+	return new_instance_id
+
+func resolve_objective_healing():
+	# For each objective:
+	# 1) Get all units on objective, collect in two arrays (one for each player)
+	# 2) Check for at least one Hero in each array
+	# 3) If a Hero exists, heal 1 on all units in that array
+
+	const HEAL_AMOUNT : int = 1
+
+	for objective in authoritative_match_state.scenario.objectives:
+		var squares = objective.get_all_squares()
+		var units = [[], []]
+		var has_hero = [false, false]
+
+		# Get the values from all objective squares in the grid array
+		for square in squares:
+			var value = authoritative_match_state.grid_array[square.x][square.y]
+
+			# If the value is a unit, add it to the player's array
+			if value is Unit:
+				units[value.player_index].append(value)
+		
+		# Flag whether or not a Hero is in the array
+		for player_units in units:
+			for unit in player_units:
+				if unit is Hero_Unit:
+					has_hero[unit.player_index] = true
+		
+		# Heal eligible units (that have lost HP)
+		for i in units.size():
+			if has_hero[i]:
+				for eligible_unit in units[i]:
+					if eligible_unit.hp_lost > 0:
+						resolve_heal_unit(eligible_unit, HEAL_AMOUNT)
+
+func resolve_heal_unit(unit_data : Unit, heal_amount : int):
+	if unit_data.hp_lost <= 0:
+		return
+	
+	if unit_data.hp_lost - heal_amount <= 0:
+		unit_data.hp_lost = 0
+	else:
+		unit_data.hp_lost -= heal_amount
+		
+	authoritative_match_state.events_this_turn.append(Unit_Healed_Event.new(unit_data.instance_id, heal_amount))
+
 func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_pos : Vector2):
 	# 1) ONLY RESOLVE CAV IMPACTS ON ACTIVE PLAYER'S TURN (ie do not trigger if unit is pushed or pulled on enemy turn)
 	if cav_unit.player_index != authoritative_match_state.active_player:
@@ -606,6 +682,10 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	
 	# 2) Ensure that the move wasn't somehow in place
 	if start_pos == end_pos:
+		return
+	
+	# 3) Ensure that the move didn't begin adjacent to enemies
+	if get_adjacent_enemies_at_position(start_pos, cav_unit.player_index, true).size() > 0:
 		return
 	
 	# 3) Ensure that the move was in a straight line
@@ -659,7 +739,7 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	
 	# 7) If the damage would kill the target, resolve death, otherwise resolve damage
 	if target_unit.hp_lost + damage >= target_unit.hp_total:
-		resolve_dead_unit(target_unit, target_unit.player_index)
+		resolve_dead_unit(target_unit)
 	else:
 		resolve_unit_damage(target_unit, damage)
 	
@@ -689,23 +769,37 @@ func resolve_unit_damage(unit_data : Unit, damage_amount : int):
 	unit_data.hp_lost += damage_amount
 	authoritative_match_state.events_this_turn.append(Unit_Damaged_Event.new(unit_data.instance_id, damage_amount))
 	
-func resolve_dead_unit(unit_data : Unit, player_index : int):
+func resolve_dead_unit(unit_data : Unit):
 	# 1) Add unit to dead units tray
-	authoritative_match_state.player_dead_units_tray[player_index].append(unit_data)
+	authoritative_match_state.player_dead_units_tray[unit_data.player_index].append(unit_data)
 	
 	# 2) If unit was the General, add flag
 	if unit_data is Hero_Unit:
 		if unit_data.is_general:
-			authoritative_match_state.game_summary[-1].player_general_died_this_turn[player_index] = true
-			authoritative_match_state.player_general_dead[player_index] = true
+			authoritative_match_state.game_summary[-1].player_general_died_this_turn[unit_data.player_index] = true
+			authoritative_match_state.player_general_dead[unit_data.player_index] = true
 	
 	# 3) Create Event for dead unit
 	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))
 	
-	# 4) Remove unit from board
+	# 4) If the opponent's faction is Undead, check for passive (create a Zombie), resolve after unit is removed
+	var undead_passive_applies = false
+	if authoritative_match_state.player_army_list[1 - unit_data.player_index].faction in ["undead"]:
+		undead_passive_applies = undead_passive_applies(unit_data)
+
+	# 5) Remove unit from board
 	var x = unit_data.grid_xy.x
 	var y = unit_data.grid_xy.y
 	authoritative_match_state.grid_array[x][y] = 0
+
+	# 6) Resolve undead passive
+	if undead_passive_applies:
+		# Resolve the creation of the new zombie, capture the new instance_id
+		var zombie_instance_id : String = resolve_undead_passive(Vector2(x, y), 1 - unit_data.player_index)
+
+		# Create Event for newly created Zombie unit
+		authoritative_match_state.events_this_turn.append(Unit_Zombified_Event.new(unit_data.instance_id, zombie_instance_id))
+
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
@@ -795,8 +889,11 @@ func get_enemies_in_range(unit_data : Unit, distance : int):
 	return enemies
 
 func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
-	var x = unit_data.grid_xy.x
-	var y = unit_data.grid_xy.y
+	return get_adjacent_units_at_position(unit_data.grid_xy, include_diagonals)
+
+func get_adjacent_units_at_position(pos : Vector2, include_diagonals : bool):
+	var x = pos.x
+	var y = pos.y
 	
 	var northwest = Vector2(x - 1, y - 1)
 	var north = Vector2(x, y - 1)
@@ -823,6 +920,7 @@ func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 	
 	return adjacent_units
 
+
 func get_adjacent_allies(unit_data : Unit, include_diagonals : bool):
 	var allies = []
 	var adj_units = get_adjacent_units(unit_data, include_diagonals)
@@ -836,6 +934,14 @@ func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 	var adj_units = get_adjacent_units(unit_data, include_diagonals)
 	for adj_unit in adj_units:
 		if adj_unit.player_index != unit_data.player_index:
+			enemies.append(adj_unit)
+	return enemies
+
+func get_adjacent_enemies_at_position(pos : Vector2, player_index : int, include_diagonals : bool):
+	var enemies = []
+	var adj_units = get_adjacent_units_at_position(pos, include_diagonals)
+	for adj_unit in adj_units:
+		if adj_unit.player_index != player_index:
 			enemies.append(adj_unit)
 	return enemies
 
@@ -989,6 +1095,42 @@ func elves_passive_applies(unit_data : Unit):
 	
 	return is_eligible
 
+func undead_passive_applies(dead_unit : Unit):
+	if authoritative_match_state.player_army_list[1 - dead_unit.player_index].faction not in ["undead"]:
+		assert(false, "ERROR - Attempted to check eligibility for undead passive when opponent faction is not undead.")
+
+	const UNDEAD_PASSIVE_RANGE : int = 4
+
+	# 1) Check if an enemy is within range of the unit that died
+	var enemies = get_enemies_in_range(dead_unit, UNDEAD_PASSIVE_RANGE)
+
+	# 2) Check whether there is a Hero in that collection of enemies
+	var is_hero = false
+	for enemy in enemies:
+		if enemy is Hero_Unit:
+			is_hero = true
+			break
+	
+	if is_hero:
+		return true
+	else:
+		return false
+
+func objective_to_hit_buff_applies(unit_data : Unit):
+	# Determine which objective (if any) the unit is standing on
+	for objective in authoritative_match_state.scenario.objectives:
+		var squares = objective.get_all_squares()
+
+		# Unit was found on this objective, now check for Hero
+		if unit_data.grid_xy in squares:
+			for square in squares:
+				var value = authoritative_match_state.grid_array[square.x][square.y]
+				if value is Hero_Unit:
+					if value.player_index == unit_data.player_index:
+						return true
+	
+	return false
+
 func continue_deployment_loop():
 	# if both player's trays are empty
 	if authoritative_match_state.player_deployment_tray.all(func(tray): return tray.size() == 0):
@@ -1103,6 +1245,9 @@ func roll_new_turn(): # Apart from initialising game loop, this is the only time
 	# shift Events from this_turn to last_turn, and clear events_this_turn
 	authoritative_match_state.events_last_turn = authoritative_match_state.events_this_turn
 	authoritative_match_state.events_this_turn = []
+
+	# resolve start-of-turn objective healing
+	resolve_objective_healing()
 
 func is_within_grid(coords : Vector2):
 	var width_ok = coords.x >= 0 && coords.x < authoritative_match_state.scenario.grid_width
