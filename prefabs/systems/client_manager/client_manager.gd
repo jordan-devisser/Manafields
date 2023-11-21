@@ -69,6 +69,10 @@ func process_debug_outputs():
 	
 	var p1_score = str(match_state.player_data[0].score)
 	var p2_score = str(match_state.player_data[1].score)
+
+	var p1_morale = str(match_state.player_data[0].morale)
+	var p2_morale = str(match_state.player_data[1].morale)
+
 	var tick_num = str(match_state.tick_num)
 	var active_player = str(match_state.active_player + 1)
 	var order_points = str(match_state.order_points_remaining)
@@ -82,7 +86,8 @@ func process_debug_outputs():
 		if match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
 			output_str += "\nPRESS SPACE TO START"
 	elif phase == Phase.GAME_LOOP:
-		output_str += "P1 SCORE: " + p1_score + "\nP2 SCORE: " + p2_score + "\n\n"
+		output_str += "[PLAYER 1]\nSCORE: " + p1_score + "\nMORALE: " + p1_morale + "\n\n"
+		output_str += "[PLAYER 2]\nSCORE: " + p2_score + "\nMORALE: " + p2_morale + "\n\n"
 		output_str += "TICK: " + tick_num + "\n\n"
 		output_str += "ACTIVE PLAYER: " + active_player + "\n"
 		output_str += "ORDER POINTS: " + order_points
