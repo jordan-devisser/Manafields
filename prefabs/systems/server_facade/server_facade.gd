@@ -533,10 +533,9 @@ func evaluate_shoot_cost(unit_data : Unit):
 	# if the unit is archers, check to see if they have moved in the turn
 	if unit_data is Archers_Unit:
 		var has_moved = false
-		var this_turn = authoritative_match_state.game_summary[-1]
-		for order in this_turn.orders:
-			if order is Move_Order:
-				if order.receiving_unit_instance_id == unit_data.instance_id:
+		for event in authoritative_match_state.events_this_turn:
+			if event is Unit_Moved_Event:
+				if event.unit_instance_id == unit_data.instance_id:
 					has_moved = true
 		
 		if has_moved == false:
