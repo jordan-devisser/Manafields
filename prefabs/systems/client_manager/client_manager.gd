@@ -745,6 +745,7 @@ func ok_to_drag(unit_data : Unit):
 
 func dragging_unit_dropped(unit_data : Unit, coords : Vector2):
 	print("CLIENT MANAGER: DEBUG - Now routing dropped units through dragging_unit_dropped, to be handled by Context_Mode! Needs implementation.")
+	submit_action_move_unit(unit_data, coords) # TEMPORARY - REMOVE THIS!
 
 func _on_event_bus_empty_square_clicked():
 	reset_selection()
