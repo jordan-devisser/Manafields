@@ -1227,8 +1227,7 @@ func is_turn_over():
 	# Immediately exit this check if Order Points > 0
 	if authoritative_match_state.order_points_remaining > 0:
 		return false
-	
-	var turn_is_over = false
+
 	var active_player = authoritative_match_state.active_player
 	
 	# 4 POSSIBLE REASONS THAT A TURN MAY BE ON-GOING DESPITE ZERO ORDER POINTS:
@@ -1243,16 +1242,24 @@ func is_turn_over():
 					return false
 	
 	# 3) A Player (any faction) has a Faction Ability available that they may want to use
-	if authoritative_match_state.player_data[authoritative_match_state.active_player].morale >= authoritative_match_state.MAX_MORALE:
+	if authoritative_match_state.player_data[active_player].morale >= authoritative_match_state.MAX_MORALE:
 		return false
 
 	# 4) A player's General has not used their free Heroic Ability
+	if authoritative_match_state.player_data[active_player].general_dead == false:
+		var general = get_unit_by_instance_id(authoritative_match_state.player_data[active_player].army_list.general.instance_id)
+		var used_ability = false
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Ability_Order:
+				if order.receiving_unit_instance_id == general.instance_id:
+					used_ability = true
+		
+		if !used_ability:
+			return false
 
-	
+
 	# ELSE: If Order Points are 0, rotate the turn
-	turn_is_over = authoritative_match_state.order_points_remaining <= 0
-	
-	return turn_is_over
+	return authoritative_match_state.order_points_remaining <= 0
 
 func roll_new_turn(): # Apart from initialising game loop, this is the only time a new Turn object is ever created
 	var new_player_index = 1 - authoritative_match_state.active_player
