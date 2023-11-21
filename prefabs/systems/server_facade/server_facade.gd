@@ -1221,6 +1221,9 @@ func calculate_turn_score():
 	return (general_slain_this_turn as int) + points_from_objectives
 
 func is_turn_over():
+	# NOTE: This method returns true any time that the turn can appropriately be auto-rotated.
+	# Returning False from this method indicates that the player still has some actions available to them on this turn.
+
 	# Immediately exit this check if Order Points > 0
 	if authoritative_match_state.order_points_remaining > 0:
 		return false
@@ -1240,7 +1243,11 @@ func is_turn_over():
 					return false
 	
 	# 3) A Player (any faction) has a Faction Ability available that they may want to use
+	if authoritative_match_state.player_data[authoritative_match_state.active_player].morale >= authoritative_match_state.MAX_MORALE:
+		return false
+
 	# 4) A player's General has not used their free Heroic Ability
+
 	
 	# ELSE: If Order Points are 0, rotate the turn
 	turn_is_over = authoritative_match_state.order_points_remaining <= 0
