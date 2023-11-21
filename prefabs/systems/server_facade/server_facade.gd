@@ -1334,16 +1334,22 @@ func initialise_game_loop():
 		authoritative_match_state.active_player = 0
 		authoritative_match_state.player_data[0].score = 0
 		authoritative_match_state.player_data[1].score = PLAYER_HANDICAP
+
 		authoritative_match_state.game_summary.append(Turn.new(0))
 	else:
 		authoritative_match_state.active_player = 1
 		authoritative_match_state.player_data[0].score = PLAYER_HANDICAP
 		authoritative_match_state.player_data[1].score = 0
-		authoritative_match_state.game_summary.append(Turn.new(0))
+
+		authoritative_match_state.game_summary.append(Turn.new(1))
 	
 	# top up player's Order Points
 	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS
 	
+	# give players their start-of-game Morale
+	authoritative_match_state.player_data[0].morale = STARTING_MORALE
+	authoritative_match_state.player_data[1].morale = STARTING_MORALE
+
 	# send state to clients to kick off game loop
 	send_new_state_to_client(true)
 	

@@ -714,6 +714,10 @@ func elves_passive_applies(unit_data : Unit):
 	return is_eligible
 
 func reset_selection():
+	# FOR CONTEXT_MODE REFACTOR:
+	# All of this should be handled in the cleanup() method on the Context_Mode object,
+	# after which this method will reset the Context_Mode to either the Active or Inactive_Player_Select_Mode
+
 	selected_unit = null
 	grid_manager.clear_selected_unit_highlight()
 	ui_manager.nullify_actions_menu()
