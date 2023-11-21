@@ -783,7 +783,7 @@ func resolve_dead_unit(unit_data : Unit):
 	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))
 	
 	# 4) Award a Morale point to the opponent, if the unit is not a Zombie
-	if unit_data is not Zombie_Unit:
+	if !unit_data is Zombie_Unit:
 		resolve_award_morale(1 - unit_data.player_index)
 
 	# 4) If the opponent's faction is Undead, check for passive (create a Zombie), resolve after unit is removed
@@ -860,7 +860,7 @@ func get_unit_by_instance_id(instance_id : String):
 func get_players_general(player_index : int):
 	var general = null
 	
-	var unit_from_army_list = authoritative_match_state.player_data[player_index]army_list.general
+	var unit_from_army_list = authoritative_match_state.player_data[player_index].army_list.general
 	if unit_from_army_list is Hero_Unit:
 		if unit_from_army_list.is_general:
 			general = get_unit_by_instance_id(unit_from_army_list.instance_id)
@@ -1144,7 +1144,7 @@ func objective_to_hit_buff_applies(unit_data : Unit):
 
 func continue_deployment_loop():
 	# if both player's trays are empty
-	if authoritative_match_state.player_data[0].deployment_tray.size() == 0 && authoritative_match_state.player_data[0].deployment_tray.size() == 0:
+	if authoritative_match_state.player_data[0].deployment_tray.size() == 0 && authoritative_match_state.player_data[1].deployment_tray.size() == 0:
 		authoritative_match_state.is_deploy_loop = false
 		initiate_priority_roll()
 	else:
@@ -1242,10 +1242,13 @@ func is_turn_over():
 					return false
 	
 	# 3) A Player (any faction) has a Faction Ability available that they may want to use
+	"""
 	if authoritative_match_state.player_data[active_player].morale >= authoritative_match_state.MAX_MORALE:
 		return false
+	""" # NEED TO IMPLEMENT MANUAL END TURN BUTTON BEFORE UNCOMMENTING THIS CHECK
 
 	# 4) A player's General has not used their free Heroic Ability
+	"""
 	if authoritative_match_state.player_data[active_player].general_dead == false:
 		var general = get_unit_by_instance_id(authoritative_match_state.player_data[active_player].army_list.general.instance_id)
 		var used_ability = false
@@ -1256,6 +1259,7 @@ func is_turn_over():
 		
 		if !used_ability:
 			return false
+	""" # NEED TO IMPLEMENT MANUAL END TURN BUTTON BEFORE UNCOMMENTING THIS CHECK
 
 
 	# ELSE: If Order Points are 0, rotate the turn
@@ -1296,11 +1300,6 @@ func generate_priority_rolls():
 	while (player_1_roll == player_2_roll):
 		player_1_roll = roll_dice(1)[0]
 		player_2_roll = roll_dice(1)[0]
-	
-	if player_1_roll > player_2_roll:
-		authoritative_match_state.prio_winner = 0
-	else:
-		authoritative_match_state.prio_winner = 1
 	
 	return [player_1_roll, player_2_roll]
 
@@ -1372,8 +1371,8 @@ func initialise_game_loop():
 	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS
 	
 	# give players their start-of-game Morale
-	authoritative_match_state.player_data[0].morale = STARTING_MORALE
-	authoritative_match_state.player_data[1].morale = STARTING_MORALE
+	authoritative_match_state.player_data[0].morale = authoritative_match_state.STARTING_MORALE
+	authoritative_match_state.player_data[1].morale = authoritative_match_state.STARTING_MORALE
 
 	# send state to clients to kick off game loop
 	send_new_state_to_client(true)
