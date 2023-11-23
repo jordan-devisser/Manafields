@@ -600,6 +600,40 @@ func resolve_shoot_order(player_index : int):
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop()
 
+func resolve_objective_control():
+	# For each objective:
+	#	1) Record current owner (-1, 0 or 1)
+	# 	2) Get all units from that objective
+	#	3) If there are no units on it at all, keep current owner
+	# 	4) Count and compare num units for player 0, player 1
+	# 	5) Else if players have equal numbers, set current owner to -1
+	# 	6) Else if one player has greater numbers, set them as owner
+
+	for objective : Objective in authoritative_match_state.scenario.objectives:
+		var current_owner = objective.controlling_player
+		var all_units = get_units_on_objective(objective)
+
+		# No units found on the objective - jump to checking next objective
+		if all_units.size() <= 0:
+			continue
+
+		# Count the number of units that each player has on the objective
+		var player_num_units = [0, 0]
+		for unit in all_units:
+			player_num_units[unit.player_index] += 1
+		
+		# If the players are tied, the objective becomes contested and no players control it
+		if player_num_units[0] == player_num_units[1]:
+			objective.controlling_player = -1
+			continue
+		
+		# If one player has a greater number than the other, set them as controlling player
+		if player_num_units[0] > player_num_units[1]:
+			objective.controlling_player = 0
+		else:
+			objective.controlling_player = 1
+
+
 func resolve_orcs_passive(orc_unit : Unit, fight_target : Unit):
 	if orc_unit.faction != "orcs":
 		assert(false, "ERROR - Attempted to resolve orcs passive, but the unit was not an orc!")
@@ -956,8 +990,8 @@ func get_adjacent_enemies_at_position(pos : Vector2, player_index : int, include
 			enemies.append(adj_unit)
 	return enemies
 
-func get_units_on_objective(centre_square : Vector2):
-	var obj_squares = get_legal_squares(-1, 2, centre_square, true, false, false, false)
+func get_units_on_objective(objective : Objective):
+	var obj_squares = objective.get_all_squares()
 	
 	var units_on_obj = []
 	for square in obj_squares:
@@ -1175,8 +1209,14 @@ func continue_game_loop():
 	send_new_state_to_client(true)
 
 func calculate_turn_score():
+	# Check objective ownership again for good measure (gets checked after each move and death)
+	resolve_objective_control()
+
 	var player_index = authoritative_match_state.active_player
 	var general = get_players_general(player_index)
+
+	const POINTS_PER_OBJ = 1
+	const POINTS_FOR_GENERAL = 1
 	
 	# 1) Is General over the deployment line (or dead)?
 	var general_over_line = true
@@ -1184,34 +1224,21 @@ func calculate_turn_score():
 		if general.grid_xy in authoritative_match_state.scenario.player_deployment_squares[player_index]:
 			general_over_line = false
 
-	# 2) For each objective: are there more friendly units than enemy units on the objective? (Is the General on one the player controls?)
+	# 2) Award 1 point for having a General on an objective the player controls, and 1 for each objective they control
 	var points_from_objectives = 0
 	
-	# (do not bother checking objectives if General is in deployment)
+	# (Players can only score if their General is over the line)
 	if general_over_line:
 		for obj in authoritative_match_state.scenario.objectives:
-			var general_on_objective = false
-			
-			var units_on_obj = get_units_on_objective(obj.centre_square)
-			
-			var player_num_units = [0, 0]
+			var units_on_obj = get_units_on_objective(obj)
 			for unit in units_on_obj:
 				if unit is Hero_Unit:
 					if unit.player_index == authoritative_match_state.active_player && unit.is_general:
-						general_on_objective = true
-				player_num_units[unit.player_index] += 1
+						points_from_objectives += POINTS_FOR_GENERAL
 			
-			if authoritative_match_state.active_player == 0:
-				if player_num_units[0] > player_num_units[1]:
-					points_from_objectives += 1
-					if general_on_objective:
-						points_from_objectives += 1
-			elif authoritative_match_state.active_player == 1:
-				if player_num_units[1] > player_num_units[0]:
-					points_from_objectives += 1
-					if general_on_objective:
-						points_from_objectives += 1
-	
+			if obj.controlling_player == authoritative_match_state.active_player:
+				points_from_objectives += POINTS_PER_OBJ
+			
 	# 3) Was the enemy General slain this turn?
 	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index]
 	

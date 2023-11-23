@@ -1,6 +1,7 @@
 extends Node
 class_name Objective
 
+var controlling_player : int = -1
 var centre_square : Vector2 = Vector2(0,0)
 var all_squares : Array # Array of Vector2
 
