@@ -609,7 +609,7 @@ func resolve_objective_control():
 	# 	5) Else if players have equal numbers, set current owner to -1
 	# 	6) Else if one player has greater numbers, set them as owner
 
-	for objective : Objective in authoritative_match_state.scenario.objectives:
+	for objective in authoritative_match_state.scenario.objectives:
 		var current_owner = objective.controlling_player
 		var all_units = get_units_on_objective(objective)
 
