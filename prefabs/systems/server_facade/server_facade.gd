@@ -1209,7 +1209,7 @@ func continue_game_loop():
 	send_new_state_to_client(true)
 
 func calculate_turn_score():
-	# Check objective ownership again for good measure (gets checked after each move and death)
+	# ONLY EVER RE-CHECK OBJECTIVE CONTROL AT THE /END/ OF PLAYER TURNS
 	resolve_objective_control()
 
 	var player_index = authoritative_match_state.active_player
