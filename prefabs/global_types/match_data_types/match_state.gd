@@ -20,7 +20,7 @@ var events_this_turn : Array = [] # Array of Event objects
 var player_score : Array = [0, 0] # int
 var player_general_dead : Array = [false, false] # bool
 
-var active_player : int = -1 # 0 or 1
+var active_player : int = -1 # 0 or 1, -1 during deployment/priority/game-over
 var order_points_remaining : int = -1
 
 var pending_combat_data : Pending_Combat_Data = null # Pending_Melee_Data / Pending_Shoot_Data
