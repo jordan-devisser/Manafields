@@ -64,8 +64,8 @@ func process_debug_outputs():
 	var p1_deployed = "(complete)" if match_state.player_data[0].deployment_tray.size() == 0 else "(waiting)"
 	var p2_deployed = "(complete)" if match_state.player_data[1].deployment_tray.size() == 0 else "(waiting)"
 	
-	var p1_rolled_prio = str(match_state.player_data[0].prio_result) if match_state.player_data[0].awaiting_prio == false else "(waiting - press SPACE)"
-	var p2_rolled_prio = str(match_state.player_data[1].prio_result) if match_state.player_data[1].awaiting_prio == false else "(waiting - press SPACE)"
+	var p1_rolled_prio = str(match_state.player_data[0].prio_result) if match_state.player_data[0].awaiting_prio == false else "(SPACE)"
+	var p2_rolled_prio = str(match_state.player_data[1].prio_result) if match_state.player_data[1].awaiting_prio == false else "(SPACE)"
 	
 	var p1_score = str(match_state.player_data[0].score)
 	var p2_score = str(match_state.player_data[1].score)
@@ -77,17 +77,17 @@ func process_debug_outputs():
 	var active_player = str(match_state.active_player + 1)
 	var order_points = str(match_state.order_points_remaining)
 	
-	output_str += "CURRENT PLAYER: " + current_player + "\n"
+	output_str += "CURRENT PLAYER: " + current_player + "\n\n"
 	
 	if phase == Phase.DEPLOY_LOOP:
-		output_str += "\nP1 DEPLOYED: " + p1_deployed + "\nP2 DEPLOYED: " + p2_deployed + "\n"
+		output_str += "\nP2 DEPLOYED: " + p2_deployed + "\nP1 DEPLOYED: " + p1_deployed + "\n"
 	elif phase == Phase.PRIORITY:
-		output_str += "P1 PRIORITY: " + p1_rolled_prio + "\nP2 PRIORITY: " + p2_rolled_prio + "\n"
+		output_str += "P2 PRIORITY: " + p2_rolled_prio + "\nP1 PRIORITY: " + p1_rolled_prio + "\n"
 		if match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
 			output_str += "\nPRESS SPACE TO START"
 	elif phase == Phase.GAME_LOOP:
-		output_str += "[PLAYER 1]\nSCORE: " + p1_score + "\nMORALE: " + p1_morale + "\n\n"
 		output_str += "[PLAYER 2]\nSCORE: " + p2_score + "\nMORALE: " + p2_morale + "\n\n"
+		output_str += "[PLAYER 1]\nSCORE: " + p1_score + "\nMORALE: " + p1_morale + "\n\n"
 		output_str += "TICK: " + tick_num + "\n\n"
 		output_str += "ACTIVE PLAYER: " + active_player + "\n"
 		output_str += "ORDER POINTS: " + order_points
@@ -734,6 +734,9 @@ func reset_selection():
 	target_type = Targetting.NONE
 
 func ok_to_drag(unit_data : Unit):
+	if unit_data != selected_unit:
+		return false
+	
 	var target_coords = grid_manager.grid_xy_from_mouse()
 	
 	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index) && grid_manager.mouse_is_on_game_board():

@@ -272,6 +272,7 @@ func _on_grid_area_input_event(viewport, event, shape_idx):
 		var mouse_xy = grid_xy_from_mouse()
 		if is_within_grid(mouse_xy):
 			if !state.grid_array[mouse_xy.x][mouse_xy.y] is Unit:
+				print("EMPTY SQUARE CLICKED")
 				event_bus.flag_empty_square_clicked()
 
 func hide_grid():
