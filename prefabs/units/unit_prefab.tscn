@@ -1,7 +1,6 @@
-[gd_scene load_steps=9 format=3 uid="uid://ddjktvdg5h8w6"]
+[gd_scene load_steps=8 format=3 uid="uid://ddjktvdg5h8w6"]
 
 [ext_resource type="Script" path="res://prefabs/units/unit_prefab.gd" id="1_ycyua"]
-[ext_resource type="Texture2D" uid="uid://d0gef7i11n4t1" path="res://art/comissioned_placeholder/idle_anims/infantry_idle.png" id="2_s625a"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_wa2kh"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wsy5a"]
@@ -78,7 +77,6 @@ script = ExtResource("1_ycyua")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(0, -8)
 scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_s625a")
 hframes = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
