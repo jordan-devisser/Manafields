@@ -20,6 +20,7 @@ extends CharacterBody2D
 
 var unit_data : Unit
 
+var snap_pos : Vector2 = Vector2(-1, 0) # default value
 var is_being_dragged : bool = false
 
 # UNIT STATE - For updating it's own visual indicators (health bars, buff icons, etc)
@@ -39,7 +40,8 @@ func _process(delta):
 	
 	if is_being_dragged && Input.is_action_just_released("click"):
 		is_being_dragged = false
-		position = grid_manager.grid_xy_from_mouse() # temporarily drop unit at target, wait for confirmation
+		position = snap_pos
+		#position = grid_manager.grid_xy_from_mouse() # temporarily drop unit at target, wait for confirmation
 		client_manager.dragged_unit_dropped(unit_data, grid_manager.grid_xy_from_mouse())
 
 func set_sprite(unit_name : String):

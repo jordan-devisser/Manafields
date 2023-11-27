@@ -250,8 +250,8 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	# MOVE HAS BEEN VALIDATED BY THE MOVE_MODE CLASS.
 	# SUBMIT THE MOVE TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
 	
-	destroy_context_mode()
 	server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
+	destroy_context_mode()
 
 func submit_action_fight(attacker : Unit, target : Unit):
 	if phase != Phase.GAME_LOOP:
@@ -792,6 +792,10 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
+	# TO-DO: Handle user actions outside of game loop!
+	if phase != Phase.GAME_LOOP:
+		return
+	
 	# If a context mode exists, route user actions to context mode!
 	if context_mode != null:
 		var action_handled : bool = context_mode.unit_clicked(unit_data, click_position)
@@ -803,10 +807,6 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		
 		return
 	
-	# TO-DO: Handle user actions outside of game loop!
-	if phase != Phase.GAME_LOOP:
-		return
-	
 	# IF WE REACH THIS PART OF THE METHOD:
 	#	It means that a unit has been clicked, no context mode exists, and it is the game loop.
 	#	Client_Manager does some generic handling of user events, but usually defers to a Context_Mode
@@ -815,24 +815,23 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	# 1) If a unit selection exists, clear that selection
 	clear_selection()
 	
-	# 2) Set the newly clicked unit as the selected unit
+	# 2) Set the newly clicked unit as the selected unit (adds selection icon, shows stats sheet)
 	set_selected_unit(unit_data)
 	
-	# 3) Determine whether the unit clicked belongs to the player. If it doesn't, simply draw the passive
-	# move highlights. If it is a friendly unit, but it is not the player's turn, also simply draw the
-	# passive highlight.
+	# 3) Determine whether the unit clicked belongs to the player, and whether it's their turn
 	var friendly_unit : bool = unit_data.player_index == local_player_index
 	var is_player_turn : bool = match_state.active_player == local_player_index
 	
+	# 4) Show passive highlights for enemy units, or friendly units in off-turn
 	if friendly_unit == false || is_player_turn == false:
 		grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
 		return
 	
-	# 4) Reaching this part of the method implies that it is the player's turn, and they have clicked
+	# 5) Reaching this part of the method implies that it is the player's turn, and they have clicked
 	# on a friendly unit. Evaluate the available orders for that unit, and update their action buttons.
 	evaluate_normal_actions(unit_data)
 	
-	# 5) If the unit is able to receive a Move Order, select this by default and kick off the context mode
+	# 6) If the unit is able to receive a Move Order, select this by default and kick off the context mode
 	# NOTE: This requires another evaluation of move orders specifically
 	var move_cost = evaluate_move_cost(unit_data)
 	var can_move = evaluate_can_move(unit_data, move_cost)
@@ -843,6 +842,12 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		
 
 func _on_event_bus_empty_square_clicked():
+	# 1) If a context exists, pass the user event on
+	if context_mode != null:
+		context_mode.empty_square_clicked()
+		return
+	
+	# 2) Otherwise, clear the selection
 	clear_selection()
 
 func _on_move_button_pressed():

@@ -104,6 +104,7 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	# STEP 3: Add it as child of Units_Container node
 	unit.position = vector_from_grid_xy(grid_xy)
 	snap_node_to_grid(unit)
+	unit.snap_pos = unit.position
 	
 	# return unit from method in case it needs to be used elsewhere (e.g. for ghosting effects during secret deployment)
 	return unit
@@ -274,7 +275,7 @@ func _on_grid_area_input_event(viewport, event, shape_idx):
 		if is_within_grid(mouse_xy):
 			if !state.grid_array[mouse_xy.x][mouse_xy.y] is Unit:
 				print("EMPTY SQUARE CLICKED")
-				event_bus.flag_empty_square_clicked()
+				event_bus.flag_empty_square_clicked(mouse_xy)
 
 func hide_grid():
 	set_layer_enabled(GRID_TILE_LAYER_ID, false)

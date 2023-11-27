@@ -13,7 +13,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 func unit_clicked(unit_data : Unit, coords : Vector2):
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
 
-func empty_square_clicked():
+func empty_square_clicked(grid_xy : Vector2):
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
 
 func pressed_confirm():

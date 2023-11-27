@@ -1,17 +1,45 @@
 extends Context_Mode
 class_name Move_Mode
 
+var legal_squares : Array = [] # Array of Vector2
+
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
+	
+	self.legal_squares = grid_manager.get_legal_squares(client_manager.selected_unit.player_index, client_manager.selected_unit.unit_data.speed, client_manager.selected_unit.grid_xy, false, true)
 
 func unit_clicked(unit_data : Unit, coords : Vector2):
 	# When this context mode is created, a unit selection implicitly exists on Client_Manager.
-	# Therefore, if another unit is clicked and this method is called, return FALSE to indicate
+	# - Therefore, if another unit is clicked and this method is called, return FALSE to indicate
 	# to the Client_Manager that this context mode should be cleaned up and destroyed.
-	return false
+	# - However, if the same unit is clicked, return true and allow the context to remain.
+	
+	if unit_data.instance_id == client_manager.selected_unit.instance_id:
+		print("Compared this_unit and selected - equal")
+		return true
+	else:
+		print("Compared this_unit and selected - not equal")
+		return false
+
+func empty_square_clicked(grid_xy : Vector2):
+	# Ignore empty square clicks in positions that are legal moves
+	if !(grid_xy in self.legal_squares):
+		client_manager.destroy_context_mode()
+
+func pressed_confirm():
+	assert(false, "ERROR - You have not implemented this method yet!")
+
+func pressed_cancel():
+	assert(false, "ERROR - You have not implemented this method yet!")
+
+func ok_to_drag(unit_data : Unit):
+	assert(false, "ERROR - You have not implemented this method yet!")
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
-	var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
+	# "snap" the unit back to origin pos while validating
+	grid_manager.redraw_all_units()
+	
+	var square_is_legal = coords in self.legal_squares
 	if square_is_legal:
 		# do not allow a player to "Move" onto the same space
 		if unit_data.grid_xy != coords:
@@ -22,4 +50,4 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
 	return true
 
 func cleanup():
-	pass
+	grid_manager.remove_tile_highlights()
