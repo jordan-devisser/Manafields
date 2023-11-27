@@ -676,49 +676,6 @@ func set_selected_unit(unit_data : Unit):
 	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
 	# TO-DO: Show stats sheet!
 
-func select_new_unit(unit_data : Unit):
-	# clear tile highlights, reset actions menu, unselect unit if any
-	clear_selection()
-	set_selected_unit(unit_data)
-
-	# If we are in the game loop:
-	if phase == Phase.GAME_LOOP:
-		# determine if the clicked unit belongs to the local player
-		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
-		
-		# If player owns the unit AND it is their turn
-		if match_state.active_player == local_player_index && own_unit:
-			var move_cost = evaluate_move_cost(unit_data)
-			var can_move = evaluate_can_move(unit_data, move_cost)
-			
-			var fight_cost = evaluate_fight_cost(unit_data)
-			var can_fight = evaluate_can_fight(unit_data, fight_cost)
-			
-			var shoot_cost = -1
-			var can_shoot = false
-			
-			if unit_data.shooting != null:
-				shoot_cost = evaluate_shoot_cost(unit_data)
-				can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
-			
-			# SHALLOW - need to perform better checks on all of these
-			var ability_cost = -1
-			var can_ability = false
-			
-			if unit_data is Hero_Unit:
-				ability_cost = 1 # evaluate_ability_cost(unit_data)
-				can_ability = true # evaluate_can_ability(unit_data, ability_cost)
-			
-			# TO-DO: faction ability cost / can faction ability
-			var faction_cost = -1
-			var can_faction = false
-			
-			# TO-DO: march cost / can march
-			var march_cost = -1
-			var can_march = false
-		else:
-			ui_manager.nullify_actions_menu()
-
 func target_new_unit(unit_data : Unit):
 	if selected_unit == null:
 		assert(false, "ERROR: Attempted to target a unit while selected_unit was null!")
