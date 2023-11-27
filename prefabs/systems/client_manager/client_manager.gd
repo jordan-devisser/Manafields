@@ -353,19 +353,10 @@ func evaluate_normal_actions(unit_data : Unit):
 			var march_cost = -1
 			var can_march = false
 			
-			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
-				grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, own_unit, true)
-			
 			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
-			
-			# set Move Order to default selection (if unit belongs to player and it is their turn, checked already)
-			ui_manager.set_selected_order("MOVE")
 		else:
 			ui_manager.nullify_actions_menu()
-			
-			# Apply a non-active move highlight to enemy units, or friendly units when selected off-turn
-			grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, false)
-
+	
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
 	var move_cost = 1
@@ -841,10 +832,10 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		_on_move_button_pressed()
 		
 
-func _on_event_bus_empty_square_clicked():
+func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	# 1) If a context exists, pass the user event on
 	if context_mode != null:
-		context_mode.empty_square_clicked()
+		context_mode.empty_square_clicked(grid_xy)
 		return
 	
 	# 2) Otherwise, clear the selection

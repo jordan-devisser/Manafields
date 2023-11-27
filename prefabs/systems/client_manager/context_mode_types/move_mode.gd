@@ -1,12 +1,17 @@
 extends Context_Mode
 class_name Move_Mode
 
+var selected_unit : Unit = null
 var legal_squares : Array = [] # Array of Vector2
 
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
-	self.legal_squares = grid_manager.get_legal_squares(client_manager.selected_unit.player_index, client_manager.selected_unit.unit_data.speed, client_manager.selected_unit.grid_xy, false, true)
+	self.selected_unit = client_manager.selected_unit
+	self.legal_squares = grid_manager.get_legal_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, false, true)
+	
+	# Highlight legal move squares
+	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
 
 func unit_clicked(unit_data : Unit, coords : Vector2):
 	# When this context mode is created, a unit selection implicitly exists on Client_Manager.
@@ -15,10 +20,8 @@ func unit_clicked(unit_data : Unit, coords : Vector2):
 	# - However, if the same unit is clicked, return true and allow the context to remain.
 	
 	if unit_data.instance_id == client_manager.selected_unit.instance_id:
-		print("Compared this_unit and selected - equal")
 		return true
 	else:
-		print("Compared this_unit and selected - not equal")
 		return false
 
 func empty_square_clicked(grid_xy : Vector2):
