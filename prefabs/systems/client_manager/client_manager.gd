@@ -193,23 +193,24 @@ func DEBUG_army_list_from_json():
 	else:
 		assert(false, "ERROR! Army list file could not be found.")
 
-func get_unit_by_instance_id(instance_id : String):
-	for x in match_state.grid_array.size():
-		for y in match_state.grid_array[x].size():
-			if match_state.grid_array[x][y] is Unit:
-				if match_state.grid_array[x][y].instance_id == instance_id:
-					return match_state.grid_array[x][y]
-	return null
+# Be really careful of having this inside loops or per-frame process functions
+func DEBUG_rotate_hotseat_player():
+	local_player_index = 1 - local_player_index
+	reset_selection()
+	event_bus.flag_switched_hotseat_player(local_player_index)
 
-func unit_has_advantage(attacker : Unit, target : Unit):
-	if attacker is Infantry_Unit && target is Cavalry_Unit:
-		return true
-	elif attacker is Cavalry_Unit && target is Archers_Unit:
-		return true
-	elif attacker is Archers_Unit && target is Infantry_Unit:
-		return true
-	else:
-		return false
+func DEBUG_automate_deployment():
+	if match_state.player_data[local_player_index].deployment_tray.size() > 0:
+		var coords = null
+
+		while (coords == null):
+			var index = RandomNumberGenerator.new().randi_range(0, match_state.scenario.player_deployment_squares[local_player_index].size() -1)
+			var cell = match_state.scenario.player_deployment_squares[local_player_index][index]
+			
+			if match_state.grid_array[cell.x][cell.y] is int:
+				coords = cell
+		
+		submit_action_deploy_unit(match_state.player_data[local_player_index].deployment_tray[0], coords)
 
 func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 	if phase != Phase.DEPLOY_LOOP:
@@ -320,154 +321,9 @@ func submit_action_shoot(attacker : Unit, target : Unit):
 		reset_selection()
 		print("CLIENT MANAGER: DEBUG _ Can_shoot determined to be false.")
 
-func new_state_ready(state : Match_State):
-	#print("New state: Tick " + str(self.match_state.tick_num) + " -> " + str(state.tick_num))
-	
-	# after each tick or turn roll over, clear tile highlights and unit selections
-	if self.match_state.tick_num != state.tick_num:
-		reset_selection()
-		currently_rolling = false # assume that new tick means rolling is completed
-	
-	self.match_state = state
-	event_bus.submit_state(state)
-
-func set_selected_unit(unit_data : Unit):
-	selected_unit = unit_data
-	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
-
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
 	currently_rolling = false
-
-func DEBUG_automate_deployment():
-	if match_state.player_data[local_player_index].deployment_tray.size() > 0:
-		var coords = null
-
-		while (coords == null):
-			var index = RandomNumberGenerator.new().randi_range(0, match_state.scenario.player_deployment_squares[local_player_index].size() -1)
-			var cell = match_state.scenario.player_deployment_squares[local_player_index][index]
-			
-			if match_state.grid_array[cell.x][cell.y] is int:
-				coords = cell
-		
-		submit_action_deploy_unit(match_state.player_data[local_player_index].deployment_tray[0], coords)
-
-func get_passive_player_index():
-	return 1 - local_player_index
-	
-# Be really careful of having this inside loops or per-frame process functions
-func DEBUG_rotate_hotseat_player():
-	local_player_index = 1 - local_player_index
-	reset_selection()
-	event_bus.flag_switched_hotseat_player(local_player_index)
-
-func select_new_unit(unit_data : Unit):
-	# clear tile highlights, reset actions menu, unselect unit if any
-	reset_selection()
-	set_selected_unit(unit_data)
-
-	# If we are in the game loop:
-	if phase == Phase.GAME_LOOP:
-		# determine if the clicked unit belongs to the local player
-		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
-		
-		# If player owns the unit AND it is their turn
-		if match_state.active_player == local_player_index && own_unit:
-			var move_cost = evaluate_move_cost(unit_data)
-			var can_move = evaluate_can_move(unit_data, move_cost)
-			
-			var fight_cost = evaluate_fight_cost(unit_data)
-			var can_fight = evaluate_can_fight(unit_data, fight_cost)
-			
-			var shoot_cost = -1
-			var can_shoot = false
-			
-			if unit_data.shooting != null:
-				shoot_cost = evaluate_shoot_cost(unit_data)
-				can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
-			
-			# SHALLOW - need to perform better checks on all of these
-			var ability_cost = -1
-			var can_ability = false
-			
-			if unit_data is Hero_Unit:
-				ability_cost = 1 # evaluate_ability_cost(unit_data)
-				can_ability = true # evaluate_can_ability(unit_data, ability_cost)
-			
-			# TO-DO: faction ability cost / can faction ability
-			var faction_cost = -1
-			var can_faction = false
-			
-			# TO-DO: march cost / can march
-			var march_cost = -1
-			var can_march = false
-			
-			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
-				grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, own_unit, true)
-			
-			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
-			
-			# set Move Order to default selection (if unit belongs to player and it is their turn, checked already)
-			ui_manager.set_selected_order("MOVE")
-		else:
-			ui_manager.nullify_actions_menu()
-			
-			# Apply a non-active move highlight to enemy units, or friendly units when selected off-turn
-			grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, false)
-
-func target_new_unit(unit_data : Unit):
-	if selected_unit == null:
-		assert(false, "ERROR: Attempted to target a unit while selected_unit was null!")
-	
-	if unit_data in valid_targets:
-		target_unit = unit_data
-		targetting = false
-	else:
-		reset_selection()
-		return
-	
-	if target_type == Targetting.FIGHT:
-		submit_action_fight(selected_unit, target_unit)
-	elif target_type == Targetting.SHOOT:
-		submit_action_shoot(selected_unit, target_unit)
-
-# Handle player clicking on unit game objects	
-func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
-	# do not allow units to be selected while rolling:
-	if !currently_rolling:
-		if targetting:
-			target_new_unit(unit_data)
-		elif !targetting:
-			select_new_unit(unit_data)
-
-func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
-	var x = unit_data.grid_xy.x
-	var y = unit_data.grid_xy.y
-	
-	var northwest = Vector2(x - 1, y - 1)
-	var north = Vector2(x, y - 1)
-	var northeast = Vector2(x + 1, y - 1)
-	var east = Vector2(x + 1, y)
-	var southeast = Vector2(x + 1, y + 1)
-	var south = Vector2(x, y + 1)
-	var southwest = Vector2(x - 1, y + 1)
-	var west = Vector2(x - 1, y)
-	
-	var squares_to_check
-	
-	if include_diagonals:
-		squares_to_check = [northwest, north, northeast, east, southeast, south, southwest, west]
-	else:
-		squares_to_check = [north, south, east, west]
-	
-	var adjacent_units = []
-	
-	for square in squares_to_check:
-		if grid_manager.is_within_grid(square):
-			if match_state.grid_array[square.x][square.y] is Unit:
-				adjacent_units.append(match_state.grid_array[square.x][square.y])
-	
-	return adjacent_units
 
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
@@ -568,6 +424,49 @@ func generate_fight_squares():
 				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
 					valid_targets.append(match_state.grid_array[square.x][square.y])
 
+func generate_shoot_squares():
+	targetting = true
+	valid_targets = []
+	target_type = Targetting.SHOOT
+	
+	var shoot_squares = get_shoot_squares(selected_unit)
+	
+	# CORE RULE: Ensure that Heroes that are adjacent to friendly troops cannot be targeted
+	for square in shoot_squares:
+		if grid_manager.is_within_grid(square):
+			if match_state.grid_array[square.x][square.y] is Unit:
+				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
+					if match_state.grid_array[square.x][square.y] is Hero_Unit == false:
+						valid_targets.append(match_state.grid_array[square.x][square.y])
+					else:
+						var unit = match_state.grid_array[square.x][square.y]
+						var adj_units = get_adjacent_units(unit, true)
+						
+						var can_be_shot = true
+						
+						for adj in adj_units:
+							if adj.player_index == unit.player_index && adj is Hero_Unit == false:
+								can_be_shot = false
+						
+						if can_be_shot:
+							valid_targets.append(match_state.grid_array[square.x][square.y])
+						else:
+							# remove the hero square from shoot_squares before applying tile highlights
+							shoot_squares.erase(square)
+	
+	grid_manager.highlight_combat_squares(shoot_squares)
+
+func get_unit_by_instance_id(instance_id : String):
+	for x in match_state.grid_array.size():
+		for y in match_state.grid_array[x].size():
+			if match_state.grid_array[x][y] is Unit:
+				if match_state.grid_array[x][y].instance_id == instance_id:
+					return match_state.grid_array[x][y]
+	return null
+
+func get_opponent_player_index():
+	return 1 - local_player_index
+
 func get_fight_squares(unit : Unit):
 	var x = unit.grid_xy.x
 	var y = unit.grid_xy.y
@@ -620,37 +519,34 @@ func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 			enemies.append(adj_unit)
 	return enemies
 
-func generate_shoot_squares():
-	targetting = true
-	valid_targets = []
-	target_type = Targetting.SHOOT
+func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
+	var x = unit_data.grid_xy.x
+	var y = unit_data.grid_xy.y
 	
-	var shoot_squares = get_shoot_squares(selected_unit)
+	var northwest = Vector2(x - 1, y - 1)
+	var north = Vector2(x, y - 1)
+	var northeast = Vector2(x + 1, y - 1)
+	var east = Vector2(x + 1, y)
+	var southeast = Vector2(x + 1, y + 1)
+	var south = Vector2(x, y + 1)
+	var southwest = Vector2(x - 1, y + 1)
+	var west = Vector2(x - 1, y)
 	
-	# CORE RULE: Ensure that Heroes that are adjacent to friendly troops cannot be targeted
-	for square in shoot_squares:
+	var squares_to_check
+	
+	if include_diagonals:
+		squares_to_check = [northwest, north, northeast, east, southeast, south, southwest, west]
+	else:
+		squares_to_check = [north, south, east, west]
+	
+	var adjacent_units = []
+	
+	for square in squares_to_check:
 		if grid_manager.is_within_grid(square):
 			if match_state.grid_array[square.x][square.y] is Unit:
-				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
-					if match_state.grid_array[square.x][square.y] is Hero_Unit == false:
-						valid_targets.append(match_state.grid_array[square.x][square.y])
-					else:
-						var unit = match_state.grid_array[square.x][square.y]
-						var adj_units = get_adjacent_units(unit, true)
-						
-						var can_be_shot = true
-						
-						for adj in adj_units:
-							if adj.player_index == unit.player_index && adj is Hero_Unit == false:
-								can_be_shot = false
-						
-						if can_be_shot:
-							valid_targets.append(match_state.grid_array[square.x][square.y])
-						else:
-							# remove the hero square from shoot_squares before applying tile highlights
-							shoot_squares.erase(square)
+				adjacent_units.append(match_state.grid_array[square.x][square.y])
 	
-	grid_manager.highlight_combat_squares(shoot_squares)
+	return adjacent_units
 
 func get_shoot_squares(unit_data : Unit):
 	if unit_data.shooting == null:
@@ -677,6 +573,16 @@ func get_shoot_squares(unit_data : Unit):
 		shoot_squares.erase(square)
 	
 	return shoot_squares
+
+func unit_has_advantage(attacker : Unit, target : Unit):
+	if attacker is Infantry_Unit && target is Cavalry_Unit:
+		return true
+	elif attacker is Cavalry_Unit && target is Archers_Unit:
+		return true
+	elif attacker is Archers_Unit && target is Infantry_Unit:
+		return true
+	else:
+		return false
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != match_state.active_player:
@@ -718,6 +624,80 @@ func elves_passive_applies(unit_data : Unit):
 	
 	return is_eligible
 
+func set_selected_unit(unit_data : Unit):
+	selected_unit = unit_data
+	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
+
+func select_new_unit(unit_data : Unit):
+	# clear tile highlights, reset actions menu, unselect unit if any
+	reset_selection()
+	set_selected_unit(unit_data)
+
+	# If we are in the game loop:
+	if phase == Phase.GAME_LOOP:
+		# determine if the clicked unit belongs to the local player
+		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
+		
+		# If player owns the unit AND it is their turn
+		if match_state.active_player == local_player_index && own_unit:
+			var move_cost = evaluate_move_cost(unit_data)
+			var can_move = evaluate_can_move(unit_data, move_cost)
+			
+			var fight_cost = evaluate_fight_cost(unit_data)
+			var can_fight = evaluate_can_fight(unit_data, fight_cost)
+			
+			var shoot_cost = -1
+			var can_shoot = false
+			
+			if unit_data.shooting != null:
+				shoot_cost = evaluate_shoot_cost(unit_data)
+				can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
+			
+			# SHALLOW - need to perform better checks on all of these
+			var ability_cost = -1
+			var can_ability = false
+			
+			if unit_data is Hero_Unit:
+				ability_cost = 1 # evaluate_ability_cost(unit_data)
+				can_ability = true # evaluate_can_ability(unit_data, ability_cost)
+			
+			# TO-DO: faction ability cost / can faction ability
+			var faction_cost = -1
+			var can_faction = false
+			
+			# TO-DO: march cost / can march
+			var march_cost = -1
+			var can_march = false
+			
+			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
+				grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, own_unit, true)
+			
+			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
+			
+			# set Move Order to default selection (if unit belongs to player and it is their turn, checked already)
+			ui_manager.set_selected_order("MOVE")
+		else:
+			ui_manager.nullify_actions_menu()
+			
+			# Apply a non-active move highlight to enemy units, or friendly units when selected off-turn
+			grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, false)
+
+func target_new_unit(unit_data : Unit):
+	if selected_unit == null:
+		assert(false, "ERROR: Attempted to target a unit while selected_unit was null!")
+	
+	if unit_data in valid_targets:
+		target_unit = unit_data
+		targetting = false
+	else:
+		reset_selection()
+		return
+	
+	if target_type == Targetting.FIGHT:
+		submit_action_fight(selected_unit, target_unit)
+	elif target_type == Targetting.SHOOT:
+		submit_action_shoot(selected_unit, target_unit)
+
 func reset_selection():
 	# FOR CONTEXT_MODE REFACTOR:
 	# All of this should be handled in the cleanup() method on the Context_Mode object,
@@ -732,6 +712,17 @@ func reset_selection():
 	valid_targets = []
 	target_unit = null
 	target_type = Targetting.NONE
+
+func new_state_ready(state : Match_State):
+	#print("New state: Tick " + str(self.match_state.tick_num) + " -> " + str(state.tick_num))
+	
+	# after each tick or turn roll over, clear tile highlights and unit selections
+	if self.match_state.tick_num != state.tick_num:
+		reset_selection()
+		currently_rolling = false # assume that new tick means rolling is completed
+	
+	self.match_state = state
+	event_bus.submit_state(state)
 
 func ok_to_drag(unit_data : Unit):
 	if unit_data != selected_unit:
@@ -749,6 +740,15 @@ func ok_to_drag(unit_data : Unit):
 func dragging_unit_dropped(unit_data : Unit, coords : Vector2):
 	print("CLIENT MANAGER: DEBUG - Now routing dropped units through dragging_unit_dropped, to be handled by Context_Mode! Needs implementation.")
 	submit_action_move_unit(unit_data, coords) # TEMPORARY - REMOVE THIS!
+
+# Handle player clicking on unit game objects	
+func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
+	# do not allow units to be selected while rolling:
+	if !currently_rolling:
+		if targetting:
+			target_new_unit(unit_data)
+		elif !targetting:
+			select_new_unit(unit_data)
 
 func _on_event_bus_empty_square_clicked():
 	reset_selection()
