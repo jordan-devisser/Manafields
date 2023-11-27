@@ -1,10 +1,14 @@
 extends Node
 class_name Context_Mode
 
-@onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
-@onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
-@onready var ui_manager = get_tree().get_root().get_node("Main").get_node("UI_Manager")
+@onready var client_manager : Node2D
+@onready var grid_manager : Node2D
+@onready var ui_manager : Node2D
 
+func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : Node2D):
+	self.client_manager = client_manager
+	self.grid_manager = grid_manager
+	self.ui_manager = ui_manager
 
 func unit_clicked(unit_data : Unit):
 	assert(false, "ERROR - Called method on generic Context_Mode class!")

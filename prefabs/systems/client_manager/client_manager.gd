@@ -5,6 +5,8 @@ var phase : Phase = Phase.AWAITING
 
 var local_player_index : int = 0
 
+var context_mode : Context_Mode = null
+
 enum Targetting {NONE, FIGHT, SHOOT, ABILITY}
 var target_type : Targetting = Targetting.NONE
 

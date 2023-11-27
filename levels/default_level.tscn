@@ -831,6 +831,8 @@ script = ExtResource("5_23p1v")
 [node name="Units_Container" type="Node2D" parent="Grid_Manager"]
 z_index = 2
 
+[node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
+
 [node name="Grid_Area" type="Area2D" parent="Grid_Manager"]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Grid_Area"]
