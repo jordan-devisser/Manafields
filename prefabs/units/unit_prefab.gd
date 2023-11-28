@@ -1,14 +1,43 @@
 extends CharacterBody2D
 
 @onready var TEXTURES = {
-	'infantry': preload("res://art/comissioned_placeholder/idle_anims/infantry_idle.png"),
-	'cavalry': preload("res://art/comissioned_placeholder/idle_anims/cavalry_idle.png"),
-	'archers': preload("res://art/comissioned_placeholder/idle_anims/archers_idle.png"),
-	'warmaster': preload("res://art/comissioned_placeholder/idle_anims/warmaster_idle.png"),
-	'wizard': preload("res://art/comissioned_placeholder/idle_anims/wizard_idle.png"),
-	'drummer': preload("res://art/comissioned_placeholder/idle_anims/drummer_idle.png"),
-	'cleric': preload("res://art/comissioned_placeholder/idle_anims/cleric_idle.png"),
-	'zombie': preload("res://art/comissioned_placeholder/idle_anims/zombie_idle_PLACEHOLDER.png")
+	"humans": {
+		'infantry': preload("res://art/comissioned_placeholder/idle_anims/humans/human_infantry_idle.png"),
+		'cavalry': preload("res://art/comissioned_placeholder/idle_anims/humans/human_cavalry_idle.png"),
+		'archers': preload("res://art/comissioned_placeholder/idle_anims/humans/human_archers_idle.png"),
+		'warmaster': preload("res://art/comissioned_placeholder/idle_anims/humans/human_warmaster_idle.png"),
+		'wizard': preload("res://art/comissioned_placeholder/idle_anims/humans/human_wizard_idle.png"),
+		'drummer': preload("res://art/comissioned_placeholder/idle_anims/humans/human_drummer_idle.png"),
+		'cleric': preload("res://art/comissioned_placeholder/idle_anims/humans/human_cleric_idle.png")
+	},
+	"elves": {
+		'infantry': preload("res://art/comissioned_placeholder/idle_anims/elves/elf_infantry_idle_anim.png"),
+		'cavalry': preload("res://art/comissioned_placeholder/idle_anims/elves/elf_cavalry_idle_anim.png"),
+		'archers': preload("res://art/comissioned_placeholder/idle_anims/elves/elf_archer_idle_anim.png"),
+		'warmaster': preload("res://art/comissioned_placeholder/idle_anims/elves/elf_warmaster_idle_anim.png"),
+		'wizard': preload("res://art/comissioned_placeholder/idle_anims/elves/elf_wizard_idle_anim.png"),
+		'drummer': preload("res://art/comissioned_placeholder/idle_anims/elves/elf_drummer_idle_anim.png"),
+		'cleric': preload("res://art/comissioned_placeholder/idle_anims/elves/elf_cleric_idle_anim.png")
+	},
+	"orcs": {
+		'infantry': preload("res://art/comissioned_placeholder/idle_anims/orcs/orc_infantry_idle_anim.png"),
+		'cavalry': preload("res://art/comissioned_placeholder/idle_anims/orcs/orc_cavalry_idle_anim.png"),
+		'archers': preload("res://art/comissioned_placeholder/idle_anims/orcs/orc_archer_idle_anim.png"),
+		'warmaster': preload("res://art/comissioned_placeholder/idle_anims/orcs/orc_warmaster_idle_anim.png"),
+		'wizard': preload("res://art/comissioned_placeholder/idle_anims/orcs/orc_wizard_idle_anim.png"),
+		'drummer': preload("res://art/comissioned_placeholder/idle_anims/orcs/orc_drummer_idle_anim.png"),
+		'cleric': preload("res://art/comissioned_placeholder/idle_anims/orcs/orc_cleric_idle_anim.png")
+	},
+	"undead": {
+		'infantry': preload("res://art/comissioned_placeholder/idle_anims/undead/undead_infantry_idle_anim.png"),
+		'cavalry': preload("res://art/comissioned_placeholder/idle_anims/undead/undead_cavalry_idle_anim.png"),
+		'archers': preload("res://art/comissioned_placeholder/idle_anims/undead/undead_archer_idle_anim.png"),
+		'warmaster': preload("res://art/comissioned_placeholder/idle_anims/undead/undead_warmaster_idle_anim.png"),
+		'wizard': preload("res://art/comissioned_placeholder/idle_anims/undead/undead_wizard_idle_anim.png"),
+		'drummer': preload("res://art/comissioned_placeholder/idle_anims/undead/undead_drummer_idle_anim.png"),
+		'cleric': preload("res://art/comissioned_placeholder/idle_anims/undead/undead_cleric_idle_anim.png"),
+		'zombie': preload("res://art/comissioned_placeholder/idle_anims/undead/undead_zombie_idle_anim.png")
+	}	
 }
 
 @onready var hp_status_label = get_node("HP_Status_Label")
@@ -44,14 +73,17 @@ func _process(delta):
 		#position = grid_manager.grid_xy_from_mouse() # temporarily drop unit at target, wait for confirmation
 		client_manager.dragged_unit_dropped(unit_data, grid_manager.grid_xy_from_mouse())
 
-func set_sprite(unit_name : String):
-	if TEXTURES.has(unit_name):
-		sprite.texture = TEXTURES[unit_name]
+func set_sprite(faction : String, unit_name : String):
+	if TEXTURES.has(faction):
+		if TEXTURES[faction].has(unit_name):
+			sprite.texture = TEXTURES[faction][unit_name]
+		else:
+			assert(false, "ERROR: Invalid unit name given when attempting to load sprite texture from faction " + faction)
 	else:
-		assert(false, "ERROR: Invalid unit name given when attempting to load sprite texture")
+		assert(false, "ERROR: Invalid faction given when attempting to load sprite texture")
 
 func init_unit(unit_data : Unit):
-	set_sprite(unit_data.unit_name)
+	set_sprite(unit_data.faction, unit_data.unit_name)
 	self.unit_data = unit_data
 	
 	self.unit_name = unit_data.unit_name
