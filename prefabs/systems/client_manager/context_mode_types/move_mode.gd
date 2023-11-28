@@ -13,7 +13,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	# Highlight legal move squares
 	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
 
-func unit_clicked(unit_data : Unit, coords : Vector2):
+func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	# When this context mode is created, a unit selection implicitly exists on Client_Manager.
 	# - Therefore, if another unit is clicked and this method is called, return FALSE to indicate
 	# to the Client_Manager that this context mode should be cleaned up and destroyed.
@@ -24,21 +24,35 @@ func unit_clicked(unit_data : Unit, coords : Vector2):
 	else:
 		return false
 
-func empty_square_clicked(grid_xy : Vector2):
+func empty_square_clicked(grid_xy : Vector2) -> bool:
 	# Ignore empty square clicks in positions that are legal moves
 	if !(grid_xy in self.legal_squares):
-		client_manager.destroy_context_mode()
+		# Flagging false indicates that this context should be destroyed
+		return false
+	
+	return true
 
-func pressed_confirm():
+func pressed_confirm() -> bool:
 	assert(false, "ERROR - You have not implemented this method yet!")
+	return false
 
-func pressed_cancel():
+func pressed_cancel() -> bool:
 	assert(false, "ERROR - You have not implemented this method yet!")
+	return false
 
-func ok_to_drag(unit_data : Unit):
-	assert(false, "ERROR - You have not implemented this method yet!")
+func ok_to_drag(unit_data : Unit) -> bool:
+	if unit_data != selected_unit:
+		return false
+	
+	var target_coords = grid_manager.grid_xy_from_mouse()
+	
+	if (unit_data.player_index == client_manager.local_player_index) && (client_manager.match_state.active_player == client_manager.local_player_index) && grid_manager.mouse_is_on_game_board():
+			if target_coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true):
+				if client_manager.evaluate_can_move(unit_data, client_manager.evaluate_move_cost(unit_data)):
+					return true
+	return false
 
-func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
+func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# "snap" the unit back to origin pos while validating
 	grid_manager.redraw_all_units()
 	

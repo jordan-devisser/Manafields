@@ -716,16 +716,9 @@ func new_state_ready(state : Match_State):
 	event_bus.submit_state(state)
 
 func ok_to_drag(unit_data : Unit):
-	if unit_data != selected_unit:
-		return false
+	if context_mode != null:
+		return context_mode.ok_to_drag(unit_data)
 	
-	var target_coords = grid_manager.grid_xy_from_mouse()
-	
-	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index) && grid_manager.mouse_is_on_game_board():
-		if ui_manager.get_selected_order() == "MOVE":
-			if target_coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true):
-				if evaluate_can_move(unit_data, evaluate_move_cost(unit_data)):
-					return true
 	return false
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
@@ -792,7 +785,13 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	# 1) If a context exists, pass the user event on
 	if context_mode != null:
-		context_mode.empty_square_clicked(grid_xy)
+		var action_handled : bool = context_mode.empty_square_clicked(grid_xy)
+		
+		# If a context mode returns false, it means that the context wants to be destroyed
+		# in response to the given action
+		if !action_handled:
+			destroy_context_mode()
+		
 		return
 	
 	# 2) Otherwise, clear the selection
