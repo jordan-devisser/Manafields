@@ -27,14 +27,47 @@ var awaiting_confirmation : bool = false
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
+var hide_grid : bool = false
+@onready var grid_toggle_button = get_node("Grid_Toggle_Button")
+
 @onready var TEXTURES = {
-	'infantry': preload("res://art/comissioned_placeholder/infantry_no_anim.png"),
-	'cavalry': preload("res://art/comissioned_placeholder/cavalry_no_anim.png"),
-	'archers': preload("res://art/comissioned_placeholder/archer_no_anim.png"),
-	'warmaster': preload("res://art/comissioned_placeholder/warmaster_no_anim.png"),
-	'wizard': preload("res://art/comissioned_placeholder/wizard_no_anim.png"),
-	'drummer': preload("res://art/comissioned_placeholder/drummer_no_anim.png"),
-	'cleric': preload("res://art/comissioned_placeholder/cleric_no_anim.png")
+	"humans": {
+		'infantry': preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
+		'cavalry': preload("res://art/comissioned_placeholder/no_anims/humans/human_cavalry_no_anim.png"),
+		'archers': preload("res://art/comissioned_placeholder/no_anims/humans/human_archer_no_anim.png"),
+		'warmaster': preload("res://art/comissioned_placeholder/no_anims/humans/human_warmaster_no_anim.png"),
+		'wizard': preload("res://art/comissioned_placeholder/no_anims/humans/human_wizard_no_anim.png"),
+		'drummer': preload("res://art/comissioned_placeholder/no_anims/humans/human_drummer_no_anim.png"),
+		'cleric': preload("res://art/comissioned_placeholder/no_anims/humans/human_cleric_no_anim.png")
+	},
+	"elves": {
+		'infantry': preload("res://art/comissioned_placeholder/no_anims/elves/elf_infantry_no_anim.png"),
+		'cavalry': preload("res://art/comissioned_placeholder/no_anims/elves/elf_cavalry_no_anim.png"),
+		'archers': preload("res://art/comissioned_placeholder/no_anims/elves/elf_archer_no_anim.png"),
+		'warmaster': preload("res://art/comissioned_placeholder/no_anims/elves/elf_warmaster_no_anim.png"),
+		'wizard': preload("res://art/comissioned_placeholder/no_anims/elves/elf_wizard_no_anim.png"),
+		'drummer': preload("res://art/comissioned_placeholder/no_anims/elves/elf_drummer_no_anim.png"),
+		'cleric': preload("res://art/comissioned_placeholder/no_anims/elves/elf_cleric_no_anim.png")
+	},
+	"orcs": {
+		'infantry': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png"),
+		'cavalry': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_cavalry_no_anim.png"),
+		'archers': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_archer_no_anim.png"),
+		'warmaster': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_warmaster_no_anim.png"),
+		'wizard': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_wizard_no_anim.png"),
+		'drummer': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_drummer_no_anim.png"),
+		'cleric': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_cleric_no_anim.png")
+	},
+	"undead": {
+		'infantry': preload("res://art/comissioned_placeholder/no_anims/undead/undead_infantry_no_anim.png"),
+		'cavalry': preload("res://art/comissioned_placeholder/no_anims/undead/undead_cavalry_no_anim.png"),
+		'archers': preload("res://art/comissioned_placeholder/no_anims/undead/undead_archer_no_anim.png"),
+		'warmaster': preload("res://art/comissioned_placeholder/no_anims/undead/undead_warmaster_no_anim.png"),
+		'wizard': preload("res://art/comissioned_placeholder/no_anims/undead/undead_wizard_no_anim.png"),
+		'drummer': preload("res://art/comissioned_placeholder/no_anims/undead/undead_drummer_no_anim.png"),
+		'cleric': preload("res://art/comissioned_placeholder/no_anims/undead/undead_cleric_no_anim.png"),
+		'zombie': preload("res://art/comissioned_placeholder/no_anims/undead/undead_zombie_no_anim.png")
+	}	
 }
 
 var state : Match_State = null
@@ -85,7 +118,7 @@ func refresh_deployment_tray():
 	var player = client_manager.local_player_index
 	
 	for unit in state.player_data[player].deployment_tray:
-		deployment_tray_ui.add_item("", TEXTURES[unit.unit_name], true)
+		deployment_tray_ui.add_item("", TEXTURES[unit.faction][unit.unit_name], true)
 		deployment_tray_mapped_objects.append(unit)
 
 func run_priority_roll(result : int):
@@ -187,3 +220,12 @@ func _on_confirm_order_button_pressed():
 	awaiting_confirmation = false
 	confirm_order_button_container.position = confirm_order_container_offscreen_pos
 	
+func _on_grid_toggle_button_pressed():
+	hide_grid = (1 - (hide_grid as int)) as bool
+	
+	if hide_grid:
+		grid_toggle_button.text = "SHOW GRID"
+		grid_manager.hide_grid()
+	else:
+		grid_toggle_button.text = "HIDE GRID"
+		grid_manager.show_grid()

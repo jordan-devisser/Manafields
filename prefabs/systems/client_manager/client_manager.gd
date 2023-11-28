@@ -5,6 +5,9 @@ var phase : Phase = Phase.AWAITING
 
 var local_player_index : int = 0
 
+var context_mode : Context_Mode = null
+var context_destroy_queue : Array[Dictionary] = [] # Contains Dict of scheme { context_mode : ContextMode, frames_alive : int }
+
 enum Targetting {NONE, FIGHT, SHOOT, ABILITY}
 var target_type : Targetting = Targetting.NONE
 
@@ -74,10 +77,20 @@ func process_debug_outputs():
 	var p2_morale = str(match_state.player_data[1].morale)
 
 	var tick_num = str(match_state.tick_num)
+	
+	var current_context
+	if context_mode != null:
+		current_context = context_mode.get_context_name()
+	else:
+		current_context = "NULL"
+	var contexts_in_destroy_queue = str(context_destroy_queue.size())
+	
 	var active_player = str(match_state.active_player + 1)
 	var order_points = str(match_state.order_points_remaining)
 	
-	output_str += "CURRENT PLAYER: " + current_player + "\n\n"
+	output_str += "CURRENT PLAYER: " + current_player + "\n"
+	output_str += "CONTEXT: " + current_context + "\n"
+	output_str += "(Queue: " + contexts_in_destroy_queue + ")\n\n"
 	
 	if phase == Phase.DEPLOY_LOOP:
 		output_str += "\nP2 DEPLOYED: " + p2_deployed + "\nP1 DEPLOYED: " + p1_deployed + "\n"
@@ -97,6 +110,9 @@ func process_debug_outputs():
 func process_phase_game_loop():
 	# TO-DO (FUTURE) - If it is not the local player's turn, occasionally poll for updates (? once per ~10 seconds)
 	# TO-DO - Check for game over from match_state and progress Phase
+	
+	# Process the garbage collection of discarded Context_Mode objects
+	process_context_destroy_queue()
 	
 	# Check if the local player has outstanding Fight Order roll
 	if !currently_rolling && match_state.active_player == local_player_index && match_state.pending_combat_data != null:
@@ -178,6 +194,18 @@ func process_phase_awaiting():
 			phase = Phase.MATCH_SETUP
 			event_bus.flag_entered_phase_match_setup()
 
+func process_context_destroy_queue():
+	for item in context_destroy_queue:
+		item['frames_alive'] += 1
+		
+		# Allow Context_Mode objects to accumulate for a few frames, then destroy.
+		if item['frames_alive'] >= 3:
+			item['context_mode'].free()
+			context_destroy_queue.erase(item)
+			
+			# Destroy a maximum of one object per call to this method
+			break
+
 func DEBUG_army_list_from_json():
 	var file_path = "res://user_data/army_lists/default_army_list.json"
 	if FileAccess.file_exists(file_path):
@@ -196,7 +224,7 @@ func DEBUG_army_list_from_json():
 # Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
-	reset_selection()
+	clear_selection()
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
 func DEBUG_automate_deployment():
@@ -231,55 +259,44 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	grid_manager.redraw_all_units()
 	
 	if phase != Phase.GAME_LOOP:
-		reset_selection()
+		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to locally validate Move Order outside of game loop!")
 		return
 	
 	if unit_data.player_index != local_player_index:
-		reset_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to move unit that does not belong to local player.")
 		return
 	
 	if match_state.active_player != local_player_index:
-		reset_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to move unit while not the active player.")
 		return
 	
-	# the check for Order Points is done inside this call
-	var can_move = evaluate_can_move(unit_data, evaluate_move_cost(unit_data))
+	# MOVE HAS BEEN VALIDATED BY THE MOVE_MODE CLASS.
+	# SUBMIT THE MOVE TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
 	
-	if can_move:
-		var square_is_legal = coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
-		if square_is_legal:
-			# do not allow a player to "Move" onto the same space
-			if unit_data.grid_xy != coords:
-				server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
-				reset_selection()
-		else:
-			reset_selection()
-			print("CLIENT MANAGER: DEBUG - Attempted to move unit onto illegal square!")
-	else:
-		reset_selection()
-		print("CLIENT MANAGER: DEBUG - Can_move determined to be false.")
+	server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
+	destroy_context_mode(true)
 
 func submit_action_fight(attacker : Unit, target : Unit):
 	if phase != Phase.GAME_LOOP:
-		reset_selection()
+		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to locally validate Fight Order outside of game loop!")
 		return
 	
 	if attacker.player_index != local_player_index:
-		reset_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Fight Order to unit that does not belong to local player.")
 		return
 	
 	if target.player_index == local_player_index || attacker.player_index == target.player_index:
-		reset_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to select friendly unit as target of a Fight Order.")
 		return
 	
 	if match_state.active_player != local_player_index:
-		reset_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Fight Order to unit while not the active player.")
 		return
 	
@@ -289,27 +306,28 @@ func submit_action_fight(attacker : Unit, target : Unit):
 	if can_fight:
 		server_facade.submit_action_fight(attacker, local_player_index, target)
 	else:
-		reset_selection()
 		print("CLIENT MANAGER: DEBUG - Can_fight determined to be false.")
+	
+	destroy_context_mode(true)
 
 func submit_action_shoot(attacker : Unit, target : Unit):
 	if phase != Phase.GAME_LOOP:
-		reset_selection()
+		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to locally validate Shoot Order outside of game loop!")
 		return
 	
 	if attacker.player_index != local_player_index:
-		reset_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Shoot Order to unit that does not belong to local player.")
 		return
 	
 	if target.player_index == local_player_index || attacker.player_index == target.player_index:
-		reset_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to select friendly unit as target of a Shoot Order.")
 		return
 	
 	if match_state.active_player != local_player_index:
-		reset_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Shoot Order to unit while not the active player.")
 		return
 
@@ -318,13 +336,55 @@ func submit_action_shoot(attacker : Unit, target : Unit):
 	if can_shoot:
 		server_facade.submit_action_shoot(attacker, local_player_index, target)
 	else:
-		reset_selection()
 		print("CLIENT MANAGER: DEBUG _ Can_shoot determined to be false.")
+
+	destroy_context_mode(true)
 
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
 	currently_rolling = false
 
+func evaluate_normal_actions(unit_data : Unit):
+	# If we are in the game loop:
+	if phase == Phase.GAME_LOOP:
+		# determine if the clicked unit belongs to the local player
+		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
+		
+		# If player owns the unit AND it is their turn
+		if match_state.active_player == local_player_index && own_unit:
+			var move_cost = evaluate_move_cost(unit_data)
+			var can_move = evaluate_can_move(unit_data, move_cost)
+			
+			var fight_cost = evaluate_fight_cost(unit_data)
+			var can_fight = evaluate_can_fight(unit_data, fight_cost)
+			
+			var shoot_cost = -1
+			var can_shoot = false
+			
+			if unit_data.shooting != null:
+				shoot_cost = evaluate_shoot_cost(unit_data)
+				can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
+			
+			# SHALLOW - need to perform better checks on all of these
+			var ability_cost = -1
+			var can_ability = false
+			
+			if unit_data is Hero_Unit:
+				ability_cost = 1 # evaluate_ability_cost(unit_data)
+				can_ability = true # evaluate_can_ability(unit_data, ability_cost)
+			
+			# TO-DO: faction ability cost / can faction ability
+			var faction_cost = -1
+			var can_faction = false
+			
+			# TO-DO: march cost / can march
+			var march_cost = -1
+			var can_march = false
+			
+			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
+		else:
+			ui_manager.nullify_actions_menu()
+	
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
 	var move_cost = 1
@@ -410,52 +470,6 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	
 	return has_order_points && !shot_this_turn
 
-func generate_fight_squares():
-	targetting = true
-	valid_targets = []
-	target_type = Targetting.FIGHT
-	
-	var fight_squares = get_fight_squares(selected_unit)
-	grid_manager.highlight_combat_squares(fight_squares)
-	
-	for square in fight_squares:
-		if grid_manager.is_within_grid(square):
-			if match_state.grid_array[square.x][square.y] is Unit:
-				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
-					valid_targets.append(match_state.grid_array[square.x][square.y])
-
-func generate_shoot_squares():
-	targetting = true
-	valid_targets = []
-	target_type = Targetting.SHOOT
-	
-	var shoot_squares = get_shoot_squares(selected_unit)
-	
-	# CORE RULE: Ensure that Heroes that are adjacent to friendly troops cannot be targeted
-	for square in shoot_squares:
-		if grid_manager.is_within_grid(square):
-			if match_state.grid_array[square.x][square.y] is Unit:
-				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
-					if match_state.grid_array[square.x][square.y] is Hero_Unit == false:
-						valid_targets.append(match_state.grid_array[square.x][square.y])
-					else:
-						var unit = match_state.grid_array[square.x][square.y]
-						var adj_units = get_adjacent_units(unit, true)
-						
-						var can_be_shot = true
-						
-						for adj in adj_units:
-							if adj.player_index == unit.player_index && adj is Hero_Unit == false:
-								can_be_shot = false
-						
-						if can_be_shot:
-							valid_targets.append(match_state.grid_array[square.x][square.y])
-						else:
-							# remove the hero square from shoot_squares before applying tile highlights
-							shoot_squares.erase(square)
-	
-	grid_manager.highlight_combat_squares(shoot_squares)
-
 func get_unit_by_instance_id(instance_id : String):
 	for x in match_state.grid_array.size():
 		for y in match_state.grid_array[x].size():
@@ -466,50 +480,6 @@ func get_unit_by_instance_id(instance_id : String):
 
 func get_opponent_player_index():
 	return 1 - local_player_index
-
-func get_fight_squares(unit : Unit):
-	var x = unit.grid_xy.x
-	var y = unit.grid_xy.y
-	
-	var fight_squares = []
-	
-	if unit is Infantry_Unit:
-		var northwest = Vector2(x - 1, y - 1)
-		var north = Vector2(x, y - 1)
-		var northeast = Vector2(x + 1, y - 1)
-		var east = Vector2(x + 1, y)
-		var southeast = Vector2(x + 1, y + 1)
-		var south = Vector2(x, y + 1)
-		var southwest = Vector2(x - 1, y + 1)
-		var west = Vector2(x - 1, y)
-		
-		fight_squares = [northwest, north, northeast, east, southeast, south, southwest, west]
-	else:
-		var north = Vector2(x, y - 1)
-		var east = Vector2(x + 1, y)
-		var south = Vector2(x, y + 1)
-		var west = Vector2(x - 1, y)
-		
-		fight_squares = [north, south, east, west]
-	
-	var squares_to_remove = []
-
-	for square in fight_squares:
-		if !grid_manager.is_within_grid(square):
-			squares_to_remove.append(square)
-			break
-
-		if match_state.grid_array[square.x][square.y] is Unit:
-			if match_state.grid_array[square.x][square.y].player_index == unit.player_index:
-				squares_to_remove.append(square)
-		elif match_state.grid_array[square.x][square.y] in ["T"]:
-			squares_to_remove.append(square)
-	
-	# Remove non-valid squares (bug previously when performing this inside previous loop)
-	for square in squares_to_remove:
-		fight_squares.erase(square)
-	
-	return fight_squares
 
 func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 	var enemies = []
@@ -547,32 +517,6 @@ func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 				adjacent_units.append(match_state.grid_array[square.x][square.y])
 	
 	return adjacent_units
-
-func get_shoot_squares(unit_data : Unit):
-	if unit_data.shooting == null:
-		assert(false, "ERROR - Attempted to highlight shooting squares for unit with no shooting profile!")
-		return
-	
-	# Uses the same BFS algo as movement squares, but includes a 'false' flag that does not allow units to block
-	var shoot_squares = grid_manager.get_legal_squares(unit_data.player_index, unit_data.shooting.range, unit_data.grid_xy, true, false)
-	
-	var squares_to_remove = []
-
-	# Remove highlights from invalid squares or friendly unit squares
-	for square in shoot_squares:
-		if !grid_manager.is_within_grid(square):
-			squares_to_remove.append(square)
-			break
-
-		if match_state.grid_array[square.x][square.y] is Unit:
-			if match_state.grid_array[square.x][square.y].player_index == unit_data.player_index:
-				squares_to_remove.append(square)
-	
-	# Remove non-valid squares (bug previously when performing this inside previous loop)
-	for square in squares_to_remove:
-		shoot_squares.erase(square)
-	
-	return shoot_squares
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
@@ -624,63 +568,29 @@ func elves_passive_applies(unit_data : Unit):
 	
 	return is_eligible
 
+func destroy_context_mode(clear_selection : bool):
+	if context_mode == null:
+		assert(false, "ERROR - Attempted to destroy context mode, but none exists!")
+		return
+	
+	# 1) Call the context mode's cleanup method to tidy up UI elements and selections etc
+	context_mode.cleanup()
+	
+	# 2) Add the context mode to the destroy queue, and clear the context_mode member in this class
+	var destroy_dict = {
+		'context_mode': context_mode,
+		'frames_alive': 0
+	}
+	context_destroy_queue.append(destroy_dict)
+	context_mode = null
+	
+	if clear_selection:
+		clear_selection()
+
 func set_selected_unit(unit_data : Unit):
 	selected_unit = unit_data
 	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
-
-func select_new_unit(unit_data : Unit):
-	# clear tile highlights, reset actions menu, unselect unit if any
-	reset_selection()
-	set_selected_unit(unit_data)
-
-	# If we are in the game loop:
-	if phase == Phase.GAME_LOOP:
-		# determine if the clicked unit belongs to the local player
-		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
-		
-		# If player owns the unit AND it is their turn
-		if match_state.active_player == local_player_index && own_unit:
-			var move_cost = evaluate_move_cost(unit_data)
-			var can_move = evaluate_can_move(unit_data, move_cost)
-			
-			var fight_cost = evaluate_fight_cost(unit_data)
-			var can_fight = evaluate_can_fight(unit_data, fight_cost)
-			
-			var shoot_cost = -1
-			var can_shoot = false
-			
-			if unit_data.shooting != null:
-				shoot_cost = evaluate_shoot_cost(unit_data)
-				can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
-			
-			# SHALLOW - need to perform better checks on all of these
-			var ability_cost = -1
-			var can_ability = false
-			
-			if unit_data is Hero_Unit:
-				ability_cost = 1 # evaluate_ability_cost(unit_data)
-				can_ability = true # evaluate_can_ability(unit_data, ability_cost)
-			
-			# TO-DO: faction ability cost / can faction ability
-			var faction_cost = -1
-			var can_faction = false
-			
-			# TO-DO: march cost / can march
-			var march_cost = -1
-			var can_march = false
-			
-			if can_move: # Apply active movement highlight during player's turn, if unit is elligible
-				grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, own_unit, true)
-			
-			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
-			
-			# set Move Order to default selection (if unit belongs to player and it is their turn, checked already)
-			ui_manager.set_selected_order("MOVE")
-		else:
-			ui_manager.nullify_actions_menu()
-			
-			# Apply a non-active move highlight to enemy units, or friendly units when selected off-turn
-			grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, false)
+	# TO-DO: Show stats sheet!
 
 func target_new_unit(unit_data : Unit):
 	if selected_unit == null:
@@ -690,7 +600,7 @@ func target_new_unit(unit_data : Unit):
 		target_unit = unit_data
 		targetting = false
 	else:
-		reset_selection()
+		clear_selection()
 		return
 	
 	if target_type == Targetting.FIGHT:
@@ -698,67 +608,155 @@ func target_new_unit(unit_data : Unit):
 	elif target_type == Targetting.SHOOT:
 		submit_action_shoot(selected_unit, target_unit)
 
-func reset_selection():
-	# FOR CONTEXT_MODE REFACTOR:
-	# All of this should be handled in the cleanup() method on the Context_Mode object,
-	# after which this method will reset the Context_Mode to either the Active or Inactive_Player_Select_Mode
-
+func clear_selection():
 	selected_unit = null
 	grid_manager.clear_selected_unit_highlight()
 	ui_manager.nullify_actions_menu()
 	grid_manager.remove_tile_highlights()
 	
-	targetting = false
-	valid_targets = []
-	target_unit = null
-	target_type = Targetting.NONE
+	# DELETE - FROM BEFORE THE CONTEXT_MODE REFACTOR
+	#targetting = false
+	#valid_targets = []
+	#target_unit = null
+	#target_type = Targetting.NONE
 
 func new_state_ready(state : Match_State):
 	#print("New state: Tick " + str(self.match_state.tick_num) + " -> " + str(state.tick_num))
 	
 	# after each tick or turn roll over, clear tile highlights and unit selections
 	if self.match_state.tick_num != state.tick_num:
-		reset_selection()
+		clear_selection()
 		currently_rolling = false # assume that new tick means rolling is completed
 	
 	self.match_state = state
 	event_bus.submit_state(state)
 
 func ok_to_drag(unit_data : Unit):
-	if unit_data != selected_unit:
-		return false
+	if context_mode != null:
+		return context_mode.ok_to_drag(unit_data)
 	
-	var target_coords = grid_manager.grid_xy_from_mouse()
-	
-	if (unit_data.player_index == local_player_index) && (match_state.active_player == local_player_index) && grid_manager.mouse_is_on_game_board():
-		if ui_manager.get_selected_order() == "MOVE":
-			if target_coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true):
-				if evaluate_can_move(unit_data, evaluate_move_cost(unit_data)):
-					return true
 	return false
 
-func dragging_unit_dropped(unit_data : Unit, coords : Vector2):
-	print("CLIENT MANAGER: DEBUG - Now routing dropped units through dragging_unit_dropped, to be handled by Context_Mode! Needs implementation.")
-	submit_action_move_unit(unit_data, coords) # TEMPORARY - REMOVE THIS!
+func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
+	# 1) If a context mode exists, pass the user action into it
+	if context_mode != null:
+		var action_handled : bool = context_mode.dragged_unit_dropped(unit_data, coords)
+		
+		# If a context mode returns false, it means that the context wants to be destroyed
+		# in response to the given action
+		if !action_handled:
+			destroy_context_mode(true)
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
-	# do not allow units to be selected while rolling:
-	if !currently_rolling:
-		if targetting:
-			target_new_unit(unit_data)
-		elif !targetting:
-			select_new_unit(unit_data)
+	# TO-DO: Handle user actions outside of game loop!
+	if phase != Phase.GAME_LOOP:
+		return
+	
+	# If a context mode exists, route user actions to context mode!
+	if context_mode != null:
+		var action_handled : bool = context_mode.unit_clicked(unit_data, click_position)
+		
+		# If a context mode returns false, it means that the context wants to be destroyed
+		# in response to the given action
+		if !action_handled:
+			destroy_context_mode(true)
+		
+		return
+	
+	# IF WE REACH THIS PART OF THE METHOD:
+	#	It means that a unit has been clicked, no context mode exists, and it is the game loop.
+	#	Client_Manager does some generic handling of user events, but usually defers to a Context_Mode
+	#	when one exists.
+	
+	# 1) If a unit selection exists, clear that selection
+	clear_selection()
+	
+	# 2) Set the newly clicked unit as the selected unit (adds selection icon, shows stats sheet)
+	set_selected_unit(unit_data)
+	
+	# 3) Determine whether the unit clicked belongs to the player, and whether it's their turn
+	var friendly_unit : bool = unit_data.player_index == local_player_index
+	var is_player_turn : bool = match_state.active_player == local_player_index
+	
+	# 4) Show passive highlights for enemy units, or friendly units in off-turn
+	if friendly_unit == false || is_player_turn == false:
+		grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
+		return
+	
+	# 5) Reaching this part of the method implies that it is the player's turn, and they have clicked
+	# on a friendly unit. Evaluate the available orders for that unit, and update their action buttons.
+	evaluate_normal_actions(unit_data)
+	
+	# 6) If the unit is able to receive a Move Order, select this by default and kick off the context mode
+	# NOTE: This requires another evaluation of move orders specifically
+	var move_cost = evaluate_move_cost(unit_data)
+	var can_move = evaluate_can_move(unit_data, move_cost)
+	
+	if can_move:
+		# simulate a press on the Move Order button as a default selection mode
+		_on_event_bus_action_button_pressed("MOVE")
+		
 
-func _on_event_bus_empty_square_clicked():
-	reset_selection()
+func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
+	# 1) If a context exists, pass the user event on
+	if context_mode != null:
+		var action_handled : bool = context_mode.empty_square_clicked(grid_xy)
+		
+		# If a context mode returns false, it means that the context wants to be destroyed
+		# in response to the given action
+		if !action_handled:
+			destroy_context_mode(true)
+		
+		return
+	
+	# 2) Otherwise, clear the selection
+	clear_selection()
 
-func _on_move_button_pressed():
-	var own_unit = (selected_unit.player_index == local_player_index) && match_state.active_player == local_player_index
-	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, own_unit, true)
-
-func _on_fight_button_pressed():
-	generate_fight_squares()
-
-func _on_shoot_button_pressed():
-	generate_shoot_squares()
+func _on_event_bus_action_button_pressed(button : String):
+	# 1) Ensure that we are in the game loop
+	if phase != Phase.GAME_LOOP:
+		return
+	
+	# 2) Check that we are the active player
+	if match_state.active_player != local_player_index:
+		return
+	
+	# 3) Ensure that a selected unit exists! (Except in ths case of MARCH / FACTION)
+	if selected_unit == null && !button in ["MARCH", "FACTION"]:
+		return
+	
+	# 4) Do not allow action button presses if context is Rolling_Mode
+	if context_mode != null:
+		if context_mode is Rolling_Mode:
+			return
+		
+		# 5) If the button corresponds to an order that should retain the unit
+		# selection on Client_Manager (Move, Fight, Shoot, Ability), destroy existing context
+		# but preserve the selection.
+		# - Otherwise, if the order is March or Faction (contexts that handle unit
+		# selection themselves), destroy the current context and remove the unit selection
+		var clear_selected_unit = false
+		
+		if button in ["MARCH", "FACTION"]:
+			clear_selected_unit = true
+			
+		destroy_context_mode(clear_selected_unit)
+	
+	# 6) Create the new context mode
+	if button == "MOVE":
+		context_mode = Move_Mode.new(self, grid_manager, ui_manager)
+		ui_manager.set_selected_order("MOVE")
+	elif button == "FIGHT":
+		context_mode = Fight_Mode.new(self, grid_manager, ui_manager)
+		ui_manager.set_selected_order("FIGHT")
+	elif button == "SHOOT":
+		context_mode = Shoot_Mode.new(self, grid_manager, ui_manager)
+		ui_manager.set_selected_order("SHOOT")
+	elif button == "ABILITY":
+		# TO-DO: Write a function that determines which Heroic Ability mode to create!
+		pass
+	elif button == "MARCH":
+		pass
+	elif button == "FACTION":
+		pass

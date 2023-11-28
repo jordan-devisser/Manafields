@@ -1,28 +1,42 @@
 extends Node
 class_name Context_Mode
 
-@onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
-@onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
-@onready var ui_manager = get_tree().get_root().get_node("Main").get_node("UI_Manager")
+@onready var client_manager : Node2D
+@onready var grid_manager : Node2D
+@onready var ui_manager : CanvasLayer
 
+func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
+	self.client_manager = client_manager
+	self.grid_manager = grid_manager
+	self.ui_manager = ui_manager
 
-func unit_clicked(unit_data : Unit):
+func get_context_name() -> String:
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
+	return ""
 
-func empty_square_clicked():
+func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
+	return false
 
-func pressed_confirm():
+func empty_square_clicked(grid_xy : Vector2) -> bool:
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
+	return false
 
-func pressed_cancel():
+func pressed_confirm() -> bool:
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
+	return false
 
-func ok_to_drag(unit_data : Unit):
+func pressed_cancel() -> bool:
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
+	return false
 
-func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
+func ok_to_drag(unit_data : Unit) -> bool:
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
+	return false
+
+func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
+	assert(false, "ERROR - Called method on generic Context_Mode class!")
+	return false
 
 func cleanup():
 	assert(false, "ERROR - Called method on generic Context_Mode class!")

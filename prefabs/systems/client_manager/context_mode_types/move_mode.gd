@@ -1,0 +1,87 @@
+extends Context_Mode
+class_name Move_Mode
+
+var selected_unit : Unit = null
+var legal_squares : Array = [] # Array of Vector2
+
+var initial_hide_grid_state : bool = false
+
+func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
+	super(client_manager, grid_manager, ui_manager)
+	
+	self.selected_unit = client_manager.selected_unit
+	self.legal_squares = grid_manager.get_legal_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, false, true)
+	
+	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
+	self.initial_hide_grid_state = ui_manager.hide_grid
+	
+	# Toggle the grid on during movement if it is off
+	if self.initial_hide_grid_state == true:
+		ui_manager._on_grid_toggle_button_pressed()
+	
+	# Highlight legal move squares
+	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
+
+func get_context_name() -> String:
+	return "Move_Mode"
+
+func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
+	# When this context mode is created, a unit selection implicitly exists on Client_Manager.
+	# - Therefore, if another unit is clicked and this method is called, return FALSE to indicate
+	# to the Client_Manager that this context mode should be cleaned up and destroyed.
+	# - However, if the same unit is clicked, return true and allow the context to remain.
+	
+	if unit_data.instance_id == client_manager.selected_unit.instance_id:
+		return true
+	else:
+		return false
+
+func empty_square_clicked(grid_xy : Vector2) -> bool:
+	# Ignore empty square clicks in positions that are legal moves
+	if !(grid_xy in self.legal_squares):
+		# Flagging false indicates that this context should be destroyed
+		return false
+	
+	return true
+
+func pressed_confirm() -> bool:
+	assert(false, "ERROR - You have not implemented this method yet!")
+	return false
+
+func pressed_cancel() -> bool:
+	assert(false, "ERROR - You have not implemented this method yet!")
+	return false
+
+func ok_to_drag(unit_data : Unit) -> bool:
+	if unit_data.instance_id != selected_unit.instance_id:
+		return false
+	
+	var target_coords = grid_manager.grid_xy_from_mouse()
+	
+	if (unit_data.player_index == client_manager.local_player_index) && (client_manager.match_state.active_player == client_manager.local_player_index) && grid_manager.mouse_is_on_game_board():
+			if target_coords in grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true):
+				if client_manager.evaluate_can_move(unit_data, client_manager.evaluate_move_cost(unit_data)):
+					return true
+	return false
+
+func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
+	# "snap" the unit back to origin pos while validating
+	grid_manager.redraw_all_units()
+	
+	var square_is_legal = coords in self.legal_squares
+	if square_is_legal:
+		# do not allow a player to "Move" onto the same space
+		if unit_data.grid_xy != coords:
+			client_manager.submit_action_move_unit(unit_data, coords)
+	else:
+		print("MOVE_MODE: DEBUG - Attempted to move unit onto illegal square!")
+	
+	return true
+
+func cleanup():
+	# Set grid visibility toggle back to user default prior to move context
+	if self.initial_hide_grid_state != ui_manager.hide_grid:
+		ui_manager._on_grid_toggle_button_pressed()
+	
+	# Remove movement highlights
+	grid_manager.remove_tile_highlights()
