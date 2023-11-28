@@ -13,6 +13,9 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	# Highlight legal move squares
 	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
 
+func get_context_name() -> String:
+	return "Move_Mode"
+
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	# When this context mode is created, a unit selection implicitly exists on Client_Manager.
 	# - Therefore, if another unit is clicked and this method is called, return FALSE to indicate

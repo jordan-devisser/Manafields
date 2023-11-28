@@ -4,6 +4,8 @@ class_name Fight_Mode
 var selected_unit : Unit = null
 var fight_squares : Array = [] # Array of Vector2
 
+var target_unit : Unit = null
+
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
@@ -57,10 +59,15 @@ func get_fight_squares(unit : Unit):
 	
 	return fight_squares
 
-func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+func get_context_name() -> String:
+	return "Fight_Mode"
 
+func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
+	return true
+	if unit_data.instance_id == selected_unit.instance_id:
+		# Abort this context if player clicks on their own unit
+		return false
+	
 func empty_square_clicked(grid_xy : Vector2) -> bool:
 	assert(false, "ERROR - You have not implemented this method yet!")
 	return false

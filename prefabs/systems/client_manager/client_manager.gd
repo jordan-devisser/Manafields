@@ -77,10 +77,20 @@ func process_debug_outputs():
 	var p2_morale = str(match_state.player_data[1].morale)
 
 	var tick_num = str(match_state.tick_num)
+	
+	var current_context
+	if context_mode != null:
+		current_context = context_mode.get_context_name()
+	else:
+		current_context = "NULL"
+	var contexts_in_destroy_queue = str(context_destroy_queue.size())
+	
 	var active_player = str(match_state.active_player + 1)
 	var order_points = str(match_state.order_points_remaining)
 	
-	output_str += "CURRENT PLAYER: " + current_player + "\n\n"
+	output_str += "CURRENT PLAYER: " + current_player + "\n"
+	output_str += "CONTEXT: " + current_context + "\n"
+	output_str += "(Queue: " + contexts_in_destroy_queue + ")\n\n"
 	
 	if phase == Phase.DEPLOY_LOOP:
 		output_str += "\nP2 DEPLOYED: " + p2_deployed + "\nP1 DEPLOYED: " + p1_deployed + "\n"
@@ -249,17 +259,17 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	grid_manager.redraw_all_units()
 	
 	if phase != Phase.GAME_LOOP:
-		clear_selection()
+		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to locally validate Move Order outside of game loop!")
 		return
 	
 	if unit_data.player_index != local_player_index:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to move unit that does not belong to local player.")
 		return
 	
 	if match_state.active_player != local_player_index:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to move unit while not the active player.")
 		return
 	
@@ -271,22 +281,22 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 
 func submit_action_fight(attacker : Unit, target : Unit):
 	if phase != Phase.GAME_LOOP:
-		clear_selection()
+		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to locally validate Fight Order outside of game loop!")
 		return
 	
 	if attacker.player_index != local_player_index:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Fight Order to unit that does not belong to local player.")
 		return
 	
 	if target.player_index == local_player_index || attacker.player_index == target.player_index:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to select friendly unit as target of a Fight Order.")
 		return
 	
 	if match_state.active_player != local_player_index:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Fight Order to unit while not the active player.")
 		return
 	
@@ -296,7 +306,7 @@ func submit_action_fight(attacker : Unit, target : Unit):
 	if can_fight:
 		server_facade.submit_action_fight(attacker, local_player_index, target)
 	else:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Can_fight determined to be false.")
 
 func submit_action_shoot(attacker : Unit, target : Unit):
