@@ -158,7 +158,7 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	add_order_to_turn_summary(move_order)
 	
 	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
-	continue_game_loop()
+	continue_game_loop(false)
 
 func evaluate_move_cost(unit_data: Unit):
 	var move_cost = 1
@@ -378,7 +378,7 @@ func resolve_fight_order(player_index : int):
 	add_order_to_turn_summary(fight_order)
 	
 	# 8) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
-	continue_game_loop()
+	continue_game_loop(false)
 
 func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_target : Unit):
 	# QUESTION 1: Is it currently the game loop?
@@ -547,6 +547,10 @@ func evaluate_shoot_cost(unit_data : Unit):
 	
 	return shoot_cost
 
+func submit_action_end_turn(player_index : int):
+	if authoritative_match_state.active_player == player_index:
+		continue_game_loop(true)
+
 func resolve_shoot_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?
 	if authoritative_match_state.pending_combat_data == null:
@@ -602,7 +606,7 @@ func resolve_shoot_order(player_index : int):
 	add_order_to_turn_summary(shoot_order)
 	
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
-	continue_game_loop()
+	continue_game_loop(false)
 
 func resolve_objective_control():
 	# For each objective:
@@ -1188,9 +1192,13 @@ func continue_deployment_loop():
 	else:
 		send_new_state_to_client(true)
 
-func continue_game_loop():
+func continue_game_loop(force_new_turn : bool):
 	# 1) CHECK FOR END OF PLAYER TURN
-	var turn_over = is_turn_over()
+	var turn_over
+	if force_new_turn:
+		turn_over = true
+	else:
+		turn_over = is_turn_over()
 	
 	# 2) IF TURN OVER, CALCULATE SCORE FOR PLAYER
 	if turn_over:
@@ -1273,13 +1281,10 @@ func is_turn_over():
 					return false
 	
 	# 3) A Player (any faction) has a Faction Ability available that they may want to use
-	"""
 	if authoritative_match_state.player_data[active_player].morale >= authoritative_match_state.MAX_MORALE:
 		return false
-	""" # NEED TO IMPLEMENT MANUAL END TURN BUTTON BEFORE UNCOMMENTING THIS CHECK
 
 	# 4) A player's General has not used their free Heroic Ability
-	"""
 	if authoritative_match_state.player_data[active_player].general_dead == false:
 		var general = get_unit_by_instance_id(authoritative_match_state.player_data[active_player].army_list.general.instance_id)
 		var used_ability = false
@@ -1290,7 +1295,7 @@ func is_turn_over():
 		
 		if !used_ability:
 			return false
-	""" # NEED TO IMPLEMENT MANUAL END TURN BUTTON BEFORE UNCOMMENTING THIS CHECK
+	
 
 
 	# ELSE: If Order Points are 0, rotate the turn

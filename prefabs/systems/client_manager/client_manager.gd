@@ -8,13 +8,6 @@ var local_player_index : int = 0
 var context_mode : Context_Mode = null
 var context_destroy_queue : Array[Dictionary] = [] # Contains Dict of scheme { context_mode : ContextMode, frames_alive : int }
 
-enum Targetting {NONE, FIGHT, SHOOT, ABILITY}
-var target_type : Targetting = Targetting.NONE
-
-var targetting : bool = false
-var valid_targets : Array
-var target_unit : Unit = null
-
 var currently_rolling : bool = false
 
 var selected_unit : Unit = null
@@ -27,6 +20,8 @@ var match_state = null
 @onready var grid_manager = get_parent().get_node("Grid_Manager")
 @onready var ui_manager = get_parent().get_node("UI_Manager")
 @onready var event_bus = get_parent().get_node("Event_Bus")
+
+var forced_grid_on : bool = false
 
 func _ready():
 	event_bus.flag_entered_phase_awaiting()
@@ -139,6 +134,8 @@ func process_phase_priority():
 		# if both players have rolled priority, and the local player has pressed the prompt to continue, enter game loop
 		elif match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
 			phase = Phase.GAME_LOOP
+			if ui_manager.hide_grid == false:
+				ui_manager._on_grid_toggle_button_pressed()
 			event_bus.flag_entered_phase_game_loop()
 
 func process_phase_deploy_loop():
@@ -224,7 +221,16 @@ func DEBUG_army_list_from_json():
 # Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
-	clear_selection()
+	
+	if match_state.active_player == local_player_index:
+		ui_manager.enable_end_turn_button()
+	else:
+		ui_manager.disable_end_turn_button()
+	
+	if context_mode != null:
+		destroy_context_mode(true)
+	else:
+		clear_selection()
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
 func DEBUG_automate_deployment():
@@ -339,6 +345,13 @@ func submit_action_shoot(attacker : Unit, target : Unit):
 		print("CLIENT MANAGER: DEBUG _ Can_shoot determined to be false.")
 
 	destroy_context_mode(true)
+
+func submit_action_end_turn():
+	if match_state.active_player == local_player_index:
+		server_facade.submit_action_end_turn(local_player_index)
+		destroy_context_mode(true)
+	else:
+		assert(false, "ERROR: Attempted to end the turn manually, but it was not the local player's turn!")
 
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
@@ -481,6 +494,17 @@ func get_unit_by_instance_id(instance_id : String):
 func get_opponent_player_index():
 	return 1 - local_player_index
 
+func get_all_player_units(player_index : int):
+	var units = []
+	
+	for x in match_state.grid_array.size():
+		for y in match_state.grid_array[x].size():
+			if match_state.grid_array[x][y] is Unit:
+				if match_state.grid_array[x][y].player_index == player_index:
+					units.append(match_state.grid_array[x][y])
+	
+	return units
+
 func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 	var enemies = []
 	var adj_units = get_adjacent_units(unit_data, include_diagonals)
@@ -490,8 +514,11 @@ func get_adjacent_enemies(unit_data : Unit, include_diagonals : bool):
 	return enemies
 
 func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
-	var x = unit_data.grid_xy.x
-	var y = unit_data.grid_xy.y
+	return get_adjacent_units_at_position(unit_data.grid_xy, include_diagonals)
+
+func get_adjacent_units_at_position(pos : Vector2, include_diagonals : bool):
+	var x = pos.x
+	var y = pos.y
 	
 	var northwest = Vector2(x - 1, y - 1)
 	var north = Vector2(x, y - 1)
@@ -517,6 +544,22 @@ func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 				adjacent_units.append(match_state.grid_array[square.x][square.y])
 	
 	return adjacent_units
+
+func get_adjacent_enemies_at_position(pos : Vector2, player_index : int, include_diagonals : bool):
+	var enemies = []
+	var adj_units = get_adjacent_units_at_position(pos, include_diagonals)
+	for adj_unit in adj_units:
+		if adj_unit.player_index != player_index:
+			enemies.append(adj_unit)
+	return enemies
+
+func get_adjacent_allies_at_position(pos : Vector2, player_index : int, include_diagonals : bool):
+	var allies = []
+	var adj_units = get_adjacent_units_at_position(pos, include_diagonals)
+	for adj_unit in adj_units:
+		if adj_unit.player_index == player_index:
+			allies.append(adj_unit)
+	return allies
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
@@ -569,8 +612,10 @@ func elves_passive_applies(unit_data : Unit):
 	return is_eligible
 
 func destroy_context_mode(clear_selection : bool):
+	if clear_selection:
+		clear_selection()
+	
 	if context_mode == null:
-		assert(false, "ERROR - Attempted to destroy context mode, but none exists!")
 		return
 	
 	# 1) Call the context mode's cleanup method to tidy up UI elements and selections etc
@@ -583,30 +628,11 @@ func destroy_context_mode(clear_selection : bool):
 	}
 	context_destroy_queue.append(destroy_dict)
 	context_mode = null
-	
-	if clear_selection:
-		clear_selection()
 
 func set_selected_unit(unit_data : Unit):
 	selected_unit = unit_data
 	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
 	# TO-DO: Show stats sheet!
-
-func target_new_unit(unit_data : Unit):
-	if selected_unit == null:
-		assert(false, "ERROR: Attempted to target a unit while selected_unit was null!")
-	
-	if unit_data in valid_targets:
-		target_unit = unit_data
-		targetting = false
-	else:
-		clear_selection()
-		return
-	
-	if target_type == Targetting.FIGHT:
-		submit_action_fight(selected_unit, target_unit)
-	elif target_type == Targetting.SHOOT:
-		submit_action_shoot(selected_unit, target_unit)
 
 func clear_selection():
 	selected_unit = null
@@ -621,12 +647,15 @@ func clear_selection():
 	#target_type = Targetting.NONE
 
 func new_state_ready(state : Match_State):
-	#print("New state: Tick " + str(self.match_state.tick_num) + " -> " + str(state.tick_num))
-	
 	# after each tick or turn roll over, clear tile highlights and unit selections
 	if self.match_state.tick_num != state.tick_num:
 		clear_selection()
 		currently_rolling = false # assume that new tick means rolling is completed
+	
+	if state.active_player == local_player_index:
+		ui_manager.enable_end_turn_button()
+	else:
+		ui_manager.disable_end_turn_button()
 	
 	self.match_state = state
 	event_bus.submit_state(state)
@@ -649,6 +678,11 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
+	# If the Client_Manager has forced the grid on, switch it off again
+	if forced_grid_on:
+		forced_grid_on = false
+		ui_manager._on_grid_toggle_button_pressed()
+	
 	# TO-DO: Handle user actions outside of game loop!
 	if phase != Phase.GAME_LOOP:
 		return
@@ -679,8 +713,12 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	var friendly_unit : bool = unit_data.player_index == local_player_index
 	var is_player_turn : bool = match_state.active_player == local_player_index
 	
-	# 4) Show passive highlights for enemy units, or friendly units in off-turn
+	# 4) Show passive highlights for enemy units, or friendly units in off-turn (toggle grid-on)
 	if friendly_unit == false || is_player_turn == false:
+		if ui_manager.hide_grid == true:
+			forced_grid_on = true
+			ui_manager._on_grid_toggle_button_pressed()
+		
 		grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
 		return
 	
@@ -712,6 +750,11 @@ func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	
 	# 2) Otherwise, clear the selection
 	clear_selection()
+	
+	# 3) If the grid was forced on, toggle it again
+	if forced_grid_on:
+		forced_grid_on = false
+		ui_manager._on_grid_toggle_button_pressed()
 
 func _on_event_bus_action_button_pressed(button : String):
 	# 1) Ensure that we are in the game loop

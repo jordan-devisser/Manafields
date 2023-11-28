@@ -16,7 +16,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	self.initial_hide_grid_state = ui_manager.hide_grid
 	
 	# Toggle the grid on during movement if it is off
-	if self.initial_hide_grid_state == true:
+	if ui_manager.hide_grid == true:
 		ui_manager._on_grid_toggle_button_pressed()
 	
 	# Highlight legal move squares

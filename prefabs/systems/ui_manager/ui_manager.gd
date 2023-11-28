@@ -17,18 +17,21 @@ var dice_roller_ui = null
 enum Order_Button {NONE, MOVE, FIGHT, SHOOT, ABILITY}
 var selected_order : Order_Button = Order_Button.NONE
 
-@onready var confirm_order_button_container = get_node("Confirm_Order_Button_Container")
-@onready var confirm_order_button = confirm_order_button_container.get_node("Confirm_Order_Button")
-var confirm_order_container_snap_pos : Vector2
-var confirm_order_container_offscreen_pos : Vector2
-
-var awaiting_confirmation : bool = false
+@onready var confirm_cancel_button_container = get_node("Confirm_Cancel_Button_Container")
+@onready var confirm_button = confirm_cancel_button_container.get_node("Confirm_Button")
+@onready var cancel_button = confirm_cancel_button_container.get_node("Cancel_Button")
+var confirm_cancel_container_snap_pos : Vector2
+var confirm_cancel_container_offscreen_pos : Vector2
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
 var hide_grid : bool = false
 @onready var grid_toggle_button = get_node("Grid_Toggle_Button")
+
+@onready var end_turn_button = get_node("End_Turn_Button")
+var end_turn_button_snap_pos : Vector2
+var end_turn_button_offscreen_pos : Vector2
 
 @onready var TEXTURES = {
 	"humans": {
@@ -73,9 +76,13 @@ var hide_grid : bool = false
 var state : Match_State = null
 
 func _ready():
-	confirm_order_container_snap_pos = confirm_order_button_container.position
-	confirm_order_container_offscreen_pos = confirm_order_container_snap_pos + Vector2(0, 45)
-	confirm_order_button_container.position = confirm_order_container_offscreen_pos
+	confirm_cancel_container_snap_pos = confirm_cancel_button_container.position
+	confirm_cancel_container_offscreen_pos = confirm_cancel_container_snap_pos + Vector2(0, 45)
+	confirm_cancel_button_container.position = confirm_cancel_container_offscreen_pos
+	
+	end_turn_button_snap_pos = end_turn_button.position
+	end_turn_button_offscreen_pos = end_turn_button_snap_pos + Vector2(0, 45)
+	end_turn_button.position = end_turn_button_offscreen_pos
 
 func _on_Deployment_Tray_item_selected(selection):
 	deploy_tray_selected_unit = deployment_tray_mapped_objects[selection]
@@ -85,10 +92,6 @@ func _process(delta):
 		# DEPLOY LOOP: deploy a unit onclick
 		if state.is_deploy_loop && Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && deploy_tray_selected_unit != null:
 			client_manager.submit_action_deploy_unit(deploy_tray_selected_unit, grid_manager.grid_xy_from_mouse())
-
-func await_confirmation():
-	awaiting_confirmation = true
-	confirm_order_button_container.position = confirm_order_container_snap_pos
 
 func _on_event_bus_state_ready(state):
 	self.state = state
@@ -204,6 +207,14 @@ func set_selected_order(order : String):
 	elif order == "ABILITY":
 		selected_order = Order_Button.ABILITY
 
+func enable_end_turn_button():
+	end_turn_button.disabled = false
+	end_turn_button.position = end_turn_button_snap_pos
+
+func disable_end_turn_button():
+	end_turn_button.disabled = true
+	end_turn_button.position = end_turn_button_offscreen_pos
+
 func _on_move_button_pressed():
 	selected_order = Order_Button.MOVE
 
@@ -216,10 +227,12 @@ func _on_shoot_button_pressed():
 func _on_ability_button_pressed():
 	selected_order = Order_Button.ABILITY
 
-func _on_confirm_order_button_pressed():
-	awaiting_confirmation = false
-	confirm_order_button_container.position = confirm_order_container_offscreen_pos
-	
+func _on_confirm_button_pressed():
+	pass
+
+func _on_cancel_button_pressed():
+	pass
+
 func _on_grid_toggle_button_pressed():
 	hide_grid = (1 - (hide_grid as int)) as bool
 	
@@ -229,3 +242,6 @@ func _on_grid_toggle_button_pressed():
 	else:
 		grid_toggle_button.text = "HIDE GRID"
 		grid_manager.show_grid()
+
+func _on_end_turn_button_pressed():
+	client_manager.submit_action_end_turn()

@@ -899,14 +899,20 @@ theme_override_font_sizes/font_size = 7
 disabled = true
 text = "ABILITY"
 
-[node name="Confirm_Order_Button_Container" type="GridContainer" parent="UI_Manager"]
+[node name="Confirm_Cancel_Button_Container" type="GridContainer" parent="UI_Manager"]
 offset_left = 216.0
 offset_top = 240.0
 offset_right = 257.0
 offset_bottom = 259.0
 columns = 2
 
-[node name="Confirm_Order_Button" type="Button" parent="UI_Manager/Confirm_Order_Button_Container"]
+[node name="Cancel_Button" type="Button" parent="UI_Manager/Confirm_Cancel_Button_Container"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 7
+text = "CANCEL"
+
+[node name="Confirm_Button" type="Button" parent="UI_Manager/Confirm_Cancel_Button_Container"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 7
@@ -920,6 +926,15 @@ offset_bottom = 24.0
 theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 7
 text = "HIDE GRID"
+
+[node name="End_Turn_Button" type="Button" parent="UI_Manager"]
+offset_left = 414.0
+offset_top = 238.0
+offset_right = 454.0
+offset_bottom = 254.0
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 7
+text = "END TURN"
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="empty_square_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_empty_square_clicked"]
@@ -939,5 +954,7 @@ text = "HIDE GRID"
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Shoot_Button" to="UI_Manager" method="_on_shoot_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="Event_Bus" method="_on_ability_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="UI_Manager" method="_on_ability_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Confirm_Order_Button_Container/Confirm_Order_Button" to="UI_Manager" method="_on_confirm_order_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Cancel_Button" to="UI_Manager" method="_on_cancel_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Confirm_Button" to="UI_Manager" method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Grid_Toggle_Button" to="UI_Manager" method="_on_grid_toggle_button_pressed"]
+[connection signal="pressed" from="UI_Manager/End_Turn_Button" to="UI_Manager" method="_on_end_turn_button_pressed"]
