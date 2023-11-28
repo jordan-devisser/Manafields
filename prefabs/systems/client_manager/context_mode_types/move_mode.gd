@@ -53,7 +53,7 @@ func pressed_cancel() -> bool:
 	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
-	if unit_data != selected_unit:
+	if unit_data.instance_id != selected_unit.instance_id:
 		return false
 	
 	var target_coords = grid_manager.grid_xy_from_mouse()

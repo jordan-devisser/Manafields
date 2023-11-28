@@ -312,22 +312,22 @@ func submit_action_fight(attacker : Unit, target : Unit):
 
 func submit_action_shoot(attacker : Unit, target : Unit):
 	if phase != Phase.GAME_LOOP:
-		clear_selection()
+		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to locally validate Shoot Order outside of game loop!")
 		return
 	
 	if attacker.player_index != local_player_index:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Shoot Order to unit that does not belong to local player.")
 		return
 	
 	if target.player_index == local_player_index || attacker.player_index == target.player_index:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to select friendly unit as target of a Shoot Order.")
 		return
 	
 	if match_state.active_player != local_player_index:
-		clear_selection()
+		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Shoot Order to unit while not the active player.")
 		return
 
@@ -336,8 +336,9 @@ func submit_action_shoot(attacker : Unit, target : Unit):
 	if can_shoot:
 		server_facade.submit_action_shoot(attacker, local_player_index, target)
 	else:
-		clear_selection()
 		print("CLIENT MANAGER: DEBUG _ Can_shoot determined to be false.")
+
+	destroy_context_mode(true)
 
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
@@ -469,38 +470,6 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	
 	return has_order_points && !shot_this_turn
 
-func generate_shoot_squares():
-	targetting = true
-	valid_targets = []
-	target_type = Targetting.SHOOT
-	
-	var shoot_squares = get_shoot_squares(selected_unit)
-	
-	# CORE RULE: Ensure that Heroes that are adjacent to friendly troops cannot be targeted
-	for square in shoot_squares:
-		if grid_manager.is_within_grid(square):
-			if match_state.grid_array[square.x][square.y] is Unit:
-				if match_state.grid_array[square.x][square.y].player_index not in [local_player_index, match_state.active_player]:
-					if match_state.grid_array[square.x][square.y] is Hero_Unit == false:
-						valid_targets.append(match_state.grid_array[square.x][square.y])
-					else:
-						var unit = match_state.grid_array[square.x][square.y]
-						var adj_units = get_adjacent_units(unit, true)
-						
-						var can_be_shot = true
-						
-						for adj in adj_units:
-							if adj.player_index == unit.player_index && adj is Hero_Unit == false:
-								can_be_shot = false
-						
-						if can_be_shot:
-							valid_targets.append(match_state.grid_array[square.x][square.y])
-						else:
-							# remove the hero square from shoot_squares before applying tile highlights
-							shoot_squares.erase(square)
-	
-	grid_manager.highlight_combat_squares(shoot_squares)
-
 func get_unit_by_instance_id(instance_id : String):
 	for x in match_state.grid_array.size():
 		for y in match_state.grid_array[x].size():
@@ -548,32 +517,6 @@ func get_adjacent_units(unit_data : Unit, include_diagonals : bool):
 				adjacent_units.append(match_state.grid_array[square.x][square.y])
 	
 	return adjacent_units
-
-func get_shoot_squares(unit_data : Unit):
-	if unit_data.shooting == null:
-		assert(false, "ERROR - Attempted to highlight shooting squares for unit with no shooting profile!")
-		return
-	
-	# Uses the same BFS algo as movement squares, but includes a 'false' flag that does not allow units to block
-	var shoot_squares = grid_manager.get_legal_squares(unit_data.player_index, unit_data.shooting.range, unit_data.grid_xy, true, false)
-	
-	var squares_to_remove = []
-
-	# Remove highlights from invalid squares or friendly unit squares
-	for square in shoot_squares:
-		if !grid_manager.is_within_grid(square):
-			squares_to_remove.append(square)
-			break
-
-		if match_state.grid_array[square.x][square.y] is Unit:
-			if match_state.grid_array[square.x][square.y].player_index == unit_data.player_index:
-				squares_to_remove.append(square)
-	
-	# Remove non-valid squares (bug previously when performing this inside previous loop)
-	for square in squares_to_remove:
-		shoot_squares.erase(square)
-	
-	return shoot_squares
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:

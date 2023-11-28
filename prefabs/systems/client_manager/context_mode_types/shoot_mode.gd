@@ -1,15 +1,83 @@
 extends Context_Mode
 class_name Shoot_Mode
 
+var selected_unit : Unit = null
+var shoot_squares : Array = [] # Array of Vector2
+
+var target_unit : Unit = null
+
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
+	
+	self.selected_unit = client_manager.selected_unit
+	self.shoot_squares = get_shoot_squares(selected_unit)
+	
+	# Highlight fight squares
+	grid_manager.highlight_combat_squares(self.shoot_squares)
+
+func get_shoot_squares(unit_data : Unit):
+	if unit_data.shooting == null:
+		assert(false, "ERROR - Attempted to highlight shooting squares for unit with no shooting profile!")
+		client_manager.destroy_context_mode()
+	
+	# Uses the same BFS algo as movement squares, but includes a 'false' flag that does not allow units to block
+	var shoot_squares = grid_manager.get_legal_squares(unit_data.player_index, unit_data.shooting.range, unit_data.grid_xy, true, false)
+	
+	var squares_to_remove = []
+
+	# Remove highlights for squares that are illegal to target
+	for square in shoot_squares:
+		if !grid_manager.is_within_grid(square):
+			# Remove squares that overflow the grid
+			squares_to_remove.append(square)
+			break
+
+		if client_manager.match_state.grid_array[square.x][square.y] is Unit:
+			if client_manager.match_state.grid_array[square.x][square.y].player_index == unit_data.player_index:
+				# Remove friendly units from shoot squares
+				squares_to_remove.append(square)
+			elif client_manager.match_state.grid_array[square.x][square.y] is Hero_Unit:
+				var unit = client_manager.match_state.grid_array[square.x][square.y]
+				var adj_units = client_manager.get_adjacent_units(unit, true)
+				
+				var can_be_shot = true
+				
+				for adj in adj_units:
+					if adj.player_index == unit.player_index && adj is Hero_Unit == false:
+						can_be_shot = false
+				
+				if !can_be_shot:
+					# Remove squares containing enemy Heroes that are adjacent to enemy troops
+					squares_to_remove.append(square)
+	
+	# Remove all squares determined to be invalid / illegal
+	for square in squares_to_remove:
+		shoot_squares.erase(square)
+	
+	return shoot_squares
 
 func get_context_name() -> String:
 	return "Shoot_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	if unit_data.instance_id == selected_unit.instance_id:
+		# Abort this context if player clicks on the shooting unit
+		return false
+	
+	if !unit_data.grid_xy in self.shoot_squares:
+		# Player attempted to target a unit out of range, abort this context
+		return false
+	
+	if unit_data.player_index == selected_unit.player_index:
+		# Player attempted to target a friendly unit, abort this context
+		return false
+	
+	# TO-DO: SHOW CONFIRM BUTTON AND SUBMIT ACTION FROM THERE INSTEAD!
+	
+	target_unit = unit_data
+	client_manager.submit_action_shoot(client_manager.selected_unit, target_unit)
+	
+	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
 	assert(false, "ERROR - You have not implemented this method yet!")
@@ -24,12 +92,12 @@ func pressed_cancel() -> bool:
 	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# NO BEHAVIOUR IN THIS CONTEXT, RETURN FALSE
 	return false
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# NO BEHAVIOUR IN THIS CONTEXT, FLAG AS HANDLED
+	return true
 
 func cleanup():
-	assert(false, "ERROR - You have not implemented this method yet!")
+	grid_manager.remove_tile_highlights()

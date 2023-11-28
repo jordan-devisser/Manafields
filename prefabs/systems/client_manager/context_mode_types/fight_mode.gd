@@ -64,7 +64,7 @@ func get_context_name() -> String:
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	if unit_data.instance_id == selected_unit.instance_id:
-		# Abort this context if player clicks on their own unit
+		# Abort this context if player clicks on the fighting unit
 		return false
 	
 	if !unit_data.grid_xy in self.fight_squares:
