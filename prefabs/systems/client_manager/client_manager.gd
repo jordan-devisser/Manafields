@@ -306,8 +306,9 @@ func submit_action_fight(attacker : Unit, target : Unit):
 	if can_fight:
 		server_facade.submit_action_fight(attacker, local_player_index, target)
 	else:
-		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Can_fight determined to be false.")
+	
+	destroy_context_mode(true)
 
 func submit_action_shoot(attacker : Unit, target : Unit):
 	if phase != Phase.GAME_LOOP:
@@ -778,12 +779,16 @@ func _on_event_bus_action_button_pressed(button : String):
 	if match_state.active_player != local_player_index:
 		return
 	
-	# 3) Do not allow action button presses if context is Rolling_Mode
+	# 3) Ensure that a selected unit exists! (Except in ths case of MARCH / FACTION)
+	if selected_unit == null && !button in ["MARCH", "FACTION"]:
+		return
+	
+	# 4) Do not allow action button presses if context is Rolling_Mode
 	if context_mode != null:
 		if context_mode is Rolling_Mode:
 			return
 		
-		# 4) If the button corresponds to an order that should retain the unit
+		# 5) If the button corresponds to an order that should retain the unit
 		# selection on Client_Manager (Move, Fight, Shoot, Ability), destroy existing context
 		# but preserve the selection.
 		# - Otherwise, if the order is March or Faction (contexts that handle unit
@@ -795,7 +800,7 @@ func _on_event_bus_action_button_pressed(button : String):
 			
 		destroy_context_mode(clear_selected_unit)
 	
-	# 5) Create the new context mode
+	# 6) Create the new context mode
 	if button == "MOVE":
 		context_mode = Move_Mode.new(self, grid_manager, ui_manager)
 		ui_manager.set_selected_order("MOVE")

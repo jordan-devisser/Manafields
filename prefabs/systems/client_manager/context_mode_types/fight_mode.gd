@@ -63,14 +63,32 @@ func get_context_name() -> String:
 	return "Fight_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	return true
 	if unit_data.instance_id == selected_unit.instance_id:
 		# Abort this context if player clicks on their own unit
 		return false
 	
+	if !unit_data.grid_xy in self.fight_squares:
+		# Player attempted to target a unit out of range, abort this context
+		return false
+	
+	if unit_data.player_index == selected_unit.player_index:
+		# Player attempted to target a friendly unit, abort this context
+		return false
+	
+	# TO-DO: SHOW CONFIRM BUTTON AND SUBMIT ACTION FROM THERE INSTEAD!
+	
+	target_unit = unit_data
+	client_manager.submit_action_fight(client_manager.selected_unit, target_unit)
+	
+	return true
+	
 func empty_square_clicked(grid_xy : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# Ignore empty square clicks in positions that are valid fight squares
+	if !(grid_xy in self.fight_squares):
+		# Flagging false indicates that this context should be destroyed
+		return false
+	
+	return true
 
 func pressed_confirm() -> bool:
 	assert(false, "ERROR - You have not implemented this method yet!")
@@ -81,12 +99,12 @@ func pressed_cancel() -> bool:
 	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# NO BEHAVIOUR IN THIS CONTEXT, RETURN FALSE
 	return false
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# NO BEHAVIOUR IN THIS CONTEXT, FLAG AS HANDLED
+	return true
 
 func cleanup():
-	assert(false, "ERROR - You have not implemented this method yet!")
+	grid_manager.remove_tile_highlights()

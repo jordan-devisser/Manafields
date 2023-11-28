@@ -36,11 +36,11 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 	return true
 
 func pressed_confirm() -> bool:
-	# NO BEHAVIOUR IN THIS CONTEXT, CALL FOR CONTEXT TO BE DESTROYED
+	assert(false, "ERROR - You have not implemented this method yet!")
 	return false
 
 func pressed_cancel() -> bool:
-	# NO BEHAVIOUR IN THIS CONTEXT, CALL FOR CONTEXT TO BE DESTROYED
+	assert(false, "ERROR - You have not implemented this method yet!")
 	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
