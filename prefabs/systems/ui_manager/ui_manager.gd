@@ -27,6 +27,9 @@ var awaiting_confirmation : bool = false
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
+var hide_grid : bool = false
+@onready var grid_toggle_button = get_node("Grid_Toggle_Button")
+
 @onready var TEXTURES = {
 	"humans": {
 		'infantry': preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
@@ -217,3 +220,12 @@ func _on_confirm_order_button_pressed():
 	awaiting_confirmation = false
 	confirm_order_button_container.position = confirm_order_container_offscreen_pos
 	
+func _on_grid_toggle_button_pressed():
+	hide_grid = (1 - (hide_grid as int)) as bool
+	
+	if hide_grid:
+		grid_toggle_button.text = "SHOW GRID"
+		grid_manager.hide_grid()
+	else:
+		grid_toggle_button.text = "HIDE GRID"
+		grid_manager.show_grid()
