@@ -912,6 +912,7 @@ theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 7
 text = "CONFIRM"
 
+[connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="empty_square_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_empty_square_clicked"]
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]
 [connection signal="entered_phase_priority" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_priority"]
@@ -921,11 +922,12 @@ text = "CONFIRM"
 [connection signal="switched_hotseat_player" from="Event_Bus" to="UI_Manager" method="_on_event_bus_switched_hotseat_player"]
 [connection signal="unit_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_unit_clicked"]
 [connection signal="input_event" from="Grid_Manager/Grid_Area" to="Grid_Manager" method="_on_grid_area_input_event"]
-[connection signal="pressed" from="UI_Manager/Action_Button_Container/Move_Button" to="Client_Manager" method="_on_move_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/Move_Button" to="Event_Bus" method="_on_move_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Move_Button" to="UI_Manager" method="_on_move_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Action_Button_Container/Fight_Button" to="Client_Manager" method="_on_fight_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/Fight_Button" to="Event_Bus" method="_on_fight_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Fight_Button" to="UI_Manager" method="_on_fight_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Action_Button_Container/Shoot_Button" to="Client_Manager" method="_on_shoot_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/Shoot_Button" to="Event_Bus" method="_on_shoot_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Shoot_Button" to="UI_Manager" method="_on_shoot_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="Event_Bus" method="_on_ability_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="UI_Manager" method="_on_ability_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Confirm_Order_Button_Container/Confirm_Order_Button" to="UI_Manager" method="_on_confirm_order_button_pressed"]

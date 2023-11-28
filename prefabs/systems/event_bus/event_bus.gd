@@ -10,6 +10,8 @@ signal entered_phase_game_over()
 signal unit_clicked(unit_data : Unit, unit_position : Vector2)
 signal empty_square_clicked(grid_xy : Vector2)
 
+signal action_button_pressed(button : String)
+
 signal switched_hotseat_player(player_index : int)
 signal state_ready(state : Match_State)
 
@@ -44,3 +46,15 @@ func flag_unit_clicked(unit_data : Unit, unit_position : Vector2):
 
 func flag_empty_square_clicked(grid_xy : Vector2):
 	empty_square_clicked.emit(grid_xy)
+
+func _on_move_button_pressed():
+	action_button_pressed.emit("MOVE")
+
+func _on_fight_button_pressed():
+	action_button_pressed.emit("FIGHT")
+
+func _on_shoot_button_pressed():
+	action_button_pressed.emit("SHOOT")
+
+func _on_ability_button_pressed():
+	action_button_pressed.emit("ABILITY")
