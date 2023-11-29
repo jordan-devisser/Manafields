@@ -483,6 +483,8 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	
 	return has_order_points && !shot_this_turn
 
+func evaluate_march_cost()
+
 func get_unit_by_instance_id(instance_id : String):
 	for x in match_state.grid_array.size():
 		for y in match_state.grid_array[x].size():
