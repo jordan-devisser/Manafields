@@ -178,6 +178,10 @@ func highlight_move_squares(player_index : int, speed : int, origin : Vector2, o
 	for square in squares:
 		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, tile, Vector2i(0,0), 0)
 
+func highlight_march_squares(squares : Array):
+	for square in squares:
+		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, PLAYER_LEGAL_MOVE_TILE_ID, Vector2i(0,0), 0)
+
 func is_within_grid(coords : Vector2):
 	var width_ok = coords.x >= 0 && coords.x < grid_width
 	var height_ok = coords.y >= 0 && coords.y < grid_height

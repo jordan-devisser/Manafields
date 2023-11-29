@@ -1,41 +1,39 @@
 extends Context_Mode
 class_name March_Mode
 
-var fake_grid : Array # deep duplicated match state grid array
+var grid_array : Array # DO NOT MUTATE
 
-var elligible_units : Array[Unit]
+var eligible_units : Array[Unit]
 var completed_units : Array[Unit]
+
+var spaces_freed : Array[Vector2]
+var spaces_taken : Array[Vector2]
 
 var submittable_moves : Array[Dictionary] # schema: { 'unit': Unit, 'new_pos': Vector2 }
 
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
-	# THIS IS NOT GOING TO WORK. YOU STILL NEED TO ACCESS A UNIT'S GRID_XY AND YOU 
-	# CAN'T MUTATE THAT FOR GHOSTS BECAUSE OF PASS BY REFERENCE
-	self.fake_grid = client_manager.match_state.grid_array.duplicate(true)
+	# DO NOT MUTATE
+	self.grid_array = client_manager.match_state.grid_array
 	
-	highlight_eligible_units()
+	perform_eligibility_check()
 
-func highlight_eligible_units():
+func perform_eligibility_check():
 	var units = []
 	var for_removal = []
 	
 	# 1) Fetch all units belonging to the player
-	for x in fake_grid.size():
-		for y in fake_grid[x].size():
-			if fake_grid[x][y] is Unit:
-				if fake_grid[x][y].player_index == client_manager.local_player_index:
-					units.append(fake_grid[x][y])
+	for x in grid_array.size():
+		for y in grid_array[x].size():
+			if grid_array[x][y] is Unit:
+				if grid_array[x][y].player_index == client_manager.local_player_index:
+					# 2) Do not include units that are marked as having completed their march:
+					if grid_array[x][y] not in completed_units:
+						units.append(grid_array[x][y])
 	
-	# 2) Iterate over all units and remove them if they are not elligible
+	# 3) Iterate over all friendly units that have not marched, remove those adjacent to enemies
 	for unit in units:
-		# 2a) Remove units that have already moved as part of this order
-		if unit in completed_units:
-			for_removal.append(unit)
-			continue
-			
-		# 2b) Remove units that are adjacent to enemy units
 		var in_combat : bool = false
 		
 		var adjacent_units = get_adjacent_units_at_position(unit.grid_xy)
@@ -48,18 +46,18 @@ func highlight_eligible_units():
 			for_removal.append(unit)
 			continue
 	
-	# 3) Remove all units found to be ineligible
+	# 4) Remove all units found to be ineligible
 	for unit in for_removal:
 		units.erase(unit)
 	for_removal = []
 	
-	# 4) Assign remaning units as elligible
-	self.elligible_units = units
+	# 5) Assign remaning units as eligible
+	self.eligible_units = units
 	
-	# 5) For each eligible unit, determine their legal march squares and highlight them
-	for unit in self.elligible_units:
-		# TO-DO: get legal squares, highlight them
-		pass
+	# 6) For each eligible unit, determine their legal march squares and highlight them
+	for unit in self.eligible_units:
+		var legal_squares = get_legal_march_squares_at_position(unit.grid_xy)
+		
 	
 	
 	
@@ -81,11 +79,11 @@ func get_legal_march_squares_at_position(pos : Vector2):
 			continue
 
 		var unit_on_square = false
-		if fake_grid[square.x][square.y] is Unit:
+		if grid_array[square.x][square.y] is Unit:
 				unit_on_square = true
 		
 		var terrain_on_square = false
-		if fake_grid[square.x][square.y] in ["BT", "OT"]:
+		if grid_array[square.x][square.y] in ["BT", "OT"]:
 			terrain_on_square = true
 		
 		var enemies_adjacent = false
@@ -118,8 +116,8 @@ func get_adjacent_units_at_position(pos : Vector2):
 	
 	for square in squares_to_check:
 		if grid_manager.is_within_grid(square):
-			if fake_grid[square.x][square.y] is Unit:
-				adjacent_units.append(fake_grid[square.x][square.y])
+			if grid_array[square.x][square.y] is Unit:
+				adjacent_units.append(grid_array[square.x][square.y])
 	
 	return adjacent_units
 
