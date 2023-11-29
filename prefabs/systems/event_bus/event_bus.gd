@@ -58,3 +58,9 @@ func _on_shoot_button_pressed():
 
 func _on_ability_button_pressed():
 	action_button_pressed.emit("ABILITY")
+
+func _on_march_button_pressed():
+	action_button_pressed.emit("MARCH")
+
+func _on_faction_button_pressed():
+	action_button_pressed.emit("FACTION")

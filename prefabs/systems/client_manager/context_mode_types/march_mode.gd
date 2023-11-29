@@ -3,14 +3,14 @@ class_name March_Mode
 
 var grid_array : Array # DO NOT MUTATE
 
-var player_units : Array[Unit]
-var eligible_units : Array[Unit]
-var completed_units : Array[Unit]
+var player_units : Array # Array of Unit
+var eligible_units : Array # Array of Unit
+var completed_units : Array # Array of Unit
 
-var spaces_freed : Array[Vector2]
-var spaces_taken : Array[Vector2]
+var spaces_freed : Array # Array of Vector2
+var spaces_taken : Array # Array of Vector2
 
-var submittable_moves : Array[Dictionary] # schema: { 'unit': Unit, 'new_pos': Vector2 }
+var submittable_moves : Array # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
 
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
@@ -180,7 +180,10 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 	# If the player has not selected a unit, and they click an empty space, treat
 	# it as a desire to cancel the order
 	if client_manager.selected_unit == null:
-		return false
+		# DEBUG - UNIT IS BEING DESELECTED UPON BEIGN DROPPED, AND THEN FORCING
+		# THIS CONTEXT TO BE DESTROYED
+		pass
+		#return false
 	
 	# Clear the selection, and wipe tile highlights
 	client_manager.clear_selection()

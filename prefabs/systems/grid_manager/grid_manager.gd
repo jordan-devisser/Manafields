@@ -50,6 +50,7 @@ func _on_event_bus_state_ready(state : Match_State):
 		highlight_deployments(state.scenario.player_deployment_squares[0], state.scenario.player_deployment_squares[1])
 		initialised = true
 	
+	destroy_ghosts()
 	redraw_all_units()
 
 func draw_grid_lines():
@@ -88,6 +89,29 @@ func redraw_all_units():
 				# add friendly unit highlight tile
 				if unit.player_index == client_manager.local_player_index:
 					set_cell(FRIENDLY_UNIT_LAYER_ID, Vector2(x, y), FRIENDLY_UNIT_TILE_ID, Vector2i(0,0), 0)
+
+func draw_unit_as_ghost(unit_data : Unit, new_pos : Vector2):
+	var unit = null
+	
+	# Find the specified unit
+	for unit_prefab in units_container.get_children():
+		if unit_prefab.unit_data.instance_id == unit_data.instance_id:
+			unit = unit_prefab
+	
+	# Make the unit a "ghost"
+	unit.modulate.a = 0.5
+	
+	# Reparent the unit under the Ghosts_Container
+	unit.reparent(ghosts_container)
+	
+	# Move the unit to new position
+	unit.position = vector_from_grid_xy(new_pos)
+	snap_node_to_grid(unit)
+	unit.snap_pos = unit.position
+
+func destroy_ghosts():
+	for unit in ghosts_container.get_children():
+		unit.queue_free()
 
 func flip_board():
 	for unit in units_container.get_children():

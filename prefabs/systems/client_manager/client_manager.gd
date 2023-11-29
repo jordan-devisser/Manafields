@@ -800,6 +800,7 @@ func _on_event_bus_action_button_pressed(button : String):
 		# TO-DO: Write a function that determines which Heroic Ability mode to create!
 		pass
 	elif button == "MARCH":
-		pass
+		context_mode = March_Mode.new(self, grid_manager, ui_manager)
+		ui_manager.set_selected_order("MARCH")
 	elif button == "FACTION":
 		pass

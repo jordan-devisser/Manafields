@@ -899,6 +899,19 @@ theme_override_font_sizes/font_size = 7
 disabled = true
 text = "ABILITY"
 
+[node name="March_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 7
+text = "MARCH"
+
+[node name="Faction_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 7
+disabled = true
+text = "FACTION"
+
 [node name="Confirm_Cancel_Button_Container" type="GridContainer" parent="UI_Manager"]
 offset_left = 216.0
 offset_top = 240.0
@@ -954,6 +967,10 @@ text = "END TURN"
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Shoot_Button" to="UI_Manager" method="_on_shoot_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="Event_Bus" method="_on_ability_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="UI_Manager" method="_on_ability_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/March_Button" to="Event_Bus" method="_on_march_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/March_Button" to="UI_Manager" method="_on_march_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="Event_Bus" method="_on_faction_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="UI_Manager" method="_on_faction_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Cancel_Button" to="UI_Manager" method="_on_cancel_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Confirm_Button" to="UI_Manager" method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Grid_Toggle_Button" to="UI_Manager" method="_on_grid_toggle_button_pressed"]
