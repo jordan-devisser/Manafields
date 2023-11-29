@@ -3,13 +3,14 @@ class_name March_Mode
 
 var grid_array : Array # DO NOT MUTATE
 
-var eligible_units : Array[Unit]
-var completed_units : Array[Unit]
+var player_units : Array # Array of Unit
+var eligible_units : Array # Array of Unit
+var completed_units : Array # Array of Unit
 
-var spaces_freed : Array[Vector2]
-var spaces_taken : Array[Vector2]
+var spaces_freed : Array # Array of Vector2
+var spaces_taken : Array # Array of Vector2
 
-var submittable_moves : Array[Dictionary] # schema: { 'unit': Unit, 'new_pos': Vector2 }
+var submittable_moves : Array # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
 
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
@@ -17,22 +18,44 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	# DO NOT MUTATE
 	self.grid_array = client_manager.match_state.grid_array
 	
-	# TO-DO: IMPLEMENT INIT PROCEDURE AS PER FLOW CHART
-
-func refresh_eligibility_list():
-	self.eligible_units : Array[Unit] = []
-
-	var units = []
-	var for_removal = []
+	client_manager.clear_selection()
+	ui_manager.enable_cancel_confirm_buttons()
 	
-	# 1) Fetch all units belonging to the player
+	# ONLY PERFORM THIS ONCE - high compute cost
+	self.player_units = get_player_units()
+	
+	refresh_list_and_highlight_all()
+
+func get_player_units():
+	var units = []
+	
+	# Fetch all units belonging to the player
 	for x in grid_array.size():
 		for y in grid_array[x].size():
 			if grid_array[x][y] is Unit:
 				if grid_array[x][y].player_index == client_manager.local_player_index:
-					# 2) Do not include units that are marked as having completed their march:
-					if grid_array[x][y] not in completed_units:
-						units.append(grid_array[x][y])
+					units.append(grid_array[x][y])
+	
+	return units
+
+func refresh_list_and_highlight_all():
+	grid_manager.remove_tile_highlights()
+	refresh_eligibility_list()
+	for unit in self.eligible_units:
+		var legal_squares = get_legal_squares(unit)
+		grid_manager.highlight_march_squares(legal_squares)
+
+func refresh_eligibility_list():
+	self.eligible_units = []
+
+	var units = []
+	var for_removal = []
+	
+	# 1) Iterate over all the player's units, do not consider any that
+	# have been marked as already marching
+	for unit in self.player_units:
+		if unit not in completed_units:
+			units.append(unit)
 	
 	# 3) Iterate over all friendly units that have not marched, remove those adjacent to enemies
 	for unit in units:
@@ -133,28 +156,129 @@ func get_context_name() -> String:
 	return "March_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# Clear the existing selection, and all square highlights
+	if client_manager.selected_unit != null:
+		client_manager.clear_selection()
+	
+	grid_manager.remove_tile_highlights()
+	
+	# Destroy this context (flag false) if player clicks on an ineligible unit
+	if unit_data not in self.eligible_units:
+		return false
+	
+	# Pass new unit selection up to Client_Manager
+	client_manager.set_selected_unit(unit_data)
+	
+	# Highlight the legal march squares for ONLY the selected unit
+	var legal_squares = get_legal_squares(unit_data)
+	grid_manager.highlight_march_squares(legal_squares)
+	
+	# Return true to indicate to Client_Manager that this action has been handled
+	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# If the player has not selected a unit, and they click an empty space, treat
+	# it as a desire to cancel the order
+	if client_manager.selected_unit == null:
+		# DEBUG - UNIT IS BEING DESELECTED UPON BEIGN DROPPED, AND THEN FORCING
+		# THIS CONTEXT TO BE DESTROYED
+		pass
+		#return false
+	
+	# Clear the selection, and wipe tile highlights
+	client_manager.clear_selection()
+	grid_manager.remove_tile_highlights()
+	
+	# Check unit eligibility again for all units
+	refresh_list_and_highlight_all()
+	
+	# Flag that this action has been handled
+	return true
 
 func pressed_confirm() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	if submittable_moves.size() == 0:
+		# TO-DO: Display a message to the user to indicate that they have not selected any units
+		return true
+		
+	print("DEBUG - Context submitted march!")
+	# client_manager.submit_action_march(submittable_moves)
+	return true
 
 func pressed_cancel() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# Return false to trigger destruction of this context
 	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	if client_manager.selected_unit == null:
+		return false
+	
+	if unit_data.instance_id != client_manager.selected_unit.instance_id:
+		return false
+	
+	if unit_data not in self.eligible_units:
+		return false
+	
+	# Only allow a unit to be dragged if the mouse is on a legal square
+	var target_coords = grid_manager.grid_xy_from_mouse()
+	var legal_squares = get_legal_squares(unit_data)
+	
+	if target_coords not in legal_squares:
+		return false
+	else:
+		return true
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# snap unit back to origin
+	grid_manager.redraw_all_units()
+	
+	# No behaviour if dropped unit isn't selected unit (shouldn't occur)
+	if !unit_data == client_manager.selected_unit:
+		return true
+	
+	if unit_data not in self.eligible_units:
+		assert(false, "ERROR: Attempted to drop unit during march order, but unit was not eligible to march!")
+		return false
+	
+	var target_coords = grid_manager.grid_xy_from_mouse()
+	var legal_squares = get_legal_squares(unit_data)
+	if target_coords not in legal_squares:
+		# No behaviour - unit has already been snapped back to origin
+		return true
+	
+	# Create an entry for the march to be passed to Client_Manager when all moves are complete
+	submittable_moves.append({
+		'unit': unit_data,
+		'new_pos': target_coords
+	})
+	
+	# Flag the square that the unit moved away from as freed
+	spaces_freed.append(unit_data.grid_xy)
+	
+	# If the destination square was previously marked as freed, remove it
+	if target_coords in spaces_freed:
+		spaces_freed.erase(target_coords)
+	
+	# Mark the destination square as now being taken
+	spaces_taken.append(target_coords)
+	
+	# The unit has completed their march - remove them from eligibility
+	self.eligible_units.erase(unit_data)
+	
+	# Add the unit to completed
+	completed_units.append(unit_data)
+	
+	# !!!! TO-DO: MOVE THE UNIT TO TARGET AND GHOST THEM!
+	
+	# Clear the selection and highlights, and recheck all eligibilities
+	client_manager.clear_selection()
+	grid_manager.remove_tile_highlights()
+	refresh_list_and_highlight_all()
+	
+	# Return true to flag that the action was handled
+	return true
 
 func cleanup():
+	# grid_manager -> destroy ghosts / redraw units
+	grid_manager.remove_tile_highlights()
+	ui_manager.disable_cancel_confirm_buttons()
 	assert(false, "ERROR - You have not implemented this method yet!")

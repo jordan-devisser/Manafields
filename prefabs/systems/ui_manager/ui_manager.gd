@@ -14,7 +14,7 @@ var dice_roller_ui = null
 @onready var shoot_button = action_button_container.get_node("Shoot_Button")
 @onready var ability_button = action_button_container.get_node("Ability_Button")
 
-enum Order_Button {NONE, MOVE, FIGHT, SHOOT, ABILITY}
+enum Order_Button {NONE, MOVE, FIGHT, SHOOT, ABILITY, MARCH, FACTION}
 var selected_order : Order_Button = Order_Button.NONE
 
 @onready var confirm_cancel_button_container = get_node("Confirm_Cancel_Button_Container")
@@ -207,6 +207,16 @@ func set_selected_order(order : String):
 	elif order == "ABILITY":
 		selected_order = Order_Button.ABILITY
 
+func enable_cancel_confirm_buttons():
+	confirm_button.disabled = false
+	confirm_button.disabled = false
+	confirm_cancel_button_container.position = confirm_cancel_container_snap_pos
+
+func disable_cancel_confirm_buttons():
+	confirm_button.disabled = true
+	confirm_button.disabled = true
+	confirm_cancel_button_container.position = confirm_cancel_container_offscreen_pos
+
 func enable_end_turn_button():
 	end_turn_button.disabled = false
 	end_turn_button.position = end_turn_button_snap_pos
@@ -226,6 +236,12 @@ func _on_shoot_button_pressed():
 
 func _on_ability_button_pressed():
 	selected_order = Order_Button.ABILITY
+
+func _on_march_button_pressed():
+	selected_order = Order_Button.MARCH
+
+func _on_faction_button_pressed():
+	selected_order = Order_Button.FACTION
 
 func _on_confirm_button_pressed():
 	pass

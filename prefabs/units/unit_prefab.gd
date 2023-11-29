@@ -62,7 +62,7 @@ var hp_lost : int
 
 func _process(delta):
 	if Input.is_action_pressed("click"):
-		if client_manager.ok_to_drag(unit_data): # && client_manager.selected_unit == unit_data:
+		if client_manager.ok_to_drag(unit_data):
 			position = get_global_mouse_position()
 			grid_manager.snap_node_to_grid(self)
 			is_being_dragged = true
@@ -70,7 +70,6 @@ func _process(delta):
 	if is_being_dragged && Input.is_action_just_released("click"):
 		is_being_dragged = false
 		position = snap_pos
-		#position = grid_manager.grid_xy_from_mouse() # temporarily drop unit at target, wait for confirmation
 		client_manager.dragged_unit_dropped(unit_data, grid_manager.grid_xy_from_mouse())
 
 func set_sprite(faction : String, unit_name : String):
