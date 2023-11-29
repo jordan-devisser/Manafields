@@ -17,9 +17,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	# DO NOT MUTATE
 	self.grid_array = client_manager.match_state.grid_array
 	
-	perform_eligibility_check()
+	# TO-DO: IMPLEMENT INIT PROCEDURE AS PER FLOW CHART
 
-func perform_eligibility_check():
+func refresh_eligibility_list():
+	self.eligible_units : Array[Unit] = []
+
 	var units = []
 	var for_removal = []
 	
@@ -54,16 +56,10 @@ func perform_eligibility_check():
 	# 5) Assign remaning units as eligible
 	self.eligible_units = units
 	
-	# 6) For each eligible unit, determine their legal march squares and highlight them
-	for unit in self.eligible_units:
-		var legal_squares = get_legal_march_squares_at_position(unit.grid_xy)
-		
-	
-	
-	
-func get_legal_march_squares_at_position(pos : Vector2):
-	var x = pos.x
-	var y = pos.y
+func get_legal_squares(unit_data : Unit):
+	# 1) Get unit's N,S,E,W squares
+	var x = unit_data.grid_xy.x
+	var y = unit_data.grid_xy.y
 	
 	var north = Vector2(x, y - 1)
 	var east = Vector2(x + 1, y)
@@ -74,26 +70,38 @@ func get_legal_march_squares_at_position(pos : Vector2):
 	
 	var legal_squares = []
 	
+	# 2) For each square, determine the legality of that square. Add it to legal_squares if it passes all checks
 	for square in squares_to_check:
+		# 2a) Square must be inside the grid
 		if !grid_manager.is_within_grid(square):
 			continue
 
-		var unit_on_square = false
-		if grid_array[square.x][square.y] is Unit:
-				unit_on_square = true
-		
-		var terrain_on_square = false
+		# 2b) Square must not be in spaces_taken (implies a ghost is occupying this space)
+		if square in spaces_taken:
+			continue
+
+		# 2c) Square must not point to a terrain piece in the grid
 		if grid_array[square.x][square.y] in ["BT", "OT"]:
-			terrain_on_square = true
+			continue
 		
-		var enemies_adjacent = false
-		var adj_units = get_adjacent_units_at_position(square)
-		for unit in adj_units:
-			if unit.player_index != client_manager.match_state.active_player:
-				enemies_adjacent = true
+		# 2d) If the square points to a Unit, that square must be flagged as freed
+		if grid_array[square.x][square.y] is Unit && square not in spaces_freed:
+			continue
 		
-		if !unit_on_square && !terrain_on_square && !enemies_adjacent:
-			legal_squares.append(square)
+		# 2c) If the marching unit is not a zombie, the square must not be adjacent to enemies
+		if !unit_data is Zombie_Unit:
+			var enemies_adjacent = false
+			var adj_units = get_adjacent_units_at_position(square)
+
+			for unit in adj_units:
+				if unit.player_index != client_manager.match_state.active_player:
+					enemies_adjacent = true
+			
+			if enemies_adjacent:
+				continue
+
+		# 2d) Reaching this 
+		legal_squares.append(square)
 	
 	return legal_squares
 
