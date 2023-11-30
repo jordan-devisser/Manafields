@@ -227,7 +227,7 @@ func ok_to_drag(unit_data : Unit) -> bool:
 	else:
 		return true
 
-func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
+func dragged_unit_dropped(unit_data : Unit, target_coords : Vector2) -> bool:
 	# snap unit back to origin
 	grid_manager.redraw_all_units(true)
 	
@@ -239,11 +239,13 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 		assert(false, "ERROR: Attempted to drop unit during march order, but unit was not eligible to march!")
 		return false
 	
-	var target_coords = grid_manager.grid_xy_from_mouse()
 	var legal_squares = get_legal_squares(unit_data)
 	if target_coords not in legal_squares:
 		# No behaviour - unit has already been snapped back to origin
+		print("TARGET NOT IN LEGAL SQUARES, TARGET WAS: " + str(target_coords))
 		return true
+	
+	print("TARGET WAS IN LEGAL SQUARE!")
 	
 	# Create an entry for the march to be passed to Client_Manager when all moves are complete
 	submittable_moves.append({
