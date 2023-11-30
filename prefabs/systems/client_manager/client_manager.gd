@@ -310,7 +310,7 @@ func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: {
 	# LEGAL MARCHES HAVE ALREADY BEEN VALIDATED BY THE MARCH_MODE CLASS.
 	# SUBMIT THE MARCH TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
 	
-	server_facade.submit_action_march(submittable_moves)
+	server_facade.submit_action_march(submittable_moves, local_player_index)
 	destroy_context_mode(true)
 
 func submit_action_fight(attacker : Unit, target : Unit):
@@ -468,6 +468,18 @@ func evaluate_can_move(unit_data : Unit, move_cost : int):
 	var sufficient_order_points = match_state.order_points_remaining >= move_cost
 	if !sufficient_order_points:
 		print("CLIENT MANAGER: evaluate_can_move() failed - Player has insufficient Order Points")
+
+	# 3) Do not allow zombies that are adjacent to enemies to move
+	if unit_data is Zombie_Unit:
+		var adjacent_units = get_adjacent_units(unit_data, true)
+		var has_enemy_adjacent = false
+		for adj_unit in adjacent_units:
+			if adj_unit.player_index != unit_data.player_index:
+				has_enemy_adjacent = true
+				break
+		
+		if has_enemy_adjacent:
+			return false
 
 	return legal_square_exists && sufficient_order_points
 

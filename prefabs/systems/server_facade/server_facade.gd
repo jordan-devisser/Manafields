@@ -126,6 +126,19 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		print("SERVER FACADE: DEBUG - Attempted to move, but local player does not own this unit!")
 		return
 	
+	# QUESTION 5: Is this unit a Zombie? (If so, do not allow them to move if adjacent to enemies)
+	if auth_unit is Zombie_Unit:
+		var adjacent_units = get_adjacent_units(auth_unit, true)
+		var has_enemy_adjacent = false
+		for adj_unit in adjacent_units:
+			if adj_unit.player_index != auth_unit.player_index:
+				has_enemy_adjacent = true
+				break
+		
+		if has_enemy_adjacent:
+			print("SERVER FACADE: DEBUG - Attempted to move, but unit is a Zombie and adjacent to enemies!")
+			return
+
 	# QUESTION 5: What does it cost to Move this unit?
 	var move_cost = evaluate_move_cost(auth_unit)
 	
@@ -551,7 +564,7 @@ func submit_action_end_turn(player_index : int):
 	if authoritative_match_state.active_player == player_index:
 		continue_game_loop(true)
 
-func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
 	pass
 
 func resolve_shoot_order(player_index : int):
