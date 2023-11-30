@@ -913,9 +913,9 @@ disabled = true
 text = "FACTION"
 
 [node name="Confirm_Cancel_Button_Container" type="GridContainer" parent="UI_Manager"]
-offset_left = 14.0
+offset_left = 6.0
 offset_top = 238.0
-offset_right = 87.0
+offset_right = 79.0
 offset_bottom = 257.0
 columns = 2
 

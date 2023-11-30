@@ -165,7 +165,7 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	resolve_move_unit(auth_unit, coords)
 	
 	# 4) SUBTRACT MOVE COST FROM ACTIVE PLAYER'S ORDER POINTS
-	authoritative_match_state.order_points_remaining -= move_cost
+	resolve_subtract_order_points(move_cost, "MOVE ORDER")
 	
 	# 5) ADD ORDER SUMMARY TO PLAYER'S TURN SUMMARY
 	add_order_to_turn_summary(move_order)
@@ -364,7 +364,7 @@ func resolve_fight_order(player_index : int):
 	var fight_cost = 1
 	
 	# 2) Subtract the cost from Order Points
-	authoritative_match_state.order_points_remaining -= fight_cost
+	resolve_subtract_order_points(fight_cost, "FIGHT ORDER")
 	
 	# 3) Determine if target was killed, resolve dead unit if so
 	var target_killed = (auth_target.hp_lost + authoritative_match_state.pending_combat_data.total_damage) >= auth_target.hp_total
@@ -676,7 +676,7 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 		resolve_move_unit(auth_unit, new_pos)
 	
 	# 6) Subtract Order Points from player
-	authoritative_match_state.order_points_remaining -= ORDER_POINTS_COST
+	resolve_subtract_order_points(ORDER_POINTS_COST, "MARCH ORDER")
 	
 	# 7) Subtract Morale from player
 	authoritative_match_state.player_data[authoritative_match_state.active_player].morale -= MORALE_COST
@@ -723,7 +723,7 @@ func resolve_shoot_order(player_index : int):
 	var shoot_cost = evaluate_shoot_cost(auth_attacker)
 	
 	# 2) Subtract the cost from Order Points
-	authoritative_match_state.order_points_remaining -= shoot_cost
+	resolve_subtract_order_points(shoot_cost, "SHOOT ORDER")
 
 	# 3) Determine if target was killed
 	var target_killed = (auth_target.hp_lost + authoritative_match_state.pending_combat_data.total_damage) >= auth_target.hp_total
@@ -747,6 +747,13 @@ func resolve_shoot_order(player_index : int):
 	
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop(false)
+
+func resolve_subtract_order_points(num_points : int, order_type : String):
+	if authoritative_match_state.order_points_remaining - num_points < 0:
+		print("SERVER FACADE: DEBUG - Somehow reduced Order Points below 0! Latest Order was " + order_type + ", COST: " + str(num_points))
+		return
+	
+	authoritative_match_state.order_points_remaining -= num_points
 
 func resolve_objective_control():
 	# For each objective:

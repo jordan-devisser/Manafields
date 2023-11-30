@@ -80,16 +80,16 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# Flag false to trigger destruction of this context
 	return false
 
 func pressed_confirm() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# No behaviour!
+	return true
 
 func pressed_cancel() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# No behaviour!
+	return true
 
 func ok_to_drag(unit_data : Unit) -> bool:
 	# NO BEHAVIOUR IN THIS CONTEXT, RETURN FALSE
