@@ -80,7 +80,7 @@ var state : Match_State = null
 
 func _ready():
 	confirm_cancel_container_snap_pos = confirm_cancel_button_container.position
-	confirm_cancel_container_offscreen_pos = confirm_cancel_container_snap_pos + Vector2(0, 45)
+	confirm_cancel_container_offscreen_pos = confirm_cancel_container_snap_pos + Vector2(0, 450)
 	confirm_cancel_button_container.position = confirm_cancel_container_offscreen_pos
 	
 	end_turn_button_snap_pos = end_turn_button.position
@@ -152,13 +152,14 @@ func close_deployment_tray():
 		deployment_tray_ui.queue_free()
 		deployment_tray_ui = null
 
-func nullify_actions_menu():
+func nullify_normal_actions_menu():
 	update_actions_menu(false, -1, false, -1, false, -1, false, -1)
 
+	selected_order = Order_Button.NONE
+
+func nullify_multi_cost_actions_menu():
 	update_march_button(false)
 	# update_faction_button(false)
-
-	selected_order = Order_Button.NONE
 
 func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fight_cost : int, can_shoot : bool, shoot_cost : int, can_ability : bool, ability_cost : int):
 	move_button.disabled = !can_move

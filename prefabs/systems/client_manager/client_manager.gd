@@ -222,6 +222,9 @@ func DEBUG_army_list_from_json():
 func DEBUG_rotate_hotseat_player():
 	local_player_index = 1 - local_player_index
 	
+	# DEBUG !!! SUPER VOLATILE!!!!
+	new_state_ready(match_state)
+	
 	if match_state.active_player == local_player_index:
 		ui_manager.enable_end_turn_button()
 	else:
@@ -262,7 +265,7 @@ func submit_action_deploy_unit(unit : Unit, coords : Vector2):
 
 func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	# "snap" unit back to origin before validating move and awaiting new state from server
-	grid_manager.redraw_all_units()
+	grid_manager.redraw_all_units(false)
 	
 	if phase != Phase.GAME_LOOP:
 		destroy_context_mode(true)
@@ -287,8 +290,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 
 func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
 	# "snap" unit back to origin before validating move and awaiting new state from server
-	grid_manager.destroy_ghosts()
-	grid_manager.redraw_all_units()
+	grid_manager.redraw_all_units(false)
 	
 	if phase != Phase.GAME_LOOP:
 		destroy_context_mode(true)
@@ -311,6 +313,7 @@ func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: {
 	# SUBMIT THE MARCH TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
 	
 	server_facade.submit_action_march(submittable_moves, local_player_index)
+	print("SUBMITTED MARCH TO SERVER!")
 	destroy_context_mode(true)
 
 func submit_action_fight(attacker : Unit, target : Unit):
@@ -424,7 +427,7 @@ func evaluate_normal_actions(unit_data : Unit):
 			
 			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
 		else:
-			ui_manager.nullify_actions_menu()
+			ui_manager.nullify_normal_actions_menu()
 
 func evaluate_multi_cost_actions():
 	# If we are in the game loop:
@@ -434,11 +437,11 @@ func evaluate_multi_cost_actions():
 		if match_state.active_player == local_player_index:
 			var can_march = evaluate_can_march()
 			#var can_faction = evaluate_can_faction()
-
+			
 			ui_manager.update_march_button(can_march)
 			# ui_manager.update_faction_button(can_faction)
 		else:
-			ui_manager.nullify_actions_menu()
+			ui_manager.nullify_multi_cost_actions_menu()
 
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
@@ -700,7 +703,7 @@ func set_selected_unit(unit_data : Unit):
 func clear_selection():
 	selected_unit = null
 	grid_manager.clear_selected_unit_highlight()
-	ui_manager.nullify_actions_menu()
+	ui_manager.nullify_normal_actions_menu()
 	grid_manager.remove_tile_highlights()
 	
 	# DELETE - FROM BEFORE THE CONTEXT_MODE REFACTOR
@@ -722,6 +725,20 @@ func new_state_ready(state : Match_State):
 	
 	self.match_state = state
 	event_bus.submit_state(state)
+	
+	# Remaining behaviours only relevant if it is local player's turn
+	if phase == Phase.GAME_LOOP && match_state.active_player == local_player_index:
+	
+		if match_state.pending_combat_data != null:
+			# If a context exists, destroy it
+			if context_mode != null:
+				destroy_context_mode(true)
+			
+			# TO-DO: CREATE Rolling_Mode context!
+			# context_mode = Rolling_Mode.new(foo, bar)
+		
+		# Evaluate March and Faction Order buttons
+		evaluate_multi_cost_actions()
 
 func ok_to_drag(unit_data : Unit):
 	if context_mode != null:
@@ -867,3 +884,21 @@ func _on_event_bus_action_button_pressed(button : String):
 		ui_manager.set_selected_order("MARCH")
 	elif button == "FACTION":
 		pass
+
+func _on_event_bus_confirm_button_pressed():
+	if context_mode != null:
+		var action_handled : bool = context_mode.pressed_confirm()
+		
+		# If a context mode returns false, it means that the context wants to be destroyed
+		# in response to the given action
+		if !action_handled:
+			destroy_context_mode(true)
+
+func _on_event_bus_cancel_button_pressed():
+	if context_mode != null:
+		var action_handled : bool = context_mode.pressed_cancel()
+		
+		# If a context mode returns false, it means that the context wants to be destroyed
+		# in response to the given action
+		if !action_handled:
+			destroy_context_mode(true)

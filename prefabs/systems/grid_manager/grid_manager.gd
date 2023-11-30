@@ -50,8 +50,7 @@ func _on_event_bus_state_ready(state : Match_State):
 		highlight_deployments(state.scenario.player_deployment_squares[0], state.scenario.player_deployment_squares[1])
 		initialised = true
 	
-	destroy_ghosts()
-	redraw_all_units()
+	redraw_all_units(false)
 
 func draw_grid_lines():
 	for x in range(grid_width):
@@ -66,11 +65,22 @@ func update_selected_unit_highlight(square : Vector2):
 func clear_selected_unit_highlight():
 	clear_layer(SELECTED_UNIT_LAYER_ID)
 
-func redraw_all_units():
-	# STEP 1: Destroy all units
+func get_unit_ghost(unit_data : Unit):
+	for ghost in ghosts_container.get_children():
+		if ghost.unit_data.instance_id == unit_data.instance_id:
+			return ghost
+	
+	return null
+
+func redraw_all_units(preserve_ghosts : bool):
+	# STEP 1: Destroy all units (and ghosts, if indicated)
 	for unit in units_container.get_children():
 		unit.queue_free()
-		
+	
+	if !preserve_ghosts:
+		for unit in ghosts_container.get_children():
+			unit.queue_free()
+	
 	# STEP 2: Remove friendly unit tile highlights
 	clear_layer(FRIENDLY_UNIT_LAYER_ID)
 	
@@ -79,6 +89,11 @@ func redraw_all_units():
 		for y in range(state.grid_array[x].size()):
 			if state.grid_array[x][y] is Unit:
 				var unit = state.grid_array[x][y]
+				
+				# If ghosts are being preserved, skip iterations for units that have a ghost representation
+				if preserve_ghosts:
+					if get_unit_ghost(unit) != null:
+						continue
 				
 				# during deployment, don't create opponent's units (secret deployment)
 				if !state.is_game_loop && unit.player_index == client_manager.local_player_index:
@@ -108,10 +123,6 @@ func draw_unit_as_ghost(unit_data : Unit, new_pos : Vector2):
 	unit.position = vector_from_grid_xy(new_pos)
 	snap_node_to_grid(unit)
 	unit.snap_pos = unit.position
-
-func destroy_ghosts():
-	for unit in ghosts_container.get_children():
-		unit.queue_free()
 
 func flip_board():
 	for unit in units_container.get_children():
@@ -187,7 +198,7 @@ func flip_grid_xy(vector : Vector2):
 
 func _on_event_bus_switched_hotseat_player(player_index):
 	if state != null:
-		redraw_all_units()
+		redraw_all_units(false)
 
 func highlight_move_squares(player_index : int, speed : int, origin : Vector2, own_unit : bool, other_units_block : bool):
 	remove_tile_highlights()
@@ -302,7 +313,6 @@ func _on_grid_area_input_event(viewport, event, shape_idx):
 		var mouse_xy = grid_xy_from_mouse()
 		if is_within_grid(mouse_xy):
 			if !state.grid_array[mouse_xy.x][mouse_xy.y] is Unit:
-				print("EMPTY SQUARE CLICKED")
 				event_bus.flag_empty_square_clicked(mouse_xy)
 
 func hide_grid():

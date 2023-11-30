@@ -201,7 +201,7 @@ func pressed_confirm() -> bool:
 		return true
 		
 	print("DEBUG - Context submitted march!")
-	# client_manager.submit_action_march(submittable_moves)
+	client_manager.submit_action_march(submittable_moves)
 	return true
 
 func pressed_cancel() -> bool:
@@ -229,7 +229,7 @@ func ok_to_drag(unit_data : Unit) -> bool:
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# snap unit back to origin
-	grid_manager.redraw_all_units()
+	grid_manager.redraw_all_units(true)
 	
 	# No behaviour if dropped unit isn't selected unit (shouldn't occur)
 	if !unit_data == client_manager.selected_unit:
@@ -267,7 +267,8 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# Add the unit to completed
 	completed_units.append(unit_data)
 	
-	# !!!! TO-DO: MOVE THE UNIT TO TARGET AND GHOST THEM!
+	# Make Unit Prefab into a Ghost and move to new position
+	grid_manager.draw_unit_as_ghost(unit_data, target_coords)
 	
 	# Clear the selection and highlights, and recheck all eligibilities
 	client_manager.clear_selection()
@@ -278,7 +279,6 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	return true
 
 func cleanup():
-	# grid_manager -> destroy ghosts / redraw units
+	grid_manager.redraw_all_units(false)
 	grid_manager.remove_tile_highlights()
 	ui_manager.disable_cancel_confirm_buttons()
-	assert(false, "ERROR - You have not implemented this method yet!")

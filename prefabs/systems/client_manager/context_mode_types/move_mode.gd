@@ -66,7 +66,7 @@ func ok_to_drag(unit_data : Unit) -> bool:
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# "snap" the unit back to origin pos while validating
-	grid_manager.redraw_all_units()
+	grid_manager.redraw_all_units(false)
 	
 	var square_is_legal = coords in self.legal_squares
 	if square_is_legal:

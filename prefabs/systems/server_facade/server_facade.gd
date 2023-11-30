@@ -590,19 +590,18 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 	var spaces_freed : Array = [] # Array of Vector2
 
 	# 4) Iterate over each submitted move, validate legality. Exit entire method if any illegal moves encountered
-
 	for move in submittable_moves:
 		var submitted_unit = move['unit']
 		var new_pos = move['new_pos']
 
 		# 4a) Check that corresponding auth unit exists (Otherwise: Exit method)
-		var auth_unit = get_authoritative_unit(submitted_unit)
+		var auth_unit = get_authoritative_unit(submitted_unit) as Unit
 		if auth_unit == null:
 			print("SERVER FACADE: DEBUG - Attempted to march, but could not resolve a unit in authoritative state!")
 			return
-
+		
 		# 4b) Check that the unit belongs to the active player
-		if auth_unit.player_id != authoritative_match_state.active_player:
+		if auth_unit.player_index != authoritative_match_state.active_player:
 			print("SERVER FACADE: DEBUG - Attempted to march, but submitted unit did not belong to active player!")
 			return
 		
@@ -617,7 +616,80 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 			return
 	
 		# 4e) Ensure that the target space is within the grid space
-		pass
+		if !is_within_grid(new_pos):
+			print("SERVER FACADE: DEBUG - Attempted to march into square that is not on the grid!")
+			return
+		
+		# 4f) Check that the new position is not more than 1 square away from origin
+		var x = auth_unit.grid_xy.x
+		var y = auth_unit.grid_xy.y
+		
+		var north = Vector2(x, y - 1)
+		var south = Vector2(x, y + 1)
+		var east = Vector2(x + 1, y)
+		var west = Vector2(x - 1, y)
+		
+		if new_pos not in [north, south, east, west]:
+			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves was not cardinally adjacent!")
+			return
+		
+		# 4g) If the new_pos coordinates contain a Unit in match state, ensure that this pos has been registered as a freed space
+		if authoritative_match_state.grid_array[new_pos.x][new_pos.y] is Unit:
+			if new_pos not in spaces_freed:
+				print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves indicated a space that was already occupied!")
+				return
+		
+		# 4h) Ensure that the new position is not registered as having been taken
+		if new_pos in spaces_taken:
+			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves indicated a space that was flagged as taken (during this March Order)!")
+			return
+		
+		# 4i) Ensure that the new position is not adjacent to enemies (except in the case of Zombies)
+		var new_pos_has_enemies = get_adjacent_enemies_at_position(new_pos, authoritative_match_state.active_player, true).size() > 0
+		if new_pos_has_enemies && !auth_unit is Zombie_Unit:
+			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves would place a non-Zombie unit adjacent to enemies!")
+			return
+			
+		# THIS UNIT'S MARCH HAS BEEN VALIDATED!
+		# Perform the following steps to record the freed space it moved away from, the taken space it is now on, and flag this unit as having moved.
+		# The loop will then continue with the next unit.
+		
+		# 4j) Add unit to completed units
+		completed_units.append(auth_unit)
+		
+		# 4k) Add origin square to freed squares
+		spaces_freed.append(auth_unit.grid_xy)
+		
+		# 4l) If the new_pos was previously flagged as freed, remove it from freed
+		if new_pos in spaces_freed:
+			spaces_freed.erase(new_pos)
+		
+		# 4m) Add the destination new_pos to spaces taken
+		spaces_taken.append(new_pos)
+
+	# 5) Iterate over each submitted move - all of which have now been validated - and resolve them
+	for move in submittable_moves:
+		var submitted_unit = move['unit']
+		var new_pos = move['new_pos']
+		var auth_unit = get_authoritative_unit(submitted_unit)
+		
+		resolve_move_unit(auth_unit, new_pos)
+	
+	# 6) Subtract Order Points from player
+	authoritative_match_state.order_points_remaining -= ORDER_POINTS_COST
+	
+	# 7) Subtract Morale from player
+	authoritative_match_state.player_data[authoritative_match_state.active_player].morale -= MORALE_COST
+	
+	# 8) Determine the number of units that moved, then create Order object for turn summarising
+	var num_targets = submittable_moves.size()
+	var march_order = March_Order.new(authoritative_match_state.active_player, ORDER_POINTS_COST, num_targets)
+	
+	# 9) Add the March Order to game summary
+	add_order_to_turn_summary(march_order)
+	
+	# 10) Continue the game loop (false indicates that a new turn should not be forced)
+	continue_game_loop(false)
 
 func resolve_shoot_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?

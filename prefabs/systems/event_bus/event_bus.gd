@@ -11,6 +11,8 @@ signal unit_clicked(unit_data : Unit, unit_position : Vector2)
 signal empty_square_clicked(grid_xy : Vector2)
 
 signal action_button_pressed(button : String)
+signal confirm_button_pressed()
+signal cancel_button_pressed()
 
 signal switched_hotseat_player(player_index : int)
 signal state_ready(state : Match_State)
@@ -64,3 +66,9 @@ func _on_march_button_pressed():
 
 func _on_faction_button_pressed():
 	action_button_pressed.emit("FACTION")
+
+func _on_confirm_button_pressed():
+	confirm_button_pressed.emit()
+
+func _on_cancel_button_pressed():
+	cancel_button_pressed.emit()
