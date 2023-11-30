@@ -6,11 +6,20 @@ var fight_squares : Array = [] # Array of Vector2
 
 var target_unit : Unit = null
 
+var grid_was_visible : bool = false
+
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
 	self.selected_unit = client_manager.selected_unit
 	self.fight_squares = get_fight_squares(selected_unit)
+	
+	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
+	self.grid_was_visible = grid_manager.grid_visible
+	
+	# Toggle the grid on during movement if it is off
+	if !self.grid_was_visible:
+		grid_manager.show_grid()
 	
 	# Highlight fight squares
 	grid_manager.highlight_combat_squares(self.fight_squares)
@@ -111,4 +120,10 @@ func toggle_grid() -> bool:
 	return false
 
 func cleanup():
+	# Set grid visibility toggle back to user default prior to move context
+	if self.grid_was_visible:
+		grid_manager.show_grid()
+	else:
+		grid_manager.hide_grid()
+	
 	grid_manager.remove_tile_highlights()
