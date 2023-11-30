@@ -565,7 +565,40 @@ func submit_action_end_turn(player_index : int):
 		continue_game_loop(true)
 
 func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
-	pass
+	const ORDER_POINTS_COST = 3
+	const MORALE_COST = 1
+
+	# 1) Check that player is the active player (Otherwise: Exit method)
+	if authoritative_match_state.active_player != player_index:
+		("SERVER FACADE: DEBUG - Attempted to march, but player was not the active player!")
+		return
+
+	# 2) Check that player has enough Order Points (Otherwise: Exit method)
+	if authoritative_match_state.order_points_remaining < ORDER_POINTS_COST:
+		("SERVER FACADE: DEBUG - Attempted to march, but player does not have enough Order Points!")
+		return
+
+	# 3) Check that player has enough Morale (Otherwise: Exit method)
+	if authoritative_match_state.player_data[authoritative_match_state.active_player].morale < MORALE_COST:
+		("SERVER FACADE: DEBUG - Attempted to march, but player did not have enough Morale!")
+		return
+
+	# PLAYER PERMITTED TO ISSUE ORDER, NOW VALIDATE INDIVIDUAL MOVES
+
+	var completed_units : Array = [] # Array of Units
+	var spaces_taken : Array = [] # Array of Vector2
+	var spaces_freed : Array = [] # Array of Vector2
+
+	# 4) Iterate over each submitted move, validate legality. Exit entire method if any illegal moves encountered
+
+	for move in submittable_moves:
+		var unit_data = move['unit']
+		var new_pos = move['new_pos']
+
+		#var auth_attacker = get_authoritative_unit(submitted_attacker)
+		#if auth_attacker == null:
+		#print("SERVER FACADE: DEBUG - Attempted to shoot, but no corresponding unit was found in auth state for the attacker.")
+		#return
 
 func resolve_shoot_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?
