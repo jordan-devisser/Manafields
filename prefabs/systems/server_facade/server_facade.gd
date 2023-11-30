@@ -592,13 +592,32 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 	# 4) Iterate over each submitted move, validate legality. Exit entire method if any illegal moves encountered
 
 	for move in submittable_moves:
-		var unit_data = move['unit']
+		var submitted_unit = move['unit']
 		var new_pos = move['new_pos']
 
-		#var auth_attacker = get_authoritative_unit(submitted_attacker)
-		#if auth_attacker == null:
-		#print("SERVER FACADE: DEBUG - Attempted to shoot, but no corresponding unit was found in auth state for the attacker.")
-		#return
+		# 4a) Check that corresponding auth unit exists (Otherwise: Exit method)
+		var auth_unit = get_authoritative_unit(submitted_unit)
+		if auth_unit == null:
+			print("SERVER FACADE: DEBUG - Attempted to march, but could not resolve a unit in authoritative state!")
+			return
+
+		# 4b) Check that the unit belongs to the active player
+		if auth_unit.player_id != authoritative_match_state.active_player:
+			print("SERVER FACADE: DEBUG - Attempted to march, but submitted unit did not belong to active player!")
+			return
+		
+		# 4c) Check that no unit is repeated in the set of submitted moves
+		if auth_unit in completed_units:
+			print("SERVER FACADE: DEBUG - Attempted to march, but found a duplicate unit in submitted moves!")
+			return
+		
+		# 4d) Check that the unit was not adjacent to enemies prior to the move
+		if get_adjacent_enemies(auth_unit, true).size() > 0:
+			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted units was adjacent to enemies!")
+			return
+	
+		# 4e) Ensure that the target space is within the grid space
+		pass
 
 func resolve_shoot_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?
