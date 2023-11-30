@@ -551,6 +551,9 @@ func submit_action_end_turn(player_index : int):
 	if authoritative_match_state.active_player == player_index:
 		continue_game_loop(true)
 
+func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+	pass
+
 func resolve_shoot_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?
 	if authoritative_match_state.pending_combat_data == null:

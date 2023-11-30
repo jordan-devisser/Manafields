@@ -285,6 +285,34 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
 	destroy_context_mode(true)
 
+func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+	# "snap" unit back to origin before validating move and awaiting new state from server
+	grid_manager.destroy_ghosts()
+	grid_manager.redraw_all_units()
+	
+	if phase != Phase.GAME_LOOP:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to locally validate March Order outside of game loop!")
+		return
+	
+	for move in submittable_moves:
+		var unit_data = move['unit'] as Unit
+		if unit_data.player_index != local_player_index:
+			destroy_context_mode(true)
+			print("CLIENT MANAGER: DEBUG - Attempted to march unit that does not belong to local player.")
+			return
+	
+	if match_state.active_player != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue march order while not the active player.")
+		return
+	
+	# LEGAL MARCHES HAVE ALREADY BEEN VALIDATED BY THE MARCH_MODE CLASS.
+	# SUBMIT THE MARCH TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
+	
+	server_facade.submit_action_march(submittable_moves)
+	destroy_context_mode(true)
+
 func submit_action_fight(attacker : Unit, target : Unit):
 	if phase != Phase.GAME_LOOP:
 		destroy_context_mode(true)
@@ -397,7 +425,21 @@ func evaluate_normal_actions(unit_data : Unit):
 			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
 		else:
 			ui_manager.nullify_actions_menu()
-	
+
+func evaluate_multi_cost_actions():
+	# If we are in the game loop:
+	if phase == Phase.GAME_LOOP:
+		
+		# If it is the player's turn
+		if match_state.active_player == local_player_index:
+			var can_march = evaluate_can_march()
+			#var can_faction = evaluate_can_faction()
+
+			ui_manager.update_march_button(can_march)
+			# ui_manager.update_faction_button(can_faction)
+		else:
+			ui_manager.nullify_actions_menu()
+
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
 	var move_cost = 1
@@ -483,7 +525,14 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	
 	return has_order_points && !shot_this_turn
 
-func evaluate_march_cost()
+func evaluate_can_march():
+	const ORDER_POINTS_COST = 3
+	const MORALE_COST = 1
+
+	var has_order_points = match_state.order_points_remaining >= ORDER_POINTS_COST
+	var has_morale = match_state.player_data[match_state.active_player].morale >= MORALE_COST
+
+	return has_order_points && has_morale
 
 func get_unit_by_instance_id(instance_id : String):
 	for x in match_state.grid_array.size():

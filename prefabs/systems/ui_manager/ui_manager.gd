@@ -14,6 +14,9 @@ var dice_roller_ui = null
 @onready var shoot_button = action_button_container.get_node("Shoot_Button")
 @onready var ability_button = action_button_container.get_node("Ability_Button")
 
+@onready var march_button = action_button_container.get_node("March_Button")
+@onready var faction_button = action_button_container.get_node("Faction_Button")
+
 enum Order_Button {NONE, MOVE, FIGHT, SHOOT, ABILITY, MARCH, FACTION}
 var selected_order : Order_Button = Order_Button.NONE
 
@@ -151,32 +154,44 @@ func close_deployment_tray():
 
 func nullify_actions_menu():
 	update_actions_menu(false, -1, false, -1, false, -1, false, -1)
+
+	update_march_button(false)
+	# update_faction_button(false)
+
 	selected_order = Order_Button.NONE
 
 func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fight_cost : int, can_shoot : bool, shoot_cost : int, can_ability : bool, ability_cost : int):
 	move_button.disabled = !can_move
 	if move_cost == -1:
-		move_button.text = "MOVE"
+		move_button.text = "MOVE (1)"
 	else:
 		move_button.text = "MOVE (" + str(move_cost) + ")"
 	
 	fight_button.disabled = !can_fight
 	if fight_cost == -1:
-		fight_button.text = "FIGHT"
+		fight_button.text = "FIGHT (1)"
 	else:
 		fight_button.text = "FIGHT (" + str(fight_cost) + ")"
 	
 	shoot_button.disabled = !can_shoot
 	if shoot_cost == -1:
-		shoot_button.text = "SHOOT"
+		shoot_button.text = "SHOOT (2)"
 	else:
 		shoot_button.text = "SHOOT (" + str(shoot_cost) + ")"
 	
 	ability_button.disabled = !can_ability
 	if ability_cost == -1:
-		ability_button.text = "ABILITY"
+		ability_button.text = "ABILITY (1)"
 	else:
 		ability_button.text = "ABILITY (" + str(ability_cost) + ")"
+
+func update_march_button(can_march):
+	march_button.text = "MARCH (3)[1]"
+	march_button.disabled = !can_march
+
+func update_faction_button(can_faction):
+	faction_button.text = "FACTION (0)[5]"
+	faction_button.disabled = !can_faction
 
 func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()
@@ -194,6 +209,10 @@ func get_selected_order():
 		return "SHOOT"
 	elif selected_order == Order_Button.ABILITY:
 		return "ABILITY"
+	elif selected_order == Order_Button.MARCH:
+		return "MARCH"
+	elif selected_order == Order_Button.FACTION:
+		return "FACTION"
 	elif selected_order == Order_Button.NONE:
 		return ""
 
@@ -206,6 +225,10 @@ func set_selected_order(order : String):
 		selected_order = Order_Button.SHOOT
 	elif order == "ABILITY":
 		selected_order = Order_Button.ABILITY
+	elif order == "MARCH":
+		selected_order = Order_Button.MARCH
+	elif order == "FACTION":
+		selected_order = Order_Button.FACTION
 
 func enable_cancel_confirm_buttons():
 	confirm_button.disabled = false
