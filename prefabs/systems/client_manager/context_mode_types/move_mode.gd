@@ -4,7 +4,7 @@ class_name Move_Mode
 var selected_unit : Unit = null
 var legal_squares : Array = [] # Array of Vector2
 
-var initial_hide_grid_state : bool = false
+var grid_was_visible : bool = false
 
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
@@ -13,11 +13,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	self.legal_squares = grid_manager.get_legal_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, false, true)
 	
 	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
-	self.initial_hide_grid_state = ui_manager.hide_grid
+	self.grid_was_visible = grid_manager.grid_visible
 	
 	# Toggle the grid on during movement if it is off
-	if ui_manager.hide_grid == true:
-		ui_manager._on_grid_toggle_button_pressed()
+	if !self.grid_was_visible:
+		grid_manager.show_grid()
 	
 	# Highlight legal move squares
 	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
@@ -78,10 +78,16 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	
 	return true
 
+func toggle_grid() -> bool:
+	# No behaviour - force grid on during movement!
+	return true
+
 func cleanup():
 	# Set grid visibility toggle back to user default prior to move context
-	if self.initial_hide_grid_state != ui_manager.hide_grid:
-		ui_manager._on_grid_toggle_button_pressed()
+	if self.grid_was_visible:
+		grid_manager.show_grid()
+	else:
+		grid_manager.hide_grid()
 	
 	# Remove movement highlights
 	grid_manager.remove_tile_highlights()

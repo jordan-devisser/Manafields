@@ -29,7 +29,6 @@ var confirm_cancel_container_offscreen_pos : Vector2
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
-var hide_grid : bool = false
 @onready var grid_toggle_button = get_node("Grid_Toggle_Button")
 
 @onready var end_turn_button = get_node("End_Turn_Button")
@@ -274,14 +273,7 @@ func _on_cancel_button_pressed():
 	pass
 
 func _on_grid_toggle_button_pressed():
-	hide_grid = (1 - (hide_grid as int)) as bool
-	
-	if hide_grid:
-		grid_toggle_button.text = "SHOW GRID"
-		grid_manager.hide_grid()
-	else:
-		grid_toggle_button.text = "HIDE GRID"
-		grid_manager.show_grid()
+	client_manager.toggle_grid()
 
 func _on_end_turn_button_pressed():
 	client_manager.submit_action_end_turn()

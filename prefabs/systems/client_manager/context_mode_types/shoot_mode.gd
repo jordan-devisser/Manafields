@@ -99,5 +99,9 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# NO BEHAVIOUR IN THIS CONTEXT, FLAG AS HANDLED
 	return true
 
+func toggle_grid() -> bool:
+	assert(false, "ERROR - You have not implemented this method yet!")
+	return false
+
 func cleanup():
 	grid_manager.remove_tile_highlights()

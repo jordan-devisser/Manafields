@@ -31,5 +31,9 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	assert(false, "ERROR - You have not implemented this method yet!")
 	return false
 
+func toggle_grid() -> bool:
+	assert(false, "ERROR - You have not implemented this method yet!")
+	return false
+
 func cleanup():
 	assert(false, "ERROR - You have not implemented this method yet!")

@@ -38,5 +38,9 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	assert(false, "ERROR - Called method on generic Context_Mode class!")
 	return false
 
+func toggle_grid() -> bool:
+	assert(false, "ERROR - Called method on generic Context_Mode class!")
+	return false
+
 func cleanup():
 	assert(false, "ERROR - Called method on generic Context_Mode class!")

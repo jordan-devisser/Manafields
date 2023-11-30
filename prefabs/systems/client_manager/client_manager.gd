@@ -134,8 +134,8 @@ func process_phase_priority():
 		# if both players have rolled priority, and the local player has pressed the prompt to continue, enter game loop
 		elif match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
 			phase = Phase.GAME_LOOP
-			if ui_manager.hide_grid == false:
-				ui_manager._on_grid_toggle_button_pressed()
+			if grid_manager.grid_visible:
+				grid_manager.hide_grid()
 			event_bus.flag_entered_phase_game_loop()
 
 func process_phase_deploy_loop():
@@ -145,7 +145,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	#DEBUG_automate_deployment()
+	DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -761,7 +761,7 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	# If the Client_Manager has forced the grid on, switch it off again
 	if forced_grid_on:
 		forced_grid_on = false
-		ui_manager._on_grid_toggle_button_pressed()
+		grid_manager.hide_grid()
 	
 	# TO-DO: Handle user actions outside of game loop!
 	if phase != Phase.GAME_LOOP:
@@ -795,9 +795,9 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	
 	# 4) Show passive highlights for enemy units, or friendly units in off-turn (toggle grid-on)
 	if friendly_unit == false || is_player_turn == false:
-		if ui_manager.hide_grid == true:
+		if grid_manager.grid_visible == false:
 			forced_grid_on = true
-			ui_manager._on_grid_toggle_button_pressed()
+			grid_manager.show_grid()
 		
 		grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
 		return
@@ -834,7 +834,7 @@ func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	# 3) If the grid was forced on, toggle it again
 	if forced_grid_on:
 		forced_grid_on = false
-		ui_manager._on_grid_toggle_button_pressed()
+		grid_manager.hide_grid()
 
 func _on_event_bus_action_button_pressed(button : String):
 	# 1) Ensure that we are in the game loop
@@ -902,3 +902,13 @@ func _on_event_bus_cancel_button_pressed():
 		# in response to the given action
 		if !action_handled:
 			destroy_context_mode(true)
+
+func toggle_grid():
+	if context_mode != null:
+		context_mode.toggle_grid()
+		return
+	
+	if grid_manager.grid_visible:
+		grid_manager.hide_grid()
+	else:
+		grid_manager.show_grid()

@@ -3,6 +3,8 @@ class_name March_Mode
 
 var grid_array : Array # DO NOT MUTATE
 
+var grid_was_visible : bool
+
 var player_units : Array # Array of Unit
 var eligible_units : Array # Array of Unit
 var completed_units : Array # Array of Unit
@@ -20,6 +22,13 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	client_manager.clear_selection()
 	ui_manager.enable_cancel_confirm_buttons()
+	
+	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
+	self.grid_was_visible = grid_manager.grid_visible
+	
+	# Toggle the grid on during movement if it is off
+	if !self.grid_was_visible:
+		grid_manager.show_grid()
 	
 	# ONLY PERFORM THIS ONCE - high compute cost
 	self.player_units = get_player_units()
@@ -227,9 +236,9 @@ func ok_to_drag(unit_data : Unit) -> bool:
 	else:
 		return true
 
-func dragged_unit_dropped(unit_data : Unit, target_coords : Vector2) -> bool:
+func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# snap unit back to origin
-	grid_manager.redraw_all_units(true)
+	#grid_manager.redraw_all_units(true)
 	
 	# No behaviour if dropped unit isn't selected unit (shouldn't occur)
 	if !unit_data == client_manager.selected_unit:
@@ -240,6 +249,7 @@ func dragged_unit_dropped(unit_data : Unit, target_coords : Vector2) -> bool:
 		return false
 	
 	var legal_squares = get_legal_squares(unit_data)
+	var target_coords = grid_manager.grid_xy_from_mouse()
 	if target_coords not in legal_squares:
 		# No behaviour - unit has already been snapped back to origin
 		print("TARGET NOT IN LEGAL SQUARES, TARGET WAS: " + str(target_coords))
@@ -280,7 +290,17 @@ func dragged_unit_dropped(unit_data : Unit, target_coords : Vector2) -> bool:
 	# Return true to flag that the action was handled
 	return true
 
+func toggle_grid() -> bool:
+	assert(false, "ERROR - You have not implemented this method yet!")
+	return false
+
 func cleanup():
+	# Set grid visibility toggle back to user default prior to move context
+	if self.grid_was_visible:
+		grid_manager.show_grid()
+	else:
+		grid_manager.hide_grid()
+	
 	grid_manager.redraw_all_units(false)
 	grid_manager.remove_tile_highlights()
 	ui_manager.disable_cancel_confirm_buttons()

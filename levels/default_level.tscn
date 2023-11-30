@@ -938,7 +938,7 @@ offset_right = 453.0
 offset_bottom = 24.0
 theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 7
-text = "HIDE GRID"
+text = "GRID"
 
 [node name="End_Turn_Button" type="Button" parent="UI_Manager"]
 offset_left = 414.0

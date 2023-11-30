@@ -29,6 +29,8 @@ const FRIENDLY_UNIT_TILE_ID = 12
 var grid_width : int
 var grid_height : int
 
+var grid_visible : bool = true
+
 var initialised : bool = false
 var invert_board : bool = false
 
@@ -316,7 +318,9 @@ func _on_grid_area_input_event(viewport, event, shape_idx):
 				event_bus.flag_empty_square_clicked(mouse_xy)
 
 func hide_grid():
+	grid_visible = false
 	set_layer_enabled(GRID_TILE_LAYER_ID, false)
 	
 func show_grid():
+	grid_visible = true
 	set_layer_enabled(GRID_TILE_LAYER_ID, true)
