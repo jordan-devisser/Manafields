@@ -8,7 +8,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	ui_manager.enable_cancel_confirm_buttons()
 	
-	var ability_range_squares = grid_manager.get_ability_range_squares(client_manager.selected_unit.grid_xy, ABILITY_RANGE)
+	var ability_range_squares = grid_manager.get_ability_range_squares(client_manager.selected_unit.grid_xy, ABILITY_RANGE, true)
 	grid_manager.highlight_healing_squares(ability_range_squares)
 
 func get_context_name() -> String:

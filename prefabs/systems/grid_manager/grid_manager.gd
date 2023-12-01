@@ -303,7 +303,7 @@ func get_legal_squares(player_index : int, speed : int, origin : Vector2, allow_
 	
 	return legal_squares
 
-func get_ability_range_squares(origin : Vector2, range : Vector2, include_origin : bool):
+func get_ability_range_squares(origin : Vector2, range : int, include_origin : bool):
 	var frontier = [] # format: arrays with two values [node, distance]
 	frontier.append([origin, 0])
 	var reached = [] # ... ideally this would be a Set
