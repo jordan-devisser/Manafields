@@ -31,10 +31,13 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	# to the Client_Manager that this context mode should be cleaned up and destroyed.
 	# - However, if the same unit is clicked, return true and allow the context to remain.
 	
-	if unit_data.instance_id == client_manager.selected_unit.instance_id:
-		return true
-	else:
-		return false
+	if client_manager.selected_unit != null:
+		if unit_data.instance_id == client_manager.selected_unit.instance_id:
+			return true
+		else:
+			return false
+	
+	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
 	# Ignore empty square clicks in positions that are legal moves
