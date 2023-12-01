@@ -953,7 +953,7 @@ func resolve_unit_damage(unit_data : Unit, damage_amount : int):
 		assert(false, "ERROR - Attempted to assign negative damage to a unit!")
 	
 	if unit_data.hp_lost + damage_amount >= unit_data.hp_total:
-		assert(false, "ERROR - Entered resolve_unit_damage when the damage should kill the unit instead!")
+		resolve_dead_unit(unit_data)
 		return
 		
 	unit_data.hp_lost += damage_amount
@@ -1391,13 +1391,17 @@ func calculate_turn_score():
 	if general_over_line:
 		for obj in authoritative_match_state.scenario.objectives:
 			var units_on_obj = get_units_on_objective(obj)
+			var general_on_obj = false
 			for unit in units_on_obj:
 				if unit is Hero_Unit:
 					if unit.player_index == authoritative_match_state.active_player && unit.is_general:
-						points_from_objectives += POINTS_FOR_GENERAL
+						general_on_obj = true
+						break
 			
 			if obj.controlling_player == authoritative_match_state.active_player:
 				points_from_objectives += POINTS_PER_OBJ
+				if general_on_obj:
+					points_from_objectives += POINTS_FOR_GENERAL
 			
 	# 3) Was the enemy General slain this turn?
 	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index]

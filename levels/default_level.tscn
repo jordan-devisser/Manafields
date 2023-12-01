@@ -903,6 +903,7 @@ text = "ABILITY"
 layout_mode = 2
 theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 7
+disabled = true
 text = "MARCH"
 
 [node name="Faction_Button" type="Button" parent="UI_Manager/Action_Button_Container"]

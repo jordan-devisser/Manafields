@@ -37,6 +37,9 @@ func _process(delta):
 		for order in match_state.game_summary[-1].orders:
 			print(order.summarise())
 			print("COST: " + str(order.cost))
+	
+	if phase == Phase.GAME_LOOP:
+		evaluate_multi_cost_actions()
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
@@ -416,16 +419,8 @@ func evaluate_normal_actions(unit_data : Unit):
 			var can_ability = false
 			
 			if unit_data is Hero_Unit:
-				ability_cost = 1 # evaluate_ability_cost(unit_data)
-				can_ability = true # evaluate_can_ability(unit_data, ability_cost)
-			
-			# TO-DO: faction ability cost / can faction ability
-			var faction_cost = -1
-			var can_faction = false
-			
-			# TO-DO: march cost / can march
-			var march_cost = -1
-			var can_march = false
+				ability_cost = evaluate_ability_cost(unit_data)
+				can_ability = evaluate_can_ability(unit_data, ability_cost)
 			
 			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
 		else:
@@ -444,6 +439,42 @@ func evaluate_multi_cost_actions():
 			# ui_manager.update_faction_button(can_faction)
 		else:
 			ui_manager.nullify_multi_cost_actions_menu()
+
+func evaluate_ability_cost(unit_data : Unit):
+	if !unit_data is Hero_Unit:
+		assert(false, "ERROR - Attempted to evaluate Heroic Ability cost for non-Hero unit!")
+		return
+	
+	var ability_cost = 1
+	
+	# If the Hero is the player's general, ability cost becomes 0
+	if match_state.player_data[local_player_index].army_list.general.instance_id == unit_data.instance_id:
+		ability_cost = 0
+	
+	return ability_cost
+
+func evaluate_can_ability(unit_data : Unit, ability_cost : int):
+	if !unit_data is Hero_Unit:
+		assert(false, "ERROR - Attempted to evaluate Heroic Ability eligibility for non-Hero unit!")
+		return
+	
+	if local_player_index != match_state.active_player:
+		assert(false, "ERROR - Attempted to evaluate Heroic Ability eligibility when it was not the player's turn!")
+		return
+	
+	# If the Hero has already used their ability this turn, return false
+	var used_ability = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Ability_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				used_ability = true
+	
+	# If the player does not have enough Order Points, return false
+	var has_order_points = true
+	if match_state.order_points_remaining < ability_cost:
+		has_order_points = false
+
+	return has_order_points && !used_ability
 
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
