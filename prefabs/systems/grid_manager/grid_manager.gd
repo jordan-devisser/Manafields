@@ -219,6 +219,10 @@ func highlight_march_squares(squares : Array):
 	for square in squares:
 		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, PLAYER_LEGAL_MOVE_TILE_ID, Vector2i(0,0), 0)
 
+func highlight_healing_squares(squares : Array):
+	for square in squares:
+		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, PLAYER_LEGAL_MOVE_TILE_ID, Vector2i(0,0), 0)
+
 func is_within_grid(coords : Vector2):
 	var width_ok = coords.x >= 0 && coords.x < grid_width
 	var height_ok = coords.y >= 0 && coords.y < grid_height
@@ -299,6 +303,31 @@ func get_legal_squares(player_index : int, speed : int, origin : Vector2, allow_
 	
 	return legal_squares
 
+func get_ability_range_squares(origin : Vector2, range : Vector2, include_origin : bool):
+	var frontier = [] # format: arrays with two values [node, distance]
+	frontier.append([origin, 0])
+	var reached = [] # ... ideally this would be a Set
+	reached.append(origin)
+	
+	while frontier.size() > 0:
+		var popped = frontier.pop_front()
+		var current = popped[0]
+		var distance = popped[1]
+		
+		if distance < range:
+			for next in get_neighbours(current, false):
+				if next not in reached and is_within_grid(next):
+							frontier.append([next, distance + 1])
+							# because Godot does not have Sets, manually check before adding to reached:
+							if next not in reached:
+								reached.append(next)
+
+	# do not include the origin square in legal squares
+	if !include_origin:
+		reached.erase(origin)
+	
+	return reached
+	
 func highlight_combat_squares(squares : Array):
 	remove_tile_highlights()
 	for square in squares:

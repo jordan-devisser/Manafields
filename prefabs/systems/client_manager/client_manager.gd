@@ -382,6 +382,40 @@ func submit_action_shoot(attacker : Unit, target : Unit):
 
 	destroy_context_mode(true)
 
+func submit_action_cleric_ability():
+	if selected_unit == null:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Cleric Ability to Client_Manager, but unit selection was empty!")
+		return
+	
+	if phase != Phase.GAME_LOOP:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Cleric Ability to Client_Manager outside of game loop!")
+		return
+	
+	if selected_unit.player_index != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Cleric Ability to unit that does not belong to local player.")
+		return
+	
+	if match_state.active_player != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Cleric Ability while not the active player.")
+		return
+	
+	if !selected_unit is Cleric_Unit:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Cleric Ability, selected unit is not a Cleric Unit!")
+		return
+	
+	# Checks Order Points cost, previous use of ability this turn, etc
+	var can_ability = evaluate_can_ability(selected_unit, evaluate_ability_cost(selected_unit))
+	if !can_ability:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Cleric Ability, but it was determined that this unit was not currently elligible.")
+		return
+	
+	server_facade.submit_action_cleric_ability(selected_unit, local_player_index)
+	destroy_context_mode(true)
+
 func submit_action_end_turn():
 	if match_state.active_player == local_player_index:
 		server_facade.submit_action_end_turn(local_player_index)
@@ -448,7 +482,7 @@ func evaluate_ability_cost(unit_data : Unit):
 	var ability_cost = 1
 	
 	# If the Hero is the player's general, ability cost becomes 0
-	if match_state.player_data[local_player_index].army_list.general.instance_id == unit_data.instance_id:
+	if unit_data.is_general:
 		ability_cost = 0
 	
 	return ability_cost
@@ -659,6 +693,22 @@ func get_adjacent_allies_at_position(pos : Vector2, player_index : int, include_
 		if adj_unit.player_index == player_index:
 			allies.append(adj_unit)
 	return allies
+
+func get_heroic_context_mode(unit_data : Unit):
+	if !unit_data is Hero_Unit:
+		assert(false, "ERROR - Attempted to create a context mode for a Heroic Ability, but the selected unit is not a Hero!")
+		false
+	
+	if unit_data is Warmaster_Unit:
+		return Warmaster_Mode.new(self, grid_manager, ui_manager)
+	elif unit_data is Wizard_Unit:
+		return Wizard_Mode.new(self, grid_manager, ui_manager)
+	elif unit_data is Cleric_Unit:
+		return Cleric_Mode.new(self, grid_manager, ui_manager)
+	elif unit_data is Drummer_Unit:
+		return Drummer_Mode.new(self, grid_manager, ui_manager)
+	else:
+		assert(false, "ERROR - Could not resolve the concrete type for provided Hero Unit when attempting to get context mode for ability.")
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
@@ -908,6 +958,8 @@ func _on_event_bus_action_button_pressed(button : String):
 		ui_manager.set_selected_order("SHOOT")
 	elif button == "ABILITY":
 		# TO-DO: Write a function that determines which Heroic Ability mode to create!
+		context_mode = get_heroic_context_mode(selected_unit)
+		ui_manager.set_selected_order("ABILITY")
 		pass
 	elif button == "MARCH":
 		context_mode = March_Mode.new(self, grid_manager, ui_manager)

@@ -692,6 +692,15 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 	# 10) Continue the game loop (false indicates that a new turn should not be forced)
 	continue_game_loop(false)
 
+func submit_action_cleric_ability(submitted_unit : Unit, player_index : int):
+	# 1) Is it the player's turn?
+	# 2) Is the unit a Hero?
+	# 3) Is the unit a Cleric?
+	# 4) Has this unit already used their ability on this turn?
+	# 5) What does it cost to use this ability?
+	# 6) Does the player have enough Order Points?
+	
+
 func resolve_shoot_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?
 	if authoritative_match_state.pending_combat_data == null:
