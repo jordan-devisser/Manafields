@@ -4,6 +4,7 @@ class_name March_Mode
 var grid_array : Array # DO NOT MUTATE
 
 var grid_was_visible : bool
+var empty_square_tolerance = 0
 
 var player_units : Array # Array of Unit
 var eligible_units : Array # Array of Unit
@@ -165,10 +166,12 @@ func get_context_name() -> String:
 	return "March_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	# Clear the existing selection, and all square highlights
+	# No change if clicked unit is already selected unit
 	if client_manager.selected_unit != null:
-		client_manager.clear_selection()
+		if unit_data.instance_id == client_manager.selected_unit.instance_id:
+			return true
 	
+	# Clear the existing square highlights
 	grid_manager.remove_tile_highlights()
 	
 	# Destroy this context (flag false) if player clicks on an ineligible unit
@@ -178,6 +181,9 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	# Pass new unit selection up to Client_Manager
 	client_manager.set_selected_unit(unit_data)
 	
+	# Reset empty square click tolerance
+	empty_square_tolerance = 0
+	
 	# Highlight the legal march squares for ONLY the selected unit
 	var legal_squares = get_legal_squares(unit_data)
 	grid_manager.highlight_march_squares(legal_squares)
@@ -186,19 +192,21 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
+	# BEWARE! "Ghost" destination squares will trigger empty_square_click events!
+	if grid_xy in spaces_taken:
+		return true
+	
 	# If the player has not selected a unit, and they click an empty space, treat
 	# it as a desire to cancel the order
 	if client_manager.selected_unit == null:
-		# DEBUG - UNIT IS BEING DESELECTED UPON BEIGN DROPPED, AND THEN FORCING
-		# THIS CONTEXT TO BE DESTROYED
-		pass
-		#return false
-	
-	# Clear the selection, and wipe tile highlights
-	client_manager.clear_selection()
-	grid_manager.remove_tile_highlights()
+		# Incremement a tolerance of empty square clicks before cancelling
+		empty_square_tolerance += 1
+		
+		if empty_square_tolerance >= 3:
+			return false
 	
 	# Check unit eligibility again for all units
+	grid_manager.remove_tile_highlights()
 	refresh_list_and_highlight_all()
 	
 	# Flag that this action has been handled
@@ -209,7 +217,6 @@ func pressed_confirm() -> bool:
 		# TO-DO: Display a message to the user to indicate that they have not selected any units
 		return true
 		
-	print("DEBUG - Context submitted march!")
 	client_manager.submit_action_march(submittable_moves)
 	return true
 
@@ -237,11 +244,14 @@ func ok_to_drag(unit_data : Unit) -> bool:
 		return true
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
-	# snap unit back to origin
-	#grid_manager.redraw_all_units(true)
-	
 	# No behaviour if dropped unit isn't selected unit (shouldn't occur)
-	if !unit_data == client_manager.selected_unit:
+	if !(unit_data == client_manager.selected_unit):
+		var DEBUG_selected
+		if client_manager.selected_unit != null:
+			DEBUG_selected = client_manager.selected_unit.unit_name
+		else:
+			DEBUG_selected = "NULL"
+		print("SELECTED UNIT: " + DEBUG_selected + ", DROPPED UNIT: " + unit_data.unit_name)
 		return true
 	
 	if unit_data not in self.eligible_units:
@@ -251,11 +261,8 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	var legal_squares = get_legal_squares(unit_data)
 	var target_coords = grid_manager.grid_xy_from_mouse()
 	if target_coords not in legal_squares:
-		# No behaviour - unit has already been snapped back to origin
-		print("TARGET NOT IN LEGAL SQUARES, TARGET WAS: " + str(target_coords))
+		# TO-DO: NEED A BEHAVIOUR HERE
 		return true
-	
-	print("TARGET WAS IN LEGAL SQUARE!")
 	
 	# Create an entry for the march to be passed to Client_Manager when all moves are complete
 	submittable_moves.append({

@@ -34,7 +34,9 @@ func _process(delta):
 		DEBUG_rotate_hotseat_player()
 	# DEBUG - Press Backspace to print a turn summary	
 	if Input.is_action_just_pressed("ui_filedialog_up_one_level") && phase == Phase.GAME_LOOP:
-		print("DEBUG - REMOVED JSON SERIALISER!")
+		for order in match_state.game_summary[-1].orders:
+			print(order.summarise())
+			print("COST: " + str(order.cost))
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
@@ -696,21 +698,18 @@ func destroy_context_mode(clear_selection : bool):
 	context_mode = null
 
 func set_selected_unit(unit_data : Unit):
+	print("Selected unit! Selected unit was " + unit_data.unit_name)
 	selected_unit = unit_data
 	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
 	# TO-DO: Show stats sheet!
 
 func clear_selection():
-	selected_unit = null
-	grid_manager.clear_selected_unit_highlight()
-	ui_manager.nullify_normal_actions_menu()
-	grid_manager.remove_tile_highlights()
-	
-	# DELETE - FROM BEFORE THE CONTEXT_MODE REFACTOR
-	#targetting = false
-	#valid_targets = []
-	#target_unit = null
-	#target_type = Targetting.NONE
+	if selected_unit != null:
+		print("Selection cleared! Selected unit was " + selected_unit.unit_name)
+		selected_unit = null
+		grid_manager.clear_selected_unit_highlight()
+		ui_manager.nullify_normal_actions_menu()
+		grid_manager.remove_tile_highlights()
 
 func new_state_ready(state : Match_State):
 	# after each tick or turn roll over, clear tile highlights and unit selections
