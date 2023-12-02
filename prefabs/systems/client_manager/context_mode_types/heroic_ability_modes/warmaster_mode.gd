@@ -1,18 +1,107 @@
 extends Context_Mode
 class_name Warmaster_Mode
 
+var grid_was_visible : bool
+
+var valid_targets : Array = [] # Array of Unit objects
+var selected_target : Unit = null
+
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
+	
+	if client_manager.selected_unit == null:
+		assert(false, "ERROR - Attempted to enter Warmaster Mode without a selected unit!")
+
+	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
+	self.grid_was_visible = grid_manager.grid_visible
+	
+	# Toggle the grid on during movement if it is off
+	if !self.grid_was_visible:
+		grid_manager.show_grid()
+		
+	# Determine the squares in ability range
+	var x = client_manager.selected_unit.grid_xy.x
+	var y = client_manager.selected_unit.grid_xy.y
+	
+	var north_1 = Vector2(x, y - 1)
+	var north_2 = Vector2(x, y - 2)
+	var north_3 = Vector2(x, y - 3)
+	var east_1 = Vector2(x + 1, y)
+	var east_2 = Vector2(x + 2, y)
+	var east_3 = Vector2(x + 3, y)
+	var south_1 = Vector2(x, y + 1)
+	var south_2 = Vector2(x, y + 2)
+	var south_3 = Vector2(x, y + 3)
+	var west_1 = Vector2(x - 1, y)
+	var west_2 = Vector2(x - 2, y)
+	var west_3 = Vector2(x - 3, y)
+	
+	var ability_squares = [north_1, north_2, north_3, east_1, east_2, east_3, south_1, south_2, south_3, west_1, west_2, west_3]
+	
+	# Highlight those squares red
+	grid_manager.highlight_red_squares(ability_squares)
+	
+	# Get all valid targets within those squares
+	var valid_targets = []
+	for square in ability_squares:
+		var unit = client_manager.get_unit_at_position(square)
+		if unit != null:
+			if unit.player_index != client_manager.match_state.active_player:
+				if get_pull_destination(unit.grid_xy) != null:
+					valid_targets.append(unit)
+
+func get_pull_destination(target_xy : Vector2):
+	var origin_xy = client_manager.selected_unit.grid_xy
+	
+	# Determine if the target is L/R/U/D relative to origin
+	var first_square
+	var second_square
+	
+	if target_xy.x < origin_xy.x: # Target is on the left
+		first_square = Vector2(target_xy.x + 1, target_xy.y)
+		second_square = Vector2(target_xy.x + 2, target_xy.y)
+	elif target_xy.x > origin_xy.x: # Target is on the right
+		first_square = Vector2(target_xy.x - 1, target_xy.y)
+		second_square = Vector2(target_xy.x - 2, target_xy.y)
+	elif target_xy.y < origin_xy.y: # Target is above
+		first_square = Vector2(target_xy.x, target_xy.y + 1)
+		second_square = Vector2(target_xy.x, target_xy.y + 2)
+	elif target_xy.y > origin_xy.y: # Target is below
+		first_square = Vector2(target_xy.x, target_xy.y - 1)
+		second_square = Vector2(target_xy.x, target_xy.y - 2)
+	
+	# Check one square in the direction from target to origin.
+	# IF the square is not empty, the pull is impossible: RETURN NULL
+	if grid_manager.is_within_grid(first_square):
+			if client_manager.match_state.grid_array[first_square.x][first_square.y] not in [0]:
+				return null
+	
+	# Check a second square in the direction from target to origin
+	# IF that square is not free, RETURN the first square that was found to be empty
+	if grid_manager.is_within_grid(second_square):
+			if client_manager.match_state.grid_array[second_square.x][second_square.y] not in [0]:
+				return first_square
+			else:
+				return second_square
 
 func get_context_name() -> String:
 	return "Warmaster_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	print("CLICKED UNIT")
+	if unit_data in valid_targets && selected_target == null:
+		var pull_destination = get_pull_destination(unit_data.grid_xy)
+		if pull_destination != null:
+			print("PULL DESTINATION FOUND!")
+			selected_target = unit_data
+			ui_manager.enable_cancel_confirm_buttons()
+			grid_manager.draw_unit_as_ghost(unit_data, pull_destination)
+	
+	# Handle all unit clicks gracefully
+	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# Abort context
 	return false
 
 func pressed_confirm() -> bool:
@@ -20,20 +109,28 @@ func pressed_confirm() -> bool:
 	return false
 
 func pressed_cancel() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# Abort context
 	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# Always false
 	return false
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# No behaviour, handle gracefully
+	return true
 
 func toggle_grid() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# No behaviour, handle gracefully
+	return true
 
 func cleanup():
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# Set grid visibility toggle back to user default prior to move context
+	if self.grid_was_visible:
+		grid_manager.show_grid()
+	else:
+		grid_manager.hide_grid()
+	
+	grid_manager.redraw_all_units(false)
+	grid_manager.remove_tile_highlights()
+	ui_manager.disable_cancel_confirm_buttons()
