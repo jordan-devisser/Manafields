@@ -103,8 +103,8 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 	return false
 
 func pressed_confirm() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	client_manager.submit_action_warmaster_ability(selected_target)
+	return true
 
 func pressed_cancel() -> bool:
 	# Abort context

@@ -775,7 +775,7 @@ func submit_action_wizard_ability(submitted_unit : Unit, player_index : int):
 		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but the specified unit is not a Hero Unit!")
 		return
 	
-	# 3) Is the unit a Cleric?
+	# 3) Is the unit a Wizard?
 	if !auth_unit is Wizard_Unit:
 		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but the specified unit is not a Wizard Unit!")
 		return
@@ -788,7 +788,7 @@ func submit_action_wizard_ability(submitted_unit : Unit, player_index : int):
 				used_ability_this_turn = true
 	
 	if used_ability_this_turn:
-		print("SERVER FACADE: DEBUG - Attempted to use Wiard Ability, but this unit has already used their ability this turn!")
+		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but this unit has already used their ability this turn!")
 		return
 	
 	# 5) What does it cost to use this ability? Does the player have enough Order Points?
@@ -863,6 +863,111 @@ func submit_action_wizard_ability(submitted_unit : Unit, player_index : int):
 	
 	# Create Order object, add it to Turn summary
 	var order = Wizard_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.unit_name, queued_pushes.size())
+	add_order_to_turn_summary(order)
+	
+	# 5) Continue game loop
+	continue_game_loop(false)
+
+func submit_action_warmaster_ability(submitted_unit, submitted_target, player_index):
+	# 1) Is it the player's turn?
+	if authoritative_match_state.active_player != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but player was not the active player!")
+		return
+	
+	# 2) Does a corresponding unit exist in auth state for the Warmaster?
+	var auth_unit = get_authoritative_unit(submitted_unit) as Unit
+	if auth_unit == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but could not resolve a unit in authoritative state!")
+			return
+	
+	# 3) Does a corresponding unit exist in auth state for the target?
+	var auth_target = get_authoritative_unit(submitted_target) as Unit
+	if auth_target == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but could not resolve a unit in authoritative state!")
+			return
+	
+	# 4) Is the target an enemy unit?
+	if auth_target.player_index == auth_unit.player_index:
+		print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but the target was not an enemy unit!")
+		return
+	
+	# 5) Is the unit a Hero?
+	if !auth_unit is Hero_Unit:
+		print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but the specified unit is not a Hero Unit!")
+		return
+	
+	# 6) Is the unit a Warmaster?
+	if !auth_unit is Warmaster_Unit:
+		print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but the specified unit is not a Warmaster Unit!")
+		return
+	
+	# 7) Has this unit already used their ability on this turn?
+	var used_ability_this_turn = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Wizard_Order:
+			if order.receiving_unit_instance_id == auth_unit.instance_id:
+				used_ability_this_turn = true
+	
+	if used_ability_this_turn:
+		print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but this unit has already used their ability this turn!")
+		return
+	
+	# 8) What does it cost to use this ability? Does the player have enough Order Points?
+	var ability_cost = evaluate_ability_cost(auth_unit)
+	if authoritative_match_state.order_points_remaining < ability_cost:
+		print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but player does not have enough Order Points!")
+		return
+	
+	# 8) Determine if the movement is Left/Right/Up/Down
+	var first_square
+	var second_square
+	var true_destination_square
+	
+	if auth_unit.grid_xy.x == auth_target.grid_xy.x:
+		if auth_target.grid_xy.y > auth_unit.grid_xy.y: 
+			# Target is below
+			first_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1)
+			second_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 2)
+		elif auth_target.grid_xy.y < auth_unit.grid_xy.y: 
+			# Target is above
+			first_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1)
+			second_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 2)
+	elif auth_unit.grid_xy.y == auth_target.grid_xy.y:
+		if auth_target.grid_xy.x > auth_unit.grid_xy.x:
+			# Target is to the right
+			first_square = Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y)
+			second_square = Vector2(auth_target.grid_xy.x - 2, auth_target.grid_xy.y)
+		elif auth_target.grid_xy.x < auth_unit.grid_xy.y:
+			# Target is to the left
+			first_square = Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y)
+			second_square = Vector2(auth_target.grid_xy.x + 2, auth_target.grid_xy.y)
+	else:
+		print("SERVER FACADE: DEBUG - Attempted to resolve Warmaster Ability, but target was not found to share a cardinal direction with Warmaster!")
+		return
+	
+	# 9) Check if the first square is empty, if so, deny the action
+	if is_within_grid(first_square):
+			if authoritative_match_state.grid_array[first_square.x][first_square.y] not in [0]:
+				print("SERVER FACADE: DEBUG - Attempted to resolve Warmaster Ability, but the first square was blocked!")
+				return
+	
+	# 10) Check if the second square is empty, if not, use the first square
+	if is_within_grid(second_square):
+		if authoritative_match_state.grid_array[second_square.x][second_square.y] not in [0]:
+			true_destination_square = first_square
+		else:
+			true_destination_square = second_square
+
+	# ORDER VALIDATED! NOW RESOLVE
+	
+	# Resolve the move
+	resolve_move_unit(auth_target, true_destination_square)
+	
+	# Subtract Order Points
+	resolve_subtract_order_points(ability_cost, "ABILITY")
+	
+	# Create Order object, add it to Turn summary
+	var order = Warmaster_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.unit_name, auth_target.instance_id, auth_target.unit_name)
 	add_order_to_turn_summary(order)
 	
 	# 5) Continue game loop

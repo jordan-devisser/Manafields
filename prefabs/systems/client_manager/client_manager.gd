@@ -450,6 +450,44 @@ func submit_action_wizard_ability():
 	server_facade.submit_action_wizard_ability(selected_unit, local_player_index)
 	destroy_context_mode(true)
 
+func submit_action_warmaster_ability(target_unit : Unit):
+	if selected_unit == null:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Warmaster Ability to Client_Manager, but unit selection was empty!")
+		return
+	
+	if phase != Phase.GAME_LOOP:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Warmaster Ability to Client_Manager outside of game loop!")
+		return
+	
+	if selected_unit.player_index != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Warmaster Ability to unit that does not belong to local player.")
+		return
+	
+	if match_state.active_player != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Warmaster Ability while not the active player.")
+		return
+	
+	if !selected_unit is Warmaster_Unit:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Warmaster Ability, selected unit is not a Warmaster Unit!")
+		return
+	
+	if target_unit.player_index == match_state.active_player:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Warmaster Ability, but the target was not an enemy unit!")
+		return
+	
+	# Checks Order Points cost, previous use of ability this turn, etc
+	var can_ability = evaluate_can_ability(selected_unit, evaluate_ability_cost(selected_unit))
+	if !can_ability:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Warmaster Ability, but it was determined that this unit was not currently elligible.")
+		return
+	
+	server_facade.submit_action_warmaster_ability(selected_unit, target_unit, local_player_index)
+	destroy_context_mode(true)
+
 func submit_action_end_turn():
 	if match_state.active_player == local_player_index:
 		server_facade.submit_action_end_turn(local_player_index)
