@@ -298,8 +298,8 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	return true
 
 func toggle_grid() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# No behaviour!
+	return true
 
 func cleanup():
 	# Set grid visibility toggle back to user default prior to move context

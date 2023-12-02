@@ -19,6 +19,7 @@ const GRID_TILE_ID = 1
 @onready var TILE_HIGHLIGHT_LAYER_ID = get_layer_id_by_name("Legal_Squares")
 const PLAYER_LEGAL_MOVE_TILE_ID = 2
 const OPPONENT_LEGAL_MOVE_TILE_ID = 10
+const ABILITY_SQUARE_TILE_ID = 17
 
 @onready var COMBAT_SQUARE_LAYER_ID = get_layer_id_by_name("Combat_Squares")
 const COMBAT_SQUARE_TILE_ID = 11
@@ -221,7 +222,11 @@ func highlight_march_squares(squares : Array):
 
 func highlight_healing_squares(squares : Array):
 	for square in squares:
-		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, PLAYER_LEGAL_MOVE_TILE_ID, Vector2i(0,0), 0)
+		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, ABILITY_SQUARE_TILE_ID, Vector2i(0,0), 0)
+
+func highlight_red_squares(squares : Array):
+	for square in squares:
+		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, COMBAT_SQUARE_TILE_ID, Vector2i(0,0), 0)
 
 func is_within_grid(coords : Vector2):
 	var width_ok = coords.x >= 0 && coords.x < grid_width
@@ -309,6 +314,8 @@ func get_ability_range_squares(origin : Vector2, range : int, include_origin : b
 	var reached = [] # ... ideally this would be a Set
 	reached.append(origin)
 	
+	var squares_to_remove = []
+	
 	while frontier.size() > 0:
 		var popped = frontier.pop_front()
 		var current = popped[0]
@@ -317,14 +324,22 @@ func get_ability_range_squares(origin : Vector2, range : int, include_origin : b
 		if distance < range:
 			for next in get_neighbours(current, false):
 				if next not in reached and is_within_grid(next):
-							frontier.append([next, distance + 1])
-							# because Godot does not have Sets, manually check before adding to reached:
-							if next not in reached:
-								reached.append(next)
+					# If the tile is terrain, don't remove it from consideration, but mark the tile to be removed
+					# after this BFS process
+					if state.grid_array[next.x][next.y] in ["BT", "OT"]:
+						squares_to_remove.append(next)
+					
+					frontier.append([next, distance + 1])
+					# because Godot does not have Sets, manually check before adding to reached:
+					if next not in reached:
+						reached.append(next)
 
 	# do not include the origin square in legal squares
 	if !include_origin:
 		reached.erase(origin)
+	
+	for square in squares_to_remove:
+		reached.erase(square)
 	
 	return reached
 	

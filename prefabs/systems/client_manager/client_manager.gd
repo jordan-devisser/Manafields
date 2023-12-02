@@ -150,7 +150,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	#DEBUG_automate_deployment()
+	DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -416,6 +416,40 @@ func submit_action_cleric_ability():
 	server_facade.submit_action_cleric_ability(selected_unit, local_player_index)
 	destroy_context_mode(true)
 
+func submit_action_wizard_ability():
+	if selected_unit == null:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Wizard Ability to Client_Manager, but unit selection was empty!")
+		return
+	
+	if phase != Phase.GAME_LOOP:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Wizard Ability to Client_Manager outside of game loop!")
+		return
+	
+	if selected_unit.player_index != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Wizard Ability to unit that does not belong to local player.")
+		return
+	
+	if match_state.active_player != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Wizard Ability while not the active player.")
+		return
+	
+	if !selected_unit is Wizard_Unit:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Wizard Ability, selected unit is not a Wizard Unit!")
+		return
+	
+	# Checks Order Points cost, previous use of ability this turn, etc
+	var can_ability = evaluate_can_ability(selected_unit, evaluate_ability_cost(selected_unit))
+	if !can_ability:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Wizard Ability, but it was determined that this unit was not currently elligible.")
+		return
+	
+	server_facade.submit_action_wizard_ability(selected_unit, local_player_index)
+	destroy_context_mode(true)
+
 func submit_action_end_turn():
 	if match_state.active_player == local_player_index:
 		server_facade.submit_action_end_turn(local_player_index)
@@ -626,6 +660,12 @@ func get_unit_by_instance_id(instance_id : String):
 
 func get_opponent_player_index():
 	return 1 - local_player_index
+
+func get_unit_at_position(pos : Vector2):
+	if match_state.grid_array[pos.x][pos.y] is Unit:
+		return match_state.grid_array[pos.x][pos.y]
+	else:
+		return null
 
 func get_all_player_units(player_index : int):
 	var units = []

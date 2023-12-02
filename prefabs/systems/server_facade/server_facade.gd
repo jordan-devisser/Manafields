@@ -757,7 +757,117 @@ func submit_action_cleric_ability(submitted_unit : Unit, player_index : int):
 	
 	# 5) Continue game loop
 	continue_game_loop(false)
+
+func submit_action_wizard_ability(submitted_unit : Unit, player_index : int):
+	# 1) Is it the player's turn?
+	if authoritative_match_state.active_player != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but player was not the active player!")
+		return
 	
+	# 2) Does a corresponding unit exist in auth state?
+	var auth_unit = get_authoritative_unit(submitted_unit) as Unit
+	if auth_unit == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but could not resolve a unit in authoritative state!")
+			return
+	
+	# 2) Is the unit a Hero?
+	if !auth_unit is Hero_Unit:
+		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but the specified unit is not a Hero Unit!")
+		return
+	
+	# 3) Is the unit a Cleric?
+	if !auth_unit is Wizard_Unit:
+		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but the specified unit is not a Wizard Unit!")
+		return
+	
+	# 4) Has this unit already used their ability on this turn?
+	var used_ability_this_turn = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Wizard_Order:
+			if order.receiving_unit_instance_id == auth_unit.instance_id:
+				used_ability_this_turn = true
+	
+	if used_ability_this_turn:
+		print("SERVER FACADE: DEBUG - Attempted to use Wiard Ability, but this unit has already used their ability this turn!")
+		return
+	
+	# 5) What does it cost to use this ability? Does the player have enough Order Points?
+	var ability_cost = evaluate_ability_cost(auth_unit)
+	if authoritative_match_state.order_points_remaining < ability_cost:
+		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but player does not have enough Order Points!")
+		return
+	
+	# ORDER VALIDATED! NOW RESOLVE
+	
+	const ABILITY_RANGE = 4
+	
+	# 1) Determine targets in range
+	var ability_squares = get_legal_squares(player_index, ABILITY_RANGE, auth_unit.grid_xy, false, false, false, false)
+	var push_targets = []
+	for square in ability_squares:
+		var unit = get_unit_on_square(square)
+		if unit != null:
+			if unit.player_index != authoritative_match_state.active_player:
+				push_targets.append(unit)
+	
+	# 2) For each target, determine direction and destination square, then resolve move
+	var queued_pushes = [] # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+	
+	for target in push_targets:
+		var origin_x = auth_unit.grid_xy.x
+		var origin_y = auth_unit.grid_xy.y
+		
+		var square_one = null
+		var square_two = null
+		
+		# If the target shares a y position with the Wizard, or has a y +1/-1, they will be pushed Left or Right depending on x difference.
+		# If the target does not share a y position, they will be pushed Up or Down depending on y difference.
+		if target.grid_xy.y == origin_y:
+			if target.grid_xy.x > origin_x:
+				square_one = Vector2(target.grid_xy.x + 1, target.grid_xy.y)
+				square_two = Vector2(target.grid_xy.x + 2, target.grid_xy.y)
+			elif target.grid_xy.x < origin_x:
+				square_one = Vector2(target.grid_xy.x - 1, target.grid_xy.y)
+				square_two = Vector2(target.grid_xy.x - 2, target.grid_xy.y)
+		elif target.grid_xy.y > origin_y:
+			square_one = Vector2(target.grid_xy.x, target.grid_xy.y + 1)
+			square_two = Vector2(target.grid_xy.x, target.grid_xy.y + 2)
+		elif target.grid_xy.y < origin_y:
+			square_one = Vector2(target.grid_xy.x, target.grid_xy.y - 1)
+			square_two = Vector2(target.grid_xy.x, target.grid_xy.y - 2)
+		
+		# If the first square is not empty, skip this iteration of the loop (the target cannot be pushed at all)
+		if is_within_grid(square_one):
+			if authoritative_match_state.grid_array[square_one.x][square_one.y] not in [0]:
+				continue
+		
+		# If the second square is not empty, queue a one-square push. Otherwise, queue a two square push
+		if is_within_grid(square_two):
+			if authoritative_match_state.grid_array[square_two.x][square_two.y] not in [0]:
+				queued_pushes.append({
+					'unit': target,
+					'new_pos': square_one
+				})
+			else:
+				queued_pushes.append({
+					'unit': target,
+					'new_pos': square_two
+				})
+	
+	# Iterate over the queued pushes and resolve them
+	for push in queued_pushes:
+		resolve_move_unit(push['unit'], push['new_pos'])
+	
+	# Subtract Order Points
+	resolve_subtract_order_points(ability_cost, "ABILITY")
+	
+	# Create Order object, add it to Turn summary
+	var order = Wizard_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.unit_name, queued_pushes.size())
+	add_order_to_turn_summary(order)
+	
+	# 5) Continue game loop
+	continue_game_loop(false)
+
 func evaluate_ability_cost(unit_data : Hero_Unit):
 	if unit_data.is_general:
 		return 0

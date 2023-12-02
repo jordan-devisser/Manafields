@@ -1,4 +1,4 @@
-[gd_scene load_steps=45 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=47 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://cu6gildvqag07" path="res://art/placeholder/high-fidelity placeholder/TX Props Sepia.png" id="12_6n0fn"]
 [ext_resource type="Texture2D" uid="uid://bkt60ulq6eakj" path="res://art/placeholder/high-fidelity placeholder/TX Tileset Grass.png" id="12_dy14p"]
 [ext_resource type="Texture2D" uid="uid://c7qm6irhv0oft" path="res://art/placeholder/high-fidelity placeholder/TX Props.png" id="13_3pwkd"]
+[ext_resource type="Texture2D" uid="uid://c78ap3056xm44" path="res://art/placeholder/ui/ability_square.png" id="13_gh8hk"]
 [ext_resource type="Script" path="res://prefabs/systems/camera_manager/camera_manager.gd" id="14_gfvfy"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="24_wigvv"]
@@ -383,6 +384,11 @@ texture_region_size = Vector2i(32, 32)
 8:15/0 = 0
 9:15/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6e64m"]
+texture = ExtResource("13_gh8hk")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2p1du"]
 texture = ExtResource("6_j5e1i")
 texture_region_size = Vector2i(32, 32)
@@ -726,6 +732,7 @@ sources/13 = SubResource("TileSetAtlasSource_p1rp6")
 sources/14 = SubResource("TileSetAtlasSource_tgfdf")
 sources/15 = SubResource("TileSetAtlasSource_pn32s")
 sources/16 = SubResource("TileSetAtlasSource_8dowj")
+sources/17 = SubResource("TileSetAtlasSource_6e64m")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
 size = Vector2(992, 736)
