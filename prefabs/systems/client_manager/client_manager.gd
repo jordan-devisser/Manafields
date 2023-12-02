@@ -490,8 +490,10 @@ func submit_action_warmaster_ability(target_unit : Unit):
 
 func submit_action_end_turn():
 	if match_state.active_player == local_player_index:
-		server_facade.submit_action_end_turn(local_player_index)
-		destroy_context_mode(true)
+		if context_mode == null:
+			server_facade.submit_action_end_turn(local_player_index)
+		else:
+			destroy_context_mode(true)
 	else:
 		assert(false, "ERROR: Attempted to end the turn manually, but it was not the local player's turn!")
 
