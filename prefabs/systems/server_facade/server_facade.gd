@@ -101,6 +101,7 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 			continue_deployment_loop()
 
 func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vector2):
+	print("SERVER RECEIVED SUBMISSION FOR MOVE ORDER")
 	# QUESTION 1: Is it currently the game loop?
 	if !authoritative_match_state.is_game_loop:
 		print("SERVER FACADE: DEBUG - Attempted to move, but it is not the game loop.")
@@ -744,9 +745,10 @@ func submit_action_cleric_ability(submitted_unit : Unit, player_index : int):
 	for square in squares_in_range:
 		var unit = get_unit_on_square(square)
 		if unit != null:
-			num_targets += 1
-			print("Healed unit " + unit.unit_name)
-			resolve_heal_unit(unit, HEALING_AMOUNT)
+			if unit.player_index == player_index:
+				num_targets += 1
+				print("Healed unit " + unit.unit_name)
+				resolve_heal_unit(unit, HEALING_AMOUNT)
 	
 	# 3) Subtract Order Points
 	resolve_subtract_order_points(ability_cost, "ABILITY")

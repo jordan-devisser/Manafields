@@ -857,14 +857,12 @@ func destroy_context_mode(clear_selection : bool):
 	context_mode = null
 
 func set_selected_unit(unit_data : Unit):
-	print("Selected unit! Selected unit was " + unit_data.unit_name)
 	selected_unit = unit_data
 	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
 	# TO-DO: Show stats sheet!
 
 func clear_selection():
 	if selected_unit != null:
-		print("Selection cleared! Selected unit was " + selected_unit.unit_name)
 		selected_unit = null
 		grid_manager.clear_selected_unit_highlight()
 		ui_manager.nullify_normal_actions_menu()
