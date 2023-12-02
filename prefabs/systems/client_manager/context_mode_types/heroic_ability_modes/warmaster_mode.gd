@@ -37,19 +37,19 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	var west_3 = Vector2(x - 3, y)
 	
 	var ability_squares = [north_1, north_2, north_3, east_1, east_2, east_3, south_1, south_2, south_3, west_1, west_2, west_3]
-	
+
 	# Highlight those squares red
 	grid_manager.highlight_red_squares(ability_squares)
 	
 	# Get all valid targets within those squares
-	var valid_targets = []
+	self.valid_targets = []
 	for square in ability_squares:
 		var unit = client_manager.get_unit_at_position(square)
 		if unit != null:
 			if unit.player_index != client_manager.match_state.active_player:
 				if get_pull_destination(unit.grid_xy) != null:
 					valid_targets.append(unit)
-
+	
 func get_pull_destination(target_xy : Vector2):
 	var origin_xy = client_manager.selected_unit.grid_xy
 	
@@ -88,11 +88,9 @@ func get_context_name() -> String:
 	return "Warmaster_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	print("CLICKED UNIT")
 	if unit_data in valid_targets && selected_target == null:
 		var pull_destination = get_pull_destination(unit_data.grid_xy)
 		if pull_destination != null:
-			print("PULL DESTINATION FOUND!")
 			selected_target = unit_data
 			ui_manager.enable_cancel_confirm_buttons()
 			grid_manager.draw_unit_as_ghost(unit_data, pull_destination)
