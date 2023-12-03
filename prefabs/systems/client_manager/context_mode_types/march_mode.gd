@@ -246,12 +246,6 @@ func ok_to_drag(unit_data : Unit) -> bool:
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# No behaviour if dropped unit isn't selected unit (shouldn't occur)
 	if !(unit_data == client_manager.selected_unit):
-		var DEBUG_selected
-		if client_manager.selected_unit != null:
-			DEBUG_selected = client_manager.selected_unit.unit_name
-		else:
-			DEBUG_selected = "NULL"
-		print("SELECTED UNIT: " + DEBUG_selected + ", DROPPED UNIT: " + unit_data.unit_name)
 		return true
 	
 	if unit_data not in self.eligible_units:

@@ -318,7 +318,6 @@ func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: {
 	# SUBMIT THE MARCH TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
 	
 	server_facade.submit_action_march(submittable_moves, local_player_index)
-	print("SUBMITTED MARCH TO SERVER!")
 	destroy_context_mode(true)
 
 func submit_action_fight(attacker : Unit, target : Unit):
@@ -486,6 +485,50 @@ func submit_action_warmaster_ability(target_unit : Unit):
 		return
 	
 	server_facade.submit_action_warmaster_ability(selected_unit, target_unit, local_player_index)
+	destroy_context_mode(true)
+
+func submit_action_drummer_ability(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+	if selected_unit == null:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Warmaster Ability to Client_Manager, but unit selection was empty!")
+		return
+	
+	if phase != Phase.GAME_LOOP:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Warmaster Ability to Client_Manager outside of game loop!")
+		return
+	
+	if selected_unit.player_index != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability from unit that does not belong to local player.")
+		return
+	
+	var moved_enemy_unit = false
+	for move in submittable_moves:
+		if move['unit'].player_index != local_player_index:
+			moved_enemy_unit = true
+			break
+	if moved_enemy_unit:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability to a non-friendly unit.")
+		return
+	
+	if match_state.active_player != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability while not the active player.")
+		return
+	
+	if !selected_unit is Drummer_Unit:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability, selected unit is not a Drummer Unit!")
+		return
+	
+	# Checks Order Points cost, previous use of ability this turn, etc
+	var can_ability = evaluate_can_ability(selected_unit, evaluate_ability_cost(selected_unit))
+	if !can_ability:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability, but it was determined that this unit was not currently elligible.")
+		return
+	
+	server_facade.submit_action_drummer_ability(selected_unit, local_player_index, submittable_moves)
 	destroy_context_mode(true)
 
 func submit_action_end_turn():
@@ -899,12 +942,20 @@ func new_state_ready(state : Match_State):
 		evaluate_multi_cost_actions()
 
 func ok_to_drag(unit_data : Unit):
+	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
+	if currently_rolling:
+		return
+	
 	if context_mode != null:
 		return context_mode.ok_to_drag(unit_data)
 	
 	return false
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
+	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
+	if currently_rolling:
+		return
+	
 	# 1) If a context mode exists, pass the user action into it
 	if context_mode != null:
 		var action_handled : bool = context_mode.dragged_unit_dropped(unit_data, coords)
@@ -916,6 +967,10 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
 
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
+	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
+	if currently_rolling:
+		return
+	
 	# If the Client_Manager has forced the grid on, switch it off again
 	if forced_grid_on:
 		forced_grid_on = false
@@ -975,6 +1030,10 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		
 
 func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
+	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
+	if currently_rolling:
+		return
+	
 	# 1) If a context exists, pass the user event on
 	if context_mode != null:
 		var action_handled : bool = context_mode.empty_square_clicked(grid_xy)
@@ -995,6 +1054,10 @@ func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 		grid_manager.hide_grid()
 
 func _on_event_bus_action_button_pressed(button : String):
+	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
+	if currently_rolling:
+		return
+	
 	# 1) Ensure that we are in the game loop
 	if phase != Phase.GAME_LOOP:
 		return
@@ -1046,6 +1109,10 @@ func _on_event_bus_action_button_pressed(button : String):
 		pass
 
 func _on_event_bus_confirm_button_pressed():
+	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
+	if currently_rolling:
+		return
+	
 	if context_mode != null:
 		var action_handled : bool = context_mode.pressed_confirm()
 		
@@ -1055,6 +1122,10 @@ func _on_event_bus_confirm_button_pressed():
 			destroy_context_mode(true)
 
 func _on_event_bus_cancel_button_pressed():
+	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
+	if currently_rolling:
+		return
+	
 	if context_mode != null:
 		var action_handled : bool = context_mode.pressed_cancel()
 		
@@ -1064,6 +1135,10 @@ func _on_event_bus_cancel_button_pressed():
 			destroy_context_mode(true)
 
 func toggle_grid():
+	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
+	if currently_rolling:
+		return
+	
 	if context_mode != null:
 		context_mode.toggle_grid()
 		return

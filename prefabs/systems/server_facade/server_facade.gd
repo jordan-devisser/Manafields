@@ -101,7 +101,6 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 			continue_deployment_loop()
 
 func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vector2):
-	print("SERVER RECEIVED SUBMISSION FOR MOVE ORDER")
 	# QUESTION 1: Is it currently the game loop?
 	if !authoritative_match_state.is_game_loop:
 		print("SERVER FACADE: DEBUG - Attempted to move, but it is not the game loop.")
@@ -742,12 +741,12 @@ func submit_action_cleric_ability(submitted_unit : Unit, player_index : int):
 	
 	# 2) Resolve healing on each of them
 	var num_targets = 0
+
 	for square in squares_in_range:
 		var unit = get_unit_on_square(square)
 		if unit != null:
-			if unit.player_index == player_index:
+			if unit.player_index == authoritative_match_state.active_player:
 				num_targets += 1
-				print("Healed unit " + unit.unit_name)
 				resolve_heal_unit(unit, HEALING_AMOUNT)
 	
 	# 3) Subtract Order Points
@@ -974,6 +973,197 @@ func submit_action_warmaster_ability(submitted_unit, submitted_target, player_in
 	
 	# 5) Continue game loop
 	continue_game_loop(false)
+
+func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+	# 1) Is it the player's turn?
+	if authoritative_match_state.active_player != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but player was not the active player!")
+		return
+	
+	# 2) Does a corresponding unit exist in auth state for the Warmaster?
+	var auth_unit = get_authoritative_unit(submitted_unit) as Unit
+	if auth_unit == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a unit in authoritative state!")
+			return
+	
+	# 3) Is the unit a Hero?
+	if !auth_unit is Hero_Unit:
+		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but the specified unit is not a Hero Unit!")
+		return
+	
+	# 4) Is the unit a Warmaster?
+	if !auth_unit is Drummer_Unit:
+		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but the specified unit is not a Warmaster Unit!")
+		return
+	
+	# 5) Has this unit already used their ability on this turn?
+	var used_ability_this_turn = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Drummer_Order:
+			if order.receiving_unit_instance_id == auth_unit.instance_id:
+				used_ability_this_turn = true
+	
+	if used_ability_this_turn:
+		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but this unit has already used their ability this turn!")
+		return
+	
+	# 6) What does it cost to use this ability? Does the player have enough Order Points?
+	var ability_cost = evaluate_ability_cost(auth_unit)
+	if authoritative_match_state.order_points_remaining < ability_cost:
+		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but player does not have enough Order Points!")
+		return
+
+	# 7) Has the correct number of moves been submitted?
+	if submittable_moves.size() > 2:
+		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but more than two moves were submitted!")
+		return
+
+	# BASIC VALIDATION COMPLETE, NOW VALIDATE EACH MOVE IN SEQUENCE
+	
+	const ABILITY_RANGE = 3
+	
+	var completed_units = []
+	var spaces_freed = []
+	var spaces_taken = []
+	
+	# Check that each submitted target was eligible
+	for move in submittable_moves:
+		# 1) Does a corresponding unit exist in auth state for the target?
+		var auth_target = get_authoritative_unit(move['unit']) as Unit
+		if auth_target == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a receiving unit in authoritative state!")
+			return
+		
+		# 2) Has the unit already moved as part of this ability?
+		if auth_target in completed_units:
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but a single target moved twice!")
+			return
+		
+		# 3) Get all of the units in range of the drummer at this moment (note that the drummer may have changed position)
+		var drummer_pos = auth_unit.grid_xy
+		if auth_unit in completed_units:
+			drummer_pos = spaces_taken[0]
+		
+		var ability_range_squares = get_legal_squares(player_index, ABILITY_RANGE, drummer_pos, true, false, false, false)
+		var eligible_units = []
+		
+		for square in ability_range_squares:
+			var unit = get_unit_on_square(square)
+			if unit != null:
+				if unit.player_index == authoritative_match_state.active_player && unit not in completed_units:
+					if get_adjacent_enemies(unit, true).size() == 0:
+						eligible_units.append(unit)
+		
+		# 4) Ensure that the target unit was found to be eligible
+		if auth_target not in eligible_units:
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but one of the targets was found to be ineligible to move!")
+			return
+		
+		# 5) Ensure that the destination square is on the grid
+		if !is_within_grid(move['new_pos']):
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but one of the destination squares was outside of the grid!")
+			return
+
+		# 6) Assume the destination square is reachable, and update spaces_freed / spaces_taken / completed_units
+		# NOTE: This needs to be done because it is possible that the drummer has moved, which affects eligibility range checks in the next iteration
+		# Still, we do not want to resolve these moves yet until all of the submitted moves have been validated.
+		spaces_taken.append(move['new_pos'])
+		spaces_freed.append(auth_target.grid_xy)
+		completed_units.append(auth_target)
+		
+	# Now that we have confirmed that all submitted targets were eligible to receive the order, check that their path to the new position is clear
+	
+	completed_units = []
+	spaces_taken = []
+	spaces_freed = []
+	
+	for move in submittable_moves:
+		var new_x = move['new_pos'].x
+		var new_y = move['new_pos'].y
+		
+		# 1) Fetch the authorised target unit
+		var auth_target = get_authoritative_unit(move['unit']) as Unit
+		if auth_target == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a receiving unit in authoritative state!")
+			return
+		
+		# NOTE: Unfortunately we cannot use get_legal_squares() here, because that method has no awareness of our simulated freed/taken squares etc
+		
+		# 2) Ensure that the destination square is empty, or listed as freed
+		if !((authoritative_match_state.grid_array[new_x][new_y] in [0] || move['new_pos'] in spaces_freed) && move['new_pos'] not in spaces_taken):
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but the destination square of a submitted move was not empty!")
+			return
+		
+		# 3) Determine the direction of travel (Destination - Origin = distance along that axis) and all squares in all possible paths to that destination
+		var distance_x = new_x - auth_target.grid_xy.x
+		var distance_y = new_y - auth_target.grid_xy.y
+		
+		var squares_in_path = []
+		
+		# If the piece moved in the x direction, add the intermediate squares
+		if distance_x != 0:
+			var step = 1 if distance_x > 0 else -1
+			for x in range(auth_target.grid_xy.x + step, new_x, step):
+				# If the piece also moved in the y direction, add the squares for each y
+				if distance_y != 0:
+					var step_y = 1 if distance_y > 0 else -1
+					for y in range(auth_target.grid_xy.y + step_y, new_y, step_y):
+						squares_in_path.append(Vector2(x, y))
+				else:
+					squares_in_path.append(Vector2(x, auth_target.grid_xy.y))
+
+		# If the piece moved in the y direction, add the intermediate squares
+		if distance_y != 0:
+			var step = 1 if distance_y > 0 else -1
+			for y in range(auth_target.grid_xy.y + step, new_y, step):
+				squares_in_path.append(Vector2(auth_target.grid_xy.x, y))
+		
+		# NOTE: The destination has already been confirmed empty, so we only need to confirm that minimum one of these squares
+		# is empty, since there is only one intermediate square between origin and destination in a 2-square move
+		var path_exists = false
+		for square in squares_in_path:
+			var x = square.x
+			var y = square.y
+			
+			if (authoritative_match_state.grid_array[x][y] in [0] || square in spaces_freed) && square not in spaces_taken:
+				path_exists = true
+		
+		if !path_exists:
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but there was not a clear path to a destination square!")
+			return
+
+		# This move is validated, updated freed/taken spaces and completed units and then move onto next iteration
+		spaces_taken.append(move['new_pos'])
+		spaces_freed.append(auth_target.grid_xy)
+		completed_units.append(auth_target)
+	
+	# REACHING THIS PART OF THE METHOD INDICATES THAT ALL MOVES ARE VALIDATED, INCLUDING THEIR PATHS
+	# Now: Resolve moves and continue game loop
+	
+	# 1) Iterate over each submitted move - all of which have now been validated - and resolve them
+	for move in submittable_moves:
+		var unit = move['unit']
+		var new_pos = move['new_pos']
+		var auth_target = get_authoritative_unit(unit)
+		
+		resolve_move_unit(auth_target, new_pos)
+	
+	# 2) Subtract Order Points from player
+	resolve_subtract_order_points(ability_cost, "ABILITY")
+	
+	# 4) Record the names of the receiving units, and create a Drummer_Order object
+	var target_names = []
+	for move in submittable_moves:
+		target_names.append(move['unit'].unit_name)
+	
+	var drummer_order = Drummer_Order.new(authoritative_match_state.active_player, ability_cost, auth_unit.instance_id, auth_unit.unit_name, target_names)
+	
+	# 5) Add the March Order to game summary
+	add_order_to_turn_summary(drummer_order)
+	
+	# 6) Continue the game loop (false indicates that a new turn should not be forced)
+	continue_game_loop(false)
+	
 
 func evaluate_ability_cost(unit_data : Hero_Unit):
 	if unit_data.is_general:
@@ -1694,8 +1884,6 @@ func calculate_turn_score():
 			
 	# 3) Was the enemy General slain this turn?
 	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index]
-	
-	print("CALCULATED TURN SCORE TO BE " + str(general_slain_this_turn as int + points_from_objectives))
 	
 	# 4) Return the total score: points_from_obj + general_slain
 	return (general_slain_this_turn as int) + points_from_objectives
