@@ -16,15 +16,12 @@ func perform_init_handshake(army_list : Dictionary):
 
 func unpack_army_list(basic_list : Dictionary, player_index : int):
 	var faction
-	var factions_list = ["humans", "elves", "orcs", "undead"]
-	if basic_list["faction"] in factions_list:
-		# faction = basic_list["faction"]
-		
-		# DEBUG ONLY - randomise faction
-		faction = factions_list[RandomNumberGenerator.new().randi_range(0, 3)]
-	else:
-		assert(false, "ERROR - Could not resolve specified faction from army list.")
-		return false
+	if player_index == 0:
+		faction = DebugArmySelections.player_0
+		print("PLAYER 1: " + DebugArmySelections.player_0)
+	elif player_index == 1:
+		faction = DebugArmySelections.player_1
+		print("PLAYER 2: " + DebugArmySelections.player_1)
 	
 	var general = create_new_hero(basic_list['general'], faction, create_instance_id(basic_list['general'], player_index), player_index, true)
 	

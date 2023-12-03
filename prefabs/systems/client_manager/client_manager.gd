@@ -135,6 +135,7 @@ func process_phase_priority():
 	if Input.is_action_just_pressed("ui_accept"):
 		# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
 		if match_state.player_data[local_player_index].awaiting_prio == true:
+			currently_rolling = true
 			ui_manager.run_priority_roll(match_state.player_data[local_player_index].prio_result)
 		# if both players have rolled priority, and the local player has pressed the prompt to continue, enter game loop
 		elif match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
@@ -150,7 +151,7 @@ func process_phase_deploy_loop():
 		event_bus.flag_entered_phase_priority()
 		return
 	
-	#DEBUG_automate_deployment()
+	DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -225,6 +226,9 @@ func DEBUG_army_list_from_json():
 
 # Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
+	if currently_rolling:
+		return
+	
 	local_player_index = 1 - local_player_index
 	
 	# DEBUG !!! SUPER VOLATILE!!!!

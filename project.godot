@@ -10,9 +10,13 @@ config_version=5
 
 [application]
 
-config/name="Smallhammer"
-run/main_scene="res://levels/default_level.tscn"
+config/name="Manafields"
+run/main_scene="res://levels/fake_menu.tscn"
 config/features=PackedStringArray("4.1", "Mobile")
+
+[autoload]
+
+DebugArmySelections="*res://levels/debug_army_selections.gd"
 
 [display]
 
