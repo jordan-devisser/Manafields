@@ -54,7 +54,7 @@ func get_eligible_units_and_highlight():
 		if grid_manager.is_within_grid(square) && square not in spaces_freed:
 			var unit = client_manager.get_unit_at_position(square)
 			if unit != null:
-				if unit.player_index == client_manager.match_state.active_player || unit not in completed_units:
+				if unit.player_index == client_manager.match_state.active_player && unit not in completed_units:
 					if client_manager.get_adjacent_enemies_at_position(unit.grid_xy, unit.player_index, true).size() == 0:
 						eligible_units.append(unit)
 						eligible_unit_squares.append(square)
@@ -62,25 +62,57 @@ func get_eligible_units_and_highlight():
 	grid_manager.highlight_healing_squares(ability_range_squares)
 	grid_manager.highlight_march_squares(eligible_unit_squares)
 
+func get_neighbours(origin: Vector2, get_diagonals : bool):
+	var north = Vector2(origin.x, origin.y - 1)
+	var south = Vector2(origin.x, origin.y + 1)
+	var east = Vector2(origin.x + 1, origin.y)
+	var west = Vector2(origin.x - 1, origin.y)
+	
+	if get_diagonals == false:
+		return [north, south, east, west]
+	
+	var northwest = Vector2(origin.x - 1, origin.y - 1)
+	var northeast = Vector2(origin.x + 1, origin.y - 1)
+	var southwest = Vector2(origin.x - 1, origin.y + 1)
+	var southeast = Vector2(origin.x + 1, origin.y + 1)
+	
+	return [north, northeast, northwest, south, southeast, southwest, east, west]
+
 func get_legal_squares(unit_data : Unit):
-	var legal_squares = grid_manager.get_legal_squares(client_manager.match_state.active_player, 2, unit_data.grid_xy, false, true)
-	var removal_squares = []
+	var origin = unit_data.grid_xy
+	var speed = 2
+	var blocked_list = ['BT', 'OT']
 	
-	# Reintroduce squares in range that have recently become freed
-	var legal_squares_no_blocking = grid_manager.get_legal_squares(client_manager.match_state.active_player, 2, unit_data.grid_xy, false, false)
-	for freed_square in spaces_freed:
-		if freed_square in legal_squares_no_blocking:
-			legal_squares.append(freed_square)
+	var frontier = [] # format: arrays with two values [node, distance]
+	frontier.append([origin, 0])
+	var reached = [] # ... ideally this would be a Set
+	reached.append(origin)
 	
-	# Remove squares that appear in squares taken
-	for square in legal_squares:
-		if square in spaces_taken:
-			removal_squares.append(square)
+	# collect all allied zombie unit squares, and open terrain squares, for removal after loop
+	# (these squares can be moved or measured through but should not be highlighted etc)
+	var allied_zombie_squares = []
+	
+	while frontier.size() > 0:
+		var popped = frontier.pop_front()
+		var current = popped[0]
+		var distance = popped[1]
 		
-	for square in removal_squares:
-		legal_squares.erase(square)
+		if distance < speed:
+			for next in get_neighbours(current, false):
+				if next not in reached and grid_manager.is_within_grid(next):
+					# skip over cells containing terrain
+					if client_manager.match_state.grid_array[next.x][next.y] not in blocked_list:
+						# if the square isn't blocked by a unit (take freed/taken squares into account)
+						if (client_manager.match_state.grid_array[next.x][next.y] in [0] || next in spaces_freed) && next not in spaces_taken:
+							frontier.append([next, distance + 1])
+							# because Godot does not have Sets, manually check before adding to reached:
+							if next not in reached:
+								reached.append(next)
+
+	# do not include the origin square in legal squares
+	reached.erase(origin)
 	
-	return legal_squares
+	return reached
 
 func get_context_name() -> String:
 	return "Drummer_Mode"

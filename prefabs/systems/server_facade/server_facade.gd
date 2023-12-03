@@ -322,11 +322,6 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	TO_BREAK_RESULTS, TOTAL_DAMAGE)
 	authoritative_match_state.pending_combat_data = data
 
-	# DEBUG ONLY!
-	print(auth_attacker.unit_name + " rolled " + str(num_to_hit_successes) + " successful hits against " + auth_target.unit_name + ": " + str(TO_HIT_RESULTS))
-	print(auth_attacker.unit_name + " rolled " + str(num_to_break_successes) + " successful breaks against " + auth_target.unit_name + ": " + str(TO_BREAK_RESULTS))
-	print(auth_attacker.unit_name + " dealt " + str(TOTAL_DAMAGE) + " Damage to " + auth_target.unit_name)
-	
 	# 2) Send new state to client
 	# 	NOTE: The order has not been added to the Turn, the Order Points have not been subtracted, 
 	#	and the Damage has not been resolved. This gets done later in resolve_fight_order()
@@ -533,11 +528,6 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
 	TO_BREAK_RESULTS, TOTAL_DAMAGE)
 	authoritative_match_state.pending_combat_data = data
-	
-	# DEBUG ONLY!
-	print(auth_attacker.unit_name + " rolled " + str(num_to_hit_successes) + " successful hits against " + auth_target.unit_name + ": " + str(TO_HIT_RESULTS))
-	print(auth_attacker.unit_name + " rolled " + str(num_to_break_successes) + " successful breaks against " + auth_target.unit_name + ": " + str(TO_BREAK_RESULTS))
-	print(auth_attacker.unit_name + " dealt " + str(TOTAL_DAMAGE) + " Damage to " + auth_target.unit_name)
 	
 	# 4) Send new state to client
 	# 	NOTE: The order has not been added to the Turn, the Order Points have not been subtracted, 
@@ -938,7 +928,7 @@ func submit_action_warmaster_ability(submitted_unit, submitted_target, player_in
 			# Target is to the right
 			first_square = Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y)
 			second_square = Vector2(auth_target.grid_xy.x - 2, auth_target.grid_xy.y)
-		elif auth_target.grid_xy.x < auth_unit.grid_xy.y:
+		elif auth_target.grid_xy.x < auth_unit.grid_xy.x:
 			# Target is to the left
 			first_square = Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y)
 			second_square = Vector2(auth_target.grid_xy.x + 2, auth_target.grid_xy.y)
@@ -1076,7 +1066,7 @@ func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, su
 	completed_units = []
 	spaces_taken = []
 	spaces_freed = []
-	
+
 	for move in submittable_moves:
 		var new_x = move['new_pos'].x
 		var new_y = move['new_pos'].y
@@ -1089,47 +1079,69 @@ func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, su
 		
 		# NOTE: Unfortunately we cannot use get_legal_squares() here, because that method has no awareness of our simulated freed/taken squares etc
 		
-		# 2) Ensure that the destination square is empty, or listed as freed
-		if !((authoritative_match_state.grid_array[new_x][new_y] in [0] || move['new_pos'] in spaces_freed) && move['new_pos'] not in spaces_taken):
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but the destination square of a submitted move was not empty!")
-			return
-		
-		# 3) Determine the direction of travel (Destination - Origin = distance along that axis) and all squares in all possible paths to that destination
+		# 2) Determine the direction of travel (Destination - Origin = distance along that axis) and all squares in all possible paths to that destination
+		# If the piece moved in the x direction, add the intermediate squares
 		var distance_x = new_x - auth_target.grid_xy.x
 		var distance_y = new_y - auth_target.grid_xy.y
-		
+
 		var squares_in_path = []
 		
-		# If the piece moved in the x direction, add the intermediate squares
-		if distance_x != 0:
-			var step = 1 if distance_x > 0 else -1
-			for x in range(auth_target.grid_xy.x + step, new_x, step):
-				# If the piece also moved in the y direction, add the squares for each y
-				if distance_y != 0:
-					var step_y = 1 if distance_y > 0 else -1
-					for y in range(auth_target.grid_xy.y + step_y, new_y, step_y):
-						squares_in_path.append(Vector2(x, y))
-				else:
-					squares_in_path.append(Vector2(x, auth_target.grid_xy.y))
+		# If the unit moved Left/Right
+		if distance_x != 0 && distance_y == 0:
+			if distance_x == 2:
+				squares_in_path.append(Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y))
+			elif distance_x == -2:
+				squares_in_path.append(Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y))
 
-		# If the piece moved in the y direction, add the intermediate squares
-		if distance_y != 0:
-			var step = 1 if distance_y > 0 else -1
-			for y in range(auth_target.grid_xy.y + step, new_y, step):
-				squares_in_path.append(Vector2(auth_target.grid_xy.x, y))
+		# If the unit moved Up/Down
+		elif distance_x == 0 && distance_y != 0:
+			if distance_y == 2:
+				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1))
+			elif distance_y == -2:
+				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1))
+
+		# If the unit moved diagonally
+		elif distance_x != 0 && distance_y != 0:
+			# if destination is northwest
+			if move['new_pos'] == Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y - 1):
+				squares_in_path.append(Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y))
+				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1))
+			
+			# elif destination is northeast
+			elif move['new_pos'] == Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y - 1):
+				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1))
+				squares_in_path.append(Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y))
+			
+			# elif destination is southeast
+			elif move['new_pos'] == Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y + 1):
+				squares_in_path.append(Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y))
+				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1))
+			
+			# elif destination is southwest
+			elif move['new_pos'] == Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y + 1):
+				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1))
+				squares_in_path.append(Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y))
 		
-		# NOTE: The destination has already been confirmed empty, so we only need to confirm that minimum one of these squares
-		# is empty, since there is only one intermediate square between origin and destination in a 2-square move
+		# 3) Check each square in path (does not include destination - this is because the destination may be empty, but we want to check the intermediary squares)
 		var path_exists = false
 		for square in squares_in_path:
+			
 			var x = square.x
 			var y = square.y
 			
 			if (authoritative_match_state.grid_array[x][y] in [0] || square in spaces_freed) && square not in spaces_taken:
 				path_exists = true
-		
+				# We only need to find one valid square in the intermediate path, so break once it is found
+				break
+
+		# 4) Check destination
+		var x = move['new_pos'].x
+		var y = move['new_pos'].y
+		if ((authoritative_match_state.grid_array[x][y] in [0] || move['new_pos'] in spaces_freed) && move['new_pos'] not in spaces_taken):
+			path_exists = true
+
 		if !path_exists:
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but there was not a clear path to a destination square!")
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but no clear path to the destination was found!")
 			return
 
 		# This move is validated, updated freed/taken spaces and completed units and then move onto next iteration

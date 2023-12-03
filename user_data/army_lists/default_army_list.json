@@ -1,10 +1,10 @@
 {
 	"faction": "undead",
-	"general": "cleric",
+	"general": "drummer",
 	"heroes": [
 		"warmaster",
 		"wizard",
-		"drummer"
+		"cleric"
 	],
 	"troops": [
 		"infantry",
