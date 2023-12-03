@@ -66,8 +66,16 @@ func get_legal_squares(unit_data : Unit):
 	var legal_squares = grid_manager.get_legal_squares(client_manager.match_state.active_player, 2, unit_data.grid_xy, false, true)
 	var removal_squares = []
 	
+	# Reintroduce squares in range that have recently become freed
+	var legal_squares_no_blocking = grid_manager.get_legal_squares(client_manager.match_state.active_player, 2, unit_data.grid_xy, false, false)
+	for freed_square in spaces_freed:
+		if freed_square in legal_squares_no_blocking:
+			legal_squares.append(freed_square)
+	
+	# Remove squares that appear in squares taken
 	for square in legal_squares:
-		var has_enemies = client_manager.get_adjacent_enemies_at_position(square, client_manager.match_state.active_player, true)
+		if square in spaces_taken:
+			removal_squares.append(square)
 		
 	for square in removal_squares:
 		legal_squares.erase(square)
