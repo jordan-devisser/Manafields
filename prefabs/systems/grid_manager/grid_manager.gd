@@ -24,6 +24,9 @@ const ABILITY_SQUARE_TILE_ID = 17
 @onready var COMBAT_SQUARE_LAYER_ID = get_layer_id_by_name("Combat_Squares")
 const COMBAT_SQUARE_TILE_ID = 11
 
+@onready var BLUE_OBJECTIVE_LAYER_ID = get_layer_id_by_name("Blue_Objectives")
+@onready var RED_OBJECTIVE_LAYER_ID = get_layer_id_by_name("Red_Objectives")
+
 @onready var FRIENDLY_UNIT_LAYER_ID = get_layer_id_by_name("Ownership_Highlights")
 const FRIENDLY_UNIT_TILE_ID = 12
 
