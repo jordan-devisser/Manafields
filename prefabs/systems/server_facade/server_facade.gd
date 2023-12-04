@@ -1276,6 +1276,8 @@ func resolve_objective_control():
 			objective.controlling_player = 0
 		else:
 			objective.controlling_player = 1
+		
+		print("RESOLVED OBJECTIVE CONTROL AT " + str(objective.centre_square) + ": PREVIOUS OWNER: " + str(current_owner) + ", NEW OWNER: " + str(objective.controlling_player))
 
 
 func resolve_orcs_passive(orc_unit : Unit, fight_target : Unit):

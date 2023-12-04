@@ -24,8 +24,9 @@ const ABILITY_SQUARE_TILE_ID = 17
 @onready var COMBAT_SQUARE_LAYER_ID = get_layer_id_by_name("Combat_Squares")
 const COMBAT_SQUARE_TILE_ID = 11
 
-@onready var BLUE_OBJECTIVE_LAYER_ID = get_layer_id_by_name("Blue_Objectives")
-@onready var RED_OBJECTIVE_LAYER_ID = get_layer_id_by_name("Red_Objectives")
+@onready var OBJECTIVE_LAYER_ID = get_layer_id_by_name("Objectives")
+const BLUE_OBJECTIVE_TILE_ID = 18
+const RED_OBJECTIVE_TILE_ID = 19
 
 @onready var FRIENDLY_UNIT_LAYER_ID = get_layer_id_by_name("Ownership_Highlights")
 const FRIENDLY_UNIT_TILE_ID = 12
@@ -56,7 +57,22 @@ func _on_event_bus_state_ready(state : Match_State):
 		highlight_deployments(state.scenario.player_deployment_squares[0], state.scenario.player_deployment_squares[1])
 		initialised = true
 	
+	update_objective_control()
 	redraw_all_units(false)
+
+func update_objective_control():
+	for objective in state.scenario.objectives:
+		if objective.controlling_player == -1:
+			print("GRID_M: ERASING CELL AT")
+			erase_cell(OBJECTIVE_LAYER_ID, objective.centre_square)
+		elif objective.controlling_player == client_manager.local_player_index:
+			print("GRID_M: TURNING BLUE")
+			set_cell(OBJECTIVE_LAYER_ID, objective.centre_square, BLUE_OBJECTIVE_TILE_ID, Vector2i(0,0), 0)
+		elif objective.controlling_player != client_manager.local_player_index:
+			print("GRID_M: TURNING RED")
+			set_cell(OBJECTIVE_LAYER_ID, objective.centre_square, RED_OBJECTIVE_TILE_ID, Vector2i(0,0), 0)
+		else:
+			print("GRID_M: ???")
 
 func draw_grid_lines():
 	for x in range(grid_width):
