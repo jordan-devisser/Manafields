@@ -261,7 +261,7 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 		num_dice = auth_attacker.hp_total
 	else:
 		# All other units subtract their lost hp from their total to determine the number of dice they roll
-		num_dice = (auth_attacker.hp_total - auth_attacker.hp_lost) * auth_attacker.melee.dice_per_hp
+		num_dice = auth_attacker.hp_total - auth_attacker.hp_lost
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
@@ -461,7 +461,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	# COMBAT RESOLUTION
 	
 	# 1) Determine number of dice to be rolled (hp remaining * melee_dice_per_hp)
-	var num_dice = (auth_attacker.hp_total - auth_attacker.hp_lost) * auth_attacker.shooting.dice_per_hp
+	var num_dice = auth_attacker.hp_total - auth_attacker.hp_lost
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
