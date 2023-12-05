@@ -420,7 +420,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# QUESTION 10: Is the attacker adjacent to an enemy unit?
 	var is_in_combat = false
-	var adj_units = get_adjacent_units(auth_attacker, true)
+	var adj_units = get_adjacent_units(auth_attacker, false)
 	for adj in adj_units:
 		if adj.player_index != auth_attacker.player_index:
 			is_in_combat = true
@@ -440,7 +440,7 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	# QUESTION 13: Is the target a Hero, and if so are they adjacent to a friendly Troops unit?
 	var has_adjacent_allies = false
 	if auth_target is Hero_Unit:
-		var target_adj_units = get_adjacent_units(auth_target, true)
+		var target_adj_units = get_adjacent_units(auth_target, false)
 		for adj_unit in target_adj_units:
 			if adj_unit.player_index == auth_target.player_index && adj_unit is Hero_Unit == false:
 				has_adjacent_allies = true

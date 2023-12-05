@@ -47,7 +47,7 @@ func get_shoot_squares(unit_data : Unit):
 				squares_to_remove.append(square)
 			elif client_manager.match_state.grid_array[square.x][square.y] is Hero_Unit:
 				var unit = client_manager.match_state.grid_array[square.x][square.y]
-				var adj_units = client_manager.get_adjacent_units(unit, true)
+				var adj_units = client_manager.get_adjacent_units(unit, false)
 				
 				var can_be_shot = true
 				

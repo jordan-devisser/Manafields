@@ -706,8 +706,8 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 		print("CLIENT MANAGER: DEBUG - Attempted to evaluate shooting eligibility for a unit with no shooting profile!")
 		return false
 	
-	# CORE RULE: Units cannot shoot while adjacent to enemies
-	var adj_units = get_adjacent_units(unit_data, true)
+	# CORE RULE: Units cannot shoot while cardinally adjacent to enemies
+	var adj_units = get_adjacent_units(unit_data, false)
 	for unit in adj_units:
 		if unit.player_index != unit_data.player_index:
 			return false
