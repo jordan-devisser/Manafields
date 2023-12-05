@@ -636,7 +636,7 @@ func evaluate_move_cost(unit_data : Unit):
 	var move_cost = 1
 	
 	# If enemy units are adjacent, move cost becomes 2
-	var adjacent_units = get_adjacent_units(unit_data, true)
+	var adjacent_units = get_adjacent_units(unit_data, false)
 	
 	for adj_unit in adjacent_units:
 		if adj_unit.player_index != unit_data.player_index:

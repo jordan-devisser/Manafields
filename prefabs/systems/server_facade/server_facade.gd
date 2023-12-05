@@ -172,22 +172,16 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 
 func evaluate_move_cost(unit_data: Unit):
 	var move_cost = 1
-	
-	# FUTURE - Remember to exempt elves from the checks below!
-	
+
 	var x = unit_data.grid_xy.x
 	var y = unit_data.grid_xy.y
 	
-	var northwest = Vector2(x - 1, y - 1)
 	var north = Vector2(x, y - 1)
-	var northeast = Vector2(x + 1, y - 1)
-	var east = Vector2(x + 1, y)
-	var southeast = Vector2(x + 1, y + 1)
 	var south = Vector2(x, y + 1)
-	var southwest = Vector2(x - 1, y + 1)
+	var east = Vector2(x + 1, y)
 	var west = Vector2(x - 1, y)
 	
-	var squares_to_check = [northwest, north, northeast, east, southeast, south, southwest, west]
+	var squares_to_check = [north, south, east, west]
 	
 	var adjacent_units = []
 	
