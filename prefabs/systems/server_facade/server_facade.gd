@@ -282,9 +282,6 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# 7) Determine if the target has +1 To Armour - ie. 1) Is Human, 2) Is adjacent to allies
 	var buff_to_armour = false
-	if auth_target.faction == "humans":
-		if humans_passive_applies(auth_target):
-			buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int)
@@ -293,7 +290,16 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	var num_to_break_successes = count_successful_rolls(TO_BREAK_RESULTS, to_break_target)
 	
 	# 10) Calculate total damage (Damage * number of To Break successes)
-	var TOTAL_DAMAGE = (auth_attacker.melee.damage + (unit_has_advantage(auth_attacker, auth_target) as int)) * num_to_break_successes
+	# SOURCES OF +1 DAMAGE:
+	# - Humans Faction Passive - Troops that have not moved this turn get +1 Damage
+	# - Rock/Paper/Scissors - Awards +1 Damage if unit has advantage
+	var bonus_damage = 0
+	if unit_has_advantage(auth_attacker, auth_target):
+		bonus_damage += 1
+	if auth_attacker.faction == "humans":
+		if humans_passive_applies(auth_attacker):
+			bonus_damage += 1
+	var TOTAL_DAMAGE = (auth_attacker.melee.damage + bonus_damage) * num_to_break_successes
 	
 	# MATCH STATE UPDATE
 	
@@ -482,9 +488,6 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	
 	# 6) Determine if the target has +1 To Armour
 	var buff_to_armour = false
-	if auth_target.faction == "humans":
-		if humans_passive_applies(auth_target):
-			buff_to_armour = true
 	
 	# 7) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int)
@@ -1720,14 +1723,15 @@ func humans_passive_applies(unit_data : Unit):
 	if unit_data.faction != "humans":
 		assert(false, "ERROR - Attempted to check for human passive buff, but the unit was not a human.")
 	
-	var allies_in_range = get_allies_in_range(unit_data, 2)
-	var hero_in_range = false
+	var has_moved = false
+	for event in authoritative_match_state.events_this_turn:
+		if event is Unit_Moved_Event:
+			if event.unit_instance_id == unit_data.instance_id:
+				has_moved = true
 	
-	for ally in allies_in_range:
-		if ally is Hero_Unit:
-			hero_in_range = true
-	
-	return hero_in_range
+	var is_troops = unit_data is Troops_Unit
+
+	return !has_moved && is_troops
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != authoritative_match_state.active_player:
