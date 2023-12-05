@@ -122,19 +122,6 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 	if !auth_unit.player_index == player:
 		print("SERVER FACADE: DEBUG - Attempted to move, but local player does not own this unit!")
 		return
-	
-	# QUESTION 5: Is this unit a Zombie? (If so, do not allow them to move if adjacent to enemies)
-	if auth_unit is Zombie_Unit:
-		var adjacent_units = get_adjacent_units(auth_unit, true)
-		var has_enemy_adjacent = false
-		for adj_unit in adjacent_units:
-			if adj_unit.player_index != auth_unit.player_index:
-				has_enemy_adjacent = true
-				break
-		
-		if has_enemy_adjacent:
-			print("SERVER FACADE: DEBUG - Attempted to move, but unit is a Zombie and adjacent to enemies!")
-			return
 
 	# QUESTION 5: What does it cost to Move this unit?
 	var move_cost = evaluate_move_cost(auth_unit)
@@ -669,7 +656,7 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 	# 10) Continue the game loop (false indicates that a new turn should not be forced)
 	continue_game_loop(false)
 
-func submit_action_cleric_ability(submitted_unit : Unit, player_index : int):
+func submit_action_cleric_ability(submitted_unit : Unit, player_index : int, submitted_target : Unit):
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but player was not the active player!")
@@ -678,20 +665,26 @@ func submit_action_cleric_ability(submitted_unit : Unit, player_index : int):
 	# 2) Does a corresponding unit exist in auth state?
 	var auth_unit = get_authoritative_unit(submitted_unit) as Unit
 	if auth_unit == null:
-			print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a unit in authoritative state!")
+			print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a Cleric unit in authoritative state!")
 			return
 	
-	# 2) Is the unit a Hero?
+	# 3) Does a corresponding target exist in auth state?
+	var auth_target = get_authoritative_unit(submitted_target) as Unit
+	if auth_target == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a target unit in authoritative state!")
+			return
+	
+	# 4) Is the unit a Hero?
 	if !auth_unit is Hero_Unit:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but the specified unit is not a Hero Unit!")
 		return
 	
-	# 3) Is the unit a Cleric?
+	# 5) Is the unit a Cleric?
 	if !auth_unit is Cleric_Unit:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but the specified unit is not a Cleric Unit!")
 		return
 	
-	# 4) Has this unit already used their ability on this turn?
+	# 6) Has this unit already used their ability on this turn?
 	var used_ability_this_turn = false
 	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Cleric_Order:
@@ -702,7 +695,7 @@ func submit_action_cleric_ability(submitted_unit : Unit, player_index : int):
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but this unit has already used their ability this turn!")
 		return
 	
-	# 5) What does it cost to use this ability? Does the player have enough Order Points?
+	# 7) What does it cost to use this ability? Does the player have enough Order Points?
 	var ability_cost = evaluate_ability_cost(auth_unit)
 	if authoritative_match_state.order_points_remaining < ability_cost:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but player does not have enough Order Points!")
@@ -716,21 +709,20 @@ func submit_action_cleric_ability(submitted_unit : Unit, player_index : int):
 	# 1) Get all friendly units in range (including self)
 	var squares_in_range = get_legal_squares(player_index, ABILITY_RANGE, auth_unit.grid_xy, true, false, false, false)
 	
-	# 2) Resolve healing on each of them
-	var num_targets = 0
-
-	for square in squares_in_range:
-		var unit = get_unit_on_square(square)
-		if unit != null:
-			if unit.player_index == authoritative_match_state.active_player:
-				num_targets += 1
-				resolve_heal_unit(unit, HEALING_AMOUNT)
+	# 2) Ensure the target is in range
+	if auth_target.grid_xy not in squares_in_range:
+		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but the target was not in range!")
+		return
+	
+	# 2) Resolve healing on the target
+	var original_hp_lost = auth_target.hp_lost
+	resolve_heal_unit(auth_target, original_hp_lost)
 	
 	# 3) Subtract Order Points
 	resolve_subtract_order_points(ability_cost, "ABILITY")
 	
 	# 4) Create Order object, add it to Turn summary
-	var order = Cleric_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.unit_name, num_targets)
+	var order = Cleric_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.unit_name, auth_target.instance_id, auth_target.unit_name, original_hp_lost)
 	add_order_to_turn_summary(order)
 	
 	# 5) Continue game loop
@@ -1355,7 +1347,7 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 		return
 	
 	# 3) Ensure that the move didn't begin adjacent to enemies
-	if get_adjacent_enemies_at_position(start_pos, cav_unit.player_index, true).size() > 0:
+	if get_adjacent_enemies_at_position(start_pos, cav_unit.player_index, false).size() > 0:
 		return
 	
 	# 3) Ensure that the move was in a straight line

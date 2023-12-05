@@ -5,10 +5,11 @@ const ABILITY_RANGE = 3
 
 var grid_was_visible : bool
 
+var eligible_units : Array = []
+var target_unit : Unit = null
+
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
-	
-	ui_manager.enable_cancel_confirm_buttons()
 	
 	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
 	self.grid_was_visible = grid_manager.grid_visible
@@ -18,19 +19,35 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 		grid_manager.show_grid()
 	
 	var ability_range_squares = grid_manager.get_ability_range_squares(client_manager.selected_unit.grid_xy, ABILITY_RANGE, true)
+	
+	for square in ability_range_squares:
+		var unit = client_manager.get_unit_at_position(square)
+		if unit != null:
+			if unit.player_index == client_manager.match_state.active_player && unit.hp_lost > 0:
+				eligible_units.append(unit)
+	
 	grid_manager.highlight_healing_squares(ability_range_squares)
 
 func get_context_name() -> String:
 	return "Cleric_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	return false
+	if unit_data in eligible_units:
+		if target_unit != null:
+			target_unit = null
+			grid_manager.redraw_all_units(false)
+		
+		ui_manager.enable_cancel_confirm_buttons()
+		target_unit = unit_data
+		grid_manager.draw_unit_as_ghost(unit_data, unit_data.grid_xy)
+	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
 	return false
 
 func pressed_confirm() -> bool:
-	client_manager.submit_action_cleric_ability()
+	if target_unit != null:
+		client_manager.submit_action_cleric_ability(target_unit)
 	return true
 
 func pressed_cancel() -> bool:

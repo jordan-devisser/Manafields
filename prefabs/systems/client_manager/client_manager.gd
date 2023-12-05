@@ -385,10 +385,15 @@ func submit_action_shoot(attacker : Unit, target : Unit):
 
 	destroy_context_mode(true)
 
-func submit_action_cleric_ability():
+func submit_action_cleric_ability(target_unit : Unit):
 	if selected_unit == null:
 		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to submit Cleric Ability to Client_Manager, but unit selection was empty!")
+		return
+	
+	if target_unit == null:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to submit Cleric Ability to Client_Manager, but target was null!")
 		return
 	
 	if phase != Phase.GAME_LOOP:
@@ -416,7 +421,7 @@ func submit_action_cleric_ability():
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Cleric Ability, but it was determined that this unit was not currently elligible.")
 		return
 	
-	server_facade.submit_action_cleric_ability(selected_unit, local_player_index)
+	server_facade.submit_action_cleric_ability(selected_unit, local_player_index, target_unit)
 	destroy_context_mode(true)
 
 func submit_action_wizard_ability():
@@ -659,18 +664,6 @@ func evaluate_can_move(unit_data : Unit, move_cost : int):
 	var sufficient_order_points = match_state.order_points_remaining >= move_cost
 	if !sufficient_order_points:
 		print("CLIENT MANAGER: evaluate_can_move() failed - Player has insufficient Order Points")
-
-	# 3) Do not allow zombies that are adjacent to enemies to move
-	if unit_data is Zombie_Unit:
-		var adjacent_units = get_adjacent_units(unit_data, true)
-		var has_enemy_adjacent = false
-		for adj_unit in adjacent_units:
-			if adj_unit.player_index != unit_data.player_index:
-				has_enemy_adjacent = true
-				break
-		
-		if has_enemy_adjacent:
-			return false
 
 	return legal_square_exists && sufficient_order_points
 

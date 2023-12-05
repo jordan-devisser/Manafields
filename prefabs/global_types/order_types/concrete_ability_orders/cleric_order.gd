@@ -1,12 +1,16 @@
 extends Ability_Order
 class_name Cleric_Order
 
-var num_targets : int
+var target_instance_id : String
+var target_name : String
+var num_healed : int
 
 func _init(player_index : int, cost : int, receiving_unit_instance_id : String, receiving_unit_name : String,
-			num_targets : int):
+			target_instance_id : String, target_name : String, num_healed : int):
 	super(player_index, cost, receiving_unit_instance_id, receiving_unit_name)
-	self.num_targets = num_targets
+	self.target_instance_id = target_instance_id
+	self.target_name = target_name
+	self.num_healed = num_healed
 
 func summarise() -> String:
-	return receiving_unit_name + " healed " + str(num_targets) + " allies with an Ability Order!"
+	return receiving_unit_name + " healed " + target_name + " with an Ability Order, for " + str(num_healed) + " HP!"
