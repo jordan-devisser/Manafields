@@ -1266,6 +1266,19 @@ func resolve_objective_control():
 		for unit in all_units:
 			player_num_units[unit.player_index] += 1
 		
+		# If the player's General is still in their deployment, reduce their num units to 0
+		var p0_general = get_players_general(0)
+		var p0_general_over_line = true
+		if p0_general != null:
+			if p0_general.grid_xy in authoritative_match_state.scenario.player_deployment_squares[0]:
+				player_num_units[0] = 0
+		
+		var p1_general = get_players_general(1)
+		var p1_general_over_line = true
+		if p1_general != null:
+			if p1_general.grid_xy in authoritative_match_state.scenario.player_deployment_squares[1]:
+				player_num_units[1] = 0
+		
 		# If the players are tied, the objective becomes contested and no players control it
 		if player_num_units[0] == player_num_units[1]:
 			objective.controlling_player = -1
@@ -1863,35 +1876,26 @@ func calculate_turn_score():
 	resolve_objective_control()
 
 	var player_index = authoritative_match_state.active_player
-	var general = get_players_general(player_index)
 
 	const POINTS_PER_OBJ = 1
 	const POINTS_FOR_GENERAL = 1
-	
-	# 1) Is General over the deployment line (or dead)?
-	var general_over_line = true
-	if general != null:
-		if general.grid_xy in authoritative_match_state.scenario.player_deployment_squares[player_index]:
-			general_over_line = false
 
 	# 2) Award 1 point for having a General on an objective the player controls, and 1 for each objective they control
 	var points_from_objectives = 0
 	
-	# (Players can only score if their General is over the line)
-	if general_over_line:
-		for obj in authoritative_match_state.scenario.objectives:
-			var units_on_obj = get_units_on_objective(obj)
-			var general_on_obj = false
-			for unit in units_on_obj:
-				if unit is Hero_Unit:
-					if unit.player_index == authoritative_match_state.active_player && unit.is_general:
-						general_on_obj = true
-						break
-			
-			if obj.controlling_player == authoritative_match_state.active_player:
-				points_from_objectives += POINTS_PER_OBJ
-				if general_on_obj:
-					points_from_objectives += POINTS_FOR_GENERAL
+	for obj in authoritative_match_state.scenario.objectives:
+		var units_on_obj = get_units_on_objective(obj)
+		var general_on_obj = false
+		for unit in units_on_obj:
+			if unit is Hero_Unit:
+				if unit.player_index == authoritative_match_state.active_player && unit.is_general:
+					general_on_obj = true
+					break
+		
+		if obj.controlling_player == authoritative_match_state.active_player:
+			points_from_objectives += POINTS_PER_OBJ
+			if general_on_obj:
+				points_from_objectives += POINTS_FOR_GENERAL
 			
 	# 3) Was the enemy General slain this turn?
 	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index]
