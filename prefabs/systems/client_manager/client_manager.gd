@@ -575,7 +575,6 @@ func evaluate_normal_actions(unit_data : Unit):
 				shoot_cost = evaluate_shoot_cost(unit_data)
 				can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
 			
-			# SHALLOW - need to perform better checks on all of these
 			var ability_cost = -1
 			var can_ability = false
 			
@@ -594,12 +593,30 @@ func evaluate_multi_cost_actions():
 		# If it is the player's turn
 		if match_state.active_player == local_player_index:
 			var can_march = evaluate_can_march()
-			#var can_faction = evaluate_can_faction()
+			var can_faction = evaluate_can_faction()
 			
 			ui_manager.update_march_button(can_march)
-			# ui_manager.update_faction_button(can_faction)
+			ui_manager.update_faction_button(can_faction)
 		else:
 			ui_manager.nullify_multi_cost_actions_menu()
+
+func evaluate_can_faction():
+	const ORDER_POINTS_COST = 0
+	const MORALE_COST = 5
+
+	# Ensure that it is the active player's turn
+	if match_state.active_player != local_player_index:
+		return false
+	
+	# Ensure that the player has sufficient Order Points and Morale
+	if match_state.order_points_remaining < ORDER_POINTS_COST:
+		return false
+	
+	if match_state.player_data[local_player_index].morale < MORALE_COST:
+		return false
+	
+	return true
+
 
 func evaluate_ability_cost(unit_data : Unit):
 	if !unit_data is Hero_Unit:
