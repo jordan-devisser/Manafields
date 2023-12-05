@@ -1439,16 +1439,15 @@ func resolve_dead_unit(unit_data : Unit):
 	# 1) Add unit to dead units tray
 	authoritative_match_state.player_data[unit_data.player_index].dead_unit_tray.append(unit_data)
 	
-	# 2) If unit was the General, add flag
-	if unit_data is Hero_Unit:
-		if unit_data.is_general:
-			authoritative_match_state.game_summary[-1].player_general_died_this_turn[unit_data.player_index] = true
-			authoritative_match_state.player_data[unit_data.player_index].general_dead = true
-	
-	# 3) Create Event for dead unit
+	# 2) Create Event for dead unit
 	authoritative_match_state.events_this_turn.append(Unit_Died_Event.new(unit_data.instance_id, unit_data.grid_xy))
 	
-	# 4) Award a Morale point to the opponent, if the unit is not a Zombie
+	# 3) Award 6 points to the opponent if this unit was the general
+	if unit_data is Hero_Unit:
+		if unit_data.is_general:
+			authoritative_match_state.player_data[1 - unit_data.player_index].score += 6
+
+	# 3) Award a Morale point to the opponent, if the unit is not a Zombie
 	if !unit_data is Zombie_Unit:
 		resolve_award_morale(1 - unit_data.player_index)
 
@@ -1853,6 +1852,7 @@ func calculate_turn_score():
 
 	const POINTS_PER_OBJ = 1
 	const POINTS_FOR_GENERAL = 1
+	# NOTE: GENERAL SLAIN POINTS AWARDED DURING RESOLVE_DEAD_UNIT (Points are awarded regardless of active player, for edge cases)
 
 	# 2) Award 1 point for having a General on an objective the player controls, and 1 for each objective they control
 	var points_from_objectives = 0
@@ -1870,9 +1870,6 @@ func calculate_turn_score():
 			points_from_objectives += POINTS_PER_OBJ
 			if general_on_obj:
 				points_from_objectives += POINTS_FOR_GENERAL
-			
-	# 3) Was the enemy General slain this turn?
-	var general_slain_this_turn = authoritative_match_state.game_summary[-1].player_general_died_this_turn[1 - player_index]
 	
 	# 4) Return the total score: points_from_obj + general_slain
 	return (general_slain_this_turn as int) + points_from_objectives
