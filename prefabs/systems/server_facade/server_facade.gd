@@ -575,7 +575,7 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 			return
 		
 		# 4d) Check that the unit was not adjacent to enemies prior to the move
-		if get_adjacent_enemies(auth_unit, true).size() > 0:
+		if get_adjacent_enemies(auth_unit, false).size() > 0:
 			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted units was adjacent to enemies!")
 			return
 	

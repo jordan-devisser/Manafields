@@ -71,7 +71,7 @@ func refresh_eligibility_list():
 	for unit in units:
 		var in_combat : bool = false
 		
-		var adjacent_units = get_adjacent_units_at_position(unit.grid_xy)
+		var adjacent_units = get_adjacent_units_at_position(unit.grid_xy, false)
 		for adj in adjacent_units:
 			if adj.player_index != unit.player_index:
 				in_combat = true
@@ -124,7 +124,7 @@ func get_legal_squares(unit_data : Unit):
 		# 2c) If the marching unit is not a zombie, the square must not be adjacent to enemies
 		if !unit_data is Zombie_Unit:
 			var enemies_adjacent = false
-			var adj_units = get_adjacent_units_at_position(square)
+			var adj_units = get_adjacent_units_at_position(square, true)
 
 			for unit in adj_units:
 				if unit.player_index != client_manager.match_state.active_player:
@@ -138,7 +138,7 @@ func get_legal_squares(unit_data : Unit):
 	
 	return legal_squares
 
-func get_adjacent_units_at_position(pos : Vector2):
+func get_adjacent_units_at_position(pos : Vector2, include_diagonals : bool):
 	var x = pos.x
 	var y = pos.y
 	
@@ -151,7 +151,12 @@ func get_adjacent_units_at_position(pos : Vector2):
 	var southwest = Vector2(x - 1, y + 1)
 	var west = Vector2(x - 1, y)
 	
-	var squares_to_check = [northwest, north, northeast, east, southeast, south, southwest, west]
+	var squares_to_check
+	
+	if include_diagonals:
+		squares_to_check = [northwest, north, northeast, east, southeast, south, southwest, west]
+	else:
+		squares_to_check = [north, south, east, west]
 
 	var adjacent_units = []
 	
