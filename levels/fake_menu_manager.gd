@@ -40,3 +40,7 @@ func _on_button_pressed():
 	DebugArmySelections.player_0 = army_selection_0
 	DebugArmySelections.player_1 = army_selection_1
 	get_tree().change_scene_to_file("res://levels/default_level.tscn")
+
+
+func _on_check_button_toggled(button_pressed):
+	DebugArmySelections.automate_deployment = button_pressed
