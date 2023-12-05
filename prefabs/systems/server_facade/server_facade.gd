@@ -665,16 +665,21 @@ func submit_action_cleric_ability(submitted_unit : Unit, player_index : int, sub
 	# 2) Does a corresponding unit exist in auth state?
 	var auth_unit = get_authoritative_unit(submitted_unit) as Unit
 	if auth_unit == null:
-			print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a Cleric unit in authoritative state!")
-			return
+		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a Cleric unit in authoritative state!")
+		return
 	
 	# 3) Does a corresponding target exist in auth state?
 	var auth_target = get_authoritative_unit(submitted_target) as Unit
 	if auth_target == null:
-			print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a target unit in authoritative state!")
-			return
+		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a target unit in authoritative state!")
+		return
+
+	# 4) Ensure that the target unit is not the unit that received the order (the Cleric cannot heal themselves)
+	if auth_unit.instance_id == auth_target.instance_id:
+		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but the Cleric attempted to heal themself!")
+		return
 	
-	# 4) Is the unit a Hero?
+	# 4) Is the unit that received the order a Hero?
 	if !auth_unit is Hero_Unit:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but the specified unit is not a Hero Unit!")
 		return
