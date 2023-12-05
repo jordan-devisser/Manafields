@@ -63,16 +63,14 @@ func _on_event_bus_state_ready(state : Match_State):
 func update_objective_control():
 	for objective in state.scenario.objectives:
 		if objective.controlling_player == -1:
-			print("GRID_M: ERASING CELL AT")
 			erase_cell(OBJECTIVE_LAYER_ID, objective.centre_square)
 		elif objective.controlling_player == client_manager.local_player_index:
-			print("GRID_M: TURNING BLUE")
 			set_cell(OBJECTIVE_LAYER_ID, objective.centre_square, BLUE_OBJECTIVE_TILE_ID, Vector2i(0,0), 0)
 		elif objective.controlling_player != client_manager.local_player_index:
-			print("GRID_M: TURNING RED")
 			set_cell(OBJECTIVE_LAYER_ID, objective.centre_square, RED_OBJECTIVE_TILE_ID, Vector2i(0,0), 0)
 		else:
-			print("GRID_M: ???")
+			assert(false, "ERROR: Attempted to redraw objectives, but invalid controlling player index was found!")
+			return
 
 func draw_grid_lines():
 	for x in range(grid_width):

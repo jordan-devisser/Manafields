@@ -5,7 +5,7 @@ const UNIT_NAME = "zombie"
 const FACTION = "undead"
 const POINTS_COST = 1000
 
-const HP_TOTAL = 3
+const HP_TOTAL = 2
 const SPEED = 2
 const ARMOUR = 2
 

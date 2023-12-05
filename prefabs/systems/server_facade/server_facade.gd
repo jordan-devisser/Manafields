@@ -274,7 +274,13 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	# COMBAT RESOLUTION
 	
 	# 1) Determine number of dice to be rolled (hp remaining * melee_dice_per_hp)
-	var num_dice = (auth_attacker.hp_total - auth_attacker.hp_lost) * auth_attacker.melee.dice_per_hp
+	var num_dice
+	if auth_attacker.faction == "orcs" && auth_attacker is Troops_Unit:
+		# Orc Troops always fight at top bracket!
+		num_dice = auth_attacker.hp_total
+	else:
+		# All other units subtract their lost hp from their total to determine the number of dice they roll
+		num_dice = (auth_attacker.hp_total - auth_attacker.hp_lost) * auth_attacker.melee.dice_per_hp
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
@@ -293,9 +299,6 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	# 5) Roll the successes again To Break, receive results as an Array of ints
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
-	# 6) Determine if the attacker has +1 To Break vs the target
-	var buff_to_break = unit_has_advantage(auth_attacker, auth_target)
-
 	# 7) Determine if the target has +1 To Armour - ie. 1) Is Human, 2) Is adjacent to allies
 	var buff_to_armour = false
 	if auth_target.faction == "humans":
@@ -303,19 +306,19 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 			buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
-	var to_break_target = auth_target.armour + (buff_to_armour as int) - (buff_to_break as int)
+	var to_break_target = auth_target.armour + (buff_to_armour as int)
 	
 	# 9) Inspect To Break results, taking modifiers into account, determine number of successes
 	var num_to_break_successes = count_successful_rolls(TO_BREAK_RESULTS, to_break_target)
 	
 	# 10) Calculate total damage (Damage * number of To Break successes)
-	var TOTAL_DAMAGE = auth_attacker.melee.damage * num_to_break_successes
+	var TOTAL_DAMAGE = (auth_attacker.melee.damage + (unit_has_advantage(auth_attacker, auth_target) as int)) * num_to_break_successes
 	
 	# MATCH STATE UPDATE
 	
 	# 1) Generate pending combat data
 	var data = Pending_Melee_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
-	buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
+	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
 	TO_BREAK_RESULTS, TOTAL_DAMAGE)
 	authoritative_match_state.pending_combat_data = data
 
@@ -372,10 +375,6 @@ func resolve_fight_order(player_index : int):
 	elif authoritative_match_state.pending_combat_data.total_damage > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
 	
-	# 6) Resolve orcs passive IF they killed or did damage to their target
-	if auth_attacker.faction == "orcs" && (authoritative_match_state.pending_combat_data.total_damage > 0 || target_killed):
-		resolve_orcs_passive(auth_attacker, auth_target)
-
 	# 6) Remove all pending combat roll state
 	reset_pending_combat_state()
 	
@@ -500,29 +499,26 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	# 5) Roll the successes again To Break, receive results as an Array of ints
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
-	# 6) Determine if the attacker has +1 To Break vs the target
-	var buff_to_break = unit_has_advantage(auth_attacker, auth_target)
-	
-	# 7) Determine if the target has +1 To Armour
+	# 6) Determine if the target has +1 To Armour
 	var buff_to_armour = false
 	if auth_target.faction == "humans":
 		if humans_passive_applies(auth_target):
 			buff_to_armour = true
 	
-	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
-	var to_break_target = auth_target.armour + (buff_to_armour as int) - (buff_to_break as int)
+	# 7) Calculate the target (base + buff_to_armour - buff_to_break)
+	var to_break_target = auth_target.armour + (buff_to_armour as int)
 	
-	# 9) Inspect To Break results, taking modifiers into account, determine number of successes
+	# 8) Inspect To Break results, taking modifiers into account, determine number of successes
 	var num_to_break_successes = count_successful_rolls(TO_BREAK_RESULTS, to_break_target)
 	
-	# 10) Calculate total damage (Damage * number of To Break successes)
-	var TOTAL_DAMAGE = auth_attacker.shooting.damage * num_to_break_successes
+	# 9) Calculate total damage (Damage * number of To Break successes) - Add +1 Damage if the unit has advantage against its target
+	var TOTAL_DAMAGE = (auth_attacker.shooting.damage + (unit_has_advantage(auth_attacker, auth_target) as int)) * num_to_break_successes
 	
 	# MATCH STATE UPDATE
 	
 	# 1) Generate pending combat data
 	var data = Pending_Shoot_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
-	buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
+	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
 	TO_BREAK_RESULTS, TOTAL_DAMAGE)
 	authoritative_match_state.pending_combat_data = data
 	
@@ -1292,19 +1288,6 @@ func resolve_objective_control():
 		
 		print("RESOLVED OBJECTIVE CONTROL AT " + str(objective.centre_square) + ": PREVIOUS OWNER: " + str(current_owner) + ", NEW OWNER: " + str(objective.controlling_player))
 
-
-func resolve_orcs_passive(orc_unit : Unit, fight_target : Unit):
-	if orc_unit.faction != "orcs":
-		assert(false, "ERROR - Attempted to resolve orcs passive, but the unit was not an orc!")
-	
-	const ORC_PASSIVE_DAMAGE : int = 2
-
-	var adjacent_enemies = get_adjacent_enemies(orc_unit, true)
-
-	for enemy in adjacent_enemies:
-		if enemy.instance_id != fight_target.instance_id:
-			resolve_unit_damage(enemy, ORC_PASSIVE_DAMAGE)
-
 func resolve_undead_passive(spawn_pos : Vector2, undead_player_index : int):
 	# ASSUME THAT ELIGIBILITY HAS ALREADY BEEN CHECKED INSIDE undead_passive_applies()
 
@@ -1421,11 +1404,7 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 		return
 	
 	# 6) Calculate damage (Infantry take less, don't allow damage to go below 0)
-	var damage = 0
-	if target_unit is Infantry_Unit:
-		damage = max(0, distance - 2)
-	else:
-		damage = max(0, distance - 1)
+	var damage = max(0, distance - 1)
 	
 	if damage <= 0:
 		return
