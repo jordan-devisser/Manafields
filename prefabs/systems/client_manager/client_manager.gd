@@ -848,6 +848,18 @@ func get_heroic_context_mode(unit_data : Unit):
 	else:
 		assert(false, "ERROR - Could not resolve the concrete type for provided Hero Unit when attempting to get context mode for ability.")
 
+func get_faction_context_mode(faction_str : String):
+	if faction_str == "humans":
+		return Humans_Faction_Mode.new(self, grid_manager, ui_manager)
+	elif faction_str == "elves":
+		return Elves_Faction_Mode.new(self, grid_manager, ui_manager)
+	elif faction_str == "orcs":
+		return Orcs_Faction_Mode.new(self, grid_manager, ui_manager)
+	elif faction_str == "undead":
+		return Undead_Faction_Mode.new(self, grid_manager, ui_manager)
+	else:
+		assert(false, "ERROR - Could not resolve the concrete type for Faction Order context mode.")
+
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
 		return true
@@ -1113,7 +1125,6 @@ func _on_event_bus_action_button_pressed(button : String):
 		context_mode = Shoot_Mode.new(self, grid_manager, ui_manager)
 		ui_manager.set_selected_order("SHOOT")
 	elif button == "ABILITY":
-		# TO-DO: Write a function that determines which Heroic Ability mode to create!
 		context_mode = get_heroic_context_mode(selected_unit)
 		ui_manager.set_selected_order("ABILITY")
 		pass
@@ -1121,7 +1132,8 @@ func _on_event_bus_action_button_pressed(button : String):
 		context_mode = March_Mode.new(self, grid_manager, ui_manager)
 		ui_manager.set_selected_order("MARCH")
 	elif button == "FACTION":
-		pass
+		context_mode = get_faction_context_mode(match_state.player_data[match_state.active_player].army_list.faction)
+		ui_manager.set_selected_order("FACTION")
 
 func _on_event_bus_confirm_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
