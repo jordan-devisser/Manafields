@@ -55,7 +55,7 @@ func get_eligible_units_and_highlight():
 			var unit = client_manager.get_unit_at_position(square)
 			if unit != null:
 				if unit.player_index == client_manager.match_state.active_player && unit not in completed_units:
-					if client_manager.get_adjacent_enemies_at_position(unit.grid_xy, unit.player_index, true).size() == 0:
+					if client_manager.get_adjacent_enemies_at_position(unit.grid_xy, unit.player_index, false).size() == 0:
 						eligible_units.append(unit)
 						eligible_unit_squares.append(square)
 	

@@ -1040,7 +1040,7 @@ func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, su
 			var unit = get_unit_on_square(square)
 			if unit != null:
 				if unit.player_index == authoritative_match_state.active_player && unit not in completed_units:
-					if get_adjacent_enemies(unit, true).size() == 0:
+					if get_adjacent_enemies(unit, false).size() == 0:
 						eligible_units.append(unit)
 		
 		# 4) Ensure that the target unit was found to be eligible

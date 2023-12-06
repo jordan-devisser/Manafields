@@ -937,10 +937,10 @@ disabled = true
 text = "FACTION"
 
 [node name="Confirm_Cancel_Button_Container" type="GridContainer" parent="UI_Manager"]
-offset_left = 192.0
-offset_top = 8.0
-offset_right = 265.0
-offset_bottom = 27.0
+offset_left = 403.0
+offset_top = 212.0
+offset_right = 476.0
+offset_bottom = 231.0
 columns = 2
 
 [node name="Cancel_Button" type="Button" parent="UI_Manager/Confirm_Cancel_Button_Container"]
