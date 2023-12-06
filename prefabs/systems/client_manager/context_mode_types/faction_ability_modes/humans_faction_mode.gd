@@ -4,6 +4,11 @@ class_name Humans_Faction_Mode
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
+	for prefab in grid_manager.units_container.get_children():
+		if prefab.unit_data.player_index == client_manager.match_state.active_player:
+			prefab.set_armour_buff(true)
+			prefab.armour_buff.modulate.a = 1
+	
 	ui_manager.enable_cancel_confirm_buttons()
 
 func get_context_name() -> String:
@@ -38,4 +43,5 @@ func toggle_grid() -> bool:
 	return true
 
 func cleanup():
+	grid_manager.redraw_all_units(false)
 	ui_manager.disable_cancel_confirm_buttons()
