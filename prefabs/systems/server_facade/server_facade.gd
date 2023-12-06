@@ -280,8 +280,14 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	# 5) Roll the successes again To Break, receive results as an Array of ints
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
-	# 7) Determine if the target has +1 To Armour - ie. 1) Is Human, 2) Is adjacent to allies
+	# 7) Determine if the target has +1 To Armour - (Humans Faction Ability used last turn?)
 	var buff_to_armour = false
+	if auth_target.faction == "humans":
+		if authoritative_match_state.game_summary.size() > 1:
+			for order in authoritative_match_state.game_summary[-2].orders:
+				if order is Humans_Order:
+					if order.player_index == auth_target.player_index:
+						buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int)
@@ -486,8 +492,14 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 	# 5) Roll the successes again To Break, receive results as an Array of ints
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
-	# 6) Determine if the target has +1 To Armour
+	# 6) Determine if the target has +1 To Armour - (Humans Faction Ability used last turn?)
 	var buff_to_armour = false
+	if auth_target.faction == "humans":
+		if authoritative_match_state.game_summary.size() > 1:
+			for order in authoritative_match_state.game_summary[-2].orders:
+				if order is Humans_Order:
+					if order.player_index == auth_target.player_index:
+						buff_to_armour = true
 	
 	# 7) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int)
@@ -1162,7 +1174,38 @@ func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, su
 	
 	# 6) Continue the game loop (false indicates that a new turn should not be forced)
 	continue_game_loop(false)
+
+func submit_action_humans_ability(player_index : int):
+	# 1) Is it the player's turn?
+	if authoritative_match_state.active_player != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to use Humans Faction Ability, but player was not the active player!")
+		return
 	
+	# 2) Is the player's faction Humans?
+	if authoritative_match_state.player_data[player_index].army_list.faction != "humans":
+		print("SERVER FACADE: DEBUG - Attempted to use Humans Faction Ability, but player was not playing Humans!")
+		return
+	
+	# 3) Does the player have the requisite Morale points?
+	const ORDER_POINTS_COST = 0
+	const MORALE_COST = 5
+	if authoritative_match_state.player_data[player_index].morale < MORALE_COST:
+		print("SERVER FACADE: DEBUG - Attempted to use Humans Faction Ability, but player did not have enough Morale!")
+		return
+	
+	# VALIDATED, NOW RESOLVE
+	
+	# 1) Set player's Morale back to 0
+	authoritative_match_state.player_data[player_index].morale = 0
+	
+	# 2) Create the Order
+	var order = Humans_Order.new(player_index, ORDER_POINTS_COST)
+	
+	# 3) Add it to Turn summary
+	add_order_to_turn_summary(order)
+	
+	# 4) Continue game loop
+	continue_game_loop(false)
 
 func evaluate_ability_cost(unit_data : Hero_Unit):
 	if unit_data.is_general:
@@ -1872,7 +1915,7 @@ func calculate_turn_score():
 				points_from_objectives += POINTS_FOR_GENERAL
 	
 	# 4) Return the total score: points_from_obj + general_slain
-	return (general_slain_this_turn as int) + points_from_objectives
+	return points_from_objectives
 
 func is_turn_over():
 	# NOTE: This method returns true any time that the turn can appropriately be auto-rotated.

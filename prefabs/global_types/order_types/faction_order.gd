@@ -1,4 +1,4 @@
-extends Order
+extends Multi_Cost_Order
 class_name Faction_Order
 
 const MORALE_COST : int = 5

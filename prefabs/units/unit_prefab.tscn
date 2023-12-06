@@ -1,6 +1,7 @@
-[gd_scene load_steps=8 format=3 uid="uid://ddjktvdg5h8w6"]
+[gd_scene load_steps=9 format=3 uid="uid://ddjktvdg5h8w6"]
 
 [ext_resource type="Script" path="res://prefabs/units/unit_prefab.gd" id="1_ycyua"]
+[ext_resource type="Texture2D" uid="uid://d0i6c4stcupbl" path="res://art/placeholder/high-fidelity placeholder/shield3.png" id="3_dvxrt"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_wa2kh"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wsy5a"]
@@ -104,5 +105,15 @@ theme_override_colors/font_shadow_color = Color(0.568627, 0.192157, 0.192157, 1)
 theme_override_colors/font_outline_color = Color(1, 0.313726, 0.247059, 1)
 theme_override_fonts/font = ExtResource("3_wa2kh")
 theme_override_font_sizes/font_size = 21
+
+[node name="Armour_Buff" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+offset_left = -16.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 16.0
+texture = ExtResource("3_dvxrt")
+expand_mode = 1
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]

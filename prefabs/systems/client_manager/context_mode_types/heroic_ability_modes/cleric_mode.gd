@@ -20,6 +20,9 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	var ability_range_squares = grid_manager.get_ability_range_squares(client_manager.selected_unit.grid_xy, ABILITY_RANGE, true)
 	
+	# Erase origin from ability squares (Cleric cannot heal self)
+	ability_range_squares.erase(client_manager.selected_unit.grid_xy)
+	
 	for square in ability_range_squares:
 		var unit = client_manager.get_unit_at_position(square)
 		if unit != null:

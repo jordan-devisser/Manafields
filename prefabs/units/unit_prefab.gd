@@ -41,6 +41,7 @@ extends CharacterBody2D
 }
 
 @onready var hp_status_label = get_node("HP_Status_Label")
+@onready var armour_buff = get_node("Armour_Buff")
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
@@ -95,6 +96,8 @@ func init_unit(unit_data : Unit):
 	self.buff_to_armour = false
 	self.hp_lost = unit_data.hp_lost
 	
+	check_for_humans_buff()
+	
 	update_hp_label()
 
 func update_hp_label():
@@ -104,6 +107,28 @@ func update_hp_label():
 		
 	var remaining = unit_data.hp_total - hp_lost
 	hp_status_label.text = str(remaining)
+
+func check_for_humans_buff():
+	if unit_data.faction != "humans":
+		return
+	
+	if client_manager.match_state.game_summary.size() > 0:
+		for order in client_manager.match_state.game_summary[-1].orders:
+			if order is Humans_Order:
+				if order.player_index == 0:
+					set_armour_buff(true)
+		
+	if client_manager.match_state.game_summary.size() > 1:
+		for order in client_manager.match_state.game_summary[-2].orders:
+			if order is Humans_Order:
+				if order.player_index == 0:
+					set_armour_buff(true)
+
+func set_armour_buff(show : bool):
+	if show:
+		armour_buff.visible = true
+	else:
+		armour_buff.visible = false
 
 func _on_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):
