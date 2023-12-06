@@ -3,10 +3,10 @@
 	"general": "drummer",
 	"heroes": [
 		"warmaster",
-		"wizard",
-		"cleric"
+		"wizard"
 	],
 	"troops": [
+		"infantry",
 		"infantry",
 		"infantry",
 		"infantry",
