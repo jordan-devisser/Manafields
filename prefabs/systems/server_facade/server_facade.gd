@@ -326,7 +326,7 @@ func evaluate_fight_cost(unit_data : Unit):
 	
 	var orcs_ability_active = false
 	var num_free_fights = 0
-	for orders in authoritative_match_state.game_summary[-1].orders:
+	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Orcs_Order:
 			orcs_ability_active = true
 		elif order is Fight_Order:
@@ -1240,7 +1240,7 @@ func submit_action_humans_ability(player_index : int):
 	# 4) Continue game loop
 	continue_game_loop(false)
 
-func submit_action_orcs_ability(local_player_index):
+func submit_action_orcs_ability(player_index : int):
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Orcs Faction Ability, but player was not the active player!")

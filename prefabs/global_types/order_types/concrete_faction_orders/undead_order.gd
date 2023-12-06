@@ -1,7 +1,7 @@
 extends Faction_Order
 class_name Undead_Order
 
-func _init(player_index : int, cost : int, num_targets : int):
+func _init(player_index : int, cost : int):
 	super(player_index, cost)
 
 func summarise() -> String:

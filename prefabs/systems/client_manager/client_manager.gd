@@ -763,7 +763,7 @@ func evaluate_fight_cost(unit_data : Unit):
 	
 	var orcs_ability_active = false
 	var num_free_fights = 0
-	for orders in match_state.game_summary[-1].orders:
+	for order in match_state.game_summary[-1].orders:
 		if order is Orcs_Order:
 			orcs_ability_active = true
 		elif order is Fight_Order:
@@ -826,8 +826,23 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	return has_order_points && !shot_this_turn
 
 func evaluate_can_march():
-	const ORDER_POINTS_COST = 3
-	const MORALE_COST = 1
+	var ORDER_POINTS_COST = 3
+	var MORALE_COST = 1
+	
+	if match_state.active_player == local_player_index && match_state.player_data[local_player_index].army_list.faction == "undead":
+		var undead_ability_used = false
+		var num_marches = 0
+		
+		for order in match_state.game_summary[-1].orders:
+			if order is Undead_Order:
+				undead_ability_used = true
+			elif order is March_Order:
+				if order.cost == 0:
+					num_marches += 1
+		
+		if undead_ability_used && num_marches <= 2:
+			ORDER_POINTS_COST = 0
+			MORALE_COST = 0
 
 	var has_order_points = match_state.order_points_remaining >= ORDER_POINTS_COST
 	var has_morale = match_state.player_data[match_state.active_player].morale >= MORALE_COST
