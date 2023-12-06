@@ -233,8 +233,8 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 		print("SERVER FACADE: DEBUG - Attempted to fight with a unit that has already fought this turn!")
 		return
 	
-	# QUESTION 8: What does it cost to Fight with this unit? - (FUTURE - POSSIBLE THAT FIGHTS COST 0, OR MORE THAN 1)
-	var fight_cost = 1 # NOTE - THIS CHECK IS PERFORMED AGAIN DURING THE RESOLVE STEP
+	# QUESTION 8: What does it cost to Fight with this unit?
+	var fight_cost = evaluate_fight_cost(auth_attacker)
 	
 	# QUESTION 9: Does the player have enough Order Points for the cost?
 	if authoritative_match_state.order_points_remaining < fight_cost:
@@ -319,6 +319,24 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 	# 	NOTE: The order has not been added to the Turn, the Order Points have not been subtracted, 
 	#	and the Damage has not been resolved. This gets done later in resolve_fight_order()
 	send_new_state_to_client(true)
+
+func evaluate_fight_cost(unit_data : Unit):
+	if unit_data.faction != "orcs":
+		return 1
+	
+	var orcs_ability_active = false
+	var num_free_fights = 0
+	for orders in authoritative_match_state.game_summary[-1].orders:
+		if order is Orcs_Order:
+			orcs_ability_active = true
+		elif order is Fight_Order:
+			if order.cost == 0:
+				num_free_fights += 1
+	
+	if orcs_ability_active && num_free_fights < 3:
+		return 0
+	else:
+		return 1
 
 func resolve_fight_order(player_index : int):
 	# QUESTION 1) Is there a Fight Order pending resolution?
@@ -1207,6 +1225,38 @@ func submit_action_humans_ability(player_index : int):
 	# 4) Continue game loop
 	continue_game_loop(false)
 
+func submit_action_orcs_ability(local_player_index):
+	# 1) Is it the player's turn?
+	if authoritative_match_state.active_player != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to use Orcs Faction Ability, but player was not the active player!")
+		return
+	
+	# 2) Is the player's faction Orcs?
+	if authoritative_match_state.player_data[player_index].army_list.faction != "orcs":
+		print("SERVER FACADE: DEBUG - Attempted to use Orcs Faction Ability, but player was not playing Orcs!")
+		return
+	
+	# 3) Does the player have the requisite Morale points?
+	const ORDER_POINTS_COST = 0
+	const MORALE_COST = 5
+	if authoritative_match_state.player_data[player_index].morale < MORALE_COST:
+		print("SERVER FACADE: DEBUG - Attempted to use Orcs Faction Ability, but player did not have enough Morale!")
+		return
+	
+	# VALIDATED, NOW RESOLVE
+	
+	# 1) Set player's Morale back to 0
+	authoritative_match_state.player_data[player_index].morale = 0
+	
+	# 2) Create the Order
+	var order = Orcs_Order.new(player_index, ORDER_POINTS_COST)
+	
+	# 3) Add it to Turn summary
+	add_order_to_turn_summary(order)
+	
+	# 4) Continue game loop
+	continue_game_loop(false)
+
 func evaluate_ability_cost(unit_data : Hero_Unit):
 	if unit_data.is_general:
 		return 0
@@ -1214,7 +1264,7 @@ func evaluate_ability_cost(unit_data : Hero_Unit):
 		return 1
 
 func resolve_shoot_order(player_index : int):
-	# QUESTION 1) Is there a Fight Order pending resolution?
+	# QUESTION 1) Is there a Combat Order pending resolution?
 	if authoritative_match_state.pending_combat_data == null:
 		print("SERVER FACADE: DEBUG - Attempted to resolve a Shoot Order, but pending combat data was null.")
 		return
@@ -1225,7 +1275,7 @@ func resolve_shoot_order(player_index : int):
 	# QUESTION 2) Do the roll results exist?
 	# Note: There is a minimum guarantee of 1 To Hit results, but To Break results are not guaranteed, nor is Damage
 	if authoritative_match_state.pending_combat_data.to_hit_results.size() < 1:
-		print("SERVER FACADE: DEBUG - Attempted to resolve a fight order, but no roll results were found in match state.")
+		print("SERVER FACADE: DEBUG - Attempted to resolve a Shoot Order, but no roll results were found in match state.")
 		return
 	
 	# VALIDATED, NOW RESOLVE
@@ -1241,7 +1291,7 @@ func resolve_shoot_order(player_index : int):
 		print("SERVER FACADE: DEBUG - Attempted to fetch pending target when resolving Shoot Order, but no unit was found.")
 		return
 	
-	# 1) Calculate the cost of the Fight Order (FUTURE - FIGHT ORDERS COULD COST VARIABLE AMOUNT)
+	# 1) Calculate the cost of the Shoot Order
 	var shoot_cost = evaluate_shoot_cost(auth_attacker)
 	
 	# 2) Subtract the cost from Order Points
@@ -1929,7 +1979,20 @@ func is_turn_over():
 	
 	# 4 POSSIBLE REASONS THAT A TURN MAY BE ON-GOING DESPITE ZERO ORDER POINTS:
 	# 1) Player is Orcs and has activated their Faction Ability, but eligible units are remaining that can fight for 0 OP
-	# 2) Player is Elves and has Infantry/Heroes that fought and are eligible for a 0 OP Move Order
+	if authoritative_match_state.player_data[active_player].faction == "orcs":
+		var used_orcs_ability = false
+		var num_free_fights = 0
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Orcs_Order:
+				used_orcs_ability = true
+			elif order is Fight_Order:
+				if order.cost == 0:
+					num_free_fights += 1
+		
+		if used_orcs_ability && num_free_fights < 3:
+			return false
+
+	# 2) Player is Elves and has non-Cavalry units that fought and are eligible for a 0 OP Move Order
 	if authoritative_match_state.player_data[active_player].faction == "elves":
 
 		# Get each unit that received a Fight Order this turn, then check them for eligibility:
@@ -1954,8 +2017,6 @@ func is_turn_over():
 		if !used_ability:
 			return false
 	
-
-
 	# ELSE: If Order Points are 0, rotate the turn
 	return authoritative_match_state.order_points_remaining <= 0
 

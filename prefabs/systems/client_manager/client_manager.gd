@@ -565,6 +565,30 @@ func submit_action_humans_ability():
 	server_facade.submit_action_humans_ability(local_player_index)
 	destroy_context_mode(true)
 
+func submit_action_orcs_ability():
+	if phase != Phase.GAME_LOOP:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to issue Orcs Faction Ability outside of game loop!")
+		return
+
+	if match_state.active_player != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Orcs Faction Ability while not the active player.")
+		return
+	
+	if match_state.player_data[match_state.active_player].army_list.faction != "humans":
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Orcs Faction Ability, but the player's army is a different faction.")
+		return
+	
+	if evaluate_can_faction() == false:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Orcs Faction Ability, but the player was inelligible (did not meet the prerequisites).")
+		return
+	
+	server_facade.submit_action_orcs_ability(local_player_index)
+	destroy_context_mode(true)
+
 func submit_action_end_turn():
 	if match_state.active_player == local_player_index:
 		if context_mode == null:
@@ -710,8 +734,22 @@ func evaluate_can_move(unit_data : Unit, move_cost : int):
 	return legal_square_exists && sufficient_order_points
 
 func evaluate_fight_cost(unit_data : Unit):
-	# TO-DO: Check for any conditions that would influence the cost of fighting (e.g. Orcs Faction Order)
-	return 1
+	if unit_data.faction != "orcs":
+		return 1
+	
+	var orcs_ability_active = false
+	var num_free_fights = 0
+	for orders in match_state.game_summary[-1].orders:
+		if order is Orcs_Order:
+			orcs_ability_active = true
+		elif order is Fight_Order:
+			if order.cost == 0:
+				num_free_fights += 1
+	
+	if orcs_ability_active && num_free_fights < 3:
+		return 0
+	else:
+		return 1
 
 func evaluate_can_fight(unit_data : Unit, fight_cost : int):
 	assert(selected_unit == unit_data, "ERROR - Attempted to evaluate non-selected unit for Fight Order eligibility")
