@@ -4,6 +4,8 @@ class_name Orcs_Faction_Mode
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 
+	ui_manager.enable_cancel_confirm_buttons()
+
 func get_context_name() -> String:
 	return "Orcs_Faction_Mode"
 
@@ -36,4 +38,4 @@ func toggle_grid() -> bool:
 	return false
 
 func cleanup():
-	assert(false, "ERROR - You have not implemented this method yet!")
+	ui_manager.disable_cancel_confirm_buttons()
