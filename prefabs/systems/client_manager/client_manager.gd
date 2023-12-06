@@ -589,6 +589,30 @@ func submit_action_orcs_ability():
 	server_facade.submit_action_orcs_ability(local_player_index)
 	destroy_context_mode(true)
 
+func submit_action_undead_ability():
+	if phase != Phase.GAME_LOOP:
+		destroy_context_mode(true)
+		assert(false, "ERROR - Attempted to issue Undead Faction Ability outside of game loop!")
+		return
+
+	if match_state.active_player != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability while not the active player.")
+		return
+	
+	if match_state.player_data[match_state.active_player].army_list.faction != "undead":
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but the player's army is a different faction.")
+		return
+	
+	if evaluate_can_faction() == false:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but the player was inelligible (did not meet the prerequisites).")
+		return
+	
+	server_facade.submit_action_undead_ability(local_player_index)
+	destroy_context_mode(true)
+
 func submit_action_end_turn():
 	if match_state.active_player == local_player_index:
 		if context_mode == null:

@@ -562,13 +562,28 @@ func submit_action_end_turn(player_index : int):
 		continue_game_loop(true)
 
 func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
-	const ORDER_POINTS_COST = 3
-	const MORALE_COST = 1
+	var ORDER_POINTS_COST = 3
+	var MORALE_COST = 1
 
 	# 1) Check that player is the active player (Otherwise: Exit method)
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to march, but player was not the active player!")
 		return
+
+	# 2) If the player is Undead, and has used their Faction Ability this turn, modify the cost of this March Order up to two times
+	if authoritative_match_state.player_data[player_index].army_list.faction == "undead":
+		var undead_ability_activated = false
+		var num_march_orders = 0
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Undead_Order:
+				undead_ability_activated = true
+			elif order is March_Order:
+				if order.cost == 0:
+					num_march_orders += 1
+		
+		if undead_ability_activated && num_march_orders <= 2:
+			ORDER_POINTS_COST = 0
+			MORALE_COST = 0
 
 	# 2) Check that player has enough Order Points (Otherwise: Exit method)
 	if authoritative_match_state.order_points_remaining < ORDER_POINTS_COST:
@@ -1250,6 +1265,38 @@ func submit_action_orcs_ability(local_player_index):
 	
 	# 2) Create the Order
 	var order = Orcs_Order.new(player_index, ORDER_POINTS_COST)
+	
+	# 3) Add it to Turn summary
+	add_order_to_turn_summary(order)
+	
+	# 4) Continue game loop
+	continue_game_loop(false)
+
+func submit_action_undead_ability(player_index : int):
+	# 1) Is it the player's turn?
+	if authoritative_match_state.active_player != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to use Undead Faction Ability, but player was not the active player!")
+		return
+	
+	# 2) Is the player's faction Undead?
+	if authoritative_match_state.player_data[player_index].army_list.faction != "undead":
+		print("SERVER FACADE: DEBUG - Attempted to use Undead Faction Ability, but player was not playing Undead!")
+		return
+	
+	# 3) Does the player have the requisite Morale points?
+	const ORDER_POINTS_COST = 0
+	const MORALE_COST = 5
+	if authoritative_match_state.player_data[player_index].morale < MORALE_COST:
+		print("SERVER FACADE: DEBUG - Attempted to use Undead Faction Ability, but player did not have enough Morale!")
+		return
+	
+	# VALIDATED, NOW RESOLVE
+	
+	# 1) Set player's Morale back to 0
+	authoritative_match_state.player_data[player_index].morale = 0
+	
+	# 2) Create the Order
+	var order = Undead_Order.new(player_index, ORDER_POINTS_COST)
 	
 	# 3) Add it to Turn summary
 	add_order_to_turn_summary(order)
