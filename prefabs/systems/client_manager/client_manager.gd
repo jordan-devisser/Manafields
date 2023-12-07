@@ -576,7 +576,7 @@ func submit_action_orcs_ability():
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Orcs Faction Ability while not the active player.")
 		return
 	
-	if match_state.player_data[match_state.active_player].army_list.faction != "humans":
+	if match_state.player_data[match_state.active_player].army_list.faction != "orcs":
 		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Orcs Faction Ability, but the player's army is a different faction.")
 		return

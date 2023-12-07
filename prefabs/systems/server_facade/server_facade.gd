@@ -366,8 +366,9 @@ func resolve_fight_order(player_index : int):
 		print("SERVER FACADE: DEBUG - Attempted to fetch pending target when resolving Fight Order, but no unit was found.")
 		return
 	
-	# 1) Calculate the cost of the Fight Order (FUTURE - FIGHT ORDERS COULD COST VARIABLE AMOUNT)
-	var fight_cost = 1
+	# 1) Calculate the cost of the Fight Order
+	var fight_cost = evaluate_fight_cost(get_unit_by_instance_id(authoritative_match_state.pending_combat_data.attacker_instance_id))
+	print("SERVER FACADE: DEBUG - Inside resolve_fight_order(), resolved fight cost to be " + str(fight_cost))
 	
 	# 2) Subtract the cost from Order Points
 	resolve_subtract_order_points(fight_cost, "FIGHT ORDER")
