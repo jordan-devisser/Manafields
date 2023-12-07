@@ -582,7 +582,7 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 				if order.cost == 0:
 					num_march_orders += 1
 		
-		if undead_ability_activated && num_march_orders <= 2:
+		if undead_ability_activated && num_march_orders < 2:
 			ORDER_POINTS_COST = 0
 			MORALE_COST = 0
 

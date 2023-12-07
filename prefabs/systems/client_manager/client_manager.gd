@@ -840,7 +840,7 @@ func evaluate_can_march():
 				if order.cost == 0:
 					num_marches += 1
 		
-		if undead_ability_used && num_marches <= 2:
+		if undead_ability_used && num_marches < 2:
 			ORDER_POINTS_COST = 0
 			MORALE_COST = 0
 
