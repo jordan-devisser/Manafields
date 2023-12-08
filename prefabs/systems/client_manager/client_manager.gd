@@ -693,10 +693,13 @@ func evaluate_multi_cost_actions():
 		
 		# If it is the player's turn
 		if match_state.active_player == local_player_index:
-			var can_march = evaluate_can_march()
-			var can_faction = evaluate_can_faction()
+			var march_order_points_cost = evaluate_march_order_points_cost()
+			var march_morale_cost = evaluate_march_morale_cost()
 			
-			ui_manager.update_march_button(can_march)
+			var can_march = evaluate_can_march(march_order_points_cost, march_morale_cost)
+			ui_manager.update_march_button(can_march, march_order_points_cost, march_morale_cost)
+			
+			var can_faction = evaluate_can_faction()
 			ui_manager.update_faction_button(can_faction)
 		else:
 			ui_manager.nullify_multi_cost_actions_menu()
@@ -854,10 +857,19 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	
 	return has_order_points && !shot_this_turn
 
-func evaluate_can_march():
-	var ORDER_POINTS_COST = 3
-	var MORALE_COST = 1
+func evaluate_march_order_points_cost():
+	if undead_ability_active():
+		return 0
+	else:
+		return 3
 	
+func evaluate_march_morale_cost():
+	if undead_ability_active():
+		return 0
+	else:
+		return 1
+
+func undead_ability_active():
 	if match_state.active_player == local_player_index && match_state.player_data[local_player_index].army_list.faction == "undead":
 		var undead_ability_used = false
 		var num_marches = 0
@@ -870,13 +882,14 @@ func evaluate_can_march():
 					num_marches += 1
 		
 		if undead_ability_used && num_marches < 2:
-			ORDER_POINTS_COST = 0
-			MORALE_COST = 0
+			return true
 
-	var has_order_points = match_state.order_points_remaining >= ORDER_POINTS_COST
-	var has_morale = match_state.player_data[match_state.active_player].morale >= MORALE_COST
+func evaluate_can_march(order_points_cost : int, morale_cost : int):
+	var is_player_turn = match_state.active_player == local_player_index
+	var has_order_points = match_state.order_points_remaining >= order_points_cost
+	var has_morale = match_state.player_data[match_state.active_player].morale >= morale_cost
 
-	return has_order_points && has_morale
+	return is_player_turn && has_order_points && has_morale
 
 func get_unit_by_instance_id(instance_id : String):
 	for x in match_state.grid_array.size():

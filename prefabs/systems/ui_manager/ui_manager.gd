@@ -157,7 +157,7 @@ func nullify_normal_actions_menu():
 	selected_order = Order_Button.NONE
 
 func nullify_multi_cost_actions_menu():
-	update_march_button(false)
+	update_march_button(false, 3, 1)
 	# update_faction_button(false)
 
 func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fight_cost : int, can_shoot : bool, shoot_cost : int, can_ability : bool, ability_cost : int):
@@ -185,8 +185,8 @@ func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fig
 	else:
 		ability_button.text = "ABILITY (" + str(ability_cost) + ")"
 
-func update_march_button(can_march):
-	march_button.text = "MARCH (3)[1]"
+func update_march_button(can_march, order_points_cost : int, morale_cost : int):
+	march_button.text = "MARCH (" + str(order_points_cost) + ")[" + str(morale_cost) + "]"
 	march_button.disabled = !can_march
 
 func update_faction_button(can_faction):
