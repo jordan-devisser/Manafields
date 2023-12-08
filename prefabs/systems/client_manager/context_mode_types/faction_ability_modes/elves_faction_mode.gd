@@ -35,7 +35,6 @@ func get_legal_squares():
 			
 			# Skip over grid spaces containing a unit
 			if grid_space_value is Unit && square not in spaces_freed:
-				print(str(square) + " WAS NOT FREED")
 				continue
 			
 			# Skip over grid spaces containing terrain
@@ -43,7 +42,7 @@ func get_legal_squares():
 				continue
 			
 			# Skip over grid spaces containing a ghost
-			if grid_space_value in spaces_taken:
+			if square in spaces_taken:
 				continue
 			
 			# Finally, add the square to legal squares
@@ -84,7 +83,13 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 	return true
 
 func pressed_confirm() -> bool:
-	print("ERROR - You have not implemented this method yet!")
+	if submittable_moves.size() == 0:
+		# TO-DO: Display a message to the user to indicate that they have not selected any units
+		return true
+	
+	client_manager.clear_selection()
+	
+	client_manager.submit_action_elves_ability(submittable_moves)
 	return true
 
 func pressed_cancel() -> bool:
