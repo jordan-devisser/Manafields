@@ -2,7 +2,7 @@ extends Hero_Unit
 class_name Warmaster_Unit
 
 const UNIT_NAME = "warmaster"
-const POINTS_COST = 15
+const POINTS_COST = 25
 
 const HP_TOTAL = 12
 const SPEED = 3
