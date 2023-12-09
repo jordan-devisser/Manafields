@@ -11,10 +11,9 @@ func perform_init_handshake(army_list : Dictionary):
 	var unpacked_army_list_p1 = unpack_army_list(army_list, 0)
 	var unpacked_army_list_p2 = unpack_army_list(army_list, 1)
 
-	# TO-DO: WAIT FOR BOTH PLAYERS TO SUBMIT A LIST FIRST
-	# this probably shouldn't be a return message or else we'll need an await
-	# instead client should just hang until server sends new state??
-	return create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
+	create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
+
+	send_new_state_to_client(false)
 
 func unpack_army_list(basic_list : Dictionary, player_index : int):
 	var faction
@@ -73,10 +72,8 @@ func create_new_troop(unit_name : String, faction : String, instance_id : String
 	
 	return troop
 
-# Expect an array of Unit objects
 func create_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
 	authoritative_match_state.set_new_match_state("The Clearing", player_1_army_list, player_2_army_list)
-	return match_state
 
 func create_instance_id(unit_name : String, player_index : int):
 	var this_id = authoritative_match_state.next_instance_id
