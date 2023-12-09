@@ -326,7 +326,7 @@ func evaluate_fight_cost(unit_data : Unit):
 	
 	var orcs_ability_active = false
 	var num_free_fights = 0
-	for orders in authoritative_match_state.game_summary[-1].orders:
+	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Orcs_Order:
 			orcs_ability_active = true
 		elif order is Fight_Order:
@@ -366,8 +366,9 @@ func resolve_fight_order(player_index : int):
 		print("SERVER FACADE: DEBUG - Attempted to fetch pending target when resolving Fight Order, but no unit was found.")
 		return
 	
-	# 1) Calculate the cost of the Fight Order (FUTURE - FIGHT ORDERS COULD COST VARIABLE AMOUNT)
-	var fight_cost = 1
+	# 1) Calculate the cost of the Fight Order
+	var fight_cost = evaluate_fight_cost(get_unit_by_instance_id(authoritative_match_state.pending_combat_data.attacker_instance_id))
+	print("SERVER FACADE: DEBUG - Inside resolve_fight_order(), resolved fight cost to be " + str(fight_cost))
 	
 	# 2) Subtract the cost from Order Points
 	resolve_subtract_order_points(fight_cost, "FIGHT ORDER")
@@ -581,7 +582,7 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 				if order.cost == 0:
 					num_march_orders += 1
 		
-		if undead_ability_activated && num_march_orders <= 2:
+		if undead_ability_activated && num_march_orders < 2:
 			ORDER_POINTS_COST = 0
 			MORALE_COST = 0
 
@@ -1240,7 +1241,7 @@ func submit_action_humans_ability(player_index : int):
 	# 4) Continue game loop
 	continue_game_loop(false)
 
-func submit_action_orcs_ability(local_player_index):
+func submit_action_orcs_ability(player_index : int):
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Orcs Faction Ability, but player was not the active player!")
@@ -1302,6 +1303,135 @@ func submit_action_undead_ability(player_index : int):
 	add_order_to_turn_summary(order)
 	
 	# 4) Continue game loop
+	continue_game_loop(false)
+
+func submit_action_elves_ability(player_index : int, submittable_moves : Array): # schema { 'unit': Unit, 'new_pos': Vector2 }
+	# 1) Is it the player's turn?
+	if authoritative_match_state.active_player != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to use Elves Faction Ability, but player was not the active player!")
+		return
+	
+	# 2) Is the player's faction Elves?
+	if authoritative_match_state.player_data[player_index].army_list.faction != "elves":
+		print("SERVER FACADE: DEBUG - Attempted to use Elves Faction Ability, but player was not playing Elves!")
+		return
+	
+	# Do they have enough Morale points to use this ability?
+	const ORDER_POINTS_COST = 0
+	const MORALE_COST = 5
+	if authoritative_match_state.player_data[player_index].morale < MORALE_COST:
+		print("SERVER FACADE: DEBUG - Attempted to use Elves Faction Ability, but player did not have enough Morale!")
+		return
+	
+	# VALIDATE INDIVIDUAL MOVES
+	
+	var completed_units = []
+	var spaces_freed = []
+	var spaces_taken = []
+	
+	var legal_squares = []
+	
+	# Determine all legal teleport destinations
+	for objective in authoritative_match_state.scenario.objectives:
+		for square in objective.all_squares:
+			var grid_space_value = authoritative_match_state.grid_array[square.x][square.y]
+			
+			# Skip over grid spaces containing a unit
+			if grid_space_value is Unit && square not in spaces_freed:
+				continue
+			
+			# Skip over grid spaces containing terrain
+			if grid_space_value in ["BT", "OT"]:
+				continue
+			
+			# Skip over grid spaces containing a ghost
+			if square in spaces_taken:
+				continue
+			
+			# Finally, add the square to legal squares
+			legal_squares.append(square)
+	
+	# FOR EACH SUBMITTED MOVE:
+	
+	var authorised_moves : Array = [] # same schema as submittable_moves
+	
+	for move in submittable_moves:
+		var target_coords = move['new_pos']
+		
+		# Does the unit exist in auth state?
+		var auth_unit = get_unit_by_instance_id(move['unit'].instance_id)
+		if auth_unit == null:
+			print("SEVER FACADE: DEBUG - Attempted to resolve a move for the Elves Faction Ability, but one of the units was not found in auth state.")
+			return
+		
+		# Has the unit been moved already?
+		if auth_unit in completed_units:
+			print("SEVER FACADE: DEBUG - Attempted to resolve a move for the Elves Faction Ability, but one of the units was selected more than once.")
+			return
+		
+		# Is the destination in legal squares?
+		if target_coords not in legal_squares:
+			print("SEVER FACADE: DEBUG - Attempted to resolve a move for the Elves Faction Ability, but a destination square was not in legal squares.")
+			return
+		
+		# MOVE VALIDATED, UPDATE TEMPORARY SPACES TAKEN / FREED, ETC
+		
+		# Add the unit to completed_units
+		completed_units.append(auth_unit)
+		
+		# Create an authorised moves entry (for resolving outside of this loop)
+		authorised_moves.append({
+			'unit': auth_unit,
+			'new_pos': target_coords
+		})
+		
+		# Add their origin to spaces_freed
+		spaces_freed.append(auth_unit.grid_xy)
+		
+		# Add their destination to spaces_taken
+		spaces_taken.append(target_coords)
+		
+		# Recalculate legal squares
+		legal_squares = []
+		for objective in authoritative_match_state.scenario.objectives:
+			for square in objective.all_squares:
+				var grid_space_value = authoritative_match_state.grid_array[square.x][square.y]
+				
+				# Skip over grid spaces containing a unit
+				if grid_space_value is Unit && square not in spaces_freed:
+					continue
+				
+				# Skip over grid spaces containing terrain
+				if grid_space_value in ["BT", "OT"]:
+					continue
+				
+				# Skip over grid spaces containing a ghost
+				if square in spaces_taken:
+					continue
+				
+				# Finally, add the square to legal squares
+				legal_squares.append(square)
+
+	# AFTER ALL MOVES VALIDATED
+	
+	# Resolve all moves, record instance_id and unit_name for each, to be passed into the Order object
+	var target_instance_ids = []
+	var target_names = []
+	for auth_move in authorised_moves:
+		target_instance_ids.append(auth_move['unit'].instance_id)
+		target_names.append(auth_move['unit'].unit_name)
+		resolve_move_unit(auth_move['unit'], auth_move['new_pos'])
+	
+	# Subtract Morale from the player
+	authoritative_match_state.player_data[player_index].morale = 0
+	
+	# Create an Elves Order object
+	var order = Elves_Order.new(player_index, 0, target_instance_ids, target_names)
+	
+	# Add it to Turn summary
+	add_order_to_turn_summary(order)
+	
+	# Continue game loop
 	continue_game_loop(false)
 
 func evaluate_ability_cost(unit_data : Hero_Unit):
