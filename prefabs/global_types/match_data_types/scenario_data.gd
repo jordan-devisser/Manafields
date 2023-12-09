@@ -20,11 +20,13 @@ blocking_terrain_rects : Array, open_terrain_rects : Array, grid_width : int, gr
 	self.grid_height = grid_height
 	
 	self.player_deployment_squares = []
+
 	var p0_top_left : Vector2 = player_0_deployment_rect[0]
 	var p0_bottom_right : Vector2 = player_0_deployment_rect[1]
+	self.player_deployment_squares.append(get_squares_in_rect(p0_top_left, p0_bottom_right))
+
 	var p1_top_left : Vector2 = player_1_deployment_rect[0]
 	var p1_bottom_right : Vector2 = player_1_deployment_rect[1]
-	self.player_deployment_squares.append(get_squares_in_rect(p0_top_left, p0_bottom_right))
 	self.player_deployment_squares.append(get_squares_in_rect(p1_top_left, p1_bottom_right))
 	
 	self.objectives = []
