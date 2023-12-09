@@ -696,7 +696,7 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 	# 8) Determine the number of units that moved, then create Order object for turn summarising
 	var num_targets = submittable_moves.size()
 	print("num targets for march order was " + str(num_targets))
-	var march_order = March_Order.new(authoritative_match_state.active_player, ORDER_POINTS_COST, num_targets)
+	var march_order = March_Order.new(authoritative_match_state.active_player, ORDER_POINTS_COST, MORALE_COST, num_targets)
 	
 	# 9) Add the March Order to game summary
 	add_order_to_turn_summary(march_order)
