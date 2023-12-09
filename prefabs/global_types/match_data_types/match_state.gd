@@ -27,6 +27,8 @@ var pending_combat_data : Pending_Combat_Data = null # Pending_Melee_Data / Pend
 
 var grid_array : Array
 
+var next_instance_id : int = 0
+
 const MAX_ORDER_POINTS : int = 3
 const WIN_CON_POINTS_LEAD : int = 12
 

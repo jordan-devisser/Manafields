@@ -1,14 +1,16 @@
 extends Node2D
 
 var authoritative_match_state : Match_State = null
-var next_instance_id : int = 0
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 
 func perform_init_handshake(army_list : Dictionary):
+	# Create Match State in order to get instance IDs for units
+	authoritative_match_state = Match_State.new()
+
 	var unpacked_army_list_p1 = unpack_army_list(army_list, 0)
 	var unpacked_army_list_p2 = unpack_army_list(army_list, 1)
-	
+
 	# TO-DO: WAIT FOR BOTH PLAYERS TO SUBMIT A LIST FIRST
 	# this probably shouldn't be a return message or else we'll need an await
 	# instead client should just hang until server sends new state??
@@ -73,14 +75,12 @@ func create_new_troop(unit_name : String, faction : String, instance_id : String
 
 # Expect an array of Unit objects
 func create_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
-	var match_state = Match_State.new()
-	match_state.set_new_match_state("The Clearing", player_1_army_list, player_2_army_list)
-	authoritative_match_state = match_state
+	authoritative_match_state.set_new_match_state("The Clearing", player_1_army_list, player_2_army_list)
 	return match_state
 
 func create_instance_id(unit_name : String, player_index : int):
-	var this_id = next_instance_id
-	next_instance_id += 1
+	var this_id = authoritative_match_state.next_instance_id
+	authoritative_match_state.next_instance_id += 1
 	return unit_name + "-" + str(player_index) + "-" + str(this_id)
 
 # this method calls continue_deployment_loop() to continue the loop after each deployment	
