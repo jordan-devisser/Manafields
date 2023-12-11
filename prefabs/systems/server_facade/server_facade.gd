@@ -993,14 +993,14 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	# 5) Continue game loop
 	continue_game_loop(false)
 
-func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int, submittable_moves : Array): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but player was not the active player!")
 		return
 	
 	# 2) Does a corresponding unit exist in auth state for the Warmaster?
-	var auth_unit = get_authoritative_unit(submitted_unit) as Unit
+	var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id) as Unit
 	if auth_unit == null:
 			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a unit in authoritative state!")
 			return
@@ -1048,7 +1048,7 @@ func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, su
 	# Check that each submitted target was eligible
 	for move in submittable_moves:
 		# 1) Does a corresponding unit exist in auth state for the target?
-		var auth_target = get_authoritative_unit(move['unit']) as Unit
+		var auth_target = get_unit_by_instance_id(move['unit']) as Unit
 		if auth_target == null:
 			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a receiving unit in authoritative state!")
 			return
@@ -1101,7 +1101,7 @@ func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, su
 		var new_y = move['new_pos'].y
 		
 		# 1) Fetch the authorised target unit
-		var auth_target = get_authoritative_unit(move['unit']) as Unit
+		var auth_target = get_unit_by_instance_id(move['unit']) as Unit
 		if auth_target == null:
 			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a receiving unit in authoritative state!")
 			return
@@ -1182,20 +1182,18 @@ func submit_action_drummer_ability(submitted_unit : Unit, player_index : int, su
 	# Now: Resolve moves and continue game loop
 	
 	# 1) Iterate over each submitted move - all of which have now been validated - and resolve them
+	# Record the target names for the Order object
+	var target_names = []
 	for move in submittable_moves:
 		var unit = move['unit']
 		var new_pos = move['new_pos']
-		var auth_target = get_authoritative_unit(unit)
+		var auth_target = get_unit_by_instance_id(unit)
 		
+		target_names.append(auth_target.unit_name)
 		resolve_move_unit(auth_target, new_pos)
 	
 	# 2) Subtract Order Points from player
 	resolve_subtract_order_points(ability_cost, "ABILITY")
-	
-	# 4) Record the names of the receiving units, and create a Drummer_Order object
-	var target_names = []
-	for move in submittable_moves:
-		target_names.append(move['unit'].unit_name)
 	
 	var drummer_order = Drummer_Order.new(authoritative_match_state.active_player, ability_cost, auth_unit.instance_id, auth_unit.unit_name, target_names)
 	

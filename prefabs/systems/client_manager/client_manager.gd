@@ -505,7 +505,7 @@ func submit_action_warmaster_ability(target_unit : Unit):
 	server_facade.submit_action_warmaster_ability(selected_unit.instance_id, target_unit.instance_id, local_player_index)
 	destroy_context_mode(true)
 
-func submit_action_drummer_ability(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_drummer_ability(context_submittable_moves : Array): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
 	if selected_unit == null:
 		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to submit Warmaster Ability to Client_Manager, but unit selection was empty!")
@@ -521,16 +521,6 @@ func submit_action_drummer_ability(submittable_moves : Array): # Array of Dicts,
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability from unit that does not belong to local player.")
 		return
 	
-	var moved_enemy_unit = false
-	for move in submittable_moves:
-		if move['unit'].player_index != local_player_index:
-			moved_enemy_unit = true
-			break
-	if moved_enemy_unit:
-		destroy_context_mode(true)
-		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability to a non-friendly unit.")
-		return
-	
 	if match_state.active_player != local_player_index:
 		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability while not the active player.")
@@ -540,13 +530,32 @@ func submit_action_drummer_ability(submittable_moves : Array): # Array of Dicts,
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability, selected unit is not a Drummer Unit!")
 		return
 	
+	# While checking each submitted move, create a new submission using instance_ids at the client-server threshold
+	var submittable_moves = []
+	
+	var moved_enemy_unit = false
+	for move in context_submittable_moves:
+		if move['unit'].player_index != local_player_index:
+			moved_enemy_unit = true
+			break
+		
+		submittable_moves.append({
+			'unit': move['unit'].instance_id,
+			'new_pos': move['new_pos']
+		})
+
+	if moved_enemy_unit:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability to a non-friendly unit.")
+		return
+	
 	# Checks Order Points cost, previous use of ability this turn, etc
 	var can_ability = evaluate_can_ability(selected_unit, evaluate_ability_cost(selected_unit))
 	if !can_ability:
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability, but it was determined that this unit was not currently elligible.")
 		return
 	
-	server_facade.submit_action_drummer_ability(selected_unit, local_player_index, submittable_moves)
+	server_facade.submit_action_drummer_ability(selected_unit.instance_id, local_player_index, submittable_moves)
 	destroy_context_mode(true)
 
 func submit_action_humans_ability():
