@@ -298,7 +298,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	server_facade.submit_action_move_unit(unit_data.instance_id, local_player_index, coords)
 	destroy_context_mode(true)
 
-func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_march(context_submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
 	# "snap" unit back to origin before validating move and awaiting new state from server
 	grid_manager.redraw_all_units(false)
 	
@@ -307,12 +307,20 @@ func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: {
 		assert(false, "ERROR - Attempted to locally validate March Order outside of game loop!")
 		return
 	
-	for move in submittable_moves:
+	var submittable_moves = []
+	
+	# Ensure that all units belong to the player, and convert submission to use only instance_ids at the
+	# threshold between client / server
+	for move in context_submittable_moves:
 		var unit_data = move['unit'] as Unit
 		if unit_data.player_index != local_player_index:
 			destroy_context_mode(true)
 			print("CLIENT MANAGER: DEBUG - Attempted to march unit that does not belong to local player.")
 			return
+		submittable_moves.append({
+			'unit': unit_data.instance_id,
+			'new_pos': move['new_pos']
+		})
 	
 	if match_state.active_player != local_player_index:
 		destroy_context_mode(true)

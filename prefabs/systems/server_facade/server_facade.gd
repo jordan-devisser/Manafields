@@ -558,7 +558,7 @@ func submit_action_end_turn(player_index : int):
 	if authoritative_match_state.active_player == player_index:
 		continue_game_loop(true)
 
-func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
 	var ORDER_POINTS_COST = 3
 	var MORALE_COST = 1
 
@@ -600,11 +600,11 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 
 	# 4) Iterate over each submitted move, validate legality. Exit entire method if any illegal moves encountered
 	for move in submittable_moves:
-		var submitted_unit = move['unit']
+		var submitted_unit_instance_id = move['unit']
 		var new_pos = move['new_pos']
 
 		# 4a) Check that corresponding auth unit exists (Otherwise: Exit method)
-		var auth_unit = get_authoritative_unit(submitted_unit) as Unit
+		var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id) as Unit
 		if auth_unit == null:
 			print("SERVER FACADE: DEBUG - Attempted to march, but could not resolve a unit in authoritative state!")
 			return
@@ -678,9 +678,9 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 
 	# 5) Iterate over each submitted move - all of which have now been validated - and resolve them
 	for move in submittable_moves:
-		var submitted_unit = move['unit']
+		var submitted_unit_instance_id = move['unit']
 		var new_pos = move['new_pos']
-		var auth_unit = get_authoritative_unit(submitted_unit)
+		var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id)
 		
 		resolve_move_unit(auth_unit, new_pos)
 	
