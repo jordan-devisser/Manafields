@@ -12,8 +12,7 @@ func perform_init_handshake(army_list : Dictionary):
 	var unpacked_army_list_p2 = unpack_army_list(army_list, 1)
 
 	create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
-
-	send_new_state_to_client(false)
+	return authoritative_match_state
 
 func unpack_army_list(basic_list : Dictionary, player_index : int):
 	var faction
@@ -94,7 +93,7 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 			authoritative_match_state.player_data[player].deployment_tray.erase(unit) # again - how do we know that we are accurately erasing the correct Unit?
 			continue_deployment_loop()
 
-func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vector2):
+func submit_action_move_unit(submitted_unit_instance_id : String, player : int, coords : Vector2):
 	# QUESTION 1: Is it currently the game loop?
 	if !authoritative_match_state.is_game_loop:
 		print("SERVER FACADE: DEBUG - Attempted to move, but it is not the game loop.")
@@ -110,7 +109,7 @@ func submit_action_move_unit(submitted_unit : Unit, player : int, coords : Vecto
 		print("SERVER FACADE: DEBUG - Attempted to move, but a combat roll is already pending in match state.")
 		
 	# QUESTION 3: Does this unit exist in our auth state?
-	var auth_unit = get_authoritative_unit(submitted_unit)
+	var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id)
 	if auth_unit == null:
 		print("SERVER FACADE: DEBUG - Attempted to move, but no corresponding unit was found in auth state?")
 		return
@@ -182,7 +181,7 @@ func evaluate_move_cost(unit_data: Unit):
 	
 	return move_cost
 
-func submit_action_fight(submitted_attacker : Unit, player : int, submitted_target : Unit):
+func submit_action_fight(submitted_attacker_instance_id : String, player : int, submitted_target_instance_id : String):
 	# QUESTION 1: Is it currently the game loop?
 	if !authoritative_match_state.is_game_loop:
 		print("SERVER FACADE: DEBUG - Attempted to fight, but it is not the game loop.")
@@ -198,13 +197,13 @@ func submit_action_fight(submitted_attacker : Unit, player : int, submitted_targ
 		print("SERVER FACADE: DEBUG - Attempted to fight, but a combat roll is already pending in match state.")
 		
 	# QUESTION 4: Does the attacking unit exist in our auth state?
-	var auth_attacker = get_authoritative_unit(submitted_attacker)
+	var auth_attacker = get_unit_by_instance_id(submitted_attacker_instance_id)
 	if auth_attacker == null:
 		print("SERVER FACADE: DEBUG - Attempted to fight, but no corresponding unit was found in auth state for the attacker.")
 		return
 
 	# QUESTION 5: Does the targeted unit exist in our auth state?
-	var auth_target = get_authoritative_unit(submitted_target)
+	var auth_target = get_unit_by_instance_id(submitted_target_instance_id)
 	if auth_target == null:
 		print("SERVER FACADE: DEBUG - Attempted to fight, but no corresponding unit was found in auth state for the target.")
 		return
@@ -393,7 +392,7 @@ func resolve_fight_order(player_index : int):
 	# 8) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop(false)
 
-func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_target : Unit):
+func submit_action_shoot(submitted_attacker_instance_id : String, player : int, submitted_target_instance_id : String):
 	# QUESTION 1: Is it currently the game loop?
 	if !authoritative_match_state.is_game_loop:
 		print("SERVER FACADE: DEBUG - Attempted to shoot, but it is not the game loop.")
@@ -409,13 +408,13 @@ func submit_action_shoot(submitted_attacker : Unit, player : int, submitted_targ
 		print("SERVER FACADE: DEBUG - Attempted to shoot, but a combat roll is already pending in match state.")
 	
 	# QUESTION 4: Does the attacking unit exist in auth_state?
-	var auth_attacker = get_authoritative_unit(submitted_attacker)
+	var auth_attacker = get_unit_by_instance_id(submitted_attacker_instance_id)
 	if auth_attacker == null:
 		print("SERVER FACADE: DEBUG - Attempted to shoot, but no corresponding unit was found in auth state for the attacker.")
 		return
 	
 	# QUESTION 5: Does the targetted unit exist in auth_state?
-	var auth_target = get_authoritative_unit(submitted_target)
+	var auth_target = get_unit_by_instance_id(submitted_target_instance_id)
 	if auth_target == null:
 		print("SERVER FACADE: DEBUG - Attempted to shoot, but no corresponding unit was found in auth state for the target.")
 		return
@@ -2191,8 +2190,9 @@ func is_turn_over():
 		if !used_ability:
 			return false
 	
+	return false
 	# ELSE: If Order Points are 0, rotate the turn
-	return authoritative_match_state.order_points_remaining <= 0
+	#return authoritative_match_state.order_points_remaining <= 0
 
 func roll_new_turn(): # Apart from initialising game loop, this is the only time a new Turn object is ever created
 	var new_player_index = 1 - authoritative_match_state.active_player

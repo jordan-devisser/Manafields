@@ -295,7 +295,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	# MOVE HAS BEEN VALIDATED BY THE MOVE_MODE CLASS.
 	# SUBMIT THE MOVE TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
 	
-	server_facade.submit_action_move_unit(unit_data, local_player_index, coords)
+	server_facade.submit_action_move_unit(unit_data.instance_id, local_player_index, coords)
 	destroy_context_mode(true)
 
 func submit_action_march(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
@@ -348,9 +348,9 @@ func submit_action_fight(attacker : Unit, target : Unit):
 	
 	# the check for Order Points is done inside this call
 	var can_fight = evaluate_can_fight(attacker, evaluate_fight_cost(attacker))
-	
+		
 	if can_fight:
-		server_facade.submit_action_fight(attacker, local_player_index, target)
+		server_facade.submit_action_fight(attacker.instance_id, local_player_index, target.instance_id)
 	else:
 		print("CLIENT MANAGER: DEBUG - Can_fight determined to be false.")
 	
@@ -380,7 +380,7 @@ func submit_action_shoot(attacker : Unit, target : Unit):
 	var can_shoot = evaluate_can_shoot(attacker, evaluate_shoot_cost(attacker))
 	
 	if can_shoot:
-		server_facade.submit_action_shoot(attacker, local_player_index, target)
+		server_facade.submit_action_shoot(attacker.instance_id, local_player_index, target.instance_id)
 	else:
 		print("CLIENT MANAGER: DEBUG _ Can_shoot determined to be false.")
 
