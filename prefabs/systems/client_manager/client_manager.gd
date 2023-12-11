@@ -502,7 +502,7 @@ func submit_action_warmaster_ability(target_unit : Unit):
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Warmaster Ability, but it was determined that this unit was not currently elligible.")
 		return
 	
-	server_facade.submit_action_warmaster_ability(selected_unit, target_unit, local_player_index)
+	server_facade.submit_action_warmaster_ability(selected_unit.instance_id, target_unit.instance_id, local_player_index)
 	destroy_context_mode(true)
 
 func submit_action_drummer_ability(submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
