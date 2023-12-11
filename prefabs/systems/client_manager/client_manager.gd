@@ -430,7 +430,7 @@ func submit_action_cleric_ability(target_unit : Unit):
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Cleric Ability, but it was determined that this unit was not currently elligible.")
 		return
 	
-	server_facade.submit_action_cleric_ability(selected_unit, local_player_index, target_unit)
+	server_facade.submit_action_cleric_ability(selected_unit.instance_id, local_player_index, target_unit.instance_id)
 	destroy_context_mode(true)
 
 func submit_action_wizard_ability():

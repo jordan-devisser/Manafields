@@ -701,20 +701,20 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 	# 10) Continue the game loop (false indicates that a new turn should not be forced)
 	continue_game_loop(false)
 
-func submit_action_cleric_ability(submitted_unit : Unit, player_index : int, submitted_target : Unit):
+func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but player was not the active player!")
 		return
 	
 	# 2) Does a corresponding unit exist in auth state?
-	var auth_unit = get_authoritative_unit(submitted_unit) as Unit
+	var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id) as Unit
 	if auth_unit == null:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a Cleric unit in authoritative state!")
 		return
 	
 	# 3) Does a corresponding target exist in auth state?
-	var auth_target = get_authoritative_unit(submitted_target) as Unit
+	var auth_target = get_unit_by_instance_id(submitted_target_instance_id) as Unit
 	if auth_target == null:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but could not resolve a target unit in authoritative state!")
 		return
