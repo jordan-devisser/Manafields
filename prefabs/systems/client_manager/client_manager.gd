@@ -464,7 +464,7 @@ func submit_action_wizard_ability():
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Wizard Ability, but it was determined that this unit was not currently elligible.")
 		return
 	
-	server_facade.submit_action_wizard_ability(selected_unit, local_player_index)
+	server_facade.submit_action_wizard_ability(selected_unit.instance_id, local_player_index)
 	destroy_context_mode(true)
 
 func submit_action_warmaster_ability(target_unit : Unit):

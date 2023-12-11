@@ -778,14 +778,14 @@ func submit_action_cleric_ability(submitted_unit_instance_id : String, player_in
 	# 5) Continue game loop
 	continue_game_loop(false)
 
-func submit_action_wizard_ability(submitted_unit : Unit, player_index : int):
+func submit_action_wizard_ability(submitted_unit_instance_id : String, player_index : int):
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but player was not the active player!")
 		return
 	
 	# 2) Does a corresponding unit exist in auth state?
-	var auth_unit = get_authoritative_unit(submitted_unit) as Unit
+	var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id) as Unit
 	if auth_unit == null:
 			print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but could not resolve a unit in authoritative state!")
 			return
