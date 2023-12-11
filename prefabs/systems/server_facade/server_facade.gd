@@ -1299,7 +1299,7 @@ func submit_action_undead_ability(player_index : int):
 	# 4) Continue game loop
 	continue_game_loop(false)
 
-func submit_action_elves_ability(player_index : int, submittable_moves : Array): # schema { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_elves_ability(player_index : int, submittable_moves : Array): # schema { 'unit': String (instance_id), 'new_pos': Vector2 }
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Elves Faction Ability, but player was not the active player!")
@@ -1353,7 +1353,7 @@ func submit_action_elves_ability(player_index : int, submittable_moves : Array):
 		var target_coords = move['new_pos']
 		
 		# Does the unit exist in auth state?
-		var auth_unit = get_unit_by_instance_id(move['unit'].instance_id)
+		var auth_unit = get_unit_by_instance_id(move['unit'])
 		if auth_unit == null:
 			print("SEVER FACADE: DEBUG - Attempted to resolve a move for the Elves Faction Ability, but one of the units was not found in auth state.")
 			return

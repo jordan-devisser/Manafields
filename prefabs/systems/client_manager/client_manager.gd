@@ -630,20 +630,10 @@ func submit_action_undead_ability():
 	server_facade.submit_action_undead_ability(local_player_index)
 	destroy_context_mode(true)
 
-func submit_action_elves_ability(submittable_moves : Array): # schema { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_elves_ability(context_submittable_moves : Array): # schema { 'unit': Unit, 'new_pos': Vector2 }
 	if phase != Phase.GAME_LOOP:
 		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to submit Elves Ability to Client_Manager outside of game loop!")
-		return
-	
-	var moved_enemy_unit = false
-	for move in submittable_moves:
-		if move['unit'].player_index != local_player_index:
-			moved_enemy_unit = true
-			break
-	if moved_enemy_unit:
-		destroy_context_mode(true)
-		print("CLIENT MANAGER: DEBUG - Attempted to issue Elves Ability to a non-friendly unit.")
 		return
 	
 	if match_state.active_player != local_player_index:
@@ -654,6 +644,25 @@ func submit_action_elves_ability(submittable_moves : Array): # schema { 'unit': 
 	if evaluate_can_faction() == false:
 		destroy_context_mode(true)
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Elves Ability, but was not eligible to use this ability.")
+		return
+		
+	# While validating moves, also create new submission with instance_ids for client-server threshold
+	var submittable_moves = []
+	
+	var moved_enemy_unit = false
+	for move in context_submittable_moves:
+		if move['unit'].player_index != local_player_index:
+			moved_enemy_unit = true
+			break
+		
+		submittable_moves.append({
+			'unit': move['unit'].instance_id,
+			'new_pos': move['new_pos']
+		})
+
+	if moved_enemy_unit:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Elves Ability to a non-friendly unit.")
 		return
 	
 	server_facade.submit_action_elves_ability(local_player_index, submittable_moves)
