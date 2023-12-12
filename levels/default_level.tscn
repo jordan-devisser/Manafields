@@ -1,4 +1,4 @@
-[gd_scene load_steps=53 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=54 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -751,6 +751,9 @@ sources/17 = SubResource("TileSetAtlasSource_6e64m")
 sources/18 = SubResource("TileSetAtlasSource_3c27e")
 sources/19 = SubResource("TileSetAtlasSource_po1ri")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ia66m"]
+size = Vector2(296, 168)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dmkm7"]
 size = Vector2(32, 32)
 
@@ -860,10 +863,19 @@ z_index = 2
 z_as_relative = false
 position = Vector2(145, 424)
 
+[node name="Mouse_Area" type="Area2D" parent="Grid_Manager/Army_Tray"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Mouse_Area"]
+position = Vector2(3, 20)
+shape = SubResource("RectangleShape2D_ia66m")
+debug_color = Color(0.972549, 0, 0.45098, 0.419608)
+
 [node name="Sprite2D" type="Sprite2D" parent="Grid_Manager/Army_Tray"]
+position = Vector2(3, 0)
 texture = ExtResource("25_nwuye")
 
 [node name="Spawn_Locations" type="Node2D" parent="Grid_Manager/Army_Tray"]
+position = Vector2(3, 0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
 position = Vector2(-112, -24)
@@ -962,6 +974,7 @@ position = Vector2(112, 40)
 shape = SubResource("RectangleShape2D_dmkm7")
 
 [node name="Units_Container" type="Node2D" parent="Grid_Manager/Army_Tray"]
+position = Vector2(3, 0)
 
 [node name="Units_Container" type="Node2D" parent="Grid_Manager"]
 z_index = 2
