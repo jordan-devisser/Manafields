@@ -961,6 +961,8 @@ shape = SubResource("RectangleShape2D_dmkm7")
 position = Vector2(112, 40)
 shape = SubResource("RectangleShape2D_dmkm7")
 
+[node name="Units_Container" type="Node2D" parent="Grid_Manager/Army_Tray"]
+
 [node name="Units_Container" type="Node2D" parent="Grid_Manager"]
 z_index = 2
 

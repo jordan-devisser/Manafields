@@ -145,6 +145,9 @@ func process_phase_priority():
 			event_bus.flag_entered_phase_game_loop()
 
 func process_phase_deploy_loop():
+	if match_state.is_deploy_loop && context_mode == null:
+		context_mode = Deploy_Mode.new(self, grid_manager, ui_manager)
+
 	# detect end of deployment and kick off priority
 	if match_state.is_deploy_loop == false && match_state.is_priority == true:
 		phase = Phase.PRIORITY
