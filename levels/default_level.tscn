@@ -1,4 +1,4 @@
-[gd_scene load_steps=51 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=53 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" uid="uid://dg18ekff3r0ob" path="res://art/placeholder/high-fidelity placeholder/red objective.png" id="15_bjb18"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="24_wigvv"]
+[ext_resource type="Texture2D" uid="uid://cym7n1rp22sr6" path="res://art/placeholder/army_tray.png" id="25_nwuye"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -750,6 +751,9 @@ sources/17 = SubResource("TileSetAtlasSource_6e64m")
 sources/18 = SubResource("TileSetAtlasSource_3c27e")
 sources/19 = SubResource("TileSetAtlasSource_po1ri")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dmkm7"]
+size = Vector2(32, 32)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
 size = Vector2(992, 736)
 
@@ -850,6 +854,112 @@ layer_11/y_sort_origin = 0
 layer_11/z_index = 3
 layer_11/tile_data = PackedInt32Array()
 script = ExtResource("5_23p1v")
+
+[node name="Army_Tray" type="Node2D" parent="Grid_Manager"]
+z_index = 2
+z_as_relative = false
+position = Vector2(145, 424)
+
+[node name="Sprite2D" type="Sprite2D" parent="Grid_Manager/Army_Tray"]
+texture = ExtResource("25_nwuye")
+
+[node name="Spawn_Locations" type="Node2D" parent="Grid_Manager/Army_Tray"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-112, -24)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-80, -24)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-48, -24)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-16, -24)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(16, -24)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(48, -24)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(80, -24)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(112, -24)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D9" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-112, 8)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D10" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-80, 8)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D11" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-48, 8)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D12" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-16, 8)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D13" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(16, 8)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D14" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(48, 8)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D15" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(80, 8)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D16" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(112, 8)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D17" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-112, 40)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D18" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-80, 40)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D19" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-48, 40)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D20" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(-16, 40)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D21" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(16, 40)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D22" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(48, 40)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D23" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(80, 40)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D24" type="CollisionShape2D" parent="Grid_Manager/Army_Tray/Spawn_Locations"]
+position = Vector2(112, 40)
+shape = SubResource("RectangleShape2D_dmkm7")
 
 [node name="Units_Container" type="Node2D" parent="Grid_Manager"]
 z_index = 2
