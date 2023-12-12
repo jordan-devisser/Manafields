@@ -1,0 +1,128 @@
+[gd_scene load_steps=4 format=3 uid="uid://bs0y3clex2rsb"]
+
+[ext_resource type="Texture2D" uid="uid://cym7n1rp22sr6" path="res://art/placeholder/army_tray.png" id="1_17ucx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ia66m"]
+size = Vector2(296, 168)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dmkm7"]
+size = Vector2(32, 32)
+
+[node name="Army_Tray" type="Node2D"]
+z_index = 2
+z_as_relative = false
+position = Vector2(145, 424)
+
+[node name="Mouse_Area" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mouse_Area"]
+position = Vector2(3, 20)
+shape = SubResource("RectangleShape2D_ia66m")
+debug_color = Color(0.972549, 0, 0.45098, 0.419608)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.878431)
+position = Vector2(3, 0)
+texture = ExtResource("1_17ucx")
+
+[node name="Spawn_Locations" type="Node2D" parent="."]
+position = Vector2(3, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-112, -44)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-80, -44)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-48, -44)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-16, -44)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(16, -44)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(48, -44)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(80, -44)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(112, -44)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D9" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-112, -4)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D10" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-80, -4)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D11" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-48, -4)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D12" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-16, -4)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D13" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(16, -4)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D14" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(48, -4)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D15" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(80, -4)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D16" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(112, -4)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D17" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-112, 35)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D18" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-80, 35)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D19" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-48, 35)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D20" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(-16, 35)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D21" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(16, 35)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D22" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(48, 35)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D23" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(80, 35)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="CollisionShape2D24" type="CollisionShape2D" parent="Spawn_Locations"]
+position = Vector2(112, 35)
+shape = SubResource("RectangleShape2D_dmkm7")
+
+[node name="Units_Container" type="Node2D" parent="."]
+position = Vector2(3, 0)

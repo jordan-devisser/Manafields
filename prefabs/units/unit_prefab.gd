@@ -46,7 +46,9 @@ extends CharacterBody2D
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 @onready var event_bus = get_tree().get_root().get_node("Main").get_node("Event_Bus")
+
 @onready var sprite = get_node("Sprite2D")
+@onready var animation_player = get_node("AnimationPlayer")
 
 var unit_data : Unit
 
@@ -72,6 +74,12 @@ func _process(delta):
 		is_being_dragged = false
 		position = snap_pos
 		client_manager.dragged_unit_dropped(unit_data, grid_manager.grid_xy_from_mouse())
+
+func set_animation_player(animate : bool):
+	if animate:
+		animation_player.play()
+	else:
+		animation_player.stop(true)
 
 func set_sprite(faction : String, unit_name : String):
 	if TEXTURES.has(faction):
