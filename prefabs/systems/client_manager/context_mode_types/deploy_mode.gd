@@ -87,11 +87,11 @@ func get_context_name() -> String:
 	return "Deploy_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	# If the unit is in the deployment tray, or in the deployment zone,
-	# select them.
+	# If the unit is in the deployment tray, or in the deployment zone, select them.
+	if unit_data in units_in_tray || unit_data in units_on_board:
+		client_manager.set_selected_unit(unit_data)
 	
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
 	client_manager.clear_selection()

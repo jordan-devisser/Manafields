@@ -1176,8 +1176,8 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		grid_manager.hide_grid()
 	
 	# TO-DO: Handle user actions outside of game loop!
-	if phase != Phase.GAME_LOOP:
-		return
+	#if phase != Phase.GAME_LOOP:
+		#return
 	
 	# If a context mode exists, route user actions to context mode!
 	if context_mode != null:
