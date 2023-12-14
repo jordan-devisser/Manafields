@@ -22,8 +22,8 @@ DebugArmySelections="*res://levels/debug_army_selections.gd"
 
 window/size/viewport_width=480
 window/size/viewport_height=270
-window/size/window_width_override=3600
-window/size/window_height_override=2025
+window/size/window_width_override=1800
+window/size/window_height_override=1012
 window/stretch/mode="canvas_items"
 
 [input]

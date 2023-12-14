@@ -1,4 +1,4 @@
-[gd_scene load_steps=51 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=52 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" uid="uid://dg18ekff3r0ob" path="res://art/placeholder/high-fidelity placeholder/red objective.png" id="15_bjb18"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="24_wigvv"]
+[ext_resource type="Texture2D" uid="uid://cym7n1rp22sr6" path="res://art/placeholder/army_tray.png" id="25_k47x2"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -855,6 +856,12 @@ script = ExtResource("5_23p1v")
 z_index = 2
 
 [node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
+
+[node name="Tray_Units_Container" type="Sprite2D" parent="Grid_Manager"]
+modulate = Color(1, 1, 1, 0.768627)
+z_index = 1
+position = Vector2(128, 414)
+texture = ExtResource("25_k47x2")
 
 [node name="Grid_Area" type="Area2D" parent="Grid_Manager"]
 

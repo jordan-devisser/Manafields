@@ -1,13 +1,13 @@
 extends Context_Mode
 class_name Deploy_Mode
 
-var army_tray_prefab = preload("res://prefabs/systems/grid_manager/army_tray.tscn")
+var spawn_top_left = Vector2(0,11)
+var spawn_bottom_right = Vector2(7,13)
+
 var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
 
 var army_tray = null
 var spawn_locations = null
-var units_container = null
-var mouse_area = null
 
 var units_in_tray : Array = []
 var units_on_board : Array = []
@@ -30,14 +30,13 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	army_tray = army_tray_prefab.instantiate()
 	grid_manager.add_child(army_tray)
-	
-	spawn_locations = army_tray.get_node("Spawn_Locations")
-	units_container = army_tray.get_node("Units_Container")
+
+	units_container = grid_manager.get_node("Tray_Units_Container")
 	mouse_area = army_tray.get_node("Mouse_Area")
 	
-	refresh_legal_squares()
-	get_deployable_units()
-	refresh_tray()
+	#refresh_legal_squares()
+	#get_deployable_units()
+	#refresh_tray()
 	
 	ui_manager.enable_cancel_confirm_buttons()
 	
@@ -48,21 +47,19 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 func refresh_tray():
 	for prefab in units_container.get_children():
 		prefab.queue_free()
-	
-	var spawn_positions = []
-	for spawn in spawn_locations.get_children():
-		spawn_positions.append(spawn.position)
-	
+
 	var i = 0
 	for unit in units_in_tray:
 		var new_unit = unit_prefab.instantiate()
 		units_container.add_child(new_unit)
 		new_unit.init_unit(unit)
-		new_unit.position = spawn_positions[i]
+		#new_unit.position = spawn_positions[i]
+		new_unit.snap_pos = new_unit.position
 		
 		new_unit.set_animation_player(false)
 		i += 1
-		
+	
+	print(str(i))
 
 func get_deployable_units():
 	var player_index = client_manager.local_player_index
@@ -111,16 +108,18 @@ func ok_to_drag(unit_data : Unit) -> bool:
 	# If the unit is the selected unit, continue
 	
 	# If the unit is in the deployment zone, or on the tray, return true
-	return false
+	if unit_data == client_manager.selected_unit:
+		return true
+	else:
+		return false
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# If the unit was deployed and the drop position is on the tray, return them to tray and free up position
 	
 	# Else if unit was on tray and was dropped in DZ, record their deploy pos and remove them from tray units pending
 	# Remember to check all taken squares (none of which will be in the grid array)
-	
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+
+	return true
 
 func toggle_grid() -> bool:
 	# No behaviour
