@@ -197,6 +197,9 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
+	# TEMPORARY: IGNORE EMPTY SQUARE CLICKS
+	return true
+	
 	# BEWARE! "Ghost" destination squares will trigger empty_square_click events!
 	if grid_xy in spaces_taken:
 		return true

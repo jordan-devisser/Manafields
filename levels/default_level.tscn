@@ -858,10 +858,19 @@ z_index = 2
 [node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
 
 [node name="Tray_Units_Container" type="Sprite2D" parent="Grid_Manager"]
+visible = false
 modulate = Color(1, 1, 1, 0.768627)
 z_index = 1
 position = Vector2(128, 414)
 texture = ExtResource("25_k47x2")
+
+[node name="HScrollBar" type="HScrollBar" parent="Grid_Manager/Tray_Units_Container"]
+offset_left = -128.0
+offset_top = 82.0
+offset_right = 616.0
+offset_bottom = 90.0
+max_value = 23.0
+step = 1.0
 
 [node name="Grid_Area" type="Area2D" parent="Grid_Manager"]
 
