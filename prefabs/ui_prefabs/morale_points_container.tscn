@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://6mi5hscgjxho"]
+[gd_scene load_steps=3 format=3 uid="uid://6mi5hscgjxho"]
 
 [ext_resource type="Texture2D" uid="uid://1f277nfh54v0" path="res://art/small_empty_morale_point_icon.png" id="1_kd3o7"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/morale_points_container.gd" id="1_pa7us"]
 
 [node name="Morale_Points_Container" type="HBoxContainer"]
 offset_left = 24.635
@@ -10,6 +11,7 @@ offset_bottom = 79.78
 scale = Vector2(0.75, 0.75)
 theme_override_constants/separation = -6
 alignment = 2
+script = ExtResource("1_pa7us")
 
 [node name="MP_0" type="TextureRect" parent="."]
 layout_mode = 2

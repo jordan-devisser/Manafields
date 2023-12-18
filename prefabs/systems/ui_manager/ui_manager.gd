@@ -85,6 +85,9 @@ func _ready():
 	end_turn_button_snap_pos = end_turn_button.position
 	end_turn_button_offscreen_pos = end_turn_button_snap_pos + Vector2(0, 45)
 	end_turn_button.position = end_turn_button_offscreen_pos
+	
+	$Order_Points_Container.update_order_points(2)
+	$Morale_Points_Container.update_morale_points(3)
 
 func _on_Deployment_Tray_item_selected(selection):
 	deploy_tray_selected_unit = deployment_tray_mapped_objects[selection]
