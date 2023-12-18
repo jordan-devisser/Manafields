@@ -4,6 +4,8 @@ class_name Move_Mode
 var selected_unit : Unit = null
 var legal_squares : Array = [] # Array of Vector2
 
+var submittable_coords = null
+
 var grid_was_visible : bool = false
 
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
@@ -18,6 +20,8 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	# Toggle the grid on during movement if it is off
 	if !self.grid_was_visible:
 		grid_manager.show_grid()
+	
+	ui_manager.enable_cancel_confirm_buttons()
 	
 	# Highlight legal move squares
 	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
@@ -48,15 +52,15 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 	return true
 
 func pressed_confirm() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	client_manager.submit_action_move_unit(client_manager.selected_unit, submittable_coords)
+	return true
 
 func pressed_cancel() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
+	# Abort this context
 	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
-	if unit_data.instance_id != selected_unit.instance_id:
+	if unit_data.instance_id != selected_unit.instance_id || submittable_coords != null:
 		return false
 	
 	var target_coords = grid_manager.grid_xy_from_mouse()
@@ -75,7 +79,8 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	if square_is_legal:
 		# do not allow a player to "Move" onto the same space
 		if unit_data.grid_xy != coords:
-			client_manager.submit_action_move_unit(unit_data, coords)
+			submittable_coords = coords
+			grid_manager.draw_unit_as_ghost(unit_data, coords)
 	else:
 		print("MOVE_MODE: DEBUG - Attempted to move unit onto illegal square!")
 	
@@ -91,6 +96,9 @@ func cleanup():
 		grid_manager.show_grid()
 	else:
 		grid_manager.hide_grid()
+	
+	grid_manager.redraw_all_units(false)
+	ui_manager.disable_cancel_confirm_buttons()
 	
 	# Remove movement highlights
 	grid_manager.remove_tile_highlights()
