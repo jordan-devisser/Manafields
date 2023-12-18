@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3 uid="uid://dk8jjpt455877"]
+
+[ext_resource type="Texture2D" uid="uid://bjo55a64bd2k3" path="res://art/small_empty_order_point_icon.png" id="1_8i15h"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/order_points_container.gd" id="1_i24vf"]
+
+[node name="Order_Points_Container" type="VBoxContainer"]
+offset_left = 6.0
+offset_top = 3.0
+offset_right = 22.0
+offset_bottom = 60.0
+scale = Vector2(0.75, 0.75)
+theme_override_constants/separation = 1
+alignment = 1
+script = ExtResource("1_i24vf")
+
+[node name="OP_Top" type="TextureRect" parent="."]
+layout_mode = 2
+texture = ExtResource("1_8i15h")
+stretch_mode = 2
+
+[node name="OP_Middle" type="TextureRect" parent="."]
+layout_mode = 2
+texture = ExtResource("1_8i15h")
+stretch_mode = 2
+
+[node name="OP_Bottom" type="TextureRect" parent="."]
+layout_mode = 2
+texture = ExtResource("1_8i15h")
+stretch_mode = 2

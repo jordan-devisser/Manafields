@@ -1,0 +1,37 @@
+[gd_scene load_steps=2 format=3 uid="uid://6mi5hscgjxho"]
+
+[ext_resource type="Texture2D" uid="uid://1f277nfh54v0" path="res://art/small_empty_morale_point_icon.png" id="1_kd3o7"]
+
+[node name="Morale_Points_Container" type="HBoxContainer"]
+offset_left = 24.635
+offset_top = 63.78
+offset_right = 80.635
+offset_bottom = 79.78
+scale = Vector2(0.75, 0.75)
+theme_override_constants/separation = -6
+alignment = 2
+
+[node name="MP_0" type="TextureRect" parent="."]
+layout_mode = 2
+texture = ExtResource("1_kd3o7")
+stretch_mode = 2
+
+[node name="MP_1" type="TextureRect" parent="."]
+layout_mode = 2
+texture = ExtResource("1_kd3o7")
+stretch_mode = 2
+
+[node name="MP_2" type="TextureRect" parent="."]
+layout_mode = 2
+texture = ExtResource("1_kd3o7")
+stretch_mode = 2
+
+[node name="MP_3" type="TextureRect" parent="."]
+layout_mode = 2
+texture = ExtResource("1_kd3o7")
+stretch_mode = 2
+
+[node name="MP_4" type="TextureRect" parent="."]
+layout_mode = 2
+texture = ExtResource("1_kd3o7")
+stretch_mode = 2
