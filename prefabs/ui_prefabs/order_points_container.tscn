@@ -4,10 +4,8 @@
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/order_points_container.gd" id="1_i24vf"]
 
 [node name="Order_Points_Container" type="VBoxContainer"]
-offset_left = 6.0
-offset_top = 3.0
-offset_right = 22.0
-offset_bottom = 60.0
+offset_right = 16.0
+offset_bottom = 57.0
 scale = Vector2(0.75, 0.75)
 theme_override_constants/separation = 1
 alignment = 1

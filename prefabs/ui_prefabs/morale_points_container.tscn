@@ -4,10 +4,8 @@
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/morale_points_container.gd" id="1_pa7us"]
 
 [node name="Morale_Points_Container" type="HBoxContainer"]
-offset_left = 24.635
-offset_top = 63.78
-offset_right = 80.635
-offset_bottom = 79.78
+offset_right = 56.0
+offset_bottom = 16.0
 scale = Vector2(0.75, 0.75)
 theme_override_constants/separation = -6
 alignment = 2
