@@ -103,8 +103,7 @@ func _on_event_bus_state_ready(state):
 	if deployment_tray_ui != null:
 		refresh_deployment_tray()
 	
-	if state.is_game_loop || state.is_game_over:
-		update_player_panels()
+	update_player_panels()
 
 func update_player_panels():
 	var local_player_index = client_manager.local_player_index
@@ -115,10 +114,11 @@ func update_player_panels():
 	var left_order_points = 0
 	var right_order_points = 0
 	
-	if self.state.active_player == local_player_index:
-		right_order_points = self.state.order_points_remaining
-	else:
-		left_order_points = self.state.order_points_remaining
+	if self.state.is_game_loop || self.state.is_game_over:
+		if self.state.active_player == local_player_index:
+			right_order_points = self.state.order_points_remaining
+		else:
+			left_order_points = self.state.order_points_remaining
 	
 	left_player_panel.update_player_panel(left_order_points, self.state.player_data[other_player_index].morale, self.state.player_data[other_player_index].score, self.state.player_data[other_player_index].army_list.faction)
 	right_player_panel.update_player_panel(right_order_points, self.state.player_data[local_player_index].morale, self.state.player_data[local_player_index].score, self.state.player_data[local_player_index].army_list.faction)
