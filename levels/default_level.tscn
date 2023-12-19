@@ -1,4 +1,4 @@
-[gd_scene load_steps=54 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=57 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -30,6 +30,9 @@
 [ext_resource type="Texture2D" uid="uid://cym7n1rp22sr6" path="res://art/placeholder/army_tray.png" id="25_k47x2"]
 [ext_resource type="PackedScene" uid="uid://dw02qraryqp0c" path="res://prefabs/ui_prefabs/left_player_panel.tscn" id="28_a8btm"]
 [ext_resource type="PackedScene" uid="uid://cytta36paya1w" path="res://prefabs/ui_prefabs/right_player_panel.tscn" id="29_ax2lp"]
+[ext_resource type="Texture2D" uid="uid://viubvsmrq8bp" path="res://art/BUTTON.png" id="31_p4m4t"]
+[ext_resource type="Texture2D" uid="uid://cm2l0pvb51aaf" path="res://art/small_order_point_icon.png" id="32_1kq84"]
+[ext_resource type="Texture2D" uid="uid://pr8pkcohv4ir" path="res://art/small_morale_point_icon.png" id="33_jmqcu"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -1010,6 +1013,47 @@ offset_bottom = 254.0
 theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 7
 text = "END TURN"
+
+[node name="TextureRect" type="TextureButton" parent="UI_Manager"]
+offset_left = 402.0
+offset_top = 82.0
+offset_right = 474.0
+offset_bottom = 106.0
+texture_normal = ExtResource("31_p4m4t")
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="UI_Manager/TextureRect"]
+layout_mode = 2
+offset_left = 3.0
+offset_top = 5.0
+offset_right = 53.0
+offset_bottom = 20.0
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 11
+text = "FACTION"
+vertical_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="UI_Manager/TextureRect"]
+layout_mode = 2
+offset_left = 41.0
+offset_top = 4.0
+offset_right = 57.0
+offset_bottom = 20.0
+texture = ExtResource("32_1kq84")
+stretch_mode = 4
+
+[node name="TextureRect2" type="TextureRect" parent="UI_Manager/TextureRect"]
+layout_mode = 0
+offset_left = 53.0
+offset_top = 4.0
+offset_right = 69.0
+offset_bottom = 20.0
+texture = ExtResource("33_jmqcu")
+stretch_mode = 4
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
