@@ -35,6 +35,9 @@ var confirm_cancel_container_offscreen_pos : Vector2
 var end_turn_button_snap_pos : Vector2
 var end_turn_button_offscreen_pos : Vector2
 
+@onready var left_player_panel = get_node("Left_Margin_Container").get_node("Left_Player_Panel")
+@onready var right_player_panel = get_node("Right_Margin_Container").get_node("Right_Player_Panel")
+
 @onready var TEXTURES = {
 	"humans": {
 		'infantry': preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
@@ -85,9 +88,6 @@ func _ready():
 	end_turn_button_snap_pos = end_turn_button.position
 	end_turn_button_offscreen_pos = end_turn_button_snap_pos + Vector2(0, 45)
 	end_turn_button.position = end_turn_button_offscreen_pos
-	
-	$MarginContainer/Left_UI_Panel/HBoxContainer/Order_Points_Container.update_order_points(2)
-	$MarginContainer/Left_UI_Panel/Morale_Points_Container.update_morale_points(3)
 
 func _on_Deployment_Tray_item_selected(selection):
 	deploy_tray_selected_unit = deployment_tray_mapped_objects[selection]
@@ -102,6 +102,26 @@ func _on_event_bus_state_ready(state):
 	self.state = state
 	if deployment_tray_ui != null:
 		refresh_deployment_tray()
+	
+	if state.is_game_loop || state.is_game_over:
+		update_player_panels()
+
+func update_player_panels():
+	var local_player_index = client_manager.local_player_index
+	var other_player_index = 1 - local_player_index
+	
+	#order, morale, score, faction
+	
+	var left_order_points = 0
+	var right_order_points = 0
+	
+	if self.state.active_player == local_player_index:
+		right_order_points = self.state.order_points_remaining
+	else:
+		left_order_points = self.state.order_points_remaining
+	
+	left_player_panel.update_player_panel(left_order_points, self.state.player_data[other_player_index].morale, self.state.player_data[other_player_index].score, self.state.player_data[other_player_index].army_list.faction)
+	right_player_panel.update_player_panel(right_order_points, self.state.player_data[local_player_index].morale, self.state.player_data[local_player_index].score, self.state.player_data[local_player_index].army_list.faction)
 
 func _on_event_bus_entered_phase_deploy_loop():
 	if state == null:
@@ -200,6 +220,8 @@ func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()
 
 func _on_event_bus_switched_hotseat_player(player_index):
+	update_player_panels()
+	
 	if state.is_deploy_loop:
 		refresh_deployment_tray()
 

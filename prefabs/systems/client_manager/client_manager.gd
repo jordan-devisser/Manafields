@@ -90,7 +90,6 @@ func process_debug_outputs():
 	
 	output_str += "CURRENT PLAYER: " + current_player + "\n"
 	output_str += "CONTEXT: " + current_context + "\n"
-	output_str += "(Queue: " + contexts_in_destroy_queue + ")\n\n"
 	
 	if phase == Phase.DEPLOY_LOOP:
 		output_str += "\nP2 DEPLOYED: " + p2_deployed + "\nP1 DEPLOYED: " + p1_deployed + "\n"
@@ -99,11 +98,7 @@ func process_debug_outputs():
 		if match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
 			output_str += "\nPRESS SPACE TO START"
 	elif phase == Phase.GAME_LOOP:
-		output_str += "[PLAYER 2]\nSCORE: " + p2_score + "\nMORALE: " + p2_morale + "\n\n"
-		output_str += "[PLAYER 1]\nSCORE: " + p1_score + "\nMORALE: " + p1_morale + "\n\n"
-		output_str += "TICK: " + tick_num + "\n\n"
-		output_str += "ACTIVE PLAYER: " + active_player + "\n"
-		output_str += "ORDER POINTS: " + order_points
+		output_str += "TICK: " + tick_num + "\n"
 	
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
 
