@@ -1,0 +1,81 @@
+[gd_scene load_steps=8 format=3 uid="uid://c17n54wt7j3g1"]
+
+[ext_resource type="Texture2D" uid="uid://d0efx5ovet7lt" path="res://art/ui/button_enabled.png" id="1_r5djd"]
+[ext_resource type="Texture2D" uid="uid://lwfa47c8n82w" path="res://art/ui/button_pressed.png" id="2_p675o"]
+[ext_resource type="Texture2D" uid="uid://dmhlicv3sv6ik" path="res://art/ui/button_disabled.png" id="3_u60yd"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="4_4gayn"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/order_button.gd" id="4_gyt0o"]
+[ext_resource type="Texture2D" uid="uid://cjjqvyh2e7akq" path="res://art/ui/tiny_order_point_icon.png" id="5_wujlo"]
+[ext_resource type="Texture2D" uid="uid://sknmevjvdu02" path="res://art/ui/tiny_morale_point_icon.png" id="6_7xks2"]
+
+[node name="Order_Button" type="TextureButton"]
+offset_left = 400.0
+offset_top = 85.0
+offset_right = 478.0
+offset_bottom = 113.0
+texture_normal = ExtResource("1_r5djd")
+texture_pressed = ExtResource("2_p675o")
+texture_disabled = ExtResource("3_u60yd")
+stretch_mode = 4
+script = ExtResource("4_gyt0o")
+
+[node name="Order_Name_Label" type="Label" parent="."]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 9.0
+offset_right = 49.0
+offset_bottom = 25.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_4gayn")
+theme_override_font_sizes/font_size = 12
+text = "NULL"
+
+[node name="Order_Points_Icon" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 50.0
+offset_top = 8.0
+offset_right = 62.0
+offset_bottom = 20.0
+texture = ExtResource("5_wujlo")
+stretch_mode = 2
+
+[node name="Morale_Points_Icon" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 63.0
+offset_top = 8.0
+offset_right = 75.0
+offset_bottom = 20.0
+texture = ExtResource("6_7xks2")
+stretch_mode = 2
+
+[node name="Order_Points_Cost" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 53.0
+offset_top = 8.0
+offset_right = 59.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.527344, 0.753906, 0.910156, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_4gayn")
+theme_override_font_sizes/font_size = 12
+text = "0"
+
+[node name="Morale_Points_Cost" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 66.0
+offset_top = 8.0
+offset_right = 73.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.910156, 0.527344, 0.527344, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_4gayn")
+theme_override_font_sizes/font_size = 12
+text = "0"

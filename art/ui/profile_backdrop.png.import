@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjjqvyh2e7akq"
-path="res://.godot/imported/tiny_order_point_icon.png-8dd53c4e6e45b66adb2872f0676bbad6.ctex"
+uid="uid://7oxvk5am7t2f"
+path="res://.godot/imported/profile_backdrop.png-408790b7d7bb302f116e19b6744cdc6b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/tiny_order_point_icon.png"
-dest_files=["res://.godot/imported/tiny_order_point_icon.png-8dd53c4e6e45b66adb2872f0676bbad6.ctex"]
+source_file="res://art/ui/profile_backdrop.png"
+dest_files=["res://.godot/imported/profile_backdrop.png-408790b7d7bb302f116e19b6744cdc6b.ctex"]
 
 [params]
 

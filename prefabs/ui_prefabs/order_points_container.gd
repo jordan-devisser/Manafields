@@ -1,7 +1,7 @@
 extends VBoxContainer
 
-@onready var empty_texture = preload("res://art/small_empty_order_point_icon.png")
-@onready var filled_texture = preload("res://art/small_order_point_icon.png")
+@onready var empty_texture = preload("res://art/ui/small_empty_order_point_icon.png")
+@onready var filled_texture = preload("res://art/ui/small_order_point_icon.png")
 
 @onready var top = $OP_Top
 @onready var middle = $OP_Middle

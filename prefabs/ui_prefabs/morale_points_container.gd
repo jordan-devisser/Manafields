@@ -1,7 +1,7 @@
 extends HBoxContainer
 
-@onready var empty_texture = preload("res://art/small_empty_morale_point_icon.png")
-@onready var filled_texture = preload("res://art/small_morale_point_icon.png")
+@onready var empty_texture = preload("res://art/ui/small_empty_morale_point_icon.png")
+@onready var filled_texture = preload("res://art/ui/small_morale_point_icon.png")
 
 @onready var icons = [$MP_0, $MP_1, $MP_2, $MP_3, $MP_4]
 

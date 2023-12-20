@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1f277nfh54v0"
-path="res://.godot/imported/small_empty_morale_point_icon.png-f8367269f037677eb2aa7d010f0b4983.ctex"
+uid="uid://87p8alnyde1n"
+path="res://.godot/imported/empty_order_point_icon.png-4d5a3eb621308a46dca74d11dea3acc8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/small_empty_morale_point_icon.png"
-dest_files=["res://.godot/imported/small_empty_morale_point_icon.png-f8367269f037677eb2aa7d010f0b4983.ctex"]
+source_file="res://art/ui/empty_order_point_icon.png"
+dest_files=["res://.godot/imported/empty_order_point_icon.png-4d5a3eb621308a46dca74d11dea3acc8.ctex"]
 
 [params]
 

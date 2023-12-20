@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjo55a64bd2k3"
-path="res://.godot/imported/small_empty_order_point_icon.png-838ba7e34d913285c98b05c7c62af7aa.ctex"
+uid="uid://viubvsmrq8bp"
+path="res://.godot/imported/BUTTON.png-43a3ccb5930c6e7e1a9fe4259df53979.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/small_empty_order_point_icon.png"
-dest_files=["res://.godot/imported/small_empty_order_point_icon.png-838ba7e34d913285c98b05c7c62af7aa.ctex"]
+source_file="res://art/ui/BUTTON.png"
+dest_files=["res://.godot/imported/BUTTON.png-43a3ccb5930c6e7e1a9fe4259df53979.ctex"]
 
 [params]
 

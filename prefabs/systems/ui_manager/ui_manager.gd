@@ -302,7 +302,3 @@ func _on_grid_toggle_button_pressed():
 
 func _on_end_turn_button_pressed():
 	client_manager.submit_action_end_turn()
-
-
-func _on_texture_rect_pressed():
-	print("PRESSED FIRST BUTTON!")

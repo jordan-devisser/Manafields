@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qrlpkgxss8gs"
-path="res://.godot/imported/score_banner.png-45c5ee5e4405bc258d321671c7a6d9eb.ctex"
+uid="uid://cm2l0pvb51aaf"
+path="res://.godot/imported/small_order_point_icon.png-95f14f7d8941b04f5a4f1e8bb66270c0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/score_banner.png"
-dest_files=["res://.godot/imported/score_banner.png-45c5ee5e4405bc258d321671c7a6d9eb.ctex"]
+source_file="res://art/ui/small_order_point_icon.png"
+dest_files=["res://.godot/imported/small_order_point_icon.png-95f14f7d8941b04f5a4f1e8bb66270c0.ctex"]
 
 [params]
 

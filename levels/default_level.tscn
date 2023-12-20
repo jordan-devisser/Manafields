@@ -30,7 +30,7 @@
 [ext_resource type="Texture2D" uid="uid://cym7n1rp22sr6" path="res://art/placeholder/army_tray.png" id="25_k47x2"]
 [ext_resource type="PackedScene" uid="uid://dw02qraryqp0c" path="res://prefabs/ui_prefabs/left_player_panel.tscn" id="28_a8btm"]
 [ext_resource type="PackedScene" uid="uid://cytta36paya1w" path="res://prefabs/ui_prefabs/right_player_panel.tscn" id="29_ax2lp"]
-[ext_resource type="Texture2D" uid="uid://viubvsmrq8bp" path="res://art/BUTTON.png" id="31_p4m4t"]
+[ext_resource type="PackedScene" uid="uid://c17n54wt7j3g1" path="res://prefabs/ui_prefabs/order_button.tscn" id="31_36gkj"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -927,6 +927,7 @@ Line 3
 Line 4"
 
 [node name="Action_Button_Container" type="GridContainer" parent="UI_Manager"]
+visible = false
 offset_left = 417.0
 offset_top = 87.0
 offset_right = 453.0
@@ -975,9 +976,9 @@ disabled = true
 text = "FACTION"
 
 [node name="Confirm_Cancel_Button_Container" type="GridContainer" parent="UI_Manager"]
-offset_left = 403.0
+offset_left = 269.0
 offset_top = 212.0
-offset_right = 476.0
+offset_right = 342.0
 offset_bottom = 231.0
 columns = 2
 
@@ -1012,54 +1013,7 @@ theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 7
 text = "END TURN"
 
-[node name="TextureRect" type="TextureButton" parent="UI_Manager"]
-offset_left = 400.0
-offset_top = 85.0
-offset_right = 478.0
-offset_bottom = 117.0
-texture_normal = ExtResource("31_p4m4t")
-stretch_mode = 4
-
-[node name="Label" type="Label" parent="UI_Manager/TextureRect"]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 8.0
-offset_right = 49.0
-offset_bottom = 24.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "FACTION"
-
-[node name="Label4" type="Label" parent="UI_Manager/TextureRect"]
-visible = false
-layout_mode = 0
-offset_left = 53.0
-offset_top = 8.0
-offset_right = 59.0
-offset_bottom = 22.0
-theme_override_colors/font_color = Color(0.527344, 0.753906, 0.910156, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "2"
-
-[node name="Label5" type="Label" parent="UI_Manager/TextureRect"]
-visible = false
-layout_mode = 0
-offset_left = 66.0
-offset_top = 8.0
-offset_right = 73.0
-offset_bottom = 24.0
-theme_override_colors/font_color = Color(0.910156, 0.527344, 0.527344, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "2"
+[node name="Order_Button" parent="UI_Manager" instance=ExtResource("31_36gkj")]
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
@@ -1091,4 +1045,3 @@ text = "2"
 [connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Confirm_Button" to="UI_Manager" method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Grid_Toggle_Button" to="UI_Manager" method="_on_grid_toggle_button_pressed"]
 [connection signal="pressed" from="UI_Manager/End_Turn_Button" to="UI_Manager" method="_on_end_turn_button_pressed"]
-[connection signal="pressed" from="UI_Manager/TextureRect" to="UI_Manager" method="_on_texture_rect_pressed"]
