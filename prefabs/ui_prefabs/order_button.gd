@@ -1,14 +1,16 @@
 extends TextureButton
 
+@export var order_name : String
+@onready var name_label = get_node("Order_Name_Label")
+
 @onready var order_points_icon = get_node("Order_Points_Icon")
 @onready var order_points_cost = get_node("Order_Points_Cost")
 
 @onready var morale_points_icon = get_node("Morale_Points_Icon")
 @onready var morale_points_cost = get_node("Morale_Points_Cost")
 
-# Called when the node enters the scene tree for the first time.
 func _ready():
-	set_order_button(2, 0, true)
+	name_label.text = order_name
 
 func set_order_button(op_cost : int, morale_cost : int, enabled : bool):
 	if op_cost <= 0:
