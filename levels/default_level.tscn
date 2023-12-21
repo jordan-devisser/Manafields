@@ -1,4 +1,4 @@
-[gd_scene load_steps=63 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=65 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -32,6 +32,8 @@
 [ext_resource type="PackedScene" uid="uid://cytta36paya1w" path="res://prefabs/ui_prefabs/right_player_panel.tscn" id="29_ax2lp"]
 [ext_resource type="PackedScene" uid="uid://c17n54wt7j3g1" path="res://prefabs/ui_prefabs/order_button.tscn" id="31_36gkj"]
 [ext_resource type="Texture2D" uid="uid://cn21m3op1ymkf" path="res://art/ui/confirm_button.png" id="32_axx5c"]
+[ext_resource type="Texture2D" uid="uid://bxir5nrwvkihd" path="res://art/ui/hamburger_menu_button.png" id="32_f62td"]
+[ext_resource type="Texture2D" uid="uid://uwdvkh6niwkt" path="res://art/ui/log_button.png" id="33_mthwf"]
 [ext_resource type="Texture2D" uid="uid://dpt8qiuxsfei7" path="res://art/ui/stats_mini_frame_disabled.png" id="33_rjuet"]
 [ext_resource type="Texture2D" uid="uid://cjjqvyh2e7akq" path="res://art/ui/tiny_order_point_icon.png" id="34_877d2"]
 [ext_resource type="Texture2D" uid="uid://c8ly2gegrlml2" path="res://art/ui/cancel_button.png" id="35_4sdso"]
@@ -984,16 +986,54 @@ text = "GRID"
 
 [node name="Bottom_Left_Button_Container" type="VBoxContainer" parent="UI_Manager"]
 offset_left = 2.0
-offset_top = 131.0
-offset_right = 80.0
-offset_bottom = 334.0
+offset_top = 87.0
+offset_right = 83.0
+offset_bottom = 328.0
 theme_override_constants/separation = 1
 
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Bottom_Left_Button_Container"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Pause_Menu_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container/HBoxContainer"]
+layout_mode = 2
+texture_normal = ExtResource("32_f62td")
+
+[node name="Game_Log_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container/HBoxContainer"]
+layout_mode = 2
+texture_normal = ExtResource("33_mthwf")
+
+[node name="Cancel_Label2" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/HBoxContainer/Game_Log_Button"]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 3.0
+offset_right = 47.0
+offset_bottom = 27.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "LOG"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="UI_Manager/Bottom_Left_Button_Container"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
 [node name="Stats_Mini_Frame" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
+self_modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
 disabled = true
 texture_normal = ExtResource("36_686xi")
 texture_disabled = ExtResource("33_rjuet")
+
+[node name="HSeparator2" type="HSeparator" parent="UI_Manager/Bottom_Left_Button_Container"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 7
 
 [node name="Cancel_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
 layout_mode = 2
