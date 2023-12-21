@@ -21,10 +21,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	if !self.grid_was_visible:
 		grid_manager.show_grid()
 	
+	# Show the Cancel / Confirm buttons, but disable the Confirm button (show it later when destination is selected)
 	var unit = client_manager.selected_unit
 	var move_cost = client_manager.evaluate_move_cost(unit)
-	
 	ui_manager.enable_cancel_confirm_buttons(move_cost, 0)
+	ui_manager.disable_confirm_button(true)
 	
 	# Highlight legal move squares
 	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
@@ -84,6 +85,10 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 		# do not allow a player to "Move" onto the same space
 		if unit_data.grid_xy != coords:
 			submittable_coords = coords
+
+			# Enable the Confirm button, now that a destination has been selected
+			ui_manager.disable_confirm_button(false)
+
 			grid_manager.draw_unit_as_ghost(unit_data, coords)
 	else:
 		print("MOVE_MODE: DEBUG - Attempted to move unit onto illegal square!")
