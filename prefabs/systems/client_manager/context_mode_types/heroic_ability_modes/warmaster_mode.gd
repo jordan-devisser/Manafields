@@ -15,6 +15,12 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
 	self.grid_was_visible = grid_manager.grid_visible
 	
+	# Show the Cancel / Confirm buttons, but disable the Confirm button (show it later when a target is selected)
+	var unit = client_manager.selected_unit
+	var order_points_cost = client_manager.evaluate_ability_cost(unit)
+	ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
+	ui_manager.disable_confirm_button(true)
+
 	# Toggle the grid on during movement if it is off
 	if !self.grid_was_visible:
 		grid_manager.show_grid()
@@ -96,7 +102,9 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 			var unit = client_manager.selected_unit
 			var order_points_cost = client_manager.evaluate_ability_cost(unit)
 			
-			ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
+			# Enable the Confirm button, now that a target has been selected
+			ui_manager.disable_confirm_button(false)
+			
 			grid_manager.draw_unit_as_ghost(unit_data, pull_destination)
 	
 	# Handle all unit clicks gracefully

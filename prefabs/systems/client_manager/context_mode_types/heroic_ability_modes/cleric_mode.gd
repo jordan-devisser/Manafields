@@ -18,6 +18,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	if !self.grid_was_visible:
 		grid_manager.show_grid()
 	
+	# Show the Cancel / Confirm buttons, but disable the Confirm button (show it later when a target is selected)
 	var unit = client_manager.selected_unit
 	var order_points_cost = client_manager.evaluate_ability_cost(unit)
 	ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
@@ -48,6 +49,8 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 		
 		target_unit = unit_data
 		grid_manager.draw_unit_as_ghost(unit_data, unit_data.grid_xy)
+
+		# Enable the Confirm button, now that a target has been selected
 		ui_manager.disable_confirm_button(false)
 	return true
 
