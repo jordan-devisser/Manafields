@@ -30,3 +30,7 @@ func set_order_button(op_cost : int, morale_cost : int, enabled : bool):
 		morale_points_cost.text = str(morale_cost)
 	
 	self.disabled = !enabled
+	if !enabled:
+		self.modulate.a = 0.6
+	else:
+		self.modulate.a = 1

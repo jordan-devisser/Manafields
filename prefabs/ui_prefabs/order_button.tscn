@@ -13,6 +13,7 @@ offset_left = 400.0
 offset_top = 85.0
 offset_right = 478.0
 offset_bottom = 113.0
+disabled = true
 texture_normal = ExtResource("1_r5djd")
 texture_pressed = ExtResource("2_p675o")
 texture_disabled = ExtResource("3_u60yd")

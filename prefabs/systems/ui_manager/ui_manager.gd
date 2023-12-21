@@ -13,27 +13,22 @@ var dice_roller_ui = null
 @onready var fight_button = action_button_container.get_node("Fight_Button")
 @onready var shoot_button = action_button_container.get_node("Shoot_Button")
 @onready var ability_button = action_button_container.get_node("Ability_Button")
-
 @onready var march_button = action_button_container.get_node("March_Button")
 @onready var faction_button = action_button_container.get_node("Faction_Button")
 
 enum Order_Button {NONE, MOVE, FIGHT, SHOOT, ABILITY, MARCH, FACTION}
 var selected_order : Order_Button = Order_Button.NONE
 
-@onready var confirm_cancel_button_container = get_node("Confirm_Cancel_Button_Container")
-@onready var confirm_button = confirm_cancel_button_container.get_node("Confirm_Button")
-@onready var cancel_button = confirm_cancel_button_container.get_node("Cancel_Button")
-var confirm_cancel_container_snap_pos : Vector2
-var confirm_cancel_container_offscreen_pos : Vector2
+@onready var bottom_left_button_container = get_node("Bottom_Left_Button_Container")
+@onready var confirm_button = bottom_left_button_container.get_node("Confirm_Button")
+@onready var cancel_button = bottom_left_button_container.get_node("Cancel_Button")
+
+@onready var end_turn_button = bottom_left_button_container.get_node("End_Turn_Button")
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
 @onready var grid_toggle_button = get_node("Grid_Toggle_Button")
-
-@onready var end_turn_button = get_node("End_Turn_Button")
-var end_turn_button_snap_pos : Vector2
-var end_turn_button_offscreen_pos : Vector2
 
 @onready var left_player_panel = get_node("Left_Margin_Container").get_node("Left_Player_Panel")
 @onready var right_player_panel = get_node("Right_Margin_Container").get_node("Right_Player_Panel")
@@ -81,13 +76,8 @@ var end_turn_button_offscreen_pos : Vector2
 var state : Match_State = null
 
 func _ready():
-	confirm_cancel_container_snap_pos = confirm_cancel_button_container.position
-	confirm_cancel_container_offscreen_pos = confirm_cancel_container_snap_pos + Vector2(0, 450)
-	confirm_cancel_button_container.position = confirm_cancel_container_offscreen_pos
-	
-	end_turn_button_snap_pos = end_turn_button.position
-	end_turn_button_offscreen_pos = end_turn_button_snap_pos + Vector2(0, 45)
-	end_turn_button.position = end_turn_button_offscreen_pos
+	disable_cancel_confirm_buttons()
+	disable_end_turn_button()
 
 func _on_Deployment_Tray_item_selected(selection):
 	deploy_tray_selected_unit = deployment_tray_mapped_objects[selection]
@@ -120,8 +110,8 @@ func update_player_panels():
 		else:
 			left_order_points = self.state.order_points_remaining
 	
-	left_player_panel.update_player_panel(left_order_points, self.state.player_data[other_player_index].morale, self.state.player_data[other_player_index].score, self.state.player_data[other_player_index].army_list.faction)
-	right_player_panel.update_player_panel(right_order_points, self.state.player_data[local_player_index].morale, self.state.player_data[local_player_index].score, self.state.player_data[local_player_index].army_list.faction)
+	left_player_panel.update_player_panel(left_order_points, self.state.player_data[other_player_index].morale, self.state.player_data[other_player_index].score, self.state.player_data[local_player_index].score, self.state.player_data[other_player_index].army_list.faction)
+	right_player_panel.update_player_panel(right_order_points, self.state.player_data[local_player_index].morale, self.state.player_data[local_player_index].score, self.state.player_data[other_player_index].score, self.state.player_data[local_player_index].army_list.faction)
 
 func _on_event_bus_entered_phase_deploy_loop():
 	if state == null:
@@ -175,46 +165,50 @@ func close_deployment_tray():
 		deployment_tray_ui = null
 
 func nullify_normal_actions_menu():
-	update_actions_menu(false, -1, false, -1, false, -1, false, -1)
+	update_move_button(false, -1)
+	update_fight_button(false, -1)
+	update_shoot_button(false, -1)
+	update_ability_button(false, -1)
 
 	selected_order = Order_Button.NONE
 
 func nullify_multi_cost_actions_menu():
-	update_march_button(false, 3, 1)
-	# update_faction_button(false)
+	update_march_button(false, -1, -1)
+	update_faction_button(false)
 
-func update_actions_menu(can_move : bool, move_cost : int, can_fight : bool, fight_cost : int, can_shoot : bool, shoot_cost : int, can_ability : bool, ability_cost : int):
-	move_button.disabled = !can_move
+func update_move_button(can_move : bool, move_cost : int):
 	if move_cost == -1:
-		move_button.text = "MOVE (1)"
-	else:
-		move_button.text = "MOVE (" + str(move_cost) + ")"
+		move_cost = 1
 	
-	fight_button.disabled = !can_fight
+	move_button.set_order_button(move_cost, 0, can_move)
+
+func update_fight_button(can_fight : bool, fight_cost : int):
 	if fight_cost == -1:
-		fight_button.text = "FIGHT (1)"
-	else:
-		fight_button.text = "FIGHT (" + str(fight_cost) + ")"
+		fight_cost = 1
 	
-	shoot_button.disabled = !can_shoot
+	fight_button.set_order_button(fight_cost, 0, can_fight)
+
+func update_shoot_button(can_shoot : bool, shoot_cost : int):
 	if shoot_cost == -1:
-		shoot_button.text = "SHOOT (2)"
-	else:
-		shoot_button.text = "SHOOT (" + str(shoot_cost) + ")"
+		shoot_cost = 2
 	
-	ability_button.disabled = !can_ability
+	shoot_button.set_order_button(shoot_cost, 0, can_shoot)
+
+func update_ability_button(can_ability : bool, ability_cost : int):
 	if ability_cost == -1:
-		ability_button.text = "ABILITY (1)"
-	else:
-		ability_button.text = "ABILITY (" + str(ability_cost) + ")"
+		ability_cost = 1
+	
+	ability_button.set_order_button(ability_cost, 0, can_ability)
 
-func update_march_button(can_march, order_points_cost : int, morale_cost : int):
-	march_button.text = "MARCH (" + str(order_points_cost) + ")[" + str(morale_cost) + "]"
-	march_button.disabled = !can_march
+func update_march_button(can_march : bool, order_points_cost : int, morale_cost : int):
+	if order_points_cost == -1 || morale_cost == -1:
+		order_points_cost = 3
+		morale_cost = 1
+	
+	march_button.set_order_button(order_points_cost, morale_cost, can_march)
 
-func update_faction_button(can_faction):
-	faction_button.text = "FACTION (0)[5]"
-	faction_button.disabled = !can_faction
+func update_faction_button(can_faction : bool):
+	faction_button.set_order_button(0, 5, can_faction)
 
 func _on_event_bus_entered_phase_priority():
 	close_deployment_tray()
@@ -256,22 +250,35 @@ func set_selected_order(order : String):
 		selected_order = Order_Button.FACTION
 
 func enable_cancel_confirm_buttons():
+	disable_end_turn_button()
+	
+	confirm_button.visible = true
 	confirm_button.disabled = false
-	confirm_button.disabled = false
-	confirm_cancel_button_container.position = confirm_cancel_container_snap_pos
+	
+	cancel_button.visible = true
+	cancel_button.disabled = false
 
 func disable_cancel_confirm_buttons():
+	confirm_button.visible = false
 	confirm_button.disabled = true
-	confirm_button.disabled = true
-	confirm_cancel_button_container.position = confirm_cancel_container_offscreen_pos
+	
+	cancel_button.visible = false
+	cancel_button.disabled = true
 
 func enable_end_turn_button():
+	disable_cancel_confirm_buttons()
+	var spacer = bottom_left_button_container.get_node("End_Turn_Spacer")
+	
+	spacer.visible = true
+	end_turn_button.visible = true
 	end_turn_button.disabled = false
-	end_turn_button.position = end_turn_button_snap_pos
 
 func disable_end_turn_button():
+	var spacer = bottom_left_button_container.get_node("End_Turn_Spacer")
+	
+	spacer.visible = false
+	end_turn_button.visible = false
 	end_turn_button.disabled = true
-	end_turn_button.position = end_turn_button_offscreen_pos
 
 func _on_move_button_pressed():
 	selected_order = Order_Button.MOVE

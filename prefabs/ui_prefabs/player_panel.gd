@@ -13,16 +13,11 @@ extends VBoxContainer
 	"undead": preload("res://art/comissioned_placeholder/no_anims/undead/undead_warmaster_no_anim.png")
 }
 
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	var num_order_points = RandomNumberGenerator.new().randi_range(0, 3)
-	var num_morale_points = RandomNumberGenerator.new().randi_range(0, 5)
-
-func update_player_panel(num_order_points : int, num_morale_points : int, num_score : int, faction : String):
+func update_player_panel(num_order_points : int, num_morale_points : int, num_score : int, opponent_score : int, faction : String):
 	order_points_container.update_order_points(num_order_points)
 	morale_points_container.update_morale_points(num_morale_points)
 	score_label.text = str(num_score)
-	
+
 	if faction in ["elves", "humans", "orcs", "undead"]:
 		user_texture.texture = sprites[faction]
 	

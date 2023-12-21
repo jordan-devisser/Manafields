@@ -1,4 +1,4 @@
-[gd_scene load_steps=55 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=61 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -31,6 +31,12 @@
 [ext_resource type="PackedScene" uid="uid://dw02qraryqp0c" path="res://prefabs/ui_prefabs/left_player_panel.tscn" id="28_a8btm"]
 [ext_resource type="PackedScene" uid="uid://cytta36paya1w" path="res://prefabs/ui_prefabs/right_player_panel.tscn" id="29_ax2lp"]
 [ext_resource type="PackedScene" uid="uid://c17n54wt7j3g1" path="res://prefabs/ui_prefabs/order_button.tscn" id="31_36gkj"]
+[ext_resource type="Texture2D" uid="uid://cn21m3op1ymkf" path="res://art/ui/confirm_button.png" id="32_axx5c"]
+[ext_resource type="Texture2D" uid="uid://cjjqvyh2e7akq" path="res://art/ui/tiny_order_point_icon.png" id="34_877d2"]
+[ext_resource type="Texture2D" uid="uid://c8ly2gegrlml2" path="res://art/ui/cancel_button.png" id="35_4sdso"]
+[ext_resource type="Texture2D" uid="uid://sknmevjvdu02" path="res://art/ui/tiny_morale_point_icon.png" id="35_8h1we"]
+[ext_resource type="Texture2D" uid="uid://fjyksf0r2lnh" path="res://art/ui/stats_mini_frame.png" id="36_686xi"]
+[ext_resource type="Texture2D" uid="uid://caye40fc82ppy" path="res://art/ui/end_turn_button.png" id="37_5m77m"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -893,66 +899,12 @@ position = Vector2(496, 367)
 [node name="UI_Manager" type="CanvasLayer" parent="."]
 script = ExtResource("16_sf2pl")
 
-[node name="Left_Margin_Container" type="MarginContainer" parent="UI_Manager"]
-offset_right = 40.0
-offset_bottom = 40.0
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 6
-
-[node name="Left_Player_Panel" parent="UI_Manager/Left_Margin_Container" instance=ExtResource("28_a8btm")]
-layout_mode = 2
-
-[node name="Right_Margin_Container" type="MarginContainer" parent="UI_Manager"]
-offset_left = 404.0
-offset_right = 480.0
-offset_bottom = 80.0
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 6
-
-[node name="Right_Player_Panel" parent="UI_Manager/Right_Margin_Container" instance=ExtResource("29_ax2lp")]
-layout_mode = 2
-
-[node name="Action_Button_Container2" type="VBoxContainer" parent="UI_Manager"]
-offset_left = 400.0
-offset_top = 86.0
-offset_right = 478.0
-offset_bottom = 264.0
-size_flags_vertical = 6
-theme_override_constants/separation = 1
-
-[node name="Move_Button" parent="UI_Manager/Action_Button_Container2" instance=ExtResource("31_36gkj")]
-layout_mode = 2
-order_name = "MOVE"
-
-[node name="Fight_Button" parent="UI_Manager/Action_Button_Container2" instance=ExtResource("31_36gkj")]
-layout_mode = 2
-order_name = "FIGHT"
-
-[node name="Shoot_Button" parent="UI_Manager/Action_Button_Container2" instance=ExtResource("31_36gkj")]
-layout_mode = 2
-order_name = "SHOOT"
-
-[node name="Ability_Button" parent="UI_Manager/Action_Button_Container2" instance=ExtResource("31_36gkj")]
-layout_mode = 2
-order_name = "HEROIC"
-
-[node name="HSeparator" type="HSeparator" parent="UI_Manager/Action_Button_Container2"]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-
-[node name="March_Button" parent="UI_Manager/Action_Button_Container2" instance=ExtResource("31_36gkj")]
-layout_mode = 2
-order_name = "MARCH"
-
-[node name="Faction_Button" parent="UI_Manager/Action_Button_Container2" instance=ExtResource("31_36gkj")]
-layout_mode = 2
-order_name = "FACTION"
-
 [node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
-offset_left = 3.0
-offset_top = 83.0
-offset_right = 66.0
-offset_bottom = 110.0
+self_modulate = Color(1, 1, 1, 0.254902)
+offset_left = 1.0
+offset_top = 2.0
+offset_right = 64.0
+offset_bottom = 29.0
 theme_override_constants/line_spacing = -1
 theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 5
@@ -962,74 +914,63 @@ Line 2
 Line 3
 Line 4"
 
-[node name="Action_Button_Container" type="GridContainer" parent="UI_Manager"]
-offset_left = 417.0
+[node name="Left_Margin_Container" type="MarginContainer" parent="UI_Manager"]
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 5
+
+[node name="Left_Player_Panel" parent="UI_Manager/Left_Margin_Container" instance=ExtResource("28_a8btm")]
+layout_mode = 2
+
+[node name="Right_Margin_Container" type="MarginContainer" parent="UI_Manager"]
+offset_left = 404.0
+offset_right = 480.0
+offset_bottom = 80.0
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 6
+
+[node name="Right_Player_Panel" parent="UI_Manager/Right_Margin_Container" instance=ExtResource("29_ax2lp")]
+layout_mode = 2
+
+[node name="Action_Button_Container" type="VBoxContainer" parent="UI_Manager"]
+offset_left = 400.0
 offset_top = 87.0
-offset_right = 453.0
-offset_bottom = 175.0
+offset_right = 478.0
+offset_bottom = 265.0
+size_flags_vertical = 6
+theme_override_constants/separation = 1
 
-[node name="Move_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+[node name="Move_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
-disabled = true
-text = "MOVE"
+order_name = "MOVE"
 
-[node name="Fight_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+[node name="Fight_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
-disabled = true
-text = "FIGHT"
+order_name = "FIGHT"
 
-[node name="Shoot_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+[node name="Shoot_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
-disabled = true
-text = "SHOOT"
+order_name = "SHOOT"
 
-[node name="Ability_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+[node name="Ability_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
-disabled = true
-text = "ABILITY"
+order_name = "HEROIC"
 
-[node name="March_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+[node name="HSeparator" type="HSeparator" parent="UI_Manager/Action_Button_Container"]
+modulate = Color(1, 1, 1, 0)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
-disabled = true
-text = "MARCH"
 
-[node name="Faction_Button" type="Button" parent="UI_Manager/Action_Button_Container"]
+[node name="March_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
-disabled = true
-text = "FACTION"
+order_name = "MARCH"
 
-[node name="Confirm_Cancel_Button_Container" type="GridContainer" parent="UI_Manager"]
-offset_left = 269.0
-offset_top = 212.0
-offset_right = 342.0
-offset_bottom = 231.0
-columns = 2
-
-[node name="Cancel_Button" type="Button" parent="UI_Manager/Confirm_Cancel_Button_Container"]
+[node name="Faction_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
-text = "CANCEL"
-
-[node name="Confirm_Button" type="Button" parent="UI_Manager/Confirm_Cancel_Button_Container"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
-text = "CONFIRM"
+order_name = "FACTION"
 
 [node name="Grid_Toggle_Button" type="Button" parent="UI_Manager"]
+visible = false
 offset_left = 26.0
 offset_top = 96.0
 offset_right = 65.0
@@ -1039,14 +980,138 @@ theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 7
 text = "GRID"
 
-[node name="End_Turn_Button" type="Button" parent="UI_Manager"]
-offset_left = 414.0
-offset_top = 238.0
-offset_right = 454.0
-offset_bottom = 254.0
+[node name="Bottom_Left_Button_Container" type="VBoxContainer" parent="UI_Manager"]
+offset_left = 2.0
+offset_top = 131.0
+offset_right = 80.0
+offset_bottom = 334.0
+theme_override_constants/separation = 1
+
+[node name="TextureButton" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
+layout_mode = 2
+texture_normal = ExtResource("36_686xi")
+
+[node name="Cancel_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
+layout_mode = 2
+texture_normal = ExtResource("35_4sdso")
+
+[node name="Cancel_Label" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Cancel_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 2.0
+offset_right = 77.0
+offset_bottom = 27.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 7
+theme_override_font_sizes/font_size = 12
+text = "CANCEL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Confirm_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
+layout_mode = 2
+texture_normal = ExtResource("32_axx5c")
+
+[node name="Confirm_Label" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 77.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "CONFIRM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Order_Points_Icon" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 22.0
+offset_right = 39.0
+offset_bottom = 34.0
+texture = ExtResource("34_877d2")
+stretch_mode = 2
+
+[node name="Morale_Points_Icon" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 22.0
+offset_right = 52.0
+offset_bottom = 34.0
+texture = ExtResource("35_8h1we")
+stretch_mode = 2
+
+[node name="Order_Points_Cost" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 22.0
+offset_right = 37.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.527344, 0.753906, 0.910156, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "2"
+
+[node name="Morale_Points_Cost" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+layout_mode = 0
+offset_left = 43.0
+offset_top = 22.0
+offset_right = 50.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.910156, 0.527344, 0.527344, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "1"
+
+[node name="End_Turn_Spacer" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+disabled = true
+texture_normal = ExtResource("35_4sdso")
+
+[node name="SPACER_LABEL" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/End_Turn_Spacer"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 2.0
+offset_right = 77.0
+offset_bottom = 27.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "[ERROR]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="End_Turn_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
+layout_mode = 2
+texture_normal = ExtResource("37_5m77m")
+
+[node name="End_Turn_Label" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/End_Turn_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 77.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
 text = "END TURN"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
@@ -1072,9 +1137,9 @@ text = "END TURN"
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/March_Button" to="UI_Manager" method="_on_march_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="Event_Bus" method="_on_faction_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="UI_Manager" method="_on_faction_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Cancel_Button" to="Event_Bus" method="_on_cancel_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Cancel_Button" to="UI_Manager" method="_on_cancel_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Confirm_Button" to="Event_Bus" method="_on_confirm_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Confirm_Cancel_Button_Container/Confirm_Button" to="UI_Manager" method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Grid_Toggle_Button" to="UI_Manager" method="_on_grid_toggle_button_pressed"]
-[connection signal="pressed" from="UI_Manager/End_Turn_Button" to="UI_Manager" method="_on_end_turn_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Cancel_Button" to="Event_Bus" method="_on_cancel_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Cancel_Button" to="UI_Manager" method="_on_cancel_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Confirm_Button" to="Event_Bus" method="_on_confirm_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Confirm_Button" to="UI_Manager" method="_on_confirm_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/End_Turn_Button" to="UI_Manager" method="_on_end_turn_button_pressed"]

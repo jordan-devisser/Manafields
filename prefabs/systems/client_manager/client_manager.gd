@@ -103,6 +103,11 @@ func process_debug_outputs():
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
 
 func process_phase_game_loop():
+	if match_state.active_player == local_player_index && context_mode == null:
+		ui_manager.enable_end_turn_button()
+	else:
+		ui_manager.disable_end_turn_button()
+	
 	# TO-DO (FUTURE) - If it is not the local player's turn, occasionally poll for updates (? once per ~10 seconds)
 	# TO-DO - Check for game over from match_state and progress Phase
 	
@@ -140,6 +145,9 @@ func process_phase_priority():
 			event_bus.flag_entered_phase_game_loop()
 
 func process_phase_deploy_loop():
+	ui_manager.nullify_normal_actions_menu()
+	ui_manager.nullify_multi_cost_actions_menu()
+	
 	if match_state.is_deploy_loop && context_mode == null:
 		context_mode = Deploy_Mode.new(self, grid_manager, ui_manager)
 
@@ -685,13 +693,15 @@ func evaluate_normal_actions(unit_data : Unit):
 		# determine if the clicked unit belongs to the local player
 		var own_unit = (unit_data.player_index == local_player_index) && match_state.active_player == local_player_index
 		
-		# If player owns the unit AND it is their turn
+		# If player owns the unit AND it is their turn - evaluate all action buttons (each evaluate is responsible for calling the ui.update_button method)
 		if match_state.active_player == local_player_index && own_unit:
 			var move_cost = evaluate_move_cost(unit_data)
 			var can_move = evaluate_can_move(unit_data, move_cost)
+			ui_manager.update_move_button(can_move, move_cost)
 			
 			var fight_cost = evaluate_fight_cost(unit_data)
 			var can_fight = evaluate_can_fight(unit_data, fight_cost)
+			ui_manager.update_fight_button(can_fight, fight_cost)
 			
 			var shoot_cost = -1
 			var can_shoot = false
@@ -700,6 +710,8 @@ func evaluate_normal_actions(unit_data : Unit):
 				shoot_cost = evaluate_shoot_cost(unit_data)
 				can_shoot = evaluate_can_shoot(unit_data, shoot_cost)
 			
+			ui_manager.update_shoot_button(can_shoot, shoot_cost)
+			
 			var ability_cost = -1
 			var can_ability = false
 			
@@ -707,7 +719,7 @@ func evaluate_normal_actions(unit_data : Unit):
 				ability_cost = evaluate_ability_cost(unit_data)
 				can_ability = evaluate_can_ability(unit_data, ability_cost)
 			
-			ui_manager.update_actions_menu(can_move, move_cost, can_fight, fight_cost, can_shoot, shoot_cost, can_ability, ability_cost)
+			ui_manager.update_ability_button(can_ability, ability_cost)
 		else:
 			ui_manager.nullify_normal_actions_menu()
 
@@ -927,10 +939,11 @@ func get_opponent_player_index():
 	return 1 - local_player_index
 
 func get_unit_at_position(pos : Vector2):
-	if match_state.grid_array[pos.x][pos.y] is Unit:
-		return match_state.grid_array[pos.x][pos.y]
-	else:
-		return null
+	if grid_manager.is_within_grid(pos):
+		if match_state.grid_array[pos.x][pos.y] is Unit:
+			return match_state.grid_array[pos.x][pos.y]
+	
+	return null
 
 func get_all_player_units(player_index : int):
 	var units = []
@@ -1112,11 +1125,6 @@ func new_state_ready(state : Match_State):
 	if self.match_state.tick_num != state.tick_num:
 		clear_selection()
 		currently_rolling = false # assume that new tick means rolling is completed
-	
-	if state.active_player == local_player_index:
-		ui_manager.enable_end_turn_button()
-	else:
-		ui_manager.disable_end_turn_button()
 	
 	self.match_state = state
 	event_bus.submit_state(state)
