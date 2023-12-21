@@ -267,6 +267,9 @@ func disable_cancel_confirm_buttons():
 	cancel_button.visible = false
 	cancel_button.disabled = true
 
+func disable_confirm_button(disable : bool):
+	confirm_button.disabled = disable
+
 func enable_end_turn_button():
 	disable_cancel_confirm_buttons()
 	var spacer = bottom_left_button_container.get_node("End_Turn_Spacer")

@@ -18,6 +18,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	if !self.grid_was_visible:
 		grid_manager.show_grid()
 	
+	var unit = client_manager.selected_unit
+	var order_points_cost = client_manager.evaluate_ability_cost(unit)
+	ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
+	ui_manager.disable_confirm_button(true)
+
 	var ability_range_squares = grid_manager.get_ability_range_squares(client_manager.selected_unit.grid_xy, ABILITY_RANGE, true)
 	
 	# Erase origin from ability squares (Cleric cannot heal self)
@@ -41,12 +46,9 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 			target_unit = null
 			grid_manager.redraw_all_units(false)
 		
-		var unit = client_manager.selected_unit
-		var order_points_cost = client_manager.evaluate_ability_cost(unit)
-		
-		ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
 		target_unit = unit_data
 		grid_manager.draw_unit_as_ghost(unit_data, unit_data.grid_xy)
+		ui_manager.disable_confirm_button(false)
 	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
