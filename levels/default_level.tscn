@@ -1035,6 +1035,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Order_Points_Icon" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+visible = false
 layout_mode = 0
 offset_left = 27.0
 offset_top = 22.0
@@ -1044,6 +1045,7 @@ texture = ExtResource("34_877d2")
 stretch_mode = 2
 
 [node name="Morale_Points_Icon" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+visible = false
 layout_mode = 0
 offset_left = 40.0
 offset_top = 22.0
@@ -1053,6 +1055,7 @@ texture = ExtResource("35_8h1we")
 stretch_mode = 2
 
 [node name="Order_Points_Cost" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+visible = false
 layout_mode = 0
 offset_left = 30.0
 offset_top = 22.0
@@ -1066,6 +1069,7 @@ theme_override_font_sizes/font_size = 12
 text = "2"
 
 [node name="Morale_Points_Cost" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
+visible = false
 layout_mode = 0
 offset_left = 43.0
 offset_top = 22.0
