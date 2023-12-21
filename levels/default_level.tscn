@@ -1,4 +1,4 @@
-[gd_scene load_steps=62 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=63 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -36,6 +36,7 @@
 [ext_resource type="Texture2D" uid="uid://cjjqvyh2e7akq" path="res://art/ui/tiny_order_point_icon.png" id="34_877d2"]
 [ext_resource type="Texture2D" uid="uid://c8ly2gegrlml2" path="res://art/ui/cancel_button.png" id="35_4sdso"]
 [ext_resource type="Texture2D" uid="uid://sknmevjvdu02" path="res://art/ui/tiny_morale_point_icon.png" id="35_8h1we"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/confirm_button.gd" id="36_3erl1"]
 [ext_resource type="Texture2D" uid="uid://fjyksf0r2lnh" path="res://art/ui/stats_mini_frame.png" id="36_686xi"]
 [ext_resource type="Texture2D" uid="uid://caye40fc82ppy" path="res://art/ui/end_turn_button.png" id="37_5m77m"]
 
@@ -1016,6 +1017,7 @@ vertical_alignment = 1
 [node name="Confirm_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
 layout_mode = 2
 texture_normal = ExtResource("32_axx5c")
+script = ExtResource("36_3erl1")
 
 [node name="Confirm_Label" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
 layout_mode = 0

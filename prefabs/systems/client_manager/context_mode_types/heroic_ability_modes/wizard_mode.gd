@@ -11,7 +11,10 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
 	self.grid_was_visible = grid_manager.grid_visible
 	
-	ui_manager.enable_cancel_confirm_buttons()
+	var wizard_unit = client_manager.selected_unit
+	var order_points_cost = client_manager.evaluate_ability_cost(wizard_unit)
+	
+	ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
 	
 	# Toggle the grid on during movement if it is off
 	if !self.grid_was_visible:

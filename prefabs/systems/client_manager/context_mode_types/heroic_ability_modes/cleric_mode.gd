@@ -41,7 +41,10 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 			target_unit = null
 			grid_manager.redraw_all_units(false)
 		
-		ui_manager.enable_cancel_confirm_buttons()
+		var unit = client_manager.selected_unit
+		var order_points_cost = client_manager.evaluate_ability_cost(unit)
+		
+		ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
 		target_unit = unit_data
 		grid_manager.draw_unit_as_ghost(unit_data, unit_data.grid_xy)
 	return true

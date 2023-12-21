@@ -11,7 +11,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 			highlight_squares.append(prefab.unit_data.grid_xy)
 
 	grid_manager.highlight_healing_squares(highlight_squares)
-	ui_manager.enable_cancel_confirm_buttons()
+	ui_manager.enable_cancel_confirm_buttons(0, 5)
 
 func get_context_name() -> String:
 	return "Orcs_Faction_Mode"

@@ -22,7 +22,10 @@ const ABILITY_RANGE = 3
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
-	ui_manager.enable_cancel_confirm_buttons()
+	var unit = client_manager.selected_unit
+	var order_points_cost = client_manager.evaluate_ability_cost(unit)
+	
+	ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
 	
 	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
 	self.grid_was_visible = grid_manager.grid_visible

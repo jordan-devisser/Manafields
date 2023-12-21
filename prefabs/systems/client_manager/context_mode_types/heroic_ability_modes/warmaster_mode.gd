@@ -92,7 +92,11 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 		var pull_destination = get_pull_destination(unit_data.grid_xy)
 		if pull_destination != null:
 			selected_target = unit_data
-			ui_manager.enable_cancel_confirm_buttons()
+			
+			var unit = client_manager.selected_unit
+			var order_points_cost = client_manager.evaluate_ability_cost(unit)
+			
+			ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
 			grid_manager.draw_unit_as_ghost(unit_data, pull_destination)
 	
 	# Handle all unit clicks gracefully

@@ -16,7 +16,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	legal_squares = get_legal_squares()
 	
 	highlight_eligible_units()
-	ui_manager.enable_cancel_confirm_buttons()
+	ui_manager.enable_cancel_confirm_buttons(0, 5)
 
 func highlight_eligible_units():
 	var highlight_squares = []

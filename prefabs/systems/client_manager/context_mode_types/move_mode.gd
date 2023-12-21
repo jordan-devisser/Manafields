@@ -21,7 +21,10 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	if !self.grid_was_visible:
 		grid_manager.show_grid()
 	
-	ui_manager.enable_cancel_confirm_buttons()
+	var unit = client_manager.selected_unit
+	var move_cost = client_manager.evaluate_move_cost(unit)
+	
+	ui_manager.enable_cancel_confirm_buttons(move_cost, 0)
 	
 	# Highlight legal move squares
 	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
@@ -52,7 +55,8 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 	return true
 
 func pressed_confirm() -> bool:
-	client_manager.submit_action_move_unit(client_manager.selected_unit, submittable_coords)
+	if submittable_coords != null:
+		client_manager.submit_action_move_unit(client_manager.selected_unit, submittable_coords)
 	return true
 
 func pressed_cancel() -> bool:

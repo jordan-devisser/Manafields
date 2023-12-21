@@ -1216,7 +1216,7 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		
 		grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
 		return
-	
+
 	# 5) Reaching this part of the method implies that it is the player's turn, and they have clicked
 	# on a friendly unit. Evaluate the available orders for that unit, and update their action buttons.
 	evaluate_normal_actions(unit_data)

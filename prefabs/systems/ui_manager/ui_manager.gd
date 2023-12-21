@@ -249,11 +249,12 @@ func set_selected_order(order : String):
 	elif order == "FACTION":
 		selected_order = Order_Button.FACTION
 
-func enable_cancel_confirm_buttons():
+func enable_cancel_confirm_buttons(order_points_cost : int, morale_points_cost : int):
 	disable_end_turn_button()
 	
 	confirm_button.visible = true
 	confirm_button.disabled = false
+	confirm_button.update_confirm_button(order_points_cost, morale_points_cost)
 	
 	cancel_button.visible = true
 	cancel_button.disabled = false
@@ -261,6 +262,7 @@ func enable_cancel_confirm_buttons():
 func disable_cancel_confirm_buttons():
 	confirm_button.visible = false
 	confirm_button.disabled = true
+	confirm_button.update_confirm_button(-1, -1)
 	
 	cancel_button.visible = false
 	cancel_button.disabled = true
