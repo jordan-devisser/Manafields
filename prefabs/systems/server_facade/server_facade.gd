@@ -107,6 +107,7 @@ func submit_action_move_unit(submitted_unit_instance_id : String, player : int, 
 	# QUESTION 3: Is there already a combat order pending? (FUTURE - Check for any other kind of orders that are not instantly resolved)
 	if authoritative_match_state.pending_combat_data != null:
 		print("SERVER FACADE: DEBUG - Attempted to move, but a combat roll is already pending in match state.")
+		return
 		
 	# QUESTION 3: Does this unit exist in our auth state?
 	var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id)
@@ -195,6 +196,7 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	# QUESTION 3: Is there already a combat order pending?
 	if authoritative_match_state.pending_combat_data != null:
 		print("SERVER FACADE: DEBUG - Attempted to fight, but a combat roll is already pending in match state.")
+		return
 		
 	# QUESTION 4: Does the attacking unit exist in our auth state?
 	var auth_attacker = get_unit_by_instance_id(submitted_attacker_instance_id)
@@ -406,6 +408,7 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# QUESTION 3: Is there already a combat order pending?
 	if authoritative_match_state.pending_combat_data != null:
 		print("SERVER FACADE: DEBUG - Attempted to shoot, but a combat roll is already pending in match state.")
+		return
 	
 	# QUESTION 4: Does the attacking unit exist in auth_state?
 	var auth_attacker = get_unit_by_instance_id(submitted_attacker_instance_id)
