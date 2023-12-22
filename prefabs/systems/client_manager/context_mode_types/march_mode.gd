@@ -23,10 +23,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	client_manager.clear_selection()
 	
+	# Show Confirm / Cancel buttons, but disable Confirm button until at least 1 move is made
 	var order_points_cost = client_manager.evaluate_march_order_points_cost()
 	var morale_points_cost = client_manager.evaluate_march_morale_cost()
-	
 	ui_manager.enable_cancel_confirm_buttons(order_points_cost, morale_points_cost)
+	ui_manager.disable_confirm_button(true)
 	
 	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
 	self.grid_was_visible = grid_manager.grid_visible
@@ -292,6 +293,9 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# Add the unit to completed
 	completed_units.append(unit_data)
 	
+	# Enable the Confirm button
+	ui_manager.disable_confirm_button(false)
+
 	# Make Unit Prefab into a Ghost and move to new position
 	grid_manager.draw_unit_as_ghost(unit_data, target_coords)
 	
