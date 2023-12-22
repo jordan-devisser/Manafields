@@ -16,7 +16,10 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	legal_squares = get_legal_squares()
 	
 	highlight_eligible_units()
+	
+	# Show Confirm / Cancel, but disable Confirm button until at least one teleport is made
 	ui_manager.enable_cancel_confirm_buttons(0, 5)
+	ui_manager.disable_confirm_button(true)
 
 func highlight_eligible_units():
 	var highlight_squares = []
@@ -147,6 +150,9 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# Add the unit to completed
 	completed_units.append(unit_data)
 	
+	# Enable the Confirm button
+	ui_manager.disable_confirm_button(false)
+
 	# Make Unit Prefab into a Ghost and move to new position
 	grid_manager.draw_unit_as_ghost(unit_data, target_coords)
 	
