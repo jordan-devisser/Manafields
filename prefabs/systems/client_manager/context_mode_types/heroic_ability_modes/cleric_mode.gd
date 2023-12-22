@@ -30,11 +30,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	ability_range_squares.erase(client_manager.selected_unit.grid_xy)
 	
 	for square in ability_range_squares:
-		var unit = client_manager.get_unit_at_position(square)
-		if unit != null:
+		var unit_on_square = client_manager.get_unit_at_position(square)
+		if unit_on_square != null:
 			# Unit is only eligible if 1) they are friendly, 2) they have taken damage, 3) they are not the Cleric themselves
-			if unit.player_index == client_manager.match_state.active_player && unit.hp_lost > 0 && unit.instance_id != client_manager.selected_unit.instance_id:
-				eligible_units.append(unit)
+			if unit_on_square.player_index == client_manager.match_state.active_player && unit_on_square.hp_lost > 0 && unit_on_square.instance_id != client_manager.selected_unit.instance_id:
+				eligible_units.append(unit_on_square)
 	
 	grid_manager.highlight_healing_squares(ability_range_squares)
 

@@ -252,6 +252,7 @@ func set_selected_order(order : String):
 func enable_cancel_confirm_buttons(order_points_cost : int, morale_points_cost : int):
 	disable_end_turn_button()
 	
+	confirm_button.modulate.a = 1
 	confirm_button.visible = true
 	confirm_button.disabled = false
 	confirm_button.update_confirm_button(order_points_cost, morale_points_cost)
@@ -260,6 +261,7 @@ func enable_cancel_confirm_buttons(order_points_cost : int, morale_points_cost :
 	cancel_button.disabled = false
 
 func disable_cancel_confirm_buttons():
+	confirm_button.modulate.a = 0.6
 	confirm_button.visible = false
 	confirm_button.disabled = true
 	confirm_button.update_confirm_button(-1, -1)
@@ -269,6 +271,11 @@ func disable_cancel_confirm_buttons():
 
 func disable_confirm_button(disable : bool):
 	confirm_button.disabled = disable
+	
+	if disable:
+		confirm_button.modulate.a  = 0.6
+	else:
+		confirm_button.modulate.a = 1
 
 func enable_end_turn_button():
 	disable_cancel_confirm_buttons()

@@ -50,11 +50,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	# Get all valid targets within those squares
 	self.valid_targets = []
 	for square in ability_squares:
-		var unit = client_manager.get_unit_at_position(square)
-		if unit != null:
-			if unit.player_index != client_manager.match_state.active_player:
-				if get_pull_destination(unit.grid_xy) != null:
-					valid_targets.append(unit)
+		var unit_on_square = client_manager.get_unit_at_position(square)
+		if unit_on_square != null:
+			if unit_on_square.player_index != client_manager.match_state.active_player:
+				if get_pull_destination(unit_on_square.grid_xy) != null:
+					valid_targets.append(unit_on_square)
 	
 func get_pull_destination(target_xy : Vector2):
 	var origin_xy = client_manager.selected_unit.grid_xy
