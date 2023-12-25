@@ -1712,7 +1712,11 @@ func resolve_dead_unit(unit_data : Unit):
 	# 3) Award 6 points to the opponent if this unit was the general
 	if unit_data is Hero_Unit:
 		if unit_data.is_general:
+			# Award 6 points to the opponent
 			authoritative_match_state.player_data[1 - unit_data.player_index].score += 6
+			
+			# Mark the player's general as dead
+			authoritative_match_state.player_data[unit_data.player_index].general_dead = true
 
 	# 3) Award a Morale point to the opponent, if the unit is not a Zombie
 	if !unit_data is Zombie_Unit:
