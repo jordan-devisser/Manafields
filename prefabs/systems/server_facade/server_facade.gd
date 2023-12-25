@@ -344,8 +344,13 @@ func resolve_fight_order(player_index : int):
 	elif !authoritative_match_state.pending_combat_data is Pending_Melee_Data:
 		print("SERVER FACADE: DEBUG - Attempted to resolve a Fight Order, but found an unexpected type in pending data.")
 		return
+		
+	# QUESTION 2) Is the submitting player the same as the attacking player?
+	if authoritative_match_state.pending_combat_data.attacking_player_id != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a Fight Order, but the player is not the attacking player!")
+		return
 	
-	# QUESTION 2) Do the roll results exist?
+	# QUESTION 3) Do the roll results exist?
 	# Note: There is a minimum guarantee of 1 To Hit results, but To Break results are not guaranteed, nor is Damage
 	if authoritative_match_state.pending_combat_data.to_hit_results.size() < 1:
 		print("SERVER FACADE: DEBUG - Attempted to resolve a fight order, but no roll results were found in match state.")
@@ -1446,7 +1451,12 @@ func resolve_shoot_order(player_index : int):
 		print("SERVER FACADE: DEBUG - Attempted to resolve a Shoot Order, but found an unexpected type in pending data.")
 		return
 	
-	# QUESTION 2) Do the roll results exist?
+	# QUESTION 2) Is the submitting player the same as the attacking player?
+	if authoritative_match_state.pending_combat_data.attacking_player_id != player_index:
+		print("SERVER FACADE: DEBUG - Attempted to resolve a Shoot Order, but the player is not the attacking player!")
+		return
+	
+	# QUESTION 3) Do the roll results exist?
 	# Note: There is a minimum guarantee of 1 To Hit results, but To Break results are not guaranteed, nor is Damage
 	if authoritative_match_state.pending_combat_data.to_hit_results.size() < 1:
 		print("SERVER FACADE: DEBUG - Attempted to resolve a Shoot Order, but no roll results were found in match state.")
