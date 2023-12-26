@@ -8,6 +8,8 @@ var deploy_tray_selected_unit : Unit = null
 @onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
 var dice_roller_ui = null
 
+@onready var stats_mini_frame = get_node("Bottom_Left_Button_Container/Stats_Mini_Frame")
+
 @onready var action_button_container = get_node("Action_Button_Container")
 @onready var move_button = action_button_container.get_node("Move_Button")
 @onready var fight_button = action_button_container.get_node("Fight_Button")
@@ -78,6 +80,8 @@ var state : Match_State = null
 func _ready():
 	disable_cancel_confirm_buttons()
 	disable_end_turn_button()
+	for child in get_node("Bottom_Left_Button_Container/Stats_Mini_Frame").get_children():
+		print(child)
 
 func _on_Deployment_Tray_item_selected(selection):
 	deploy_tray_selected_unit = deployment_tray_mapped_objects[selection]
@@ -110,8 +114,8 @@ func update_player_panels():
 		else:
 			left_order_points = self.state.order_points_remaining
 	
-	left_player_panel.update_player_panel(left_order_points, self.state.player_data[other_player_index].morale, self.state.player_data[other_player_index].score, self.state.player_data[local_player_index].score, self.state.player_data[other_player_index].army_list.faction)
-	right_player_panel.update_player_panel(right_order_points, self.state.player_data[local_player_index].morale, self.state.player_data[local_player_index].score, self.state.player_data[other_player_index].score, self.state.player_data[local_player_index].army_list.faction)
+	left_player_panel.update_player_panel(left_order_points, self.state.player_data[other_player_index].morale, self.state.player_data[other_player_index].score, self.state.player_data[local_player_index].score, self.state.player_data[other_player_index].army_list.faction, self.state.player_data[other_player_index].army_list.general.unit_name)
+	right_player_panel.update_player_panel(right_order_points, self.state.player_data[local_player_index].morale, self.state.player_data[local_player_index].score, self.state.player_data[other_player_index].score, self.state.player_data[local_player_index].army_list.faction, self.state.player_data[local_player_index].army_list.general.unit_name)
 
 func _on_event_bus_entered_phase_deploy_loop():
 	if state == null:

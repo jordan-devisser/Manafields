@@ -1,4 +1,4 @@
-[gd_scene load_steps=66 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=70 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -35,12 +35,16 @@
 [ext_resource type="Texture2D" uid="uid://bxir5nrwvkihd" path="res://art/ui/hamburger_menu_button.png" id="32_f62td"]
 [ext_resource type="Texture2D" uid="uid://uwdvkh6niwkt" path="res://art/ui/log_button.png" id="33_mthwf"]
 [ext_resource type="Texture2D" uid="uid://dpt8qiuxsfei7" path="res://art/ui/stats_mini_frame_disabled.png" id="33_rjuet"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/stats_mini_frame.gd" id="34_4go4y"]
 [ext_resource type="Texture2D" uid="uid://cjjqvyh2e7akq" path="res://art/ui/tiny_order_point_icon.png" id="34_877d2"]
+[ext_resource type="Texture2D" uid="uid://7oxvk5am7t2f" path="res://art/ui/profile_backdrop.png" id="34_o8qr8"]
 [ext_resource type="Texture2D" uid="uid://c8ly2gegrlml2" path="res://art/ui/cancel_button.png" id="35_4sdso"]
 [ext_resource type="Texture2D" uid="uid://sknmevjvdu02" path="res://art/ui/tiny_morale_point_icon.png" id="35_8h1we"]
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/confirm_button.gd" id="36_3erl1"]
 [ext_resource type="Texture2D" uid="uid://fjyksf0r2lnh" path="res://art/ui/stats_mini_frame.png" id="36_686xi"]
+[ext_resource type="Texture2D" uid="uid://dq3l0gs0r21s3" path="res://art/ui/health_stat_mini.png" id="36_wpcck"]
 [ext_resource type="Texture2D" uid="uid://caye40fc82ppy" path="res://art/ui/end_turn_button.png" id="37_5m77m"]
+[ext_resource type="Texture2D" uid="uid://c7xxkyyw6o18i" path="res://art/ui/armour_stat_mini.png" id="37_utb4x"]
 [ext_resource type="Texture2D" uid="uid://5jqfh0e734jh" path="res://art/ui/confirm_button_disabled.png" id="38_swnid"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
@@ -1004,7 +1008,7 @@ texture_normal = ExtResource("32_f62td")
 layout_mode = 2
 texture_normal = ExtResource("33_mthwf")
 
-[node name="Cancel_Label2" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/HBoxContainer/Game_Log_Button"]
+[node name="Game_Log_Label" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/HBoxContainer/Game_Log_Button"]
 layout_mode = 0
 offset_left = 21.0
 offset_top = 3.0
@@ -1024,12 +1028,80 @@ modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Stats_Mini_Frame" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
-self_modulate = Color(1, 1, 1, 0.6)
+[node name="Stats_Mini_Frame" type="HBoxContainer" parent="UI_Manager/Bottom_Left_Button_Container"]
+layout_mode = 2
+theme_override_constants/separation = -60
+script = ExtResource("34_4go4y")
+
+[node name="Backdrop" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("34_o8qr8")
+
+[node name="Unit_Sprite" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame/Backdrop"]
+layout_mode = 2
+offset_left = 8.0
+offset_top = 16.0
+offset_right = 40.0
+offset_bottom = 48.0
+scale = Vector2(1.5, 1.5)
+expand_mode = 2
+
+[node name="Stats_Frame_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame"]
 layout_mode = 2
 disabled = true
 texture_normal = ExtResource("36_686xi")
 texture_disabled = ExtResource("33_rjuet")
+
+[node name="Armour_Mini_Stat" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame/Stats_Frame_Button"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 34.0
+offset_bottom = 34.0
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("37_utb4x")
+expand_mode = 2
+
+[node name="Armour_Mini_Label" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame/Stats_Frame_Button/Armour_Mini_Stat"]
+layout_mode = 0
+offset_left = 6.66667
+offset_top = 6.66667
+offset_right = 24.6667
+offset_bottom = 26.6667
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 16
+text = "0+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Health_Mini_Stat" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame/Stats_Frame_Button"]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 4.0
+offset_right = 72.0
+offset_bottom = 34.0
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("36_wpcck")
+expand_mode = 2
+
+[node name="Health_Mini_Label" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame/Stats_Frame_Button/Health_Mini_Stat"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 6.66667
+offset_right = 24.0
+offset_bottom = 26.6667
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 16
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HSeparator2" type="HSeparator" parent="UI_Manager/Bottom_Left_Button_Container"]
 modulate = Color(1, 1, 1, 0)
