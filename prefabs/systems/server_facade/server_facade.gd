@@ -569,7 +569,12 @@ func submit_action_end_turn(player_index : int):
 func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
 	var ORDER_POINTS_COST = 3
 	var MORALE_COST = 1
-
+	
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to march, but it is not the game loop.")
+		return
+	
 	# 1) Check that player is the active player (Otherwise: Exit method)
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to march, but player was not the active player!")
@@ -715,6 +720,11 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 	continue_game_loop(false)
 
 func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but it is not the game loop.")
+		return
+	
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Cleric Ability, but player was not the active player!")
@@ -792,6 +802,11 @@ func submit_action_cleric_ability(submitted_unit_instance_id : String, player_in
 	continue_game_loop(false)
 
 func submit_action_wizard_ability(submitted_unit_instance_id : String, player_index : int):
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but it is not the game loop.")
+		return
+	
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Wizard Ability, but player was not the active player!")
@@ -902,6 +917,11 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 	continue_game_loop(false)
 
 func submit_action_warmaster_ability(submitted_unit_instance_id : String, submitted_target_instance_id : String, player_index : int):
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but it is not the game loop.")
+		return
+	
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but player was not the active player!")
@@ -1019,6 +1039,11 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	continue_game_loop(false)
 
 func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int, submittable_moves : Array): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but it is not the game loop.")
+		return
+	
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but player was not the active player!")
@@ -1229,6 +1254,11 @@ func submit_action_drummer_ability(submitted_unit_instance_id : String, player_i
 	continue_game_loop(false)
 
 func submit_action_humans_ability(player_index : int):
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to use Faction Ability, but it is not the game loop.")
+		return
+	
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Humans Faction Ability, but player was not the active player!")
@@ -1261,6 +1291,11 @@ func submit_action_humans_ability(player_index : int):
 	continue_game_loop(false)
 
 func submit_action_orcs_ability(player_index : int):
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to use Faction Ability, but it is not the game loop.")
+		return
+	
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Orcs Faction Ability, but player was not the active player!")
@@ -1293,6 +1328,11 @@ func submit_action_orcs_ability(player_index : int):
 	continue_game_loop(false)
 
 func submit_action_undead_ability(player_index : int):
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to use Faction Ability, but it is not the game loop.")
+		return
+	
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Undead Faction Ability, but player was not the active player!")
@@ -1325,6 +1365,11 @@ func submit_action_undead_ability(player_index : int):
 	continue_game_loop(false)
 
 func submit_action_elves_ability(player_index : int, submittable_moves : Array): # schema { 'unit': String (instance_id), 'new_pos': Vector2 }
+	# 0) Is it the game loop?
+	if !authoritative_match_state.is_game_loop:
+		print("SERVER FACADE: DEBUG - Attempted to use Faction Ability, but it is not the game loop.")
+		return
+	
 	# 1) Is it the player's turn?
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to use Elves Faction Ability, but player was not the active player!")
