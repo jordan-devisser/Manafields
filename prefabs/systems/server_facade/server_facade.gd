@@ -1108,6 +1108,7 @@ func submit_action_drummer_ability(submitted_unit_instance_id : String, player_i
 	# BASIC VALIDATION COMPLETE, NOW VALIDATE EACH MOVE IN SEQUENCE
 	
 	const ABILITY_RANGE = 3
+	const MOVE_DISTANCE = 2
 	
 	var completed_units = []
 	var spaces_freed = []
@@ -1180,7 +1181,12 @@ func submit_action_drummer_ability(submitted_unit_instance_id : String, player_i
 		# If the piece moved in the x direction, add the intermediate squares
 		var distance_x = new_x - auth_target.grid_xy.x
 		var distance_y = new_y - auth_target.grid_xy.y
-
+		
+		# Ensure that the distance moved does not exceed 2
+		if distance_x + distance_y > MOVE_DISTANCE:
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but unit attempted to move more than 2 squares.")
+			return
+		
 		var squares_in_path = []
 		
 		# If the unit moved Left/Right
