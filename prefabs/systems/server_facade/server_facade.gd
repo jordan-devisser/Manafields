@@ -500,7 +500,11 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 		return
 	
 	# QUESTION 14: Is the target in range / line of sight?
-	var target_in_range = true # TO-DO: ADD SERVER-SIDE VALIDATION OF RANGE / TARGETTING!
+	var shoot_squares = get_legal_squares(player, auth_attacker.shooting.range, auth_attacker.grid_xy, false, true, false, false)
+	
+	if auth_target.grid_xy not in shoot_squares:
+		print("SERVER FACADE: DEBUG - Attempted to shoot, but target is not in range!")
+		return
 	
 	# VALIDATION COMPLETE!
 	
