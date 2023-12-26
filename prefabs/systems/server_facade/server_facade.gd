@@ -1996,8 +1996,8 @@ func get_unit_on_square(square : Vector2):
 	if is_within_grid(square):
 		if authoritative_match_state.grid_array[square.x][square.y] is Unit:
 			return authoritative_match_state.grid_array[square.x][square.y]
-		else:
-			return null
+	
+	return null
 
 func humans_passive_applies(unit_data : Unit):
 	if unit_data.faction != "humans":
