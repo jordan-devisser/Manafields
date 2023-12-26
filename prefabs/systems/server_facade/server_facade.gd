@@ -2296,15 +2296,12 @@ func notify_roll_completed(player : int):
 			initialise_game_loop()
 			return
 	
-	# if a pending Fight roll was completed, resolve that combat
-	if authoritative_match_state.pending_combat_data != null:
+	# if a pending combat roll was completed, resolve that combat
+	elif authoritative_match_state.pending_combat_data != null:
 		if authoritative_match_state.pending_combat_data is Pending_Melee_Data:
 			resolve_fight_order(player)
 			return
-	
-	# if a pending Shoot roll was completed, resolve that combat
-	if authoritative_match_state.pending_combat_data != null:
-		if authoritative_match_state.pending_combat_data is Pending_Shoot_Data:
+		elif authoritative_match_state.pending_combat_data is Pending_Shoot_Data:
 			resolve_shoot_order(player)
 			return
 
