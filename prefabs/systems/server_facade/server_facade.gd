@@ -128,12 +128,11 @@ func submit_action_move_unit(submitted_unit_instance_id : String, player : int, 
 		print("SERVER FACADE: DEBUG - Attempted to move, but active player does not have enough Order Points!")
 		return
 	
-	# QUESTION 7: Is the target a legal move square? - (FUTURE - NEED TO ADD CLIENT-SIDE VALIDATION OF LEGAL MOVE SQUARES!!)
-	var legal_move = true
-	if auth_unit.grid_xy == coords: # Do not allow the player to "Move" onto the square they are already on
-		legal_move = false
+	# QUESTION 7: Is the target a legal move square?
+	var legal_squares = get_legal_squares(player, auth_unit.speed, auth_unit.grid_xy, false, true, true, true)
 	
-	if !legal_move:
+	# Ensure that the destination square is in range - Also, do not allow the player to "Move" onto the square they are already on
+	if auth_unit.grid_xy == coords || coords not in legal_squares: 
 		print("SERVER FACADE: DEBUG - Attempted to move, but target square is not a legal move!")
 		return
 		
