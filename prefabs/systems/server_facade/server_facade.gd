@@ -650,18 +650,23 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves was not cardinally adjacent!")
 			return
 		
-		# 4g) If the new_pos coordinates contain a Unit in match state, ensure that this pos has been registered as a freed space
+		# 4g) Ensure that the new position does not contain terrain
+		if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in ["BT", "OT"]:
+			print("SERVER FACADE: DEBUG - Attempted to march, but a destination square contains terrain!")
+			return
+		
+		# 4h) If the new_pos coordinates contain a Unit in match state, ensure that this pos has been registered as a freed space
 		if authoritative_match_state.grid_array[new_pos.x][new_pos.y] is Unit:
 			if new_pos not in spaces_freed:
 				print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves indicated a space that was already occupied!")
 				return
 		
-		# 4h) Ensure that the new position is not registered as having been taken
+		# 4i) Ensure that the new position is not registered as having been taken
 		if new_pos in spaces_taken:
 			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves indicated a space that was flagged as taken (during this March Order)!")
 			return
 		
-		# 4i) Ensure that the new position is not adjacent to enemies (except in the case of Zombies)
+		# 4j) Ensure that the new position is not adjacent to enemies (except in the case of Zombies)
 		var new_pos_has_enemies = get_adjacent_enemies_at_position(new_pos, authoritative_match_state.active_player, true).size() > 0
 		if new_pos_has_enemies && !auth_unit is Zombie_Unit:
 			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves would place a non-Zombie unit adjacent to enemies!")
