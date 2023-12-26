@@ -951,7 +951,14 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	var second_square
 	var true_destination_square
 	
+	const ABILITY_RANGE = 3
+	
 	if auth_unit.grid_xy.x == auth_target.grid_xy.x:
+		# Check that the distance on the shared axis is within the ability range
+		if !(abs(auth_unit.grid_xy.x - auth_target.grid_xy.x) <= ABILITY_RANGE):
+			print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but the target was not in range!")
+			return
+		
 		if auth_target.grid_xy.y > auth_unit.grid_xy.y: 
 			# Target is below
 			first_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1)
@@ -961,6 +968,11 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 			first_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1)
 			second_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 2)
 	elif auth_unit.grid_xy.y == auth_target.grid_xy.y:
+		# Check that the distance on the shared axis is within the ability range
+		if !(abs(auth_unit.grid_xy.y - auth_target.grid_xy.y) <= ABILITY_RANGE):
+			print("SERVER FACADE: DEBUG - Attempted to use Warmaster Ability, but the target was not in range!")
+			return
+		
 		if auth_target.grid_xy.x > auth_unit.grid_xy.x:
 			# Target is to the right
 			first_square = Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y)
