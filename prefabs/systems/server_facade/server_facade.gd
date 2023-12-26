@@ -240,9 +240,24 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 		return
 	
 	# QUESTION 10: Is the target unit in the list of the attacker's valid targets?
-	var legal_target = true # TO-DO: IMPLEMENT SERVER-SIDE VALIDATION
+	var legal_fight_squares = []
 	
-	if !legal_target:
+	var north = Vector2(auth_attacker.grid_xy.x, auth_attacker.grid_xy.y - 1)
+	var south = Vector2(auth_attacker.grid_xy.x, auth_attacker.grid_xy.y + 1)
+	var east = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y)
+	var west = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y)
+	
+	if auth_attacker is Infantry_Unit:
+		var northeast = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y - 1)
+		var northwest = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y - 1)
+		var southeast = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y + 1)
+		var southwest = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y + 1)
+		
+		legal_fight_squares = [north, northeast, northwest, south, southeast, southwest, east, west]
+	else:
+		legal_fight_squares = [north, south, east, west]
+	
+	if auth_target.grid_xy not in legal_fight_squares:
 		print("SERVER FACADE: DEBUG - Attempted to target an invalid unit with a Fight Order!")
 		return
 	
