@@ -1191,6 +1191,9 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		# in response to the given action
 		if !action_handled:
 			destroy_context_mode(true)
+			
+			# Recursively call this method again to reselect the new unit
+			_on_event_bus_unit_clicked(unit_data, click_position)
 		
 		return
 	
