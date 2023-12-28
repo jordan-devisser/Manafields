@@ -1,4 +1,4 @@
-[gd_scene load_steps=70 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=71 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -769,6 +769,9 @@ sources/17 = SubResource("TileSetAtlasSource_6e64m")
 sources/18 = SubResource("TileSetAtlasSource_3c27e")
 sources/19 = SubResource("TileSetAtlasSource_po1ri")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l5du0"]
+size = Vector2(32, 32)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
 size = Vector2(992, 736)
 
@@ -873,20 +876,111 @@ z_index = 2
 
 [node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
 
-[node name="Tray_Units_Container" type="Sprite2D" parent="Grid_Manager"]
-visible = false
+[node name="Deployment_Tray" type="Sprite2D" parent="Grid_Manager"]
 modulate = Color(1, 1, 1, 0.768627)
 z_index = 1
 position = Vector2(128, 414)
 texture = ExtResource("25_k47x2")
 
-[node name="HScrollBar" type="HScrollBar" parent="Grid_Manager/Tray_Units_Container"]
-offset_left = -128.0
-offset_top = 82.0
-offset_right = 616.0
-offset_bottom = 90.0
-max_value = 23.0
-step = 1.0
+[node name="Tray_Spawn_Locations" type="Node2D" parent="Grid_Manager/Deployment_Tray"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-112, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-112, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-112, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-80, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-80, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-80, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-48, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-48, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D9" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-48, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D10" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-16, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D11" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-16, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D12" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(-16, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D13" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(16, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D14" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(16, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D15" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(16, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D16" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(48, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D17" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(48, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D18" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(48, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D19" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(80, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D20" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(80, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D21" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(80, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D22" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(112, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D23" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(112, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D24" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
+position = Vector2(112, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="Units_Container" type="Node2D" parent="Grid_Manager/Deployment_Tray"]
 
 [node name="Grid_Area" type="Area2D" parent="Grid_Manager"]
 
@@ -895,33 +989,18 @@ visible = false
 position = Vector2(496, 368)
 shape = SubResource("RectangleShape2D_50ouy")
 
-[node name="Camera_Manager" type="Node2D" parent="."]
+[node name="Camera_Manager" type="Node2D" parent="Grid_Manager"]
 script = ExtResource("14_gfvfy")
 
-[node name="Static_Camera" type="Camera2D" parent="Camera_Manager"]
+[node name="Static_Camera" type="Camera2D" parent="Grid_Manager/Camera_Manager"]
 position = Vector2(368, 304)
 zoom = Vector2(0.425, 0.425)
 
-[node name="Zoom_Pan_Camera" type="Camera2D" parent="Camera_Manager"]
+[node name="Zoom_Pan_Camera" type="Camera2D" parent="Grid_Manager/Camera_Manager"]
 position = Vector2(496, 367)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
 script = ExtResource("16_sf2pl")
-
-[node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
-self_modulate = Color(1, 1, 1, 0.254902)
-offset_left = 1.0
-offset_top = 2.0
-offset_right = 64.0
-offset_bottom = 29.0
-theme_override_constants/line_spacing = -1
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 5
-text = "(GENERIC MESSAGE LABEL)
-Line 1
-Line 2
-Line 3
-Line 4"
 
 [node name="Left_Margin_Container" type="MarginContainer" parent="UI_Manager"]
 offset_right = 40.0
@@ -1235,6 +1314,18 @@ theme_override_font_sizes/font_size = 12
 text = "END TURN"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
+offset_right = 81.0
+offset_bottom = 25.0
+theme_override_constants/line_spacing = -1
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 5
+text = "(GENERIC MESSAGE LABEL)
+Line 1
+Line 2
+Line 3
+Line 4"
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]

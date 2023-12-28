@@ -5,7 +5,7 @@ extends Node2D
 
 @onready var current_cam : Camera2D = static_cam
 
-@onready var grid_manager = get_parent().get_node("Grid_Manager")
+@onready var grid_manager = get_parent()
 
 var speed = 2
 var margin = 50
