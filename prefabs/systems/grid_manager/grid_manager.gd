@@ -93,14 +93,17 @@ func get_unit_ghost(unit_data : Unit):
 	
 	return null
 
-func redraw_all_units(preserve_ghosts : bool):
-	# STEP 1: Destroy all units (and ghosts, if indicated)
+func destroy_all_units(preserve_ghosts : bool):
 	for unit in units_container.get_children():
 		unit.queue_free()
 	
 	if !preserve_ghosts:
 		for unit in ghosts_container.get_children():
 			unit.queue_free()
+
+func redraw_all_units(preserve_ghosts : bool):
+	# STEP 1: Destroy all units (and ghosts, if indicated)
+	destroy_all_units(preserve_ghosts)
 	
 	# STEP 2: Remove friendly unit tile highlights
 	clear_layer(FRIENDLY_UNIT_LAYER_ID)

@@ -7,27 +7,44 @@ var tray_units = null
 
 var deployable_units : Array = []
 var completed_units : Array = []
-
 var spaces_taken : Array = []
-var spaces_freed : Array = []
+var submittable_deployments : Array = [] # Array of Dicts, schema { 'unit': Unit, 'new_pos': Vector2 }
+
+var grid_was_visible : bool = false
 
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
+	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
+	self.grid_was_visible = grid_manager.grid_visible
+	
+	# Toggle the grid on during movement if it is off
+	if !self.grid_was_visible:
+		grid_manager.show_grid()
+	
+	# Get references to deploy tray Nodes
 	tray = grid_manager.get_node("Deployment_Tray")
 	tray_spawns = tray.get_node("Tray_Spawn_Locations").get_children()
 	tray_units = tray.get_node("Units_Container")
 	
+	# Make the tray visible in case it has been hidden
+	tray.visible = true
+	
+	# Load units in from match state, and refresh the tray
 	deployable_units = client_manager.match_state.player_data[client_manager.local_player_index].deployment_tray.duplicate(true)
 	refresh_tray()
 	
+	# Show Confirm / Cancel, but grey out Confirm (enable it later when deployment is complete)
 	ui_manager.enable_cancel_confirm_buttons(0, 0)
 	ui_manager.disable_confirm_button(true)
 
-func refresh_tray():
+func clear_unit_tray():
 	# Clear all units out of tray
 	for unit in tray_units.get_children():
 		unit.queue_free()
+
+func refresh_tray():
+	clear_unit_tray()
 	
 	# Check if deployment is complete - if so, reveal Confirm button
 	if deployable_units.size() < 1:
@@ -53,36 +70,145 @@ func refresh_tray():
 		prefab.position = spawn_pos
 		prefab.snap_pos = spawn_pos
 		
-		
 		unit_increment += 1 
+
+func draw_units_to_board():
+	# self.draw_units_to_board() - Calls grid_manager, asks for a cleanup (destroy_all_units), then iterates over submittable_deployments and calls create_from_data on each
+	
+	# Ask grid manager to clean up all units on board
+	grid_manager.destroy_all_units(false)
+	
+	# Iterate over submittable_deployments, and ask grid manager to create a unit for each
+	for submission in submittable_deployments:
+		var unit_data : Unit = submission['unit']
+		var pos : Vector2 = submission['new_pos']
 		
-		
+		grid_manager.create_unit_from_data(unit_data, pos)
 
 func get_context_name() -> String:
 	return "Deploy_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
+	# Confirm that the unit exists in the tray or on the board
+	if unit_data not in deployable_units && unit_data not in completed_units:
+		assert(false, "ERROR - Attempted to select a unit during deployment, but the unit was neither in the tray nor on the board!")
+		return true
+	
+	# Set the selection with client_manager
+	client_manager.set_selected_unit(unit_data)
+	
 	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
+	# Clear unit selection
+	client_manager.clear_selection()
+	
 	return true
 
 func pressed_confirm() -> bool:
-	assert(false, "ERROR - You have not implemented this method yet!")
-	return false
+	# Confirm that there are no longer any deployable units
+	if deployable_units.size() > 0:
+		return true
+	
+	# Confirm that submittable_deployments length equals player's deployment tray length
+	if submittable_deployments.size() != client_manager.match_state.player_data[client_manager.local_player_index].deployment_tray.size():
+		return true
+	
+	# Submit the submittable_deployments array to client_manager
+		# TO-DO!!!
+	
+	return true
 
 func pressed_cancel() -> bool:
-	# Return all units to the deployment tray
+	# Ask grid manager to destroy all units created on board
+	grid_manager.destroy_all_units(false)
+	
+	# Set deployable_units to empty
+	deployable_units = []
+	
+	# Set completed units to empty
+	completed_units = []
+	
+	# Set submittable_deployments to empty
+	submittable_deployments = []
+	
+	# Set spaces taken to empty
+	spaces_taken = []
+	
+	# Assign a copy of the player's deployment_tray in match state to deployable_units
+	deployable_units = client_manager.match_state.player_data[client_manager.local_player_index].deployment_tray.duplicate(true)
+	
+	# Refresh the tray
+	refresh_tray()
+	
 	return true
 
 func ok_to_drag(unit_data : Unit) -> bool:
+	# Ensure that a selected unit even exists
+	if client_manager.selected_unit == null:
+		return false
+	
+	# Ensure that the unit is the selected unit
+	if unit_data.instance_id == client_manager.selected_unit.instance_id:
+		return true
+	
 	return false
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
+	print("DEPLOY MODE: ATTEMPTING TO DROP AT - x: " + str(coords.x) + " y: " + str(coords.y))
+	
+	# Ensure that the drop coords are within the DZ
+	var within_dz = grid_manager.is_within_grid(coords)
+	if not within_dz:
+		return true
+	
+	# Ensure that the drop coords do not contain terrain
+	var no_terrain = client_manager.match_state.grid_array[coords.x][coords.y] not in ["BT", "OT"]
+	if not no_terrain:
+		return true
+	
+	# Ensure that the drop coords are not in spaces_taken
+	var space_free = coords not in spaces_taken
+	if not space_free:
+		return true
+	
+	print("DEPLOY MODE: DEPLOYMENT VALIDATED!")
+	
+	# IF THE UNIT IS FROM TRAY
+		# Call queue_free on the prefab inside tray.container
+		# Move the unit_data entry from deployable_units to completed_units
+		# Create a submittable_moves entry
+		# Add the deploy coords to spaces_taken
+		
+		# self.draw_units_to_board() - Calls grid_manager, asks for a cleanup (destroy_all_units), then iterates over submittable_deployments and calls create_from_data on each
+	
+	# ELIF THE UNIT HAS ALREADY BEEN DEPLOYED
+		# Access unit's origin by looking it up in submittable_deployments
+		# Remove origin from spaces_taken
+		# Add new coords to spaces_taken
+		# Set new_pos in submittable_deployment to these new coords
+		# Call self.draw_units_to_board() to refresh
+	
+	# THEN: CLEAR UNIT SELECTION WITH CLIENT_MANAGER
+	# THEN: CALL SELF.REFRESH_TRAY()
+	
 	return true
 
 func toggle_grid() -> bool:
+	# No behaviour - force grid on during deployment!
 	return true
 
 func cleanup():
+	# Set grid visibility toggle back to user default prior to move context
+	if self.grid_was_visible:
+		grid_manager.show_grid()
+	else:
+		grid_manager.hide_grid()
+	
+	# Cleanup all units on the board
+	grid_manager.destroy_all_units(false)
+	
+	# Hide the deployment tray
+	tray.visible = false
+	
 	ui_manager.disable_cancel_confirm_buttons()

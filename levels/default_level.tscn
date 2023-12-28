@@ -877,6 +877,7 @@ z_index = 2
 [node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
 
 [node name="Deployment_Tray" type="Sprite2D" parent="Grid_Manager"]
+visible = false
 modulate = Color(1, 1, 1, 0.768627)
 z_index = 1
 position = Vector2(128, 414)
@@ -885,39 +886,39 @@ texture = ExtResource("25_k47x2")
 [node name="Tray_Spawn_Locations" type="Node2D" parent="Grid_Manager/Deployment_Tray"]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-112, -35)
+position = Vector2(-115, -35)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-112, -3)
+position = Vector2(-115, -3)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-112, 29)
+position = Vector2(-115, 29)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D4" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-80, -35)
+position = Vector2(-82, -35)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D5" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-80, -3)
+position = Vector2(-82, -3)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D6" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-80, 29)
+position = Vector2(-82, 29)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D7" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-48, -35)
+position = Vector2(-49, -35)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D8" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-48, -3)
+position = Vector2(-49, -3)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D9" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-48, 29)
+position = Vector2(-49, 29)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D10" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
@@ -933,51 +934,51 @@ position = Vector2(-16, 29)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D13" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(16, -35)
+position = Vector2(17, -35)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D14" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(16, -3)
+position = Vector2(17, -3)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D15" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(16, 29)
+position = Vector2(17, 29)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D16" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(48, -35)
+position = Vector2(50, -35)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D17" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(48, -3)
+position = Vector2(50, -3)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D18" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(48, 29)
+position = Vector2(50, 29)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D19" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(80, -35)
+position = Vector2(83, -35)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D20" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(80, -3)
+position = Vector2(83, -3)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D21" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(80, 29)
+position = Vector2(83, 29)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D22" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(112, -35)
+position = Vector2(116, -35)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D23" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(112, -3)
+position = Vector2(116, -3)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="CollisionShape2D24" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(112, 29)
+position = Vector2(116, 29)
 shape = SubResource("RectangleShape2D_l5du0")
 
 [node name="Units_Container" type="Node2D" parent="Grid_Manager/Deployment_Tray"]

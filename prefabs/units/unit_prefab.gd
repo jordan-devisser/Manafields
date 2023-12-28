@@ -67,7 +67,7 @@ func _process(delta):
 	if Input.is_action_pressed("click"):
 		if client_manager.ok_to_drag(unit_data):
 			position = get_global_mouse_position()
-			grid_manager.snap_node_to_grid(self)
+			#grid_manager.snap_node_to_grid(self)
 			is_being_dragged = true
 	
 	if is_being_dragged && Input.is_action_just_released("click"):
