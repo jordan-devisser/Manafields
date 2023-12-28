@@ -120,9 +120,9 @@ func redraw_all_units(preserve_ghosts : bool):
 						continue
 				
 				# during deployment, don't create opponent's units (secret deployment)
-				if !state.is_game_loop && unit.player_index == client_manager.local_player_index:
+				if state.is_deploy_loop && unit.player_index == client_manager.local_player_index:
 					create_unit_from_data(unit, Vector2(x, y))
-				elif state.is_game_loop: # else, during normal game loop, draw all units
+				elif !state.is_deploy_loop: # else, during normal game loop, draw all units
 					create_unit_from_data(unit, Vector2(x, y))
 				
 				# add friendly unit highlight tile

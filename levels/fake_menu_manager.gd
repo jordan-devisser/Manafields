@@ -9,7 +9,6 @@ var army_selection_1 = "humans"
 @onready var begin_button = $Button
 
 func _on_faction_select_0_item_selected(index):
-	print("VALUE: " + str(index))
 	if index == 0:
 		army_selection_0 = "humans"
 	
@@ -23,7 +22,6 @@ func _on_faction_select_0_item_selected(index):
 		army_selection_0 = "undead"
 
 func _on_faction_select_1_item_selected(index):
-	print("VALUE: " + str(index))
 	if index == 0:
 		army_selection_1 = "humans"
 	

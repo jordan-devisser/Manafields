@@ -296,7 +296,7 @@ func cleanup():
 		grid_manager.hide_grid()
 	
 	# Cleanup all units on the board
-	grid_manager.destroy_all_units(false)
+	#grid_manager.destroy_all_units(false)
 	
 	# Hide the deployment tray
 	tray.visible = false

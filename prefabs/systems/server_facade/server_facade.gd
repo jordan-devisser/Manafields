@@ -2477,4 +2477,5 @@ func send_new_state_to_client(increment_tick : bool):
 	# Centralise the tick system to minimise side effects
 	if increment_tick:
 		authoritative_match_state.tick_num += 1
+
 	client_manager.new_state_ready(authoritative_match_state.get_deep_copy()) # get_deep_copy() is busted and hacky!!! DEBUG ONLY

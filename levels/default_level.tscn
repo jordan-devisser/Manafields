@@ -874,6 +874,7 @@ z_index = 2
 [node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
 
 [node name="Deployment_Tray" parent="Grid_Manager" instance=ExtResource("25_86kfd")]
+visible = false
 position = Vector2(128, 433)
 
 [node name="Grid_Area" type="Area2D" parent="Grid_Manager"]
@@ -1211,7 +1212,7 @@ vertical_alignment = 1
 
 [node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
 offset_right = 81.0
-offset_bottom = 25.0
+offset_bottom = 120.0
 theme_override_constants/line_spacing = -1
 theme_override_fonts/font = ExtResource("24_wigvv")
 theme_override_font_sizes/font_size = 5

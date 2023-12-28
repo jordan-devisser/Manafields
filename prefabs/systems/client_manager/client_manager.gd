@@ -33,10 +33,12 @@ func _process(delta):
 	if Input.is_action_just_pressed("ui_focus_next"):
 		DEBUG_rotate_hotseat_player()
 	# DEBUG - Press Backspace to print a turn summary	
-	if Input.is_action_just_pressed("ui_filedialog_up_one_level") && phase == Phase.GAME_LOOP:
-		for order in match_state.game_summary[-1].orders:
-			print(order.summarise())
-			print("COST: " + str(order.cost))
+	if Input.is_action_just_pressed("ui_filedialog_up_one_level"):
+		for x in range(match_state.grid_array.size()):
+			for y in range(match_state.grid_array[x].size()):
+				if match_state.grid_array[x][y] is Unit:
+					var unit = match_state.grid_array[x][y]
+					print(unit.unit_name + " Player: " + str(unit.player_index) + " xy: " + str(unit.grid_xy))
 	
 	if phase == Phase.GAME_LOOP:
 		evaluate_multi_cost_actions()
@@ -99,6 +101,9 @@ func process_debug_outputs():
 			output_str += "\nPRESS SPACE TO START"
 	elif phase == Phase.GAME_LOOP:
 		output_str += "TICK: " + tick_num + "\n"
+		
+	if match_state != null:
+		output_str = "CONTEXT: " + current_context + "\nTICK: " + str(tick_num)
 	
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
 
@@ -246,8 +251,8 @@ func DEBUG_rotate_hotseat_player():
 	
 	if context_mode != null:
 		destroy_context_mode(true)
-	else:
-		clear_selection()
+
+	clear_selection()
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
 func submit_action_deployment(submitted_deployments : Array): # Array of Dicts, schema { 'unit': Unit, 'new_pos': Vector2 }
@@ -1182,7 +1187,7 @@ func new_state_ready(state : Match_State):
 func ok_to_drag(unit_data : Unit):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
 	if currently_rolling:
-		return
+		return false
 	
 	if context_mode != null:
 		return context_mode.ok_to_drag(unit_data)
