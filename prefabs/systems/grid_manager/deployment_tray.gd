@@ -1,7 +1,7 @@
 extends Sprite2D
 
 var left_bound = Vector2(128, 414) # MAGIC NUMBERS, HARD-CODED
-var right_bound = Vector2(601, 414)
+var right_bound = Vector2(606, 414)
 
 var dragging : bool = false
 var drag_offset = null

@@ -43,12 +43,23 @@ func clear_unit_tray():
 	for unit in tray_units.get_children():
 		unit.queue_free()
 
+func deployment_is_complete():
+	var deployment_complete = true
+	for entry in deployable_units:
+		if entry is Unit:
+			deployment_complete = false
+			break
+	
+	return deployment_complete
+
 func refresh_tray():
 	# Destroy all unit prefabs in tray
 	clear_unit_tray()
 	
 	# Check if deployment is complete - if so, reveal Confirm button
-	if deployable_units.size() < 1:
+	var deployment_complete = deployment_is_complete()
+	
+	if deployment_complete:
 		ui_manager.disable_confirm_button(false)
 	else:
 		ui_manager.disable_confirm_button(true)
@@ -56,6 +67,11 @@ func refresh_tray():
 	# Count the number of units created in tray, to avoid going out of bounds
 	var unit_increment = 0
 	for unit in deployable_units:
+		# Skip null entries, but increment the counter anyway
+		if unit == null:
+			unit_increment += 1
+			continue
+		
 		# If the number of units already spawned in tray is equal to the number of available spawns, break out of this loop
 		if unit_increment + 1 == tray_spawns.size():
 			break
@@ -70,6 +86,7 @@ func refresh_tray():
 		var spawn_pos = tray_spawns[unit_increment].position
 		prefab.position = spawn_pos
 		prefab.snap_pos = spawn_pos
+		prefab.set_animation_player(false)
 		
 		unit_increment += 1 
 
@@ -141,7 +158,7 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 
 func pressed_confirm() -> bool:
 	# Confirm that there are no longer any deployable units
-	if deployable_units.size() > 0:
+	if deployment_is_complete() == false:
 		return true
 	
 	# Confirm that submittable_deployments length equals player's deployment tray length
@@ -228,9 +245,20 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 		
 		prefab.queue_free()
 		
+		# IF the number of deployable_units - 1 is equal to or smaller than the number of spawn locations,
+		# grab the index number of this unit in deployable_units, and replace that element with a null value,
+		# in order to keep units in position on the tray.
+		var index = null
+		if deployable_units.size() + 1 <= tray_spawns.size():
+			index = deployable_units.find(unit_data)
+			
 		# Move the unit_data object from deployable_units to completed_units
 		deployable_units.erase(unit_data)
 		completed_units.append(unit_data)
+		
+		# If the index is not null, insert a null value into deployable units
+		if index != null:
+			deployable_units.insert(index, null)
 		
 		# Create a submittable_deployments entry
 		submittable_deployments.append({
