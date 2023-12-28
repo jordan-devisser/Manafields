@@ -73,8 +73,6 @@ func refresh_tray():
 		unit_increment += 1 
 
 func draw_units_to_board():
-	# self.draw_units_to_board() - Calls grid_manager, asks for a cleanup (destroy_all_units), then iterates over submittable_deployments and calls create_from_data on each
-	
 	# Ask grid manager to clean up all units on board
 	grid_manager.destroy_all_units(false)
 	
@@ -84,6 +82,34 @@ func draw_units_to_board():
 		var pos : Vector2 = submission['new_pos']
 		
 		grid_manager.create_unit_from_data(unit_data, pos)
+
+func return_unit_to_tray(unit_data : Unit):
+	# Capture the deployed coordinates from the submittable entry
+	var submittable_entry = null
+	var coords = null
+	for entry in submittable_deployments:
+		if entry['unit'].instance_id == unit_data.instance_id:
+			submittable_entry = entry
+			coords = entry['new_pos']
+			break
+	
+	# Erase the submittable entry for that unit
+	submittable_deployments.erase(submittable_entry)
+	
+	# Add the unit_data object back into deployable_units
+	deployable_units.append(unit_data)
+	
+	# Remove the unit_data object from completed_units
+	completed_units.erase(unit_data)
+	
+	# Remove the deployed coords from spaces_taken
+	spaces_taken.erase(coords)
+	
+	# Call draw_units_to_board
+	draw_units_to_board()
+	
+	# Call refresh_tray
+	refresh_tray()
 
 func get_context_name() -> String:
 	return "Deploy_Mode"
@@ -155,11 +181,16 @@ func ok_to_drag(unit_data : Unit) -> bool:
 	return false
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
-	print("DEPLOY MODE: ATTEMPTING TO DROP AT - x: " + str(coords.x) + " y: " + str(coords.y))
+	# Ensure that the drop coords are within the grid bounds
+	var within_grid = grid_manager.is_within_grid(coords)
+	if not within_grid:
+		return true
 	
-	# Ensure that the drop coords are within the DZ
-	var within_dz = grid_manager.is_within_grid(coords)
+	# Ensure that the drop coords are within the player's DZ
+	var within_dz = coords in client_manager.match_state.scenario.player_deployment_squares[client_manager.local_player_index]
 	if not within_dz:
+		# RETURN UNIT TO TRAY!
+		return_unit_to_tray(unit_data)
 		return true
 	
 	# Ensure that the drop coords do not contain terrain
@@ -172,15 +203,34 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	if not space_free:
 		return true
 	
-	print("DEPLOY MODE: DEPLOYMENT VALIDATED!")
+	# DEPLOYMENT IS VALIDATED!
 	
-	# IF THE UNIT IS FROM TRAY
-		# Call queue_free on the prefab inside tray.container
-		# Move the unit_data entry from deployable_units to completed_units
-		# Create a submittable_moves entry
-		# Add the deploy coords to spaces_taken
+	# If the unit is from the tray, destroy the tray prefab, create a new one, and update submittable_moves
+	if unit_data in deployable_units && unit_data not in completed_units:
+		# Destroy the unit prefab from the tray
+		var prefab = null
+		for unit in tray_units.get_children():
+			if unit.unit_data.instance_id == unit_data.instance_id:
+				prefab = unit
+				break
 		
-		# self.draw_units_to_board() - Calls grid_manager, asks for a cleanup (destroy_all_units), then iterates over submittable_deployments and calls create_from_data on each
+		prefab.queue_free()
+		
+		# Move the unit_data object from deployable_units to completed_units
+		deployable_units.erase(unit_data)
+		completed_units.append(unit_data)
+		
+		# Create a submittable_deployments entry
+		submittable_deployments.append({
+			'unit': unit_data,
+			'new_pos': coords
+		})
+		
+		# Add the coords to spaces_taken
+		spaces_taken.append(coords)
+		
+		# Ask Grid Manager to cleanup units from board, then iterate over submittable_deployments and redraw them
+		draw_units_to_board()
 	
 	# ELIF THE UNIT HAS ALREADY BEEN DEPLOYED
 		# Access unit's origin by looking it up in submittable_deployments
@@ -189,8 +239,36 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 		# Set new_pos in submittable_deployment to these new coords
 		# Call self.draw_units_to_board() to refresh
 	
+	# If the unit was already on the board, allow them to change their position, and update all values accordingly
+	elif unit_data in completed_units && unit_data not in deployable_units:
+		# First, get the unit's origin by fetching their submittable_deployments entry (and also removing it)
+		var submittable_entry = null
+		var origin = null
+		for deployment in submittable_deployments:
+			if deployment['unit'].instance_id == unit_data.instance_id:
+				submittable_entry = deployment
+				origin = deployment['new_pos']
+		
+		submittable_deployments.erase(submittable_entry)
+		
+		# Remove the origin from spaces_taken, and add the new coords
+		spaces_taken.erase(origin)
+		spaces_taken.append(coords)
+		
+		# Create a new submittable_deployments entry
+		submittable_deployments.append({
+			'unit': unit_data,
+			'new_pos': coords
+		})
+		
+		# Ask Grid Manager to redraw all units
+		draw_units_to_board()
+	
 	# THEN: CLEAR UNIT SELECTION WITH CLIENT_MANAGER
+	client_manager.clear_selection()
+	
 	# THEN: CALL SELF.REFRESH_TRAY()
+	refresh_tray()
 	
 	return true
 
