@@ -93,6 +93,89 @@ func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
 			authoritative_match_state.player_data[player].deployment_tray.erase(unit) # again - how do we know that we are accurately erasing the correct Unit?
 			continue_deployment_loop()
 
+func submit_action_deployment(player_index : int, submitted_deployments : Array):
+	# submittable_deployments: Array of Dicts, schema { 'unit': String (instance_id), 'new_pos': Vector2 }
+	
+	# 1) Ensure that the player is allowed to deploy (their deployment tray is not empty)
+	if authoritative_match_state.player_data[player_index].deployment_tray.size() == 0 || authoritative_match_state.player_data[player_index].can_deploy == false:
+		print("SERVER FACADE: DEBUG - Attempted to deploy, but the player is not permitted to deploy at this time!")
+		return
+	
+	# Store data about validation while iterating over submission
+	var resolvable_deployments = [] # schema { 'unit': Unit, 'new_pos': Vector2 }
+	
+	var completed_units = []
+	var spaces_taken = []
+	
+	# 2) For each submitted deployment:
+	for deployment in submitted_deployments:
+		var submitted_instance_id = deployment['unit']
+		var pos = deployment['new_pos']
+		
+		# 2a) Check that the unit exists in tray
+		var auth_unit = null
+		for unit in authoritative_match_state.player_data[player_index].deployment_tray:
+			if unit.instance_id == submitted_instance_id:
+				auth_unit = unit
+				break
+		
+		if auth_unit == null:
+			print("SERVER FACADE: DEBUG - Attempted to deploy, but could not resolve one of the units from match state deployment tray!")
+			return
+		
+		# 2b) Check that the unit is not already in completed_units
+		if auth_unit in completed_units:
+			print("SERVER FACADE: DEBUG - Attempted to deploy, but unit was found to be duplicated in submitted deployments!")
+			return
+		
+		# 2c) Check that the destination is within the grid
+		if !is_within_grid(pos):
+			print("SERVER FACADE: DEBUG - Attempted to deploy, but the destination square was not on the grid!")
+			return
+		
+		# 2d) Check that the destination does not appear in spaces_taken
+		if pos in spaces_taken:
+			print("SERVER FACADE: DEBUG - Attempted to deploy, but multiple units attempted to occupy the same square!")
+			return
+		
+		# 2e) Check that the destination appears in the player's deployment squares
+		if pos not in authoritative_match_state.scenario.player_deployment_squares[player_index]:
+			print("SERVER FACADE: DEBUG - Attempted to deploy, but a destination square was not within the player's deployment zone!")
+			return
+		
+		# 2f) Check that the destination does not contain terrain
+		if authoritative_match_state.grid_array[pos.x][pos.y] in ["BT", "OT"]:
+			print("SERVER FACADE: DEBUG - Attempted to deploy, but a destination square was found to contain terrain!")
+			return
+		
+		# VALID DEPLOYMENT!
+		
+		# Create a resolvable_entry, using the auth_unit reference from the match state deploy tray
+		resolvable_deployments.append({
+			'unit': auth_unit,
+			'new_pos': pos
+		})
+	
+	# 3) With all deployments now validated, iterate over resolvable_deployments and resolve them:
+	for deployment in resolvable_deployments:
+		var auth_unit : Unit = deployment['unit']
+		var pos : Vector2 = deployment['new_pos']
+		
+		# 3a) Place unit at coordinates in grid_array
+		authoritative_match_state.grid_array[pos.x][pos.y] = auth_unit
+		
+		# 3b) Update the unit's grid_xy property
+		authoritative_match_state.grid_array[pos.x][pos.y].grid_xy = pos
+		
+		# 3c) Remove the unit from the player's deployment tray
+		authoritative_match_state.player_data[player_index].deployment_tray.erase(auth_unit)
+	
+	# 4) Set can_deploy to false
+	authoritative_match_state.player_data[player_index].can_deploy = false
+	
+	# 5) Continue deploy loop (check for opponent's completion, progress to priority, etc.)
+	continue_deployment_loop()
+
 func submit_action_move_unit(submitted_unit_instance_id : String, player : int, coords : Vector2):
 	# QUESTION 1: Is it currently the game loop?
 	if !authoritative_match_state.is_game_loop:

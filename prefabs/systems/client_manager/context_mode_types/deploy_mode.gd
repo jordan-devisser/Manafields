@@ -44,6 +44,7 @@ func clear_unit_tray():
 		unit.queue_free()
 
 func refresh_tray():
+	# Destroy all unit prefabs in tray
 	clear_unit_tray()
 	
 	# Check if deployment is complete - if so, reveal Confirm button
@@ -96,11 +97,15 @@ func return_unit_to_tray(unit_data : Unit):
 	# Erase the submittable entry for that unit
 	submittable_deployments.erase(submittable_entry)
 	
-	# Add the unit_data object back into deployable_units
-	deployable_units.append(unit_data)
+	# If the unit is still in deployable_units:
+	if unit_data not in deployable_units:
+		# Add the unit_data object back into deployable_units
+		deployable_units.append(unit_data)
 	
-	# Remove the unit_data object from completed_units
-	completed_units.erase(unit_data)
+	# If the unit is in completed_units:
+	if unit_data in completed_units:
+		# Remove the unit_data object from completed_units
+		completed_units.erase(unit_data)
 	
 	# Remove the deployed coords from spaces_taken
 	spaces_taken.erase(coords)
@@ -292,4 +297,5 @@ func cleanup():
 	# Hide the deployment tray
 	tray.visible = false
 	
+	grid_manager.remove_tile_highlights()
 	ui_manager.disable_cancel_confirm_buttons()
