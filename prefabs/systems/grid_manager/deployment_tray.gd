@@ -1,0 +1,30 @@
+extends Sprite2D
+
+var left_bound = Vector2(128, 414) # MAGIC NUMBERS, HARD-CODED
+var right_bound = Vector2(601, 414)
+
+var dragging : bool = false
+var drag_offset = null
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta):
+	if dragging:
+		global_position.x = lerp(global_position.x, get_global_mouse_position().x + drag_offset, 0.9)
+		
+	if global_position.x <= left_bound.x:
+		global_position.x = left_bound.x
+	elif global_position.x >= right_bound.x:
+		global_position.x = right_bound.x
+
+func _on_slide_area_input_event(viewport, event, shape_idx):
+	if Input.is_action_just_pressed("click"):
+		dragging = true
+		drag_offset = global_position.x - get_global_mouse_position().x
+
+func _on_release_area_input_event(viewport, event, shape_idx):
+	if Input.is_action_just_released("click"):
+		dragging = false
+		drag_offset = null
+
+func _on_release_area_mouse_exited():
+	dragging = false

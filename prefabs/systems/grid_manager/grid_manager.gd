@@ -226,11 +226,11 @@ func mouse_is_on_game_board():
 
 func snap_node_to_grid(node: Node2D):
 	# add centering back to x,y for larger sprites
-	var new_x = grid_xy_from_vector(node.position).x + 0.5 # <- magic number!
-	var new_y = grid_xy_from_vector(node.position).y + 0.5 # <- magic number!
+	var new_x = grid_xy_from_vector(node.global_position).x + 0.5 # <- magic number!
+	var new_y = grid_xy_from_vector(node.global_position).y + 0.5 # <- magic number!
 	
 	# multiply by grid size to translate coordinates to game space
-	node.position = Vector2(new_x, new_y) * cell_quadrant_size
+	node.global_position = Vector2(new_x, new_y) * cell_quadrant_size
 
 func flip_grid_xy(vector : Vector2):
 	return Vector2(grid_width - vector.x - 0.5, grid_height - vector.y - 0.5) * cell_quadrant_size

@@ -149,7 +149,8 @@ func process_phase_deploy_loop():
 	ui_manager.nullify_multi_cost_actions_menu()
 	
 	if match_state.is_deploy_loop && context_mode == null:
-		context_mode = Deploy_Mode.new(self, grid_manager, ui_manager)
+		if match_state.player_data[local_player_index].can_deploy:
+			context_mode = Deploy_Mode.new(self, grid_manager, ui_manager)
 
 	# detect end of deployment and kick off priority
 	if match_state.is_deploy_loop == false && match_state.is_priority == true:

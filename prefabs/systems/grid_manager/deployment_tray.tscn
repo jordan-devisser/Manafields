@@ -1,0 +1,158 @@
+[gd_scene load_steps=8 format=3 uid="uid://b8kd1adv3k3nn"]
+
+[ext_resource type="Texture2D" uid="uid://cym7n1rp22sr6" path="res://art/placeholder/army_tray.png" id="1_qf1cw"]
+[ext_resource type="Script" path="res://prefabs/systems/grid_manager/deployment_tray.gd" id="2_of4hx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2ulkv"]
+size = Vector2(1248, 672)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h7i3p"]
+size = Vector2(1424, 57)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0kfa7"]
+size = Vector2(577, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_05xkm"]
+size = Vector2(579, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l5du0"]
+size = Vector2(32, 32)
+
+[node name="Deployment_Tray" type="Sprite2D"]
+z_index = 1
+position = Vector2(128, 414)
+texture = ExtResource("1_qf1cw")
+script = ExtResource("2_of4hx")
+
+[node name="Release_Area" type="Area2D" parent="."]
+metadata/_edit_lock_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Release_Area"]
+position = Vector2(-8, -130)
+shape = SubResource("RectangleShape2D_2ulkv")
+debug_color = Color(0.619608, 0.533333, 0.129412, 0.419608)
+
+[node name="Slide_Area" type="Area2D" parent="."]
+position = Vector2(0, -20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Slide_Area"]
+position = Vector2(0, 74.5)
+shape = SubResource("RectangleShape2D_h7i3p")
+debug_color = Color(0.882353, 0.278431, 0.494118, 0.419608)
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Slide_Area"]
+position = Vector2(423.5, -10)
+shape = SubResource("RectangleShape2D_0kfa7")
+debug_color = Color(0.929412, 0.188235, 0.470588, 0.419608)
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Slide_Area"]
+position = Vector2(-422.5, -10)
+shape = SubResource("RectangleShape2D_05xkm")
+debug_color = Color(0.937255, 0.156863, 0.501961, 0.419608)
+
+[node name="Tray_Spawn_Locations" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-115, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-115, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-115, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-82, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-82, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-82, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-49, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-49, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D9" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-49, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D10" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-16, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D11" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-16, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D12" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(-16, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D13" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(17, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D14" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(17, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D15" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(17, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D16" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(50, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D17" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(50, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D18" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(50, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D19" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(83, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D20" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(83, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D21" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(83, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D22" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(116, -35)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D23" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(116, -3)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="CollisionShape2D24" type="CollisionShape2D" parent="Tray_Spawn_Locations"]
+position = Vector2(116, 29)
+shape = SubResource("RectangleShape2D_l5du0")
+
+[node name="Units_Container" type="Node2D" parent="."]
+position = Vector2(0, -20)
+
+[connection signal="input_event" from="Release_Area" to="." method="_on_release_area_input_event"]
+[connection signal="mouse_exited" from="Release_Area" to="." method="_on_release_area_mouse_exited"]
+[connection signal="input_event" from="Slide_Area" to="." method="_on_slide_area_input_event"]

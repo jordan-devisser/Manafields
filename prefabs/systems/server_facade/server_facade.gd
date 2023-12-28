@@ -79,20 +79,6 @@ func create_instance_id(unit_name : String, player_index : int):
 	authoritative_match_state.next_instance_id += 1
 	return unit_name + "-" + str(player_index) + "-" + str(this_id)
 
-# this method calls continue_deployment_loop() to continue the loop after each deployment	
-func submit_action_deploy_unit(unit : Unit, player : int, coords : Vector2):
-	# ensure that player is cleared to deploy a unit
-	if authoritative_match_state.player_data[player].can_deploy:
-		# check that unit exists in tray
-		if authoritative_match_state.player_data[player].deployment_tray.has(unit): # how do we know we can depend on this check? how are Units compared?
-			# represent deployed unit in data model
-			authoritative_match_state.grid_array[coords.x][coords.y] = unit
-			# record the unit's position in its properties
-			authoritative_match_state.grid_array[coords.x][coords.y].grid_xy = coords
-			# remove unit from player's deployment tray
-			authoritative_match_state.player_data[player].deployment_tray.erase(unit) # again - how do we know that we are accurately erasing the correct Unit?
-			continue_deployment_loop()
-
 func submit_action_deployment(player_index : int, submitted_deployments : Array):
 	# submittable_deployments: Array of Dicts, schema { 'unit': String (instance_id), 'new_pos': Vector2 }
 	

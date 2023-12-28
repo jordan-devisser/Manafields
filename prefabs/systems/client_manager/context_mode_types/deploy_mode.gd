@@ -183,10 +183,14 @@ func ok_to_drag(unit_data : Unit) -> bool:
 		return false
 	
 	# Ensure that the unit is the selected unit
-	if unit_data.instance_id == client_manager.selected_unit.instance_id:
-		return true
+	if unit_data.instance_id != client_manager.selected_unit.instance_id:
+		return false
 	
-	return false
+	# Ensure that the mouse is within the grid
+	if !grid_manager.is_within_grid(grid_manager.grid_xy_from_mouse()):
+		return false
+	
+	return true
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# Ensure that the drop coords are within the grid bounds

@@ -1,4 +1,4 @@
-[gd_scene load_steps=74 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=70 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -27,7 +27,7 @@
 [ext_resource type="Texture2D" uid="uid://dg18ekff3r0ob" path="res://art/placeholder/high-fidelity placeholder/red objective.png" id="15_bjb18"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="24_wigvv"]
-[ext_resource type="Texture2D" uid="uid://cym7n1rp22sr6" path="res://art/placeholder/army_tray.png" id="25_k47x2"]
+[ext_resource type="PackedScene" uid="uid://b8kd1adv3k3nn" path="res://prefabs/systems/grid_manager/deployment_tray.tscn" id="25_86kfd"]
 [ext_resource type="PackedScene" uid="uid://dw02qraryqp0c" path="res://prefabs/ui_prefabs/left_player_panel.tscn" id="28_a8btm"]
 [ext_resource type="PackedScene" uid="uid://cytta36paya1w" path="res://prefabs/ui_prefabs/right_player_panel.tscn" id="29_ax2lp"]
 [ext_resource type="PackedScene" uid="uid://c17n54wt7j3g1" path="res://prefabs/ui_prefabs/order_button.tscn" id="31_36gkj"]
@@ -769,18 +769,6 @@ sources/17 = SubResource("TileSetAtlasSource_6e64m")
 sources/18 = SubResource("TileSetAtlasSource_3c27e")
 sources/19 = SubResource("TileSetAtlasSource_po1ri")
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_h7i3p"]
-size = Vector2(456, 52)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_0kfa7"]
-size = Vector2(97, 120)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_05xkm"]
-size = Vector2(91, 120)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_l5du0"]
-size = Vector2(32, 32)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
 size = Vector2(992, 736)
 
@@ -885,131 +873,8 @@ z_index = 2
 
 [node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
 
-[node name="Deployment_Tray" type="Sprite2D" parent="Grid_Manager"]
-self_modulate = Color(1, 1, 1, 0.768627)
-z_index = 1
-position = Vector2(128, 414)
-texture = ExtResource("25_k47x2")
-
-[node name="Slide_Area" type="Area2D" parent="Grid_Manager/Deployment_Tray"]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Slide_Area"]
-visible = false
-position = Vector2(4, 72)
-shape = SubResource("RectangleShape2D_h7i3p")
-debug_color = Color(0.882353, 0.278431, 0.494118, 0.419608)
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Slide_Area"]
-visible = false
-position = Vector2(183.5, -10)
-shape = SubResource("RectangleShape2D_0kfa7")
-debug_color = Color(0.929412, 0.188235, 0.470588, 0.419608)
-
-[node name="CollisionShape2D3" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Slide_Area"]
-visible = false
-position = Vector2(-178.5, -10)
-shape = SubResource("RectangleShape2D_05xkm")
-debug_color = Color(0.937255, 0.156863, 0.501961, 0.419608)
-
-[node name="Tray_Spawn_Locations" type="Node2D" parent="Grid_Manager/Deployment_Tray"]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-115, -35)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-115, -3)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D3" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-115, 29)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D4" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-82, -35)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D5" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-82, -3)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D6" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-82, 29)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D7" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-49, -35)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D8" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-49, -3)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D9" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-49, 29)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D10" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-16, -35)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D11" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-16, -3)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D12" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(-16, 29)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D13" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(17, -35)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D14" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(17, -3)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D15" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(17, 29)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D16" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(50, -35)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D17" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(50, -3)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D18" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(50, 29)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D19" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(83, -35)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D20" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(83, -3)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D21" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(83, 29)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D22" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(116, -35)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D23" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(116, -3)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="CollisionShape2D24" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Tray_Spawn_Locations"]
-position = Vector2(116, 29)
-shape = SubResource("RectangleShape2D_l5du0")
-
-[node name="Units_Container" type="Node2D" parent="Grid_Manager/Deployment_Tray"]
+[node name="Deployment_Tray" parent="Grid_Manager" instance=ExtResource("25_86kfd")]
+position = Vector2(128, 433)
 
 [node name="Grid_Area" type="Area2D" parent="Grid_Manager"]
 
