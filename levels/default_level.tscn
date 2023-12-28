@@ -1,4 +1,4 @@
-[gd_scene load_steps=71 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=74 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -769,6 +769,15 @@ sources/17 = SubResource("TileSetAtlasSource_6e64m")
 sources/18 = SubResource("TileSetAtlasSource_3c27e")
 sources/19 = SubResource("TileSetAtlasSource_po1ri")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h7i3p"]
+size = Vector2(456, 52)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0kfa7"]
+size = Vector2(97, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_05xkm"]
+size = Vector2(91, 120)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_l5du0"]
 size = Vector2(32, 32)
 
@@ -877,11 +886,30 @@ z_index = 2
 [node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
 
 [node name="Deployment_Tray" type="Sprite2D" parent="Grid_Manager"]
-visible = false
-modulate = Color(1, 1, 1, 0.768627)
+self_modulate = Color(1, 1, 1, 0.768627)
 z_index = 1
 position = Vector2(128, 414)
 texture = ExtResource("25_k47x2")
+
+[node name="Slide_Area" type="Area2D" parent="Grid_Manager/Deployment_Tray"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Slide_Area"]
+visible = false
+position = Vector2(4, 72)
+shape = SubResource("RectangleShape2D_h7i3p")
+debug_color = Color(0.882353, 0.278431, 0.494118, 0.419608)
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Slide_Area"]
+visible = false
+position = Vector2(183.5, -10)
+shape = SubResource("RectangleShape2D_0kfa7")
+debug_color = Color(0.929412, 0.188235, 0.470588, 0.419608)
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Grid_Manager/Deployment_Tray/Slide_Area"]
+visible = false
+position = Vector2(-178.5, -10)
+shape = SubResource("RectangleShape2D_05xkm")
+debug_color = Color(0.937255, 0.156863, 0.501961, 0.419608)
 
 [node name="Tray_Spawn_Locations" type="Node2D" parent="Grid_Manager/Deployment_Tray"]
 

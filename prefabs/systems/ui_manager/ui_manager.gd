@@ -1,10 +1,5 @@
 extends CanvasLayer
 
-@onready var deployment_tray_prefab = preload("res://prefabs/systems/ui_manager/deployment_tray.tscn")
-@onready var deployment_tray_ui : ItemList = null
-var deployment_tray_mapped_objects : Array = []
-var deploy_tray_selected_unit : Unit = null
-
 @onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
 var dice_roller_ui = null
 
@@ -80,23 +75,9 @@ var state : Match_State = null
 func _ready():
 	disable_cancel_confirm_buttons()
 	disable_end_turn_button()
-	for child in get_node("Bottom_Left_Button_Container/Stats_Mini_Frame").get_children():
-		print(child)
-
-func _on_Deployment_Tray_item_selected(selection):
-	deploy_tray_selected_unit = deployment_tray_mapped_objects[selection]
-
-func _process(delta):
-	if state != null:
-		# DEPLOY LOOP: deploy a unit onclick
-		if state.is_deploy_loop && Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) && deploy_tray_selected_unit != null:
-			client_manager.submit_action_deploy_unit(deploy_tray_selected_unit, grid_manager.grid_xy_from_mouse())
 
 func _on_event_bus_state_ready(state):
 	self.state = state
-	if deployment_tray_ui != null:
-		refresh_deployment_tray()
-	
 	update_player_panels()
 
 func update_player_panels():
@@ -120,28 +101,6 @@ func update_player_panels():
 func _on_event_bus_entered_phase_deploy_loop():
 	if state == null:
 		assert(false, "ERROR: UI_Manager attempted to fill deployment tray, but game state was null.")
-	
-	open_deployment_tray()
-	refresh_deployment_tray()
-
-func open_deployment_tray():
-	deployment_tray_ui = deployment_tray_prefab.instantiate()
-	add_child(deployment_tray_ui)
-	
-	# listen for selections from deployment tray
-	deployment_tray_ui.connect("item_selected", Callable(self, "_on_Deployment_Tray_item_selected"))
-	
-func refresh_deployment_tray():
-	# clear all items from the tray
-	deployment_tray_ui.clear()
-	deployment_tray_mapped_objects = []
-	deploy_tray_selected_unit = null
-	
-	var player = client_manager.local_player_index
-	
-	for unit in state.player_data[player].deployment_tray:
-		deployment_tray_ui.add_item("", TEXTURES[unit.faction][unit.unit_name], true)
-		deployment_tray_mapped_objects.append(unit)
 
 func run_priority_roll(result : int):
 	# do not allow new dice rollers to be instantiated while one exists
@@ -162,11 +121,6 @@ func notify_dice_roller_completed():
 	dice_roller_ui.queue_free()
 	dice_roller_ui = null
 	client_manager.notify_roll_completed()
-
-func close_deployment_tray():
-	if deployment_tray_ui != null:
-		deployment_tray_ui.queue_free()
-		deployment_tray_ui = null
 
 func nullify_normal_actions_menu():
 	update_move_button(false, -1)
@@ -214,14 +168,8 @@ func update_march_button(can_march : bool, order_points_cost : int, morale_cost 
 func update_faction_button(can_faction : bool):
 	faction_button.set_order_button(0, 5, can_faction)
 
-func _on_event_bus_entered_phase_priority():
-	close_deployment_tray()
-
 func _on_event_bus_switched_hotseat_player(player_index):
 	update_player_panels()
-	
-	if state.is_deploy_loop:
-		refresh_deployment_tray()
 
 func get_selected_order():
 	if selected_order == Order_Button.MOVE:

@@ -105,6 +105,9 @@ func return_unit_to_tray(unit_data : Unit):
 	# Remove the deployed coords from spaces_taken
 	spaces_taken.erase(coords)
 	
+	# Clear the unit selection on client_manager
+	client_manager.clear_selection()
+	
 	# Call draw_units_to_board
 	draw_units_to_board()
 	
@@ -141,7 +144,7 @@ func pressed_confirm() -> bool:
 		return true
 	
 	# Submit the submittable_deployments array to client_manager
-		# TO-DO!!!
+	client_manager.submit_action_deployment(submittable_deployments)
 	
 	return true
 

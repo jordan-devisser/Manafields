@@ -156,9 +156,6 @@ func process_phase_deploy_loop():
 		phase = Phase.PRIORITY
 		event_bus.flag_entered_phase_priority()
 		return
-	
-	if DebugArmySelections.automate_deployment:
-		DEBUG_automate_deployment()
 
 func process_phase_match_setup():
 	if match_state == null:
@@ -252,32 +249,69 @@ func DEBUG_rotate_hotseat_player():
 		clear_selection()
 	event_bus.flag_switched_hotseat_player(local_player_index)
 
-func DEBUG_automate_deployment():
-	if match_state.player_data[local_player_index].deployment_tray.size() > 0:
-		var coords = null
-
-		while (coords == null):
-			var index = RandomNumberGenerator.new().randi_range(0, match_state.scenario.player_deployment_squares[local_player_index].size() -1)
-			var cell = match_state.scenario.player_deployment_squares[local_player_index][index]
-			
-			if match_state.grid_array[cell.x][cell.y] is int:
-				coords = cell
-		
-		submit_action_deploy_unit(match_state.player_data[local_player_index].deployment_tray[0], coords)
-
-func submit_action_deploy_unit(unit : Unit, coords : Vector2):
-	if phase != Phase.DEPLOY_LOOP:
-		assert(false, "ERROR: Attempted to deploy a unit outside of deployment loop!")
+func submit_action_deployment(submitted_deployments : Array): # Array of Dicts, schema { 'unit': Unit, 'new_pos': Vector2 }
+	# For each submitted deployment validated, create a new entry that uses instance_id instead of Unit objects
+	var submittable_deployments = []
+	
+	var completed_units = []
+	var spaces_taken = []
+	
+	# Is the number of submitted moves greater than the number of units in the player's army list?
+	if submitted_deployments.size() != match_state.player_data[local_player_index].deployment_tray.size():
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to deploy, but there are a greater number of submitted deployments than units in the army list!")
 		return
 	
-	# check for valid deployment square (in player's DZ, and not occupied by any units or terrain)
-	if match_state.scenario.player_deployment_squares[local_player_index].has(coords) && match_state.grid_array[coords.x][coords.y] is int:
-		# check that player is permitted to deploy
-		if match_state.player_data[local_player_index].can_deploy:
-			# check that this unit still exists in deployment tray
-			if match_state.player_data[local_player_index].deployment_tray.has(unit):
-				# submit the deployment to the server
-				server_facade.submit_action_deploy_unit(unit, local_player_index, coords)
+	for deployment in submitted_deployments:
+		var unit_data = deployment['unit']
+		var pos = deployment['new_pos']
+		
+		# Does the unit belong to this player?
+		if unit_data.player_index != local_player_index:
+			destroy_context_mode(true)
+			print("CLIENT MANAGER: DEBUG - Attempted to deploy unit, but the unit does not belong to the local player!")
+			return
+		
+		# Is the unit already in completed units?
+		if unit_data in completed_units:
+			destroy_context_mode(true)
+			print("CLIENT MANAGER: DEBUG - Attempted to deploy unit, but the unit was submitted in duplicate!")
+			return
+		
+		# Is the position inside the grid?
+		if !grid_manager.is_within_grid(pos):
+			destroy_context_mode(true)
+			print("CLIENT MANAGER: DEBUG - Attempted to deploy unit, but the destination square was not on the grid!")
+			return
+		
+		# Does the position contain terrain?
+		if match_state.grid_array[pos.x][pos.y] in ["BT", "OT"]:
+			destroy_context_mode(true)
+			print("CLIENT MANAGER: DEBUG - Attempted to deploy unit, but the destination square contains terrain!")
+			return
+		
+		# Is the position inside the player's deployment?
+		if pos not in match_state.scenario.player_deployment_squares[local_player_index]:
+			destroy_context_mode(true)
+			print("CLIENT MANAGER: DEBUG - Attempted to deploy unit, but the destination square was not inside the player's deployment!")
+			return
+		
+		# Is the position in spaces taken?
+		if pos in spaces_taken:
+			destroy_context_mode(true)
+			print("CLIENT MANAGER: DEBUG - Attempted to deploy unit, but the destination square had already been deployed to!")
+			return
+		
+		# POSITION VALIDATED
+		
+		# Add new submittable entry
+		submittable_deployments.append({
+			'unit': unit_data.instance_id,
+			'new_pos': pos
+		})
+	
+	server_facade.submit_action_deployment(local_player_index, submittable_deployments)
+	destroy_context_mode(true)
 
 func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	# "snap" unit back to origin before validating move and awaiting new state from server
