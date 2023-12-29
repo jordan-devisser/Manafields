@@ -103,6 +103,7 @@ func pressed_confirm() -> bool:
 		return true
 	
 	# Prio is complete and Begin Game button has been pressed - destroy this context!
+	print("Pressed Begin Game!")
 	return false
 
 func pressed_cancel() -> bool:

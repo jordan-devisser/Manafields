@@ -141,4 +141,6 @@ func set_armour_buff(show : bool):
 func _on_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):
 		event_bus.flag_unit_clicked(unit_data, global_position)
-		return
+	
+
+

@@ -258,6 +258,8 @@ func DEBUG_rotate_hotseat_player():
 	if currently_rolling:
 		return
 	
+	print("SWITCHING HOTSEAT PLAYER")
+	
 	local_player_index = 1 - local_player_index
 	
 	# DEBUG !!! SUPER VOLATILE!!!!
