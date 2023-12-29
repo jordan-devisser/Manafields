@@ -16,6 +16,7 @@ size = Vector2(286, 161)
 size = Vector2(16, 16)
 
 [node name="Dice_Roller_UI" type="Node2D"]
+z_index = 4
 script = ExtResource("1_johgh")
 
 [node name="Backdrop_Shadow" type="TextureRect" parent="."]

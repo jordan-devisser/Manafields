@@ -16,7 +16,8 @@ config/features=PackedStringArray("4.1", "Mobile")
 
 [autoload]
 
-DebugArmySelections="*res://levels/debug_army_selections.gd"
+DebugArmySelections="*res://prefabs/autoloads/debug_army_selections.gd"
+MatchSettings="*res://prefabs/autoloads/match_settings.gd"
 
 [display]
 

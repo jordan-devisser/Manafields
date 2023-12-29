@@ -1,4 +1,4 @@
-[gd_scene load_steps=70 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=74 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -46,6 +46,10 @@
 [ext_resource type="Texture2D" uid="uid://caye40fc82ppy" path="res://art/ui/end_turn_button.png" id="37_5m77m"]
 [ext_resource type="Texture2D" uid="uid://c7xxkyyw6o18i" path="res://art/ui/armour_stat_mini.png" id="37_utb4x"]
 [ext_resource type="Texture2D" uid="uid://5jqfh0e734jh" path="res://art/ui/confirm_button_disabled.png" id="38_swnid"]
+[ext_resource type="Texture2D" uid="uid://bo7djyvfsenrd" path="res://art/ui/generic_frame.png" id="47_ch8e4"]
+[ext_resource type="Texture2D" uid="uid://iiarju56r550" path="res://art/ui/priority_slots.png" id="47_y6w4l"]
+[ext_resource type="Texture2D" uid="uid://52fujwcoremk" path="res://art/ui/generic_button.png" id="48_kg2ve"]
+[ext_resource type="PackedScene" uid="uid://ppj5radgaue" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_prefab.tscn" id="50_62dn8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -874,6 +878,7 @@ z_index = 2
 [node name="Ghosts_Container" type="Node2D" parent="Grid_Manager"]
 
 [node name="Deployment_Tray" parent="Grid_Manager" instance=ExtResource("25_86kfd")]
+visible = false
 position = Vector2(128, 428)
 
 [node name="Grid_Area" type="Area2D" parent="Grid_Manager"]
@@ -1221,6 +1226,100 @@ Line 2
 Line 3
 Line 4"
 
+[node name="Priority_Slots_Container" type="CenterContainer" parent="UI_Manager"]
+visible = false
+offset_left = 80.0
+offset_right = 400.0
+offset_bottom = 272.0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Priority_Slots_Container"]
+layout_mode = 2
+theme_override_constants/separation = -1
+
+[node name="P1_Frame" type="TextureRect" parent="UI_Manager/Priority_Slots_Container/HBoxContainer"]
+layout_mode = 2
+texture = ExtResource("47_ch8e4")
+
+[node name="Backdrop" type="TextureRect" parent="UI_Manager/Priority_Slots_Container/HBoxContainer/P1_Frame"]
+show_behind_parent = true
+layout_mode = 2
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 49.0
+offset_bottom = 49.0
+texture = ExtResource("34_o8qr8")
+expand_mode = 2
+
+[node name="P1_Sprite_Texture" type="TextureRect" parent="UI_Manager/Priority_Slots_Container/HBoxContainer/P1_Frame"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = 41.0
+offset_bottom = 41.0
+stretch_mode = 2
+
+[node name="Priority_Slots_Texture" type="TextureRect" parent="UI_Manager/Priority_Slots_Container/HBoxContainer"]
+z_index = 1
+z_as_relative = false
+layout_mode = 2
+texture = ExtResource("47_y6w4l")
+stretch_mode = 5
+
+[node name="Priority_Button" type="TextureButton" parent="UI_Manager/Priority_Slots_Container/HBoxContainer/Priority_Slots_Texture"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 56.0
+offset_right = 79.0
+offset_bottom = 84.0
+texture_normal = ExtResource("48_kg2ve")
+stretch_mode = 5
+
+[node name="Priority_Button_Label" type="Label" parent="UI_Manager/Priority_Slots_Container/HBoxContainer/Priority_Slots_Texture/Priority_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 4.0
+offset_right = 77.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "ROLL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="P1_Dice_Prefab" parent="UI_Manager/Priority_Slots_Container/HBoxContainer/Priority_Slots_Texture" instance=ExtResource("50_62dn8")]
+position = Vector2(22, 25)
+scale = Vector2(2, 2)
+
+[node name="P2_Dice_Prefab" parent="UI_Manager/Priority_Slots_Container/HBoxContainer/Priority_Slots_Texture" instance=ExtResource("50_62dn8")]
+visible = false
+position = Vector2(58, 25)
+scale = Vector2(2, 2)
+
+[node name="P2_Frame" type="TextureRect" parent="UI_Manager/Priority_Slots_Container/HBoxContainer"]
+layout_mode = 2
+texture = ExtResource("47_ch8e4")
+
+[node name="Backdrop2" type="TextureRect" parent="UI_Manager/Priority_Slots_Container/HBoxContainer/P2_Frame"]
+show_behind_parent = true
+layout_mode = 2
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 49.0
+offset_bottom = 49.0
+texture = ExtResource("34_o8qr8")
+expand_mode = 2
+
+[node name="P2_Sprite_Texture" type="TextureRect" parent="UI_Manager/Priority_Slots_Container/HBoxContainer/P2_Frame"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = 41.0
+offset_bottom = 41.0
+stretch_mode = 2
+
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
 [connection signal="confirm_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_confirm_button_pressed"]
@@ -1251,3 +1350,4 @@ Line 4"
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Confirm_Button" to="Event_Bus" method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Confirm_Button" to="UI_Manager" method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/End_Turn_Button" to="UI_Manager" method="_on_end_turn_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Priority_Slots_Container/HBoxContainer/Priority_Slots_Texture/Priority_Button" to="Client_Manager" method="_on_event_bus_confirm_button_pressed"]

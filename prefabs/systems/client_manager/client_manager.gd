@@ -137,6 +137,11 @@ func process_combat_roll():
 	ui_manager.run_combat_roll(data.to_hit_results, data.to_hit_target, data.to_break_results, data.to_break_target, data.total_damage)
 
 func process_phase_priority():
+	# If we are in hotseat multiplayer, and the local player has rolled, but the opponent has not - auto-rotate
+	if MatchSettings.is_hotseat_game && match_state.is_priority && match_state.player_data[local_player_index].awaiting_prio == false:
+		DEBUG_rotate_hotseat_player()
+	
+	"""
 	if Input.is_action_just_pressed("ui_accept"):
 		# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
 		if match_state.player_data[local_player_index].awaiting_prio == true:
@@ -147,7 +152,18 @@ func process_phase_priority():
 			phase = Phase.GAME_LOOP
 			if grid_manager.grid_visible:
 				grid_manager.hide_grid()
-			event_bus.flag_entered_phase_game_loop()
+			event_bus.flag_entered_phase_game_loop()"""
+	
+	# If it is the priority phase, create the relevant context
+	if match_state.is_priority && context_mode == null:
+		context_mode = Priority_Mode.new(self, grid_manager, ui_manager)
+	
+	if match_state.is_game_loop && context_mode == null:
+		# Priority context has destroyed itself, progress phase
+		phase = Phase.GAME_LOOP
+		if grid_manager.grid_visible:
+			grid_manager.hide_grid()
+		event_bus.flag_entered_phase_game_loop()
 
 func process_phase_deploy_loop():
 	ui_manager.nullify_normal_actions_menu()
@@ -156,6 +172,9 @@ func process_phase_deploy_loop():
 	if match_state.is_deploy_loop && context_mode == null:
 		if match_state.player_data[local_player_index].can_deploy:
 			context_mode = Deploy_Mode.new(self, grid_manager, ui_manager)
+		elif MatchSettings.is_hotseat_game:
+			# Auto-rotate when first player has completed deployment (only in hotseat multiplayer!)
+			DEBUG_rotate_hotseat_player()
 
 	# detect end of deployment and kick off priority
 	if match_state.is_deploy_loop == false && match_state.is_priority == true:
@@ -1170,6 +1189,11 @@ func new_state_ready(state : Match_State):
 	self.match_state = state
 	event_bus.submit_state(state)
 	
+	# HOTSEAT MULTIPLAYER ONLY: In Game loop, switch to active player
+	if MatchSettings.is_hotseat_game && match_state.is_game_loop:
+		if match_state.active_player != local_player_index:
+			DEBUG_rotate_hotseat_player()
+	
 	# Remaining behaviours only relevant if it is local player's turn
 	if phase == Phase.GAME_LOOP && match_state.active_player == local_player_index:
 	
@@ -1356,8 +1380,8 @@ func _on_event_bus_action_button_pressed(button : String):
 
 func _on_event_bus_confirm_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if currently_rolling:
-		return
+	#if currently_rolling:
+		#return
 	
 	if context_mode != null:
 		var action_handled : bool = context_mode.pressed_confirm()
@@ -1393,3 +1417,4 @@ func toggle_grid():
 		grid_manager.hide_grid()
 	else:
 		grid_manager.show_grid()
+
