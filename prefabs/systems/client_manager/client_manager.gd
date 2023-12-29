@@ -25,20 +25,21 @@ var forced_grid_on : bool = false
 
 func _ready():
 	event_bus.flag_entered_phase_awaiting()
+	
+	ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 
 func _process(delta):
 	process_finite_state()
 	
 	# DEBUG - Press Tab to switch hotseat player
-	if Input.is_action_just_pressed("ui_focus_next"):
-		DEBUG_rotate_hotseat_player()
-	# DEBUG - Press Backspace to print a turn summary	
-	if Input.is_action_just_pressed("ui_filedialog_up_one_level"):
-		for x in range(match_state.grid_array.size()):
-			for y in range(match_state.grid_array[x].size()):
-				if match_state.grid_array[x][y] is Unit:
-					var unit = match_state.grid_array[x][y]
-					print(unit.unit_name + " Player: " + str(unit.player_index) + " xy: " + str(unit.grid_xy))
+	# if Input.is_action_just_pressed("ui_focus_next"):
+		# DEBUG_rotate_hotseat_player()
+	
+	# DEBUG - Hold Backspace to print a turn summary	
+	if Input.is_action_pressed("ui_filedialog_up_one_level"):
+		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
+	else:
+		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 	
 	if phase == Phase.GAME_LOOP:
 		evaluate_multi_cost_actions()
@@ -103,7 +104,10 @@ func process_debug_outputs():
 		output_str += "TICK: " + tick_num + "\n"
 		
 	if match_state != null:
-		output_str = "CONTEXT: " + current_context + "\nTICK: " + str(tick_num)
+		output_str = "CONTEXT: " + current_context + "\nTICK: " + str(tick_num) + "\n"
+		output_str += "IS_DEPLOY_LOOP? " + str(match_state.is_deploy_loop) + "\n"
+		output_str += "IS_PRIORITY? " + str(match_state.is_priority) + "\n"
+		output_str += "IS_GAME_LOOP? " + str(match_state.is_game_loop) + "\n"
 	
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
 

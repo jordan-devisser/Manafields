@@ -1,0 +1,102 @@
+[gd_scene load_steps=7 format=3 uid="uid://ctxm8uid1mx0j"]
+
+[ext_resource type="Texture2D" uid="uid://bo7djyvfsenrd" path="res://art/ui/generic_frame.png" id="1_p6xsf"]
+[ext_resource type="Texture2D" uid="uid://7oxvk5am7t2f" path="res://art/ui/profile_backdrop.png" id="2_6rojh"]
+[ext_resource type="Texture2D" uid="uid://iiarju56r550" path="res://art/ui/priority_slots.png" id="3_3lpj5"]
+[ext_resource type="Texture2D" uid="uid://52fujwcoremk" path="res://art/ui/generic_button.png" id="4_021i5"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="5_0qlyr"]
+[ext_resource type="PackedScene" uid="uid://ppj5radgaue" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_prefab.tscn" id="6_y1hk3"]
+
+[node name="Priority_Slots_Container" type="CenterContainer"]
+offset_left = 80.0
+offset_right = 400.0
+offset_bottom = 272.0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = -1
+
+[node name="P1_Frame" type="TextureRect" parent="HBoxContainer"]
+layout_mode = 2
+texture = ExtResource("1_p6xsf")
+
+[node name="Backdrop" type="TextureRect" parent="HBoxContainer/P1_Frame"]
+show_behind_parent = true
+layout_mode = 2
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 49.0
+offset_bottom = 49.0
+texture = ExtResource("2_6rojh")
+expand_mode = 2
+
+[node name="P1_Sprite_Texture" type="TextureRect" parent="HBoxContainer/P1_Frame"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = 41.0
+offset_bottom = 41.0
+stretch_mode = 2
+
+[node name="Priority_Slots_Texture" type="TextureRect" parent="HBoxContainer"]
+z_index = 1
+z_as_relative = false
+layout_mode = 2
+texture = ExtResource("3_3lpj5")
+stretch_mode = 5
+
+[node name="Priority_Button" type="TextureButton" parent="HBoxContainer/Priority_Slots_Texture"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 56.0
+offset_right = 79.0
+offset_bottom = 84.0
+texture_normal = ExtResource("4_021i5")
+stretch_mode = 5
+
+[node name="Priority_Button_Label" type="Label" parent="HBoxContainer/Priority_Slots_Texture/Priority_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 4.0
+offset_right = 77.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("5_0qlyr")
+theme_override_font_sizes/font_size = 12
+text = "ROLL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="P1_Dice_Prefab" parent="HBoxContainer/Priority_Slots_Texture" instance=ExtResource("6_y1hk3")]
+visible = false
+position = Vector2(22, 25)
+scale = Vector2(2, 2)
+
+[node name="P2_Dice_Prefab" parent="HBoxContainer/Priority_Slots_Texture" instance=ExtResource("6_y1hk3")]
+visible = false
+position = Vector2(58, 25)
+scale = Vector2(2, 2)
+
+[node name="P2_Frame" type="TextureRect" parent="HBoxContainer"]
+layout_mode = 2
+texture = ExtResource("1_p6xsf")
+
+[node name="Backdrop2" type="TextureRect" parent="HBoxContainer/P2_Frame"]
+show_behind_parent = true
+layout_mode = 2
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 49.0
+offset_bottom = 49.0
+texture = ExtResource("2_6rojh")
+expand_mode = 2
+
+[node name="P2_Sprite_Texture" type="TextureRect" parent="HBoxContainer/P2_Frame"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = 41.0
+offset_bottom = 41.0
+stretch_mode = 2
