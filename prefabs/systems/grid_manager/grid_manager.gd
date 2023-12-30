@@ -81,7 +81,8 @@ func draw_grid_lines():
 
 func update_selected_unit_highlight(square : Vector2):
 	clear_selected_unit_highlight()
-	set_cell(SELECTED_UNIT_LAYER_ID, square, SELECTED_UNIT_TILE_ID, Vector2i(0,0), 0)
+	if state.is_game_loop:
+		set_cell(SELECTED_UNIT_LAYER_ID, square, SELECTED_UNIT_TILE_ID, Vector2i(0,0), 0)
 
 func clear_selected_unit_highlight():
 	clear_layer(SELECTED_UNIT_LAYER_ID)
