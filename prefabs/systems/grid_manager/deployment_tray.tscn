@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://prefabs/systems/grid_manager/deployment_tray.gd" id="2_of4hx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2ulkv"]
-size = Vector2(1248, 672)
+size = Vector2(1248, 1005)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h7i3p"]
 size = Vector2(1424, 57)
@@ -28,7 +28,7 @@ script = ExtResource("2_of4hx")
 metadata/_edit_lock_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Release_Area"]
-position = Vector2(-8, -130)
+position = Vector2(-8, 36.5)
 shape = SubResource("RectangleShape2D_2ulkv")
 debug_color = Color(0.619608, 0.533333, 0.129412, 0.419608)
 

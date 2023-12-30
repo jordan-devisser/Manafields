@@ -1,5 +1,6 @@
-[gd_scene load_steps=7 format=3 uid="uid://ctxm8uid1mx0j"]
+[gd_scene load_steps=8 format=3 uid="uid://ctxm8uid1mx0j"]
 
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/priority_roll_ui.gd" id="1_mu5ya"]
 [ext_resource type="Texture2D" uid="uid://bo7djyvfsenrd" path="res://art/ui/generic_frame.png" id="1_p6xsf"]
 [ext_resource type="Texture2D" uid="uid://7oxvk5am7t2f" path="res://art/ui/profile_backdrop.png" id="2_6rojh"]
 [ext_resource type="Texture2D" uid="uid://iiarju56r550" path="res://art/ui/priority_slots.png" id="3_3lpj5"]
@@ -11,6 +12,7 @@
 offset_left = 80.0
 offset_right = 400.0
 offset_bottom = 272.0
+script = ExtResource("1_mu5ya")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -100,3 +102,5 @@ offset_top = 9.0
 offset_right = 41.0
 offset_bottom = 41.0
 stretch_mode = 2
+
+[connection signal="pressed" from="HBoxContainer/Priority_Slots_Texture/Priority_Button" to="." method="_on_priority_button_pressed"]

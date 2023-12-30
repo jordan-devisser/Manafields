@@ -1,6 +1,8 @@
 extends Context_Mode
 class_name Deploy_Mode
 
+var tray_prefab = preload("res://prefabs/systems/grid_manager/deployment_tray.tscn")
+
 var tray = null
 var tray_spawns = null
 var tray_units = null
@@ -23,7 +25,8 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 		grid_manager.show_grid()
 	
 	# Get references to deploy tray Nodes
-	tray = grid_manager.get_node("Deployment_Tray")
+	tray = tray_prefab.instantiate()
+	grid_manager.add_child(tray)
 	tray_spawns = tray.get_node("Tray_Spawn_Locations").get_children()
 	tray_units = tray.get_node("Units_Container")
 	
@@ -327,7 +330,7 @@ func cleanup():
 	#grid_manager.destroy_all_units(false)
 	
 	# Hide the deployment tray
-	tray.visible = false
+	tray.queue_free()
 	
 	grid_manager.remove_tile_highlights()
 	ui_manager.disable_cancel_confirm_buttons()
