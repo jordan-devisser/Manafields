@@ -40,6 +40,7 @@ extends CharacterBody2D
 	}	
 }
 
+@onready var hp_icon = get_node("HP_Icon")
 @onready var hp_status_label = get_node("HP_Status_Label")
 @onready var armour_buff = get_node("Armour_Buff")
 
@@ -111,10 +112,13 @@ func init_unit(unit_data : Unit):
 func update_hp_label():
 	# Do not apply HP label for full health units
 	if hp_lost == 0:
+		hp_status_label.text = ""
+		hp_icon.visible = false
 		return
 		
 	var remaining = unit_data.hp_total - hp_lost
 	hp_status_label.text = str(remaining)
+	hp_icon.visible = true
 
 func check_for_humans_buff():
 	if unit_data.faction != "humans":
