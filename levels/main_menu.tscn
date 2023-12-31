@@ -1,0 +1,140 @@
+[gd_scene load_steps=8 format=3 uid="uid://bhpeewjxdybyt"]
+
+[ext_resource type="Texture2D" uid="uid://c12iks6rh33e7" path="res://art/ui/manafields_big_title.png" id="1_6cuym"]
+[ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_fnx77"]
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="2_8y0ne"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="2_70c63"]
+[ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="4_4pfaw"]
+[ext_resource type="Texture2D" uid="uid://co7r53ehqtcy2" path="res://art/ui/main_menu_square_button.png" id="6_0ablc"]
+[ext_resource type="Texture2D" uid="uid://c7rol7wuelnf1" path="res://art/ui/main_menu_square_button_disabled.png" id="7_7i52l"]
+
+[node name="Main" type="Node2D"]
+
+[node name="Static_Camera" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+
+[node name="UI_Manager" type="CanvasLayer" parent="."]
+
+[node name="TextureRect2" type="TextureRect" parent="UI_Manager"]
+offset_left = -225.0
+offset_top = -80.0
+offset_right = 959.0
+offset_bottom = 376.0
+texture = ExtResource("1_fnx77")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="TextureRect" type="TextureRect" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 304.0
+offset_bottom = 72.0
+texture = ExtResource("1_6cuym")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 72.0
+offset_right = 158.0
+offset_bottom = 85.0
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "Client version: Stable Alpha v1.00.00"
+vertical_alignment = 1
+
+[node name="TextureButton3" type="TextureButton" parent="UI_Manager"]
+modulate = Color(1, 1, 1, 0.6)
+offset_left = 16.0
+offset_top = 136.0
+offset_right = 174.0
+offset_bottom = 173.0
+disabled = true
+texture_normal = ExtResource("2_8y0ne")
+texture_disabled = ExtResource("4_4pfaw")
+
+[node name="Label" type="Label" parent="UI_Manager/TextureButton3"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 22
+text = "PLAY ONLINE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextureButton2" type="TextureButton" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 176.0
+offset_right = 174.0
+offset_bottom = 213.0
+texture_normal = ExtResource("2_8y0ne")
+texture_disabled = ExtResource("4_4pfaw")
+
+[node name="Label" type="Label" parent="UI_Manager/TextureButton2"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 22
+text = "PLAY LOCAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextureButton" type="TextureButton" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 216.0
+offset_right = 174.0
+offset_bottom = 253.0
+texture_normal = ExtResource("2_8y0ne")
+texture_disabled = ExtResource("4_4pfaw")
+
+[node name="Label" type="Label" parent="UI_Manager/TextureButton"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 22
+text = "LEARN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextureButton4" type="TextureButton" parent="UI_Manager"]
+offset_left = 347.0
+offset_top = 216.0
+offset_right = 384.0
+offset_bottom = 253.0
+texture_normal = ExtResource("6_0ablc")
+texture_disabled = ExtResource("7_7i52l")
+
+[node name="TextureButton5" type="TextureButton" parent="UI_Manager"]
+offset_left = 387.0
+offset_top = 216.0
+offset_right = 424.0
+offset_bottom = 253.0
+texture_normal = ExtResource("6_0ablc")
+texture_disabled = ExtResource("7_7i52l")
+
+[node name="TextureButton6" type="TextureButton" parent="UI_Manager"]
+offset_left = 427.0
+offset_top = 216.0
+offset_right = 464.0
+offset_bottom = 253.0
+texture_normal = ExtResource("6_0ablc")
+texture_disabled = ExtResource("7_7i52l")

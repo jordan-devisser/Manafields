@@ -76,6 +76,13 @@ func _ready():
 	disable_cancel_confirm_buttons()
 	disable_end_turn_button()
 
+func _process(delta):
+	if Input.is_action_just_pressed("arrow_up"):
+		if self.visible:
+			self.visible = false
+		else:
+			self.visible = true
+
 func _on_event_bus_state_ready(state):
 	self.state = state
 	update_player_panels()
