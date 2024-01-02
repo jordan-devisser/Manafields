@@ -1,0 +1,140 @@
+[gd_scene load_steps=6 format=3 uid="uid://bwihdeyg7i4pp"]
+
+[ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_mr8kf"]
+[ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_pf3lf"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_asxo7"]
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="4_dipk1"]
+[ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="5_xutyg"]
+
+[node name="Main" type="Node2D"]
+
+[node name="Static_Camera" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+
+[node name="UI_Manager" type="CanvasLayer" parent="."]
+
+[node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
+offset_left = -225.0
+offset_top = -54.0
+offset_right = 959.0
+offset_bottom = 402.0
+texture = ExtResource("1_mr8kf")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Backdrop_Shadow" type="TextureRect" parent="UI_Manager"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("2_pf3lf")
+
+[node name="Back_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 216.0
+offset_right = 174.0
+offset_bottom = 253.0
+texture_normal = ExtResource("4_dipk1")
+texture_disabled = ExtResource("5_xutyg")
+
+[node name="Label" type="Label" parent="UI_Manager/Back_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Save_Button" type="TextureButton" parent="UI_Manager"]
+modulate = Color(1, 1, 1, 0.6)
+offset_left = 306.0
+offset_top = 216.0
+offset_right = 464.0
+offset_bottom = 253.0
+disabled = true
+texture_normal = ExtResource("4_dipk1")
+texture_disabled = ExtResource("5_xutyg")
+
+[node name="Label" type="Label" parent="UI_Manager/Save_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 22
+text = "SAVE LIST"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 24.0
+offset_right = 280.0
+offset_bottom = 200.0
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/ScrollContainer"]
+layout_mode = 2
+
+[node name="Back_Button2" type="TextureButton" parent="UI_Manager/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+texture_normal = ExtResource("4_dipk1")
+texture_disabled = ExtResource("5_xutyg")
+
+[node name="Label" type="Label" parent="UI_Manager/ScrollContainer/VBoxContainer/Back_Button2"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Back_Button3" type="TextureButton" parent="UI_Manager/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+texture_normal = ExtResource("4_dipk1")
+texture_disabled = ExtResource("5_xutyg")
+
+[node name="Label" type="Label" parent="UI_Manager/ScrollContainer/VBoxContainer/Back_Button3"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Points_Label" type="Label" parent="UI_Manager"]
+offset_left = 176.0
+offset_top = 217.0
+offset_right = 305.0
+offset_bottom = 255.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 15
+text = "POINTS: 
+X / 300"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,12 +1,16 @@
-[gd_scene load_steps=8 format=3 uid="uid://bhpeewjxdybyt"]
+[gd_scene load_steps=12 format=3 uid="uid://bhpeewjxdybyt"]
 
 [ext_resource type="Texture2D" uid="uid://c12iks6rh33e7" path="res://art/ui/manafields_big_title.png" id="1_6cuym"]
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_fnx77"]
 [ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="2_8y0ne"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="2_70c63"]
 [ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="4_4pfaw"]
-[ext_resource type="Texture2D" uid="uid://co7r53ehqtcy2" path="res://art/ui/main_menu_square_button.png" id="6_0ablc"]
-[ext_resource type="Texture2D" uid="uid://c7rol7wuelnf1" path="res://art/ui/main_menu_square_button_disabled.png" id="7_7i52l"]
+[ext_resource type="Texture2D" uid="uid://bnpmyojbnfa40" path="res://art/ui/main_menu_hamburger_button.png" id="6_05dsn"]
+[ext_resource type="Texture2D" uid="uid://bmatr5q5b08am" path="res://art/ui/main_menu_hamburger_button_disabled.png" id="7_ckaqe"]
+[ext_resource type="Texture2D" uid="uid://b6tb0enc4vcb8" path="res://art/ui/main_menu_news_button.png" id="8_06gvn"]
+[ext_resource type="Texture2D" uid="uid://dcel7su3ogctu" path="res://art/ui/main_menu_news_button_disabled.png" id="9_gj2ov"]
+[ext_resource type="Texture2D" uid="uid://cltqn1mvim6sq" path="res://art/ui/main_menu_cart_button.png" id="9_rc3o3"]
+[ext_resource type="Texture2D" uid="uid://ip8aitjv6eob" path="res://art/ui/main_menu_cart_button_disabled.png" id="11_0b61r"]
 
 [node name="Main" type="Node2D"]
 
@@ -16,16 +20,16 @@ zoom = Vector2(0.425, 0.425)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
 
-[node name="TextureRect2" type="TextureRect" parent="UI_Manager"]
+[node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
 offset_left = -225.0
-offset_top = -80.0
+offset_top = -54.0
 offset_right = 959.0
-offset_bottom = 376.0
+offset_bottom = 402.0
 texture = ExtResource("1_fnx77")
 expand_mode = 2
 stretch_mode = 4
 
-[node name="TextureRect" type="TextureRect" parent="UI_Manager"]
+[node name="Manafields_Title" type="TextureRect" parent="UI_Manager"]
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 304.0
@@ -34,7 +38,7 @@ texture = ExtResource("1_6cuym")
 expand_mode = 1
 stretch_mode = 4
 
-[node name="Label" type="Label" parent="UI_Manager"]
+[node name="Client_Version_Label" type="Label" parent="UI_Manager"]
 offset_left = 16.0
 offset_top = 72.0
 offset_right = 158.0
@@ -47,7 +51,20 @@ theme_override_font_sizes/font_size = 9
 text = "Client version: Stable Alpha v1.00.00"
 vertical_alignment = 1
 
-[node name="TextureButton3" type="TextureButton" parent="UI_Manager"]
+[node name="User_Label" type="Label" parent="UI_Manager"]
+offset_left = 344.0
+offset_top = 16.0
+offset_right = 464.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "User: username123"
+vertical_alignment = 1
+
+[node name="Play_Online_Button" type="TextureButton" parent="UI_Manager"]
 modulate = Color(1, 1, 1, 0.6)
 offset_left = 16.0
 offset_top = 136.0
@@ -57,7 +74,7 @@ disabled = true
 texture_normal = ExtResource("2_8y0ne")
 texture_disabled = ExtResource("4_4pfaw")
 
-[node name="Label" type="Label" parent="UI_Manager/TextureButton3"]
+[node name="Label" type="Label" parent="UI_Manager/Play_Online_Button"]
 layout_mode = 0
 offset_top = 3.0
 offset_right = 160.0
@@ -71,7 +88,7 @@ text = "PLAY ONLINE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TextureButton2" type="TextureButton" parent="UI_Manager"]
+[node name="Play_Local_Button" type="TextureButton" parent="UI_Manager"]
 offset_left = 16.0
 offset_top = 176.0
 offset_right = 174.0
@@ -79,7 +96,7 @@ offset_bottom = 213.0
 texture_normal = ExtResource("2_8y0ne")
 texture_disabled = ExtResource("4_4pfaw")
 
-[node name="Label" type="Label" parent="UI_Manager/TextureButton2"]
+[node name="Label" type="Label" parent="UI_Manager/Play_Local_Button"]
 layout_mode = 0
 offset_top = 3.0
 offset_right = 160.0
@@ -93,7 +110,7 @@ text = "PLAY LOCAL"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TextureButton" type="TextureButton" parent="UI_Manager"]
+[node name="Learn_Button" type="TextureButton" parent="UI_Manager"]
 offset_left = 16.0
 offset_top = 216.0
 offset_right = 174.0
@@ -101,7 +118,7 @@ offset_bottom = 253.0
 texture_normal = ExtResource("2_8y0ne")
 texture_disabled = ExtResource("4_4pfaw")
 
-[node name="Label" type="Label" parent="UI_Manager/TextureButton"]
+[node name="Label" type="Label" parent="UI_Manager/Learn_Button"]
 layout_mode = 0
 offset_top = 3.0
 offset_right = 160.0
@@ -115,26 +132,28 @@ text = "LEARN"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TextureButton4" type="TextureButton" parent="UI_Manager"]
-offset_left = 347.0
-offset_top = 216.0
-offset_right = 384.0
-offset_bottom = 253.0
-texture_normal = ExtResource("6_0ablc")
-texture_disabled = ExtResource("7_7i52l")
+[node name="Hamburger_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 344.0
+offset_top = 27.0
+offset_right = 381.0
+offset_bottom = 64.0
+texture_normal = ExtResource("6_05dsn")
+texture_disabled = ExtResource("7_ckaqe")
 
-[node name="TextureButton5" type="TextureButton" parent="UI_Manager"]
-offset_left = 387.0
-offset_top = 216.0
-offset_right = 424.0
-offset_bottom = 253.0
-texture_normal = ExtResource("6_0ablc")
-texture_disabled = ExtResource("7_7i52l")
+[node name="News_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 384.0
+offset_top = 27.0
+offset_right = 421.0
+offset_bottom = 64.0
+texture_normal = ExtResource("8_06gvn")
+texture_disabled = ExtResource("9_gj2ov")
 
-[node name="TextureButton6" type="TextureButton" parent="UI_Manager"]
-offset_left = 427.0
-offset_top = 216.0
-offset_right = 464.0
-offset_bottom = 253.0
-texture_normal = ExtResource("6_0ablc")
-texture_disabled = ExtResource("7_7i52l")
+[node name="Shop_Button" type="TextureButton" parent="UI_Manager"]
+modulate = Color(1, 1, 1, 0.6)
+offset_left = 424.0
+offset_top = 27.0
+offset_right = 461.0
+offset_bottom = 64.0
+disabled = true
+texture_normal = ExtResource("9_rc3o3")
+texture_disabled = ExtResource("11_0b61r")
