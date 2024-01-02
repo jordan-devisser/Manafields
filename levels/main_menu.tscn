@@ -1,6 +1,7 @@
-[gd_scene load_steps=12 format=3 uid="uid://bhpeewjxdybyt"]
+[gd_scene load_steps=13 format=3 uid="uid://bhpeewjxdybyt"]
 
 [ext_resource type="Texture2D" uid="uid://c12iks6rh33e7" path="res://art/ui/manafields_big_title.png" id="1_6cuym"]
+[ext_resource type="Script" path="res://levels/main_menu.gd" id="1_6qdti"]
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_fnx77"]
 [ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="2_8y0ne"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="2_70c63"]
@@ -19,6 +20,7 @@ position = Vector2(368, 304)
 zoom = Vector2(0.425, 0.425)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_6qdti")
 
 [node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
 offset_left = -225.0
@@ -157,3 +159,5 @@ offset_bottom = 64.0
 disabled = true
 texture_normal = ExtResource("9_rc3o3")
 texture_disabled = ExtResource("11_0b61r")
+
+[connection signal="pressed" from="UI_Manager/Play_Local_Button" to="UI_Manager" method="_on_play_local_button_pressed"]

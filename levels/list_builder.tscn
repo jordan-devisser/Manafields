@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3 uid="uid://bwihdeyg7i4pp"]
+[gd_scene load_steps=8 format=3 uid="uid://bwihdeyg7i4pp"]
 
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_mr8kf"]
+[ext_resource type="Script" path="res://levels/list_builder.gd" id="1_vv6xv"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_pf3lf"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_asxo7"]
 [ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="4_dipk1"]
 [ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="5_xutyg"]
+[ext_resource type="Texture2D" uid="uid://g04xpyb54is7" path="res://art/ui/menu_frame.png" id="7_d3q0h"]
 
 [node name="Main" type="Node2D"]
 
@@ -13,6 +15,7 @@ position = Vector2(368, 304)
 zoom = Vector2(0.425, 0.425)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_vv6xv")
 
 [node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
 offset_left = -225.0
@@ -75,55 +78,6 @@ text = "SAVE LIST"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager"]
-offset_left = 16.0
-offset_top = 24.0
-offset_right = 280.0
-offset_bottom = 200.0
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/ScrollContainer"]
-layout_mode = 2
-
-[node name="Back_Button2" type="TextureButton" parent="UI_Manager/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-texture_normal = ExtResource("4_dipk1")
-texture_disabled = ExtResource("5_xutyg")
-
-[node name="Label" type="Label" parent="UI_Manager/ScrollContainer/VBoxContainer/Back_Button2"]
-layout_mode = 0
-offset_top = 3.0
-offset_right = 160.0
-offset_bottom = 35.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("3_asxo7")
-theme_override_font_sizes/font_size = 22
-text = "< BACK"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Back_Button3" type="TextureButton" parent="UI_Manager/ScrollContainer/VBoxContainer"]
-layout_mode = 2
-texture_normal = ExtResource("4_dipk1")
-texture_disabled = ExtResource("5_xutyg")
-
-[node name="Label" type="Label" parent="UI_Manager/ScrollContainer/VBoxContainer/Back_Button3"]
-layout_mode = 0
-offset_top = 3.0
-offset_right = 160.0
-offset_bottom = 35.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("3_asxo7")
-theme_override_font_sizes/font_size = 22
-text = "< BACK"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Points_Label" type="Label" parent="UI_Manager"]
 offset_left = 176.0
 offset_top = 217.0
@@ -138,3 +92,94 @@ text = "POINTS:
 X / 300"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Army_List_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 288.0
+offset_bottom = 208.0
+texture = ExtResource("7_d3q0h")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Army_List_Panel"]
+layout_mode = 0
+offset_right = 272.0
+offset_bottom = 192.0
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager/Army_List_Panel/MarginContainer"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Back_Button2" type="TextureButton" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+texture_normal = ExtResource("4_dipk1")
+texture_disabled = ExtResource("5_xutyg")
+
+[node name="Label" type="Label" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Back_Button2"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Back_Button3" type="TextureButton" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+texture_normal = ExtResource("4_dipk1")
+texture_disabled = ExtResource("5_xutyg")
+
+[node name="Label" type="Label" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Back_Button3"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List_Settings_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 296.0
+offset_top = 16.0
+offset_right = 464.0
+offset_bottom = 208.0
+texture = ExtResource("7_d3q0h")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Settings_Panel"]
+layout_mode = 0
+offset_right = 168.0
+offset_bottom = 192.0
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
