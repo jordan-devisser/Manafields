@@ -1,0 +1,13 @@
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://ci8yh7u3ocgeb"]
+
+[ext_resource type="Texture2D" uid="uid://s11dpdpif2dr" path="res://art/ui/red_nine_patch.png" id="1_kk8ht"]
+
+[resource]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+texture = ExtResource("1_kk8ht")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0

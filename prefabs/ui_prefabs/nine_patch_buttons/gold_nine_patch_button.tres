@@ -1,0 +1,11 @@
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://dtdwplqfylkcc"]
+
+[ext_resource type="Texture2D" uid="uid://bm4oj0orevxu" path="res://art/ui/gold_nine_patch.png" id="1_wr2lo"]
+
+[resource]
+texture = ExtResource("1_wr2lo")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+region_rect = Rect2(0, 0, 35, 35)
