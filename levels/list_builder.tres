@@ -1,0 +1,15 @@
+[gd_resource type="Theme" load_steps=4 format=3 uid="uid://co53ts3t0mj0h"]
+
+[ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="1_tbiy5"]
+[ext_resource type="StyleBox" uid="uid://c6sk00vrd8jfp" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button_inverted.tres" id="2_qhh2c"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7d3ah"]
+content_margin_left = 7.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[resource]
+VScrollBar/styles/grabber = ExtResource("1_tbiy5")
+VScrollBar/styles/grabber_highlight = ExtResource("1_tbiy5")
+VScrollBar/styles/grabber_pressed = ExtResource("2_qhh2c")
+VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_7d3ah")

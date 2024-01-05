@@ -9,8 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://g04xpyb54is7" path="res://art/ui/menu_frame.png" id="7_d3q0h"]
 [ext_resource type="StyleBox" uid="uid://by0ssi6gnv47n" path="res://prefabs/ui_prefabs/nine_patch_buttons/invert_nine_patch.tres" id="8_sdvjf"]
 [ext_resource type="PackedScene" uid="uid://dvuo7trm4xc24" path="res://prefabs/ui_prefabs/army_list_item_container.tscn" id="9_ebk4t"]
-
-[sub_resource type="Theme" id="Theme_10yf8"]
+[ext_resource type="Theme" uid="uid://co53ts3t0mj0h" path="res://levels/list_builder.tres" id="9_vgyvo"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_upgyh"]
 content_margin_right = 3.0
@@ -141,7 +140,7 @@ theme_override_constants/margin_bottom = 6
 
 [node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager/Army_List_Panel/MarginContainer"]
 layout_mode = 2
-theme = SubResource("Theme_10yf8")
+theme = ExtResource("9_vgyvo")
 theme_override_styles/panel = SubResource("StyleBoxTexture_upgyh")
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 2

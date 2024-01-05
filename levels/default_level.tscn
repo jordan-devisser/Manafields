@@ -1,4 +1,4 @@
-[gd_scene load_steps=69 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=73 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -45,6 +45,10 @@
 [ext_resource type="Texture2D" uid="uid://caye40fc82ppy" path="res://art/ui/end_turn_button.png" id="37_5m77m"]
 [ext_resource type="Texture2D" uid="uid://c7xxkyyw6o18i" path="res://art/ui/armour_stat_mini.png" id="37_utb4x"]
 [ext_resource type="Texture2D" uid="uid://5jqfh0e734jh" path="res://art/ui/confirm_button_disabled.png" id="38_swnid"]
+[ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="46_bsva8"]
+[ext_resource type="Texture2D" uid="uid://c81kp88eei3nt" path="res://art/ui/log_close_button.png" id="47_jgffw"]
+[ext_resource type="StyleBox" uid="uid://by0ssi6gnv47n" path="res://prefabs/ui_prefabs/nine_patch_buttons/invert_nine_patch.tres" id="48_f42ne"]
+[ext_resource type="StyleBox" uid="uid://60odnm1aicg" path="res://prefabs/ui_prefabs/nine_patch_buttons/paper_nine_patch.tres" id="49_buyxw"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -1206,6 +1210,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="DEBUG_Generic_Message_Label" type="Label" parent="UI_Manager"]
+visible = false
 offset_right = 81.0
 offset_bottom = 120.0
 theme_override_colors/font_outline_color = Color(1, 0, 0, 1)
@@ -1218,6 +1223,84 @@ Line 1
 Line 2
 Line 3
 Line 4"
+
+[node name="Game_Log_Panel" type="Panel" parent="UI_Manager"]
+offset_left = 53.0
+offset_top = 87.0
+offset_right = 190.0
+offset_bottom = 196.0
+theme_override_styles/panel = ExtResource("46_bsva8")
+
+[node name="Close_Log_Button" type="TextureButton" parent="UI_Manager/Game_Log_Panel"]
+offset_left = -22.0
+offset_right = 27.0
+offset_bottom = 28.0
+texture_normal = ExtResource("47_jgffw")
+
+[node name="Inner_Panel" type="Panel" parent="UI_Manager/Game_Log_Panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 133.0
+offset_bottom = 105.0
+theme_override_styles/panel = ExtResource("48_f42ne")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Game_Log_Panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 133.0
+offset_bottom = 105.0
+theme_override_constants/margin_left = 3
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 3
+theme_override_constants/margin_bottom = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager/Game_Log_Panel/MarginContainer"]
+layout_mode = 2
+vertical_scroll_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Game_Log_Panel/MarginContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="RichTextLabel" type="RichTextLabel" parent="UI_Manager/Game_Log_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_direction = 2
+layout_mode = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("24_wigvv")
+theme_override_fonts/bold_font = ExtResource("24_wigvv")
+theme_override_fonts/italics_font = ExtResource("24_wigvv")
+theme_override_font_sizes/normal_font_size = 8
+theme_override_font_sizes/bold_font_size = 8
+theme_override_font_sizes/italics_font_size = 8
+theme_override_styles/normal = ExtResource("49_buyxw")
+text = "PLAYER 1 TURN:
+
+- Infantry unit received Move Order.
+- Infantry unit received Move Order.
+- Cavalry unit received Move Order.
+
+Points: 3"
+fit_content = true
+scroll_active = false
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="UI_Manager/Game_Log_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_direction = 2
+layout_mode = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("24_wigvv")
+theme_override_font_sizes/normal_font_size = 8
+theme_override_styles/normal = ExtResource("49_buyxw")
+text = "PLAYER 1 TURN:
+- Infantry unit received Move Order.
+- Infantry unit received Move Order.
+- Cavalry unit received Move Order.
+
+Points: 3"
+fit_content = true
+scroll_active = false
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
