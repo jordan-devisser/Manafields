@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3 uid="uid://dvuo7trm4xc24"]
+[gd_scene load_steps=8 format=3 uid="uid://dvuo7trm4xc24"]
 
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="1_1ufqb"]
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/army_list_item_container.gd" id="1_og5cb"]
 [ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="2_f8wev"]
 [ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="3_56j2s"]
+[ext_resource type="StyleBox" uid="uid://c2776ysxosymi" path="res://prefabs/ui_prefabs/nine_patch_buttons/grey_inverted_nine_patch_button.tres" id="4_46gbv"]
 [ext_resource type="StyleBox" uid="uid://ci8yh7u3ocgeb" path="res://prefabs/ui_prefabs/nine_patch_buttons/red_nine_patch_button.tres" id="4_v8rrs"]
 [ext_resource type="Texture2D" uid="uid://1vh2qad8nkdw" path="res://art/ui/trash_icon.png" id="5_wxyf7"]
 
@@ -23,16 +24,16 @@ theme_override_fonts/font = ExtResource("1_1ufqb")
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = ExtResource("2_f8wev")
 theme_override_styles/hover = ExtResource("2_f8wev")
-theme_override_styles/pressed = ExtResource("3_56j2s")
-theme_override_styles/disabled = ExtResource("3_56j2s")
+theme_override_styles/pressed = ExtResource("4_46gbv")
+theme_override_styles/disabled = ExtResource("4_v8rrs")
 theme_override_styles/focus = ExtResource("4_v8rrs")
 text = "+"
 
 [node name="Delete_Button" type="Button" parent="."]
 layout_mode = 2
+focus_mode = 0
 theme_override_styles/normal = ExtResource("3_56j2s")
 theme_override_styles/hover = ExtResource("3_56j2s")
-theme_override_styles/pressed = ExtResource("3_56j2s")
-theme_override_styles/disabled = ExtResource("3_56j2s")
-theme_override_styles/focus = ExtResource("3_56j2s")
+theme_override_styles/pressed = ExtResource("4_46gbv")
+theme_override_styles/disabled = ExtResource("4_v8rrs")
 icon = ExtResource("5_wxyf7")
