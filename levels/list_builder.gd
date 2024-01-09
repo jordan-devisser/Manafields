@@ -7,6 +7,7 @@ var grey_button_stylebox = load("res://prefabs/ui_prefabs/nine_patch_buttons/def
 
 @onready var list_builder = get_node("List_Builder")
 @onready var unit_selection = get_node("Unit_Selection")
+@onready var unit_stats_panel = unit_selection.get_node("Unit_Stats_Panel")
 
 @onready var general_container = list_builder.get_node("Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container")
 @onready var heroes_container = list_builder.get_node("Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container")
@@ -18,6 +19,10 @@ var grey_button_stylebox = load("res://prefabs/ui_prefabs/nine_patch_buttons/def
 @onready var undead_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Undead_Button")
 
 @onready var list_name_field = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container/List_Name_LineEdit")
+
+@onready var general_rule_label = general_container.get_node("HBoxContainer/Rule_Label")
+@onready var heroes_rule_label = heroes_container.get_node("HBoxContainer/Rule_Label")
+@onready var troops_rule_label = troops_container.get_node("HBoxContainer/Rule_Label")
 
 @onready var points_label = get_node("Points_Label")
 @onready var save_list_button = get_node("List_Builder/Save_Button")
@@ -37,7 +42,17 @@ func _ready():
 	# Default to Humans in list builder
 	_on_humans_button_pressed()
 
+func resume_list(general : String, heroes : Array, troops : Array):
+	self.general = general
+	self.heroes = heroes
+	self.troops = troops
+	
+	rebuild_units_in_list()
+
 func rebuild_units_in_list():
+	# 0) Hide rules warnings
+	hide_rule_warnings()
+	
 	# 1) For each of the three categories, loop over and queue free nodes inside (skip first node, this is the category label)
 	for node in general_container.get_node("List_Items").get_children():
 		node.queue_free()
@@ -137,10 +152,16 @@ func show_unit_selection(category : String, type : String):
 	list_builder.visible = false
 	unit_selection.visible = true
 
+func hide_rule_warnings():
+	general_rule_label.visible = false
+	heroes_rule_label.visible = false
+	troops_rule_label.visible = false
+
 func refresh_save_button():
 	# Show Save Button if:
 		# list_name value != null
 		# general != null
+		# no more than two heroes
 		# troops contains 4+ Infantry
 		# total_points <= 300
 	
@@ -150,9 +171,15 @@ func refresh_save_button():
 		validated = false
 	
 	if general == null:
+		general_rule_label.visible = true
+		validated = false
+	
+	if heroes.size() > 2:
+		heroes_rule_label.visible = true
 		validated = false
 		
 	if troops.count("infantry") < 4:
+		troops_rule_label.visible = true
 		validated = false
 	
 	if total_points > 300:
@@ -305,3 +332,25 @@ func add_troop_unit(unit_name : String):
 	
 	rebuild_units_in_list()
 	_on_close_button_pressed()
+
+
+func _on_warmaster_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("warmaster"))
+
+func _on_wizard_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("wizard"))
+
+func _on_drummer_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("drummer"))
+
+func _on_cleric_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("cleric"))
+
+func _on_infantry_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("infantry"))
+
+func _on_cavalry_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("cavalry"))
+
+func _on_archers_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("archers"))

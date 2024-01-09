@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3 uid="uid://bwihdeyg7i4pp"]
+[gd_scene load_steps=31 format=3 uid="uid://bwihdeyg7i4pp"]
 
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_mr8kf"]
 [ext_resource type="Script" path="res://levels/list_builder.gd" id="1_vv6xv"]
@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://dp50pqpm1em22" path="res://art/comissioned_placeholder/no_anims/humans/human_cleric_no_anim.png" id="20_kdatu"]
 [ext_resource type="Texture2D" uid="uid://co5p8pjl3xfg2" path="res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png" id="21_lwyav"]
 [ext_resource type="Texture2D" uid="uid://c57uwk5nlihar" path="res://art/comissioned_placeholder/no_anims/humans/human_cavalry_no_anim.png" id="22_8ejho"]
+[ext_resource type="Script" path="res://levels/unit_stats_panel.gd" id="23_e1bxv"]
 [ext_resource type="Texture2D" uid="uid://cislno4obo4if" path="res://art/comissioned_placeholder/no_anims/humans/human_archer_no_anim.png" id="23_vqs8d"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_upgyh"]
@@ -810,6 +811,7 @@ patch_margin_left = 3
 patch_margin_top = 3
 patch_margin_right = 3
 patch_margin_bottom = 3
+script = ExtResource("23_e1bxv")
 
 [node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel"]
 layout_mode = 0
@@ -822,6 +824,7 @@ theme_override_constants/margin_bottom = 8
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer"]
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="Unit_Name_Container" type="HBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
@@ -833,10 +836,10 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("3_asxo7")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "???"
+horizontal_alignment = 1
 vertical_alignment = 1
-text_overrun_behavior = 3
 
 [node name="Unit_Points_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Name_Container"]
 layout_mode = 2
@@ -1041,7 +1044,7 @@ scroll_active = false
 [node name="Notes_Container" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 2.85
+size_flags_stretch_ratio = 2.0
 theme_override_constants/separation = -1
 
 [node name="Notes_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Notes_Container"]
@@ -1105,11 +1108,18 @@ vertical_alignment = 1
 [connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Orcs_Button" to="UI_Manager" method="_on_orcs_button_pressed"]
 [connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Undead_Button" to="UI_Manager" method="_on_undead_button_pressed"]
 [connection signal="text_changed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container/List_Name_LineEdit" to="UI_Manager" method="_on_list_name_line_edit_text_changed"]
+[connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Warmaster_Button" to="UI_Manager" method="_on_warmaster_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Warmaster_Button/Add_Warmaster_Button" to="UI_Manager" method="add_hero_unit" binds= ["warmaster"]]
+[connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Wizard_Button" to="UI_Manager" method="_on_wizard_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Wizard_Button/Add_Wizard_Button" to="UI_Manager" method="add_hero_unit" binds= ["wizard"]]
+[connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Drummer_Button" to="UI_Manager" method="_on_drummer_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Drummer_Button/Add_Drummer_Button" to="UI_Manager" method="add_hero_unit" binds= ["drummer"]]
+[connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Cleric_Button" to="UI_Manager" method="_on_cleric_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Cleric_Button/Add_Cleric_Button" to="UI_Manager" method="add_hero_unit" binds= ["cleric"]]
+[connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/Infantry_Button" to="UI_Manager" method="_on_infantry_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/Infantry_Button/Add_Infantry_Button" to="UI_Manager" method="add_troop_unit" binds= ["infantry"]]
+[connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/Cavalry_Button" to="UI_Manager" method="_on_cavalry_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/Cavalry_Button/Add_Cavalry_Button" to="UI_Manager" method="add_troop_unit" binds= ["cavalry"]]
+[connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/Archers_Button" to="UI_Manager" method="_on_archers_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/Archers_Button/Add_Archers_Button" to="UI_Manager" method="add_troop_unit" binds= ["archers"]]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Close_Button" to="UI_Manager" method="_on_close_button_pressed"]
