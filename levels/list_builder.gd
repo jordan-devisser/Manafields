@@ -333,7 +333,6 @@ func add_troop_unit(unit_name : String):
 	rebuild_units_in_list()
 	_on_close_button_pressed()
 
-
 func _on_warmaster_button_pressed():
 	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("warmaster"))
 
@@ -354,3 +353,28 @@ func _on_cavalry_button_pressed():
 
 func _on_archers_button_pressed():
 	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("archers"))
+
+func _on_save_button_pressed():
+	# SAVE THE LIST AS JSON IN THE user:// PATH
+	var output_dict = {
+		"faction": self.faction,
+		"general": self.general,
+		"heroes": self.heroes,
+		"troops": self.troops
+	}
+	
+	var json_string = JSON.stringify(output_dict)
+	
+	# Check that the army-lists folder exists
+	var has_dir = DirAccess.dir_exists_absolute("user://army-lists")
+	if !has_dir:
+		# Create the army-lists folder
+		DirAccess.make_dir_absolute("user://army-lists")
+	
+	var file = FileAccess.open("user://army-lists/" + list_name + ".json", FileAccess.WRITE)
+	file.store_line(json_string)
+	file.close()
+	
+	# HOW TO READ THIS FILE BACK LATER:
+	# file = FileAccess.open("user://army-lists/" + list_name + ".json", FileAccess.READ)
+	# var contents = JSON.parse_string(file.get_as_text())

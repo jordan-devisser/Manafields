@@ -1101,6 +1101,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [connection signal="pressed" from="UI_Manager/List_Builder/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Builder/Save_Button" to="UI_Manager" method="_on_save_button_pressed"]
 [connection signal="add_button_pressed" from="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container/List_Items/Army_List_Item_Container" to="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container" method="_on_army_list_item_container_add_button_pressed"]
 [connection signal="delete_button_pressed" from="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container/List_Items/Army_List_Item_Container" to="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container" method="_on_army_list_item_container_delete_button_pressed"]
 [connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Humans_Button" to="UI_Manager" method="_on_humans_button_pressed"]
