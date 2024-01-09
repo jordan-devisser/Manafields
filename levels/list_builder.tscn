@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://bwihdeyg7i4pp"]
+[gd_scene load_steps=25 format=3 uid="uid://bwihdeyg7i4pp"]
 
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_mr8kf"]
 [ext_resource type="Script" path="res://levels/list_builder.gd" id="1_vv6xv"]
@@ -10,6 +10,18 @@
 [ext_resource type="StyleBox" uid="uid://by0ssi6gnv47n" path="res://prefabs/ui_prefabs/nine_patch_buttons/invert_nine_patch.tres" id="8_sdvjf"]
 [ext_resource type="PackedScene" uid="uid://dvuo7trm4xc24" path="res://prefabs/ui_prefabs/army_list_item_container.tscn" id="9_ebk4t"]
 [ext_resource type="Theme" uid="uid://co53ts3t0mj0h" path="res://levels/list_builder.tres" id="9_vgyvo"]
+[ext_resource type="Script" path="res://levels/list_builder_general_container.gd" id="10_gmg0x"]
+[ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="11_81nda"]
+[ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="11_g0m2n"]
+[ext_resource type="StyleBox" uid="uid://c6sk00vrd8jfp" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button_inverted.tres" id="12_6hmj0"]
+[ext_resource type="StyleBox" uid="uid://0ujdrc24tpf8" path="res://prefabs/ui_prefabs/nine_patch_buttons/glowing_gold_nine_patch.tres" id="14_8df0h"]
+[ext_resource type="Texture2D" uid="uid://vd7vc66f1fkr" path="res://art/comissioned_placeholder/no_anims/orcs/orc_warmaster_no_anim.png" id="14_8jrny"]
+[ext_resource type="Script" path="res://levels/list_builder_unit_selection.gd" id="14_yq17w"]
+[ext_resource type="Texture2D" uid="uid://dq3l0gs0r21s3" path="res://art/ui/health_stat_mini.png" id="15_4lhrw"]
+[ext_resource type="Texture2D" uid="uid://clifdajvt7wgc" path="res://art/ui/invert_empty_nine_patch.png" id="15_wq7g5"]
+[ext_resource type="Texture2D" uid="uid://c7xxkyyw6o18i" path="res://art/ui/armour_stat_mini.png" id="16_ri78k"]
+[ext_resource type="Texture2D" uid="uid://minkav0flhxw" path="res://art/ui/speed_stat_mini.png" id="18_jcnqa"]
+[ext_resource type="StyleBox" uid="uid://60odnm1aicg" path="res://prefabs/ui_prefabs/nine_patch_buttons/paper_nine_patch.tres" id="20_2idr4"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_upgyh"]
 content_margin_right = 3.0
@@ -44,7 +56,15 @@ offset_bottom = 270.0
 mouse_filter = 2
 texture = ExtResource("2_pf3lf")
 
-[node name="Back_Button" type="TextureButton" parent="UI_Manager"]
+[node name="List_Builder" type="Control" parent="UI_Manager"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Back_Button" type="TextureButton" parent="UI_Manager/List_Builder"]
+layout_mode = 0
 offset_left = 16.0
 offset_top = 216.0
 offset_right = 174.0
@@ -52,7 +72,7 @@ offset_bottom = 253.0
 texture_normal = ExtResource("4_dipk1")
 texture_disabled = ExtResource("5_xutyg")
 
-[node name="Label" type="Label" parent="UI_Manager/Back_Button"]
+[node name="Label" type="Label" parent="UI_Manager/List_Builder/Back_Button"]
 layout_mode = 0
 offset_top = 3.0
 offset_right = 160.0
@@ -66,8 +86,9 @@ text = "< BACK"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Save_Button" type="TextureButton" parent="UI_Manager"]
+[node name="Save_Button" type="TextureButton" parent="UI_Manager/List_Builder"]
 modulate = Color(1, 1, 1, 0.6)
+layout_mode = 0
 offset_left = 306.0
 offset_top = 216.0
 offset_right = 464.0
@@ -76,7 +97,7 @@ disabled = true
 texture_normal = ExtResource("4_dipk1")
 texture_disabled = ExtResource("5_xutyg")
 
-[node name="Label" type="Label" parent="UI_Manager/Save_Button"]
+[node name="Label" type="Label" parent="UI_Manager/List_Builder/Save_Button"]
 layout_mode = 0
 offset_top = 3.0
 offset_right = 160.0
@@ -90,14 +111,18 @@ text = "SAVE LIST"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Points_Label" type="Label" parent="UI_Manager"]
+[node name="Points_Label" type="Label" parent="UI_Manager/List_Builder"]
+layout_mode = 0
 offset_left = 176.0
 offset_top = 217.0
 offset_right = 288.0
 offset_bottom = 255.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 4
+theme_override_constants/shadow_outline_size = 5
 theme_override_fonts/font = ExtResource("3_asxo7")
 theme_override_font_sizes/font_size = 15
 text = "POINTS: 
@@ -105,7 +130,8 @@ X / 300"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Army_List_Panel" type="NinePatchRect" parent="UI_Manager"]
+[node name="Army_List_Panel" type="NinePatchRect" parent="UI_Manager/List_Builder"]
+layout_mode = 0
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 288.0
@@ -117,7 +143,7 @@ patch_margin_top = 3
 patch_margin_right = 3
 patch_margin_bottom = 3
 
-[node name="Panel" type="Panel" parent="UI_Manager/Army_List_Panel"]
+[node name="Panel" type="Panel" parent="UI_Manager/List_Builder/Army_List_Panel"]
 layout_mode = 2
 offset_left = 12.0
 offset_top = 12.0
@@ -127,7 +153,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = ExtResource("8_sdvjf")
 
-[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Army_List_Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Builder/Army_List_Panel"]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 8.0
@@ -138,30 +164,31 @@ theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 6
 
-[node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager/Army_List_Panel/MarginContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer"]
 layout_mode = 2
 theme = ExtResource("9_vgyvo")
 theme_override_styles/panel = SubResource("StyleBoxTexture_upgyh")
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HSeparator" type="HSeparator" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+[node name="HSeparator" type="HSeparator" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="General_Container" type="VBoxContainer" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+[node name="General_Container" type="VBoxContainer" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+script = ExtResource("10_gmg0x")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container"]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container"]
 layout_mode = 2
 
-[node name="Type_Label" type="Label" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container/HBoxContainer"]
+[node name="Type_Label" type="Label" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -170,7 +197,7 @@ theme_override_fonts/font = ExtResource("3_asxo7")
 text = "General:"
 label_settings = SubResource("LabelSettings_pfxy0")
 
-[node name="Rule_Label" type="Label" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container/HBoxContainer"]
+[node name="Rule_Label" type="Label" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 10
 size_flags_vertical = 1
@@ -182,17 +209,17 @@ theme_override_font_sizes/font_size = 9
 text = "(Must have 1 General)"
 vertical_alignment = 1
 
-[node name="Army_List_Item_Container" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container" instance=ExtResource("9_ebk4t")]
+[node name="Army_List_Item_Container" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container" instance=ExtResource("9_ebk4t")]
 layout_mode = 2
 
-[node name="Heroes_Container" type="VBoxContainer" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+[node name="Heroes_Container" type="VBoxContainer" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container"]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container"]
 layout_mode = 2
 
-[node name="Type_Label" type="Label" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/HBoxContainer"]
+[node name="Type_Label" type="Label" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -201,7 +228,7 @@ theme_override_fonts/font = ExtResource("3_asxo7")
 text = "Heroes:"
 label_settings = SubResource("LabelSettings_pfxy0")
 
-[node name="Rule_Label" type="Label" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/HBoxContainer"]
+[node name="Rule_Label" type="Label" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 10
 theme_override_colors/font_color = Color(1, 0.772549, 0.737255, 1)
@@ -212,20 +239,20 @@ theme_override_font_sizes/font_size = 9
 text = "(Max: 2)"
 vertical_alignment = 1
 
-[node name="Army_List_Item_Container" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container" instance=ExtResource("9_ebk4t")]
+[node name="Army_List_Item_Container" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container" instance=ExtResource("9_ebk4t")]
 layout_mode = 2
 
-[node name="Army_List_Item_Container2" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container" instance=ExtResource("9_ebk4t")]
+[node name="Army_List_Item_Container2" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container" instance=ExtResource("9_ebk4t")]
 layout_mode = 2
 
-[node name="Troops_Container" type="VBoxContainer" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+[node name="Troops_Container" type="VBoxContainer" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container"]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container"]
 layout_mode = 2
 
-[node name="Type_Label" type="Label" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/HBoxContainer"]
+[node name="Type_Label" type="Label" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -234,7 +261,7 @@ theme_override_fonts/font = ExtResource("3_asxo7")
 text = "Troops:"
 label_settings = SubResource("LabelSettings_pfxy0")
 
-[node name="Rule_Label" type="Label" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/HBoxContainer"]
+[node name="Rule_Label" type="Label" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 10
 theme_override_colors/font_color = Color(1, 0.772549, 0.737255, 1)
@@ -245,16 +272,17 @@ theme_override_font_sizes/font_size = 9
 text = "(Min: 4x Infantry)"
 vertical_alignment = 1
 
-[node name="Army_List_Item_Container" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container" instance=ExtResource("9_ebk4t")]
+[node name="Army_List_Item_Container" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container" instance=ExtResource("9_ebk4t")]
 layout_mode = 2
 
-[node name="Army_List_Item_Container2" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container" instance=ExtResource("9_ebk4t")]
+[node name="Army_List_Item_Container2" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container" instance=ExtResource("9_ebk4t")]
 layout_mode = 2
 
-[node name="Army_List_Item_Container3" parent="UI_Manager/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container" instance=ExtResource("9_ebk4t")]
+[node name="Army_List_Item_Container3" parent="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container" instance=ExtResource("9_ebk4t")]
 layout_mode = 2
 
-[node name="List_Settings_Panel" type="NinePatchRect" parent="UI_Manager"]
+[node name="List_Settings_Panel" type="NinePatchRect" parent="UI_Manager/List_Builder"]
+layout_mode = 0
 offset_left = 296.0
 offset_top = 16.0
 offset_right = 464.0
@@ -266,13 +294,533 @@ patch_margin_top = 3
 patch_margin_right = 3
 patch_margin_bottom = 3
 
-[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Settings_Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Builder/List_Settings_Panel"]
 layout_mode = 0
 offset_right = 168.0
 offset_bottom = 192.0
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
-[connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="Faction_Select_Label" type="Label" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+text = "Faction:"
+label_settings = SubResource("LabelSettings_pfxy0")
+
+[node name="Faction_Select_Container" type="GridContainer" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+columns = 2
+
+[node name="Humans_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = ExtResource("11_81nda")
+theme_override_styles/hover = ExtResource("11_g0m2n")
+theme_override_styles/pressed = ExtResource("11_81nda")
+theme_override_styles/disabled = ExtResource("11_81nda")
+theme_override_styles/focus = ExtResource("11_81nda")
+text = "Humans"
+
+[node name="Elves_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = ExtResource("11_81nda")
+theme_override_styles/hover = ExtResource("11_g0m2n")
+theme_override_styles/pressed = ExtResource("11_81nda")
+theme_override_styles/disabled = ExtResource("11_81nda")
+theme_override_styles/focus = ExtResource("11_81nda")
+text = "Elves"
+
+[node name="Orcs_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = ExtResource("11_81nda")
+theme_override_styles/hover = ExtResource("11_g0m2n")
+theme_override_styles/pressed = ExtResource("11_81nda")
+theme_override_styles/disabled = ExtResource("11_81nda")
+theme_override_styles/focus = ExtResource("11_81nda")
+text = "Orcs"
+
+[node name="Undead_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = ExtResource("11_81nda")
+theme_override_styles/hover = ExtResource("11_g0m2n")
+theme_override_styles/pressed = ExtResource("11_81nda")
+theme_override_styles/disabled = ExtResource("11_81nda")
+theme_override_styles/focus = ExtResource("11_81nda")
+text = "Undead"
+
+[node name="HSeparator" type="HSeparator" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 23
+
+[node name="List_Name_Container" type="VBoxContainer" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Faction_Select_Label" type="Label" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+text = "List Name:"
+label_settings = SubResource("LabelSettings_pfxy0")
+
+[node name="List_Name_LineEdit" type="LineEdit" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_styles/normal = ExtResource("8_sdvjf")
+theme_override_styles/focus = ExtResource("8_sdvjf")
+placeholder_text = "[Enter a name]"
+max_length = 15
+
+[node name="Unit_Selection" type="Control" parent="UI_Manager"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("14_yq17w")
+
+[node name="Unit_List_Panel" type="NinePatchRect" parent="UI_Manager/Unit_Selection"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 288.0
+offset_bottom = 208.0
+texture = ExtResource("7_d3q0h")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Panel" type="Panel" parent="UI_Manager/Unit_Selection/Unit_List_Panel"]
+layout_mode = 2
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 260.0
+offset_bottom = 180.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("8_sdvjf")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Unit_Selection/Unit_List_Panel"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 264.0
+offset_bottom = 184.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer"]
+layout_mode = 2
+theme = ExtResource("9_vgyvo")
+theme_override_styles/panel = SubResource("StyleBoxTexture_upgyh")
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Heroes_Container" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("10_gmg0x")
+
+[node name="Type_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+text = "Heroes:"
+label_settings = SubResource("LabelSettings_pfxy0")
+
+[node name="Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("20_2idr4")
+theme_override_styles/hover = ExtResource("20_2idr4")
+theme_override_styles/pressed = ExtResource("20_2idr4")
+theme_override_styles/disabled = ExtResource("20_2idr4")
+theme_override_styles/focus = ExtResource("20_2idr4")
+icon = ExtResource("14_8jrny")
+alignment = 0
+
+[node name="Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Button"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 3.0
+offset_right = 169.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3_asxo7")
+text = "Warmaster (15)"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Button"]
+layout_mode = 0
+offset_left = 173.0
+offset_top = 10.0
+offset_right = 222.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("11_g0m2n")
+theme_override_styles/hover = ExtResource("11_g0m2n")
+theme_override_styles/pressed = ExtResource("12_6hmj0")
+theme_override_styles/disabled = ExtResource("11_g0m2n")
+theme_override_styles/focus = ExtResource("11_g0m2n")
+text = "ADD +"
+
+[node name="Troops_Container" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("10_gmg0x")
+
+[node name="Type_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+text = "Troops:"
+label_settings = SubResource("LabelSettings_pfxy0")
+
+[node name="Unit_Stats_Panel" type="NinePatchRect" parent="UI_Manager/Unit_Selection"]
+layout_mode = 0
+offset_left = 296.0
+offset_top = 16.0
+offset_right = 464.0
+offset_bottom = 253.0
+texture = ExtResource("7_d3q0h")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel"]
+layout_mode = 0
+offset_right = 185.0
+offset_bottom = 232.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 27
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="Unit_Name_Container" type="HBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Unit_Name_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Name_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 22
+text = "???"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Unit_Points_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Name_Container"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 17
+text = "(?)"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Unit_Icons_Container" type="HBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Unit_Sprite" type="TextureRect" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Sprite_Frame" type="TextureRect" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/Unit_Sprite"]
+layout_mode = 2
+offset_top = -1.0
+offset_right = 64.0
+offset_bottom = 53.0
+texture = ExtResource("15_wq7g5")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="GridContainer" type="GridContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.74
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 0
+columns = 3
+
+[node name="HP_Icon" type="TextureRect" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+texture = ExtResource("15_4lhrw")
+expand_mode = 2
+
+[node name="Unit_HP_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 13
+text = "0"
+vertical_alignment = 1
+
+[node name="HP_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 12
+text = "HP"
+vertical_alignment = 1
+
+[node name="Armour_Icon" type="TextureRect" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+texture = ExtResource("16_ri78k")
+expand_mode = 2
+
+[node name="Unit_Armour_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 13
+text = "0+"
+vertical_alignment = 1
+
+[node name="Armour_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 12
+text = "Armour"
+vertical_alignment = 1
+
+[node name="Speed_Icon" type="TextureRect" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+texture = ExtResource("18_jcnqa")
+expand_mode = 2
+
+[node name="Unit_Speed_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 13
+text = "0"
+vertical_alignment = 1
+
+[node name="Speed_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 12
+text = "Speed"
+vertical_alignment = 1
+
+[node name="Melee_Container" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = -1
+
+[node name="Melee_Profile_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Melee_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 11
+text = "Melee:"
+vertical_alignment = 1
+
+[node name="Unit_Melee_Label" type="RichTextLabel" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Melee_Container"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/normal_font = ExtResource("3_asxo7")
+theme_override_fonts/bold_font = ExtResource("3_asxo7")
+theme_override_fonts/italics_font = ExtResource("3_asxo7")
+theme_override_fonts/bold_italics_font = ExtResource("3_asxo7")
+theme_override_fonts/mono_font = ExtResource("3_asxo7")
+theme_override_font_sizes/normal_font_size = 10
+theme_override_styles/focus = ExtResource("20_2idr4")
+theme_override_styles/normal = ExtResource("20_2idr4")
+text = "To Hit: 0+ Damage: 0"
+
+[node name="Shooting_Container" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = -1
+
+[node name="Shooting_Profile_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Shooting_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 11
+text = "Shooting:"
+vertical_alignment = 1
+
+[node name="Unit_Shooting_Label" type="RichTextLabel" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Shooting_Container"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/normal_font = ExtResource("3_asxo7")
+theme_override_fonts/bold_font = ExtResource("3_asxo7")
+theme_override_fonts/italics_font = ExtResource("3_asxo7")
+theme_override_fonts/bold_italics_font = ExtResource("3_asxo7")
+theme_override_fonts/mono_font = ExtResource("3_asxo7")
+theme_override_font_sizes/normal_font_size = 10
+theme_override_styles/focus = ExtResource("20_2idr4")
+theme_override_styles/normal = ExtResource("20_2idr4")
+text = "Range 0 To Hit: 0+ Damage: 0"
+
+[node name="Notes_Container" type="VBoxContainer" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.74
+theme_override_constants/separation = -1
+
+[node name="Notes_Label" type="Label" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Notes_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 11
+text = "Notes:"
+vertical_alignment = 1
+
+[node name="Unit_Notes_Label" type="RichTextLabel" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Notes_Container"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("3_asxo7")
+theme_override_fonts/bold_font = ExtResource("3_asxo7")
+theme_override_fonts/italics_font = ExtResource("3_asxo7")
+theme_override_fonts/bold_italics_font = ExtResource("3_asxo7")
+theme_override_fonts/mono_font = ExtResource("3_asxo7")
+theme_override_font_sizes/normal_font_size = 10
+theme_override_styles/focus = ExtResource("20_2idr4")
+theme_override_styles/normal = ExtResource("20_2idr4")
+text = "..."
+
+[node name="Close_Button" type="Button" parent="UI_Manager/Unit_Selection"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 216.0
+offset_right = 129.0
+offset_bottom = 253.0
+theme_override_styles/normal = ExtResource("14_8df0h")
+theme_override_styles/hover = ExtResource("14_8df0h")
+theme_override_styles/pressed = ExtResource("14_8df0h")
+theme_override_styles/disabled = ExtResource("14_8df0h")
+theme_override_styles/focus = ExtResource("14_8df0h")
+
+[node name="Label" type="Label" parent="UI_Manager/Unit_Selection/Close_Button"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 4.0
+offset_right = 111.0
+offset_bottom = 33.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_font_sizes/font_size = 22
+text = "< CLOSE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="UI_Manager/List_Builder/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Humans_Button" to="UI_Manager" method="_on_humans_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Elves_Button" to="UI_Manager" method="_on_elves_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Orcs_Button" to="UI_Manager" method="_on_orcs_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Undead_Button" to="UI_Manager" method="_on_undead_button_pressed"]
+[connection signal="text_changed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container/List_Name_LineEdit" to="UI_Manager" method="_on_list_name_line_edit_text_changed"]

@@ -37,3 +37,6 @@ theme_override_styles/hover = ExtResource("3_56j2s")
 theme_override_styles/pressed = ExtResource("4_46gbv")
 theme_override_styles/disabled = ExtResource("4_v8rrs")
 icon = ExtResource("5_wxyf7")
+
+[connection signal="pressed" from="Item_Button" to="." method="_on_item_button_pressed"]
+[connection signal="pressed" from="Delete_Button" to="." method="_on_delete_button_pressed"]
