@@ -25,9 +25,10 @@ theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = ExtResource("2_f8wev")
 theme_override_styles/hover = ExtResource("2_f8wev")
 theme_override_styles/pressed = ExtResource("4_46gbv")
-theme_override_styles/disabled = ExtResource("4_v8rrs")
-theme_override_styles/focus = ExtResource("4_v8rrs")
+theme_override_styles/disabled = ExtResource("2_f8wev")
+theme_override_styles/focus = ExtResource("2_f8wev")
 text = "+"
+expand_icon = true
 
 [node name="Delete_Button" type="Button" parent="."]
 layout_mode = 2
