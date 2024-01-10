@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3 uid="uid://bwihdeyg7i4pp"]
+[gd_scene load_steps=39 format=3 uid="uid://bwihdeyg7i4pp"]
 
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_mr8kf"]
 [ext_resource type="Script" path="res://levels/list_builder.gd" id="1_vv6xv"]
@@ -12,12 +12,17 @@
 [ext_resource type="Theme" uid="uid://co53ts3t0mj0h" path="res://levels/list_builder.tres" id="9_vgyvo"]
 [ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="11_81nda"]
 [ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="11_g0m2n"]
+[ext_resource type="Texture2D" uid="uid://mxb07p2hud6y" path="res://art/ui/gold_ui_down_arrow.png" id="11_vjdyh"]
+[ext_resource type="Texture2D" uid="uid://kkrytdkeg7k" path="res://art/ui/grey_ui_option_arrow.png" id="11_y185u"]
 [ext_resource type="StyleBox" uid="uid://c6sk00vrd8jfp" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button_inverted.tres" id="12_6hmj0"]
 [ext_resource type="StyleBox" uid="uid://0ujdrc24tpf8" path="res://prefabs/ui_prefabs/nine_patch_buttons/glowing_gold_nine_patch.tres" id="14_8df0h"]
+[ext_resource type="Texture2D" uid="uid://di2m80q3185u3" path="res://art/comissioned_placeholder/no_anims/elves/elf_infantry_no_anim.png" id="14_46j5q"]
 [ext_resource type="Script" path="res://levels/list_builder_unit_selection.gd" id="14_yq17w"]
 [ext_resource type="Texture2D" uid="uid://dq3l0gs0r21s3" path="res://art/ui/health_stat_mini.png" id="15_4lhrw"]
+[ext_resource type="Texture2D" uid="uid://bh1sb28tld84w" path="res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png" id="15_n71mf"]
 [ext_resource type="Texture2D" uid="uid://clifdajvt7wgc" path="res://art/ui/invert_empty_nine_patch.png" id="15_wq7g5"]
 [ext_resource type="Texture2D" uid="uid://b6l3ag83n3xgw" path="res://art/comissioned_placeholder/no_anims/humans/human_warmaster_no_anim.png" id="16_1foc5"]
+[ext_resource type="Texture2D" uid="uid://chbo1464h7mq0" path="res://art/comissioned_placeholder/no_anims/undead/undead_infantry_no_anim.png" id="16_lh6yi"]
 [ext_resource type="Texture2D" uid="uid://c7xxkyyw6o18i" path="res://art/ui/armour_stat_mini.png" id="16_ri78k"]
 [ext_resource type="Texture2D" uid="uid://minkav0flhxw" path="res://art/ui/speed_stat_mini.png" id="18_jcnqa"]
 [ext_resource type="Texture2D" uid="uid://bi3sdosbikphc" path="res://art/comissioned_placeholder/no_anims/humans/human_wizard_no_anim.png" id="18_l8t6m"]
@@ -37,6 +42,29 @@ content_margin_bottom = 7.0
 line_spacing = 0.0
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="Theme" id="Theme_x3hae"]
+default_font = ExtResource("3_asxo7")
+PopupMenu/constants/h_separation = 3
+PopupMenu/constants/indent = 0
+PopupMenu/constants/item_end_padding = 0
+PopupMenu/constants/item_start_padding = 0
+PopupMenu/icons/radio_checked = ExtResource("11_y185u")
+PopupMenu/icons/radio_unchecked = ExtResource("11_y185u")
+PopupMenu/styles/hover = ExtResource("11_g0m2n")
+PopupMenu/styles/panel = ExtResource("11_81nda")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ka8rb"]
+
+[sub_resource type="Theme" id="Theme_ymj85"]
+MarginContainer/constants/margin_bottom = 8
+MarginContainer/constants/margin_left = 0
+MarginContainer/constants/margin_right = 0
+MarginContainer/constants/margin_top = 0
+VScrollBar/styles/grabber = ExtResource("11_81nda")
+VScrollBar/styles/grabber_highlight = ExtResource("11_81nda")
+VScrollBar/styles/grabber_pressed = ExtResource("11_81nda")
+VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_ka8rb")
 
 [node name="Main" type="Node2D"]
 
@@ -322,7 +350,11 @@ theme_override_constants/margin_bottom = 8
 [node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer"]
 layout_mode = 2
 
-[node name="Faction_Select_Label" type="Label" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
+[node name="VBoxContainer2" type="VBoxContainer" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Faction_Select_Label" type="Label" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2"]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -331,11 +363,45 @@ theme_override_fonts/font = ExtResource("3_asxo7")
 text = "Faction:"
 label_settings = SubResource("LabelSettings_pfxy0")
 
-[node name="Faction_Select_Container" type="GridContainer" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
+[node name="Faction_Select_Dropdown" type="OptionButton" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2"]
+layout_mode = 2
+theme = SubResource("Theme_x3hae")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/arrow_margin = -3
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_asxo7")
+theme_override_icons/arrow = ExtResource("11_vjdyh")
+theme_override_styles/focus = ExtResource("11_g0m2n")
+theme_override_styles/normal = ExtResource("11_g0m2n")
+theme_override_styles/hover = ExtResource("11_g0m2n")
+theme_override_styles/pressed = ExtResource("11_g0m2n")
+theme_override_styles/disabled = ExtResource("11_g0m2n")
+theme_override_styles/normal_mirrored = ExtResource("11_g0m2n")
+theme_override_styles/hover_mirrored = ExtResource("11_g0m2n")
+theme_override_styles/pressed_mirrored = ExtResource("11_g0m2n")
+theme_override_styles/disabled_mirrored = ExtResource("11_g0m2n")
+item_count = 4
+selected = 0
+popup/item_0/text = "Humans"
+popup/item_0/icon = ExtResource("21_lwyav")
+popup/item_0/id = 0
+popup/item_1/text = "Elves"
+popup/item_1/icon = ExtResource("14_46j5q")
+popup/item_1/id = 1
+popup/item_2/text = "Orcs"
+popup/item_2/icon = ExtResource("15_n71mf")
+popup/item_2/id = 2
+popup/item_3/text = "Undead"
+popup/item_3/icon = ExtResource("16_lh6yi")
+popup/item_3/id = 3
+
+[node name="Faction_Select_Container" type="GridContainer" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2"]
+visible = false
 layout_mode = 2
 columns = 2
 
-[node name="Humans_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container"]
+[node name="Humans_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -351,7 +417,7 @@ theme_override_styles/disabled = ExtResource("11_81nda")
 theme_override_styles/focus = ExtResource("11_81nda")
 text = "Humans"
 
-[node name="Elves_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container"]
+[node name="Elves_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -367,7 +433,7 @@ theme_override_styles/disabled = ExtResource("11_81nda")
 theme_override_styles/focus = ExtResource("11_81nda")
 text = "Elves"
 
-[node name="Orcs_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container"]
+[node name="Orcs_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -383,7 +449,7 @@ theme_override_styles/disabled = ExtResource("11_81nda")
 theme_override_styles/focus = ExtResource("11_81nda")
 text = "Orcs"
 
-[node name="Undead_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container"]
+[node name="Undead_Button" type="Button" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -399,13 +465,31 @@ theme_override_styles/disabled = ExtResource("11_81nda")
 theme_override_styles/focus = ExtResource("11_81nda")
 text = "Undead"
 
-[node name="HSeparator" type="HSeparator" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
-modulate = Color(1, 1, 1, 0)
+[node name="Faction_Notes_Label" type="RichTextLabel" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 23
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = SubResource("Theme_ymj85")
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("3_asxo7")
+theme_override_fonts/bold_font = ExtResource("3_asxo7")
+theme_override_fonts/italics_font = ExtResource("3_asxo7")
+theme_override_fonts/bold_italics_font = ExtResource("3_asxo7")
+theme_override_fonts/mono_font = ExtResource("3_asxo7")
+theme_override_font_sizes/normal_font_size = 7
+theme_override_styles/focus = ExtResource("20_2idr4")
+theme_override_styles/normal = ExtResource("20_2idr4")
+text = "Passive Ability:
+- Troops that receive a Fight Order and have not moved this turn have +1 Damage.
+
+Faction Ability:
+- All friendly units gain +1 Armour until your next turn."
 
 [node name="List_Name_Container" type="VBoxContainer" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.8
+theme_override_constants/separation = 0
 
 [node name="Faction_Select_Label" type="Label" parent="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container"]
 layout_mode = 2
@@ -1104,10 +1188,11 @@ vertical_alignment = 1
 [connection signal="pressed" from="UI_Manager/List_Builder/Save_Button" to="UI_Manager" method="_on_save_button_pressed"]
 [connection signal="add_button_pressed" from="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container/List_Items/Army_List_Item_Container" to="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container" method="_on_army_list_item_container_add_button_pressed"]
 [connection signal="delete_button_pressed" from="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container/List_Items/Army_List_Item_Container" to="UI_Manager/List_Builder/Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container" method="_on_army_list_item_container_delete_button_pressed"]
-[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Humans_Button" to="UI_Manager" method="_on_humans_button_pressed"]
-[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Elves_Button" to="UI_Manager" method="_on_elves_button_pressed"]
-[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Orcs_Button" to="UI_Manager" method="_on_orcs_button_pressed"]
-[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Undead_Button" to="UI_Manager" method="_on_undead_button_pressed"]
+[connection signal="item_selected" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Dropdown" to="UI_Manager" method="_on_option_button_item_selected"]
+[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Humans_Button" to="UI_Manager" method="_on_humans_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Elves_Button" to="UI_Manager" method="_on_elves_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Orcs_Button" to="UI_Manager" method="_on_orcs_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Undead_Button" to="UI_Manager" method="_on_undead_button_pressed"]
 [connection signal="text_changed" from="UI_Manager/List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container/List_Name_LineEdit" to="UI_Manager" method="_on_list_name_line_edit_text_changed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Warmaster_Button" to="UI_Manager" method="_on_warmaster_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container/Warmaster_Button/Add_Warmaster_Button" to="UI_Manager" method="add_hero_unit" binds= ["warmaster"]]

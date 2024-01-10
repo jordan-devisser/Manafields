@@ -13,18 +13,19 @@ var grey_button_stylebox = load("res://prefabs/ui_prefabs/nine_patch_buttons/def
 @onready var heroes_container = list_builder.get_node("Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container")
 @onready var troops_container = list_builder.get_node("Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container")
 
-@onready var humans_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Humans_Button")
-@onready var elves_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Elves_Button")
-@onready var orcs_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Orcs_Button")
-@onready var undead_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Select_Container/Undead_Button")
+@onready var humans_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Humans_Button")
+@onready var elves_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Elves_Button")
+@onready var orcs_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Orcs_Button")
+@onready var undead_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Undead_Button")
 
+@onready var faction_notes_label = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Notes_Label")
 @onready var list_name_field = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container/List_Name_LineEdit")
 
 @onready var general_rule_label = general_container.get_node("HBoxContainer/Rule_Label")
 @onready var heroes_rule_label = heroes_container.get_node("HBoxContainer/Rule_Label")
 @onready var troops_rule_label = troops_container.get_node("HBoxContainer/Rule_Label")
 
-@onready var points_label = get_node("Points_Label")
+@onready var points_label : Label = get_node("Points_Label")
 @onready var save_list_button = get_node("List_Builder/Save_Button")
 
 var faction = "humans"
@@ -115,6 +116,10 @@ func rebuild_units_in_list():
 	
 	# With list updated, update points label and then check conditions for complete list
 	points_label.text = "POINTS:\n" + str(total_points) + " / 300"
+	if total_points > 300:
+		points_label.add_theme_color_override("font_color", Color.RED)
+	else:
+		points_label.add_theme_color_override("font_color", Color.WHITE)
 	refresh_save_button()
 
 func get_unit_data_from_name(unit_name : String):
@@ -194,6 +199,26 @@ func refresh_save_button():
 		save_list_button.disabled = true
 		save_list_button.modulate.a = 0.6
 
+func update_faction_ability_text():
+	var passive_rule
+	var faction_ability
+	
+	match self.faction:
+		"humans":
+			passive_rule = "Human Troops that have not moved this turn gain +1 Damage when carrying out a Fight Order."
+			faction_ability = "Until your next turn, all friendly Human units gain +1 Armour."
+		"elves":
+			passive_rule = "Non-Cavalry Elves units that are still adjacent to enemies (including diagonally) after carrying out a Fight Order can receive a Move Order for 0 Order Points."
+			faction_ability = "Pick 3 friendly Elves units, teleport them to any empty objective square."
+		"orcs":
+			passive_rule = "When carrying out a Fight Order, Orcs Troops roll a number of dice equal to their maximum HP (instead of their remaining HP)."
+			faction_ability = "The first three Fight Orders issued this turn cost 0 Order Points."
+		"undead":
+			passive_rule = "Whenever an enemy unit dies within 4 of an Undead Hero, they return as a Zombie."
+			faction_ability = "The first two March Orders issued this turn cost 0 Order Points and 0 Morale."
+	
+	faction_notes_label.text = "PASSIVE ABILITY (FREE):\n\n" + passive_rule + "\n\n" + "FACTION ABILITY (5 MORALE):\n\n" + faction_ability
+
 func _on_humans_button_pressed():
 	self.faction = "humans"
 
@@ -209,6 +234,7 @@ func _on_humans_button_pressed():
 	undead_button.add_theme_stylebox_override("normal", grey_button_stylebox)
 	undead_button.add_theme_stylebox_override("pressed", grey_button_stylebox)
 	
+	update_faction_ability_text()
 	rebuild_units_in_list()
 
 func _on_elves_button_pressed():
@@ -226,6 +252,7 @@ func _on_elves_button_pressed():
 	undead_button.add_theme_stylebox_override("normal", grey_button_stylebox)
 	undead_button.add_theme_stylebox_override("pressed", grey_button_stylebox)
 	
+	update_faction_ability_text()
 	rebuild_units_in_list()
 
 func _on_orcs_button_pressed():
@@ -243,6 +270,7 @@ func _on_orcs_button_pressed():
 	undead_button.add_theme_stylebox_override("normal", grey_button_stylebox)
 	undead_button.add_theme_stylebox_override("pressed", grey_button_stylebox)
 	
+	update_faction_ability_text()
 	rebuild_units_in_list()
 
 func _on_undead_button_pressed():
@@ -260,7 +288,19 @@ func _on_undead_button_pressed():
 	undead_button.add_theme_stylebox_override("normal", gold_button_stylebox)
 	undead_button.add_theme_stylebox_override("pressed", gold_button_stylebox)
 	
+	update_faction_ability_text()
 	rebuild_units_in_list()
+
+func _on_option_button_item_selected(index):
+	match index:
+		0:
+			_on_humans_button_pressed()
+		1:
+			_on_elves_button_pressed()
+		2:
+			_on_orcs_button_pressed()
+		3:
+			_on_undead_button_pressed()
 
 func _on_back_button_pressed():
 	get_tree().change_scene_to_file("res://levels/main_menu.tscn")
