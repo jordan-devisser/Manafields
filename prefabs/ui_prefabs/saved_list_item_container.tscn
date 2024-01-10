@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3 uid="uid://bcgw5bhhl1n0c"]
+
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="1_ci5fj"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/saved_list_item_container.gd" id="1_gtq2m"]
+[ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="2_ct8gp"]
+[ext_resource type="StyleBox" uid="uid://c2776ysxosymi" path="res://prefabs/ui_prefabs/nine_patch_buttons/grey_inverted_nine_patch_button.tres" id="3_h2pmf"]
+[ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="4_ai2ks"]
+[ext_resource type="StyleBox" uid="uid://ci8yh7u3ocgeb" path="res://prefabs/ui_prefabs/nine_patch_buttons/red_nine_patch_button.tres" id="5_jndif"]
+[ext_resource type="Texture2D" uid="uid://1vh2qad8nkdw" path="res://art/ui/trash_icon.png" id="6_4n0mg"]
+[ext_resource type="Texture2D" uid="uid://dfer1idfxjhw3" path="res://art/ui/pencil_icon.png" id="7_7p4g7"]
+
+[node name="Saved_List_Item_Container" type="HBoxContainer"]
+size_flags_horizontal = 3
+script = ExtResource("1_gtq2m")
+
+[node name="Item_Button" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("1_ci5fj")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = ExtResource("2_ct8gp")
+theme_override_styles/hover = ExtResource("2_ct8gp")
+theme_override_styles/pressed = ExtResource("3_h2pmf")
+theme_override_styles/disabled = ExtResource("2_ct8gp")
+theme_override_styles/focus = ExtResource("2_ct8gp")
+text = "Orcs_List"
+text_overrun_behavior = 1
+expand_icon = true
+
+[node name="Edit_Button" type="Button" parent="."]
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = ExtResource("4_ai2ks")
+theme_override_styles/hover = ExtResource("4_ai2ks")
+theme_override_styles/pressed = ExtResource("3_h2pmf")
+theme_override_styles/disabled = ExtResource("5_jndif")
+icon = ExtResource("7_7p4g7")
+
+[node name="Delete_Button" type="Button" parent="."]
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = ExtResource("4_ai2ks")
+theme_override_styles/hover = ExtResource("4_ai2ks")
+theme_override_styles/pressed = ExtResource("3_h2pmf")
+theme_override_styles/disabled = ExtResource("5_jndif")
+icon = ExtResource("6_4n0mg")
+
+[connection signal="pressed" from="Item_Button" to="." method="_on_item_button_pressed"]
+[connection signal="pressed" from="Edit_Button" to="." method="_on_edit_button_pressed"]
+[connection signal="pressed" from="Delete_Button" to="." method="_on_delete_button_pressed"]

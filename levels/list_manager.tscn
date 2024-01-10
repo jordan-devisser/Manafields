@@ -1,0 +1,124 @@
+[gd_scene load_steps=12 format=3 uid="uid://dwo4w8tq61fay"]
+
+[ext_resource type="Script" path="res://levels/list_manager.gd" id="1_op3to"]
+[ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_7ck70"]
+[ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="3_m3we6"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="4_dic0a"]
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="5_005rs"]
+[ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="6_hg6ld"]
+[ext_resource type="Texture2D" uid="uid://g04xpyb54is7" path="res://art/ui/menu_frame.png" id="6_o6k2r"]
+[ext_resource type="StyleBox" uid="uid://by0ssi6gnv47n" path="res://prefabs/ui_prefabs/nine_patch_buttons/invert_nine_patch.tres" id="8_1app6"]
+[ext_resource type="Theme" uid="uid://co53ts3t0mj0h" path="res://levels/list_builder.tres" id="9_dqgfp"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_wx660"]
+line_spacing = 0.0
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_27o5a"]
+content_margin_right = 3.0
+content_margin_bottom = 7.0
+
+[node name="Main" type="Node2D"]
+
+[node name="Static_Camera" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+
+[node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_op3to")
+
+[node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
+offset_left = -225.0
+offset_top = -54.0
+offset_right = 959.0
+offset_bottom = 402.0
+texture = ExtResource("2_7ck70")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Backdrop_Shadow" type="TextureRect" parent="UI_Manager"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("3_m3we6")
+
+[node name="Back_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 169.0
+offset_top = 216.0
+offset_right = 327.0
+offset_bottom = 253.0
+texture_normal = ExtResource("5_005rs")
+texture_disabled = ExtResource("6_hg6ld")
+
+[node name="Label" type="Label" parent="UI_Manager/Back_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_dic0a")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Lists_Manager_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 122.0
+offset_top = 16.0
+offset_right = 380.0
+offset_bottom = 211.0
+texture = ExtResource("6_o6k2r")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Lists_Manager_Label" type="Label" parent="UI_Manager/Lists_Manager_Panel"]
+layout_mode = 2
+offset_left = 12.0
+offset_top = 9.0
+offset_right = 152.0
+offset_bottom = 26.0
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_dic0a")
+text = "My Army Lists:"
+label_settings = SubResource("LabelSettings_wx660")
+
+[node name="Panel" type="Panel" parent="UI_Manager/Lists_Manager_Panel"]
+offset_left = 12.0
+offset_top = 29.0
+offset_right = 245.0
+offset_bottom = 180.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("8_1app6")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Lists_Manager_Panel"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 29.0
+offset_right = 248.0
+offset_bottom = 183.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="ScrollContainer" type="ScrollContainer" parent="UI_Manager/Lists_Manager_Panel/MarginContainer"]
+layout_mode = 2
+theme = ExtResource("9_dqgfp")
+theme_override_styles/panel = SubResource("StyleBoxTexture_27o5a")
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Lists_Manager_Panel/MarginContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]

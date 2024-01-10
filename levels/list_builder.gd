@@ -18,6 +18,8 @@ var grey_button_stylebox = load("res://prefabs/ui_prefabs/nine_patch_buttons/def
 @onready var orcs_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Orcs_Button")
 @onready var undead_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Undead_Button")
 
+@onready var faction_drop_down = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Dropdown")
+
 @onready var faction_notes_label = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Notes_Label")
 @onready var list_name_field = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container/List_Name_LineEdit")
 
@@ -40,14 +42,49 @@ var total_points = 0
 var current_category = null
 
 func _ready():
-	# Default to Humans in list builder
-	_on_humans_button_pressed()
+	# If a list has been selected for editing in MenuGlobals autoload, load that up instead
+	if MenuGlobals.editable_list_contents != null:
+		var list = MenuGlobals.editable_list_contents
+		resume_list(list["faction"], MenuGlobals.editable_list_path, list["general"], list["heroes"], list["troops"])
+		
+		# Reset globals
+		MenuGlobals.editable_list_contents = null
+		MenuGlobals.editable_list_path = null
+	# Otherwise, default to Humans in list builder
+	else:
+		_on_humans_button_pressed()
 
-func resume_list(general : String, heroes : Array, troops : Array):
-	self.general = general
-	self.heroes = heroes
-	self.troops = troops
+func resume_list(faction : String, list_path : String, general : String, heroes : Array, troops : Array):
+	self.faction = faction
+	match faction:
+		"humans":
+			faction_drop_down.select(0)
+			_on_humans_button_pressed()
+		"elves":
+			faction_drop_down.select(1)
+			_on_elves_button_pressed()
+		"orcs":
+			faction_drop_down.select(2)
+			_on_orcs_button_pressed()
+		"undead":
+			faction_drop_down.select(3)
+			_on_undead_button_pressed()
 	
+	current_category = "general"
+	add_hero_unit(general)
+	
+	current_category = "heroes"
+	for hero in heroes:
+		add_hero_unit(hero)
+
+	current_category = "troops"
+	for troop in troops:
+		add_troop_unit(troop)
+	
+	list_name = list_path.replace(".json", "")
+	list_name_field.text = list_path.replace(".json", "")
+	
+	current_category = null
 	rebuild_units_in_list()
 
 func rebuild_units_in_list():
@@ -193,11 +230,11 @@ func refresh_save_button():
 	if validated:
 		# Enable save button
 		save_list_button.disabled = false
-		save_list_button.modulate.a = 1
+		save_list_button.self_modulate.a = 1
 	else:
 		# Disable save button
 		save_list_button.disabled = true
-		save_list_button.modulate.a = 0.6
+		save_list_button.self_modulate.a = 0.6
 
 func update_faction_ability_text():
 	var passive_rule
@@ -303,7 +340,7 @@ func _on_option_button_item_selected(index):
 			_on_undead_button_pressed()
 
 func _on_back_button_pressed():
-	get_tree().change_scene_to_file("res://levels/main_menu.tscn")
+	get_tree().change_scene_to_file("res://levels/list_manager.tscn")
 
 func _on_list_name_line_edit_text_changed(new_text):
 	# Do not allow empty strings
@@ -317,7 +354,7 @@ func _on_list_name_line_edit_text_changed(new_text):
 		refresh_save_button()
 		return
 	
-	list_name = new_text
+	list_name = new_text.replace(" ", "_")
 	refresh_save_button()
 
 func clear_unit(category : String, unit_name : String):
@@ -415,6 +452,4 @@ func _on_save_button_pressed():
 	file.store_line(json_string)
 	file.close()
 	
-	# HOW TO READ THIS FILE BACK LATER:
-	# file = FileAccess.open("user://army-lists/" + list_name + ".json", FileAccess.READ)
-	# var contents = JSON.parse_string(file.get_as_text())
+	get_tree().change_scene_to_file("res://levels/list_manager.tscn")

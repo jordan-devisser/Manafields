@@ -67,11 +67,11 @@ text = "User: username123"
 vertical_alignment = 1
 
 [node name="Play_Online_Button" type="TextureButton" parent="UI_Manager"]
-modulate = Color(1, 1, 1, 0.6)
+self_modulate = Color(1, 1, 1, 0.6)
 offset_left = 16.0
-offset_top = 136.0
+offset_top = 96.0
 offset_right = 174.0
-offset_bottom = 173.0
+offset_bottom = 133.0
 disabled = true
 texture_normal = ExtResource("2_8y0ne")
 texture_disabled = ExtResource("4_4pfaw")
@@ -92,9 +92,9 @@ vertical_alignment = 1
 
 [node name="Play_Local_Button" type="TextureButton" parent="UI_Manager"]
 offset_left = 16.0
-offset_top = 176.0
+offset_top = 136.0
 offset_right = 174.0
-offset_bottom = 213.0
+offset_bottom = 173.0
 texture_normal = ExtResource("2_8y0ne")
 texture_disabled = ExtResource("4_4pfaw")
 
@@ -109,6 +109,28 @@ theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("2_70c63")
 theme_override_font_sizes/font_size = 22
 text = "PLAY LOCAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="My_Lists_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 176.0
+offset_right = 174.0
+offset_bottom = 213.0
+texture_normal = ExtResource("2_8y0ne")
+texture_disabled = ExtResource("4_4pfaw")
+
+[node name="Label" type="Label" parent="UI_Manager/My_Lists_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 22
+text = "MY LISTS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -161,3 +183,4 @@ texture_normal = ExtResource("9_rc3o3")
 texture_disabled = ExtResource("11_0b61r")
 
 [connection signal="pressed" from="UI_Manager/Play_Local_Button" to="UI_Manager" method="_on_play_local_button_pressed"]
+[connection signal="pressed" from="UI_Manager/My_Lists_Button" to="UI_Manager" method="_on_my_lists_button_pressed"]

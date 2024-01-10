@@ -1324,6 +1324,7 @@ patch_margin_bottom = 2
 script = ExtResource("51_w1s0m")
 
 [node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Stats_Panel_Maximised"]
+layout_mode = 0
 offset_right = 185.0
 offset_bottom = 232.0
 theme_override_constants/margin_left = 8
@@ -1345,7 +1346,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 text = "???"
 horizontal_alignment = 1
 vertical_alignment = 1

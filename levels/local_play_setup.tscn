@@ -1,0 +1,318 @@
+[gd_scene load_steps=15 format=3 uid="uid://c58o15j8f0e5y"]
+
+[ext_resource type="Script" path="res://levels/local_play_setup.gd" id="1_ny11w"]
+[ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_odvk0"]
+[ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_wiwu5"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="4_m3abx"]
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="5_o63x3"]
+[ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="6_eu7l1"]
+[ext_resource type="Texture2D" uid="uid://g04xpyb54is7" path="res://art/ui/menu_frame.png" id="7_x5kkw"]
+[ext_resource type="Texture2D" uid="uid://kkrytdkeg7k" path="res://art/ui/grey_ui_option_arrow.png" id="8_qnf0u"]
+[ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="10_tuf05"]
+[ext_resource type="Texture2D" uid="uid://mxb07p2hud6y" path="res://art/ui/gold_ui_down_arrow.png" id="11_7gjmc"]
+[ext_resource type="StyleBox" uid="uid://0ujdrc24tpf8" path="res://prefabs/ui_prefabs/nine_patch_buttons/glowing_gold_nine_patch.tres" id="12_276y2"]
+[ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="12_o51yd"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_1l8pt"]
+line_spacing = 0.0
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="Theme" id="Theme_bfnd3"]
+default_font = ExtResource("4_m3abx")
+PopupMenu/constants/h_separation = 3
+PopupMenu/constants/indent = 0
+PopupMenu/constants/item_end_padding = 0
+PopupMenu/constants/item_start_padding = 0
+PopupMenu/icons/radio_checked = ExtResource("8_qnf0u")
+PopupMenu/icons/radio_unchecked = ExtResource("8_qnf0u")
+PopupMenu/styles/hover = ExtResource("10_tuf05")
+PopupMenu/styles/panel = ExtResource("12_o51yd")
+
+[node name="Main" type="Node2D"]
+
+[node name="Static_Camera" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+
+[node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_ny11w")
+
+[node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
+offset_left = -225.0
+offset_top = -54.0
+offset_right = 959.0
+offset_bottom = 402.0
+texture = ExtResource("2_wiwu5")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Backdrop_Shadow" type="TextureRect" parent="UI_Manager"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("2_odvk0")
+
+[node name="Back_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 216.0
+offset_right = 174.0
+offset_bottom = 253.0
+texture_normal = ExtResource("5_o63x3")
+texture_disabled = ExtResource("6_eu7l1")
+
+[node name="Label" type="Label" parent="UI_Manager/Back_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_m3abx")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Start_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 304.0
+offset_top = 216.0
+offset_right = 462.0
+offset_bottom = 253.0
+texture_normal = ExtResource("5_o63x3")
+texture_disabled = ExtResource("6_eu7l1")
+
+[node name="Label" type="Label" parent="UI_Manager/Start_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_m3abx")
+theme_override_font_sizes/font_size = 22
+text = "START"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Player_1_List_Select_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 290.0
+offset_bottom = 112.0
+texture = ExtResource("7_x5kkw")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Player_List_Select_Label" type="Label" parent="UI_Manager/Player_1_List_Select_Panel"]
+layout_mode = 2
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 150.0
+offset_bottom = 26.0
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+text = "Player 1:"
+label_settings = SubResource("LabelSettings_1l8pt")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Player_1_List_Select_Panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 28.0
+offset_right = 270.0
+offset_bottom = 76.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Player_List_Secret_Label" type="Label" parent="UI_Manager/Player_1_List_Select_Panel/MarginContainer"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+text = "(Secret!)"
+label_settings = SubResource("LabelSettings_1l8pt")
+horizontal_alignment = 1
+
+[node name="Control" type="HBoxContainer" parent="UI_Manager/Player_1_List_Select_Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="List_Select_Dropdown" type="OptionButton" parent="UI_Manager/Player_1_List_Select_Panel/MarginContainer/Control"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 4.69
+theme = SubResource("Theme_bfnd3")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/arrow_margin = -3
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+theme_override_icons/arrow = ExtResource("11_7gjmc")
+theme_override_styles/focus = ExtResource("10_tuf05")
+theme_override_styles/normal = ExtResource("10_tuf05")
+theme_override_styles/hover = ExtResource("10_tuf05")
+theme_override_styles/pressed = ExtResource("10_tuf05")
+theme_override_styles/disabled = ExtResource("10_tuf05")
+theme_override_styles/normal_mirrored = ExtResource("10_tuf05")
+theme_override_styles/hover_mirrored = ExtResource("10_tuf05")
+theme_override_styles/pressed_mirrored = ExtResource("10_tuf05")
+theme_override_styles/disabled_mirrored = ExtResource("10_tuf05")
+alignment = 1
+item_count = 1
+selected = 0
+popup/item_0/text = "[Select List]"
+popup/item_0/id = 0
+
+[node name="Player_1_Confirm_Button" type="Button" parent="UI_Manager/Player_1_List_Select_Panel/MarginContainer/Control"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("12_276y2")
+theme_override_styles/hover = ExtResource("12_276y2")
+theme_override_styles/pressed = ExtResource("12_276y2")
+theme_override_styles/disabled = ExtResource("12_276y2")
+theme_override_styles/focus = ExtResource("12_276y2")
+text = "CONFIRM"
+
+[node name="Player_2_List_Select_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 116.0
+offset_right = 290.0
+offset_bottom = 212.0
+texture = ExtResource("7_x5kkw")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Player_List_Select_Label" type="Label" parent="UI_Manager/Player_2_List_Select_Panel"]
+layout_mode = 2
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 150.0
+offset_bottom = 26.0
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+text = "Player 2:"
+label_settings = SubResource("LabelSettings_1l8pt")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Player_2_List_Select_Panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 28.0
+offset_right = 270.0
+offset_bottom = 76.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Player_List_Secret_Label" type="Label" parent="UI_Manager/Player_2_List_Select_Panel/MarginContainer"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+text = "(Secret!)"
+label_settings = SubResource("LabelSettings_1l8pt")
+horizontal_alignment = 1
+
+[node name="Control" type="HBoxContainer" parent="UI_Manager/Player_2_List_Select_Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="List_Select_Dropdown" type="OptionButton" parent="UI_Manager/Player_2_List_Select_Panel/MarginContainer/Control"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 4.69
+theme = SubResource("Theme_bfnd3")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/arrow_margin = -3
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+theme_override_icons/arrow = ExtResource("11_7gjmc")
+theme_override_styles/focus = ExtResource("10_tuf05")
+theme_override_styles/normal = ExtResource("10_tuf05")
+theme_override_styles/hover = ExtResource("10_tuf05")
+theme_override_styles/pressed = ExtResource("10_tuf05")
+theme_override_styles/disabled = ExtResource("10_tuf05")
+theme_override_styles/normal_mirrored = ExtResource("10_tuf05")
+theme_override_styles/hover_mirrored = ExtResource("10_tuf05")
+theme_override_styles/pressed_mirrored = ExtResource("10_tuf05")
+theme_override_styles/disabled_mirrored = ExtResource("10_tuf05")
+alignment = 1
+item_count = 1
+selected = 0
+popup/item_0/text = "[Select List]"
+popup/item_0/id = 0
+
+[node name="Player_2_Confirm_Button" type="Button" parent="UI_Manager/Player_2_List_Select_Panel/MarginContainer/Control"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("12_276y2")
+theme_override_styles/hover = ExtResource("12_276y2")
+theme_override_styles/pressed = ExtResource("12_276y2")
+theme_override_styles/disabled = ExtResource("12_276y2")
+theme_override_styles/focus = ExtResource("12_276y2")
+text = "CONFIRM"
+
+[node name="Scenario_Select_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 303.0
+offset_top = 16.0
+offset_right = 462.0
+offset_bottom = 212.0
+texture = ExtResource("7_x5kkw")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Scenario_Select_Label" type="Label" parent="UI_Manager/Scenario_Select_Panel"]
+layout_mode = 2
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 150.0
+offset_bottom = 23.0
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+text = "Scenario:"
+label_settings = SubResource("LabelSettings_1l8pt")
+horizontal_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Scenario_Select_Panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 24.0
+offset_right = 155.0
+offset_bottom = 153.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Player_1_List_Select_Panel/MarginContainer/Control/Player_1_Confirm_Button" to="UI_Manager" method="_on_player_1_confirm_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Player_2_List_Select_Panel/MarginContainer/Control/Player_2_Confirm_Button" to="UI_Manager" method="_on_player_2_confirm_button_pressed"]
