@@ -57,8 +57,11 @@ func populate_stats_panel(unit_data : Unit):
 	points_label.text = "(" + str(unit_data.points_cost) + ")"
 	
 	unit_sprite.texture = TEXTURES[unit_data.faction][unit_data.unit_name]
-	hp_label.text = str(unit_data.hp_total)
-	armour_label.text = str(unit_data.armour)
+	if unit_data.hp_lost > 0:
+		hp_label.text = str(unit_data.hp_total - unit_data.hp_lost) + " / " + str(unit_data.hp_total)
+	else:
+		hp_label.text = str(unit_data.hp_total)
+	armour_label.text = str(unit_data.armour) + "+"
 	speed_label.text = str(unit_data.speed)
 	
 	melee_label.text = "To Hit: " + str(unit_data.melee.to_hit) + "\nDamage: " + str(unit_data.melee.damage)
@@ -70,13 +73,13 @@ func populate_stats_panel(unit_data : Unit):
 	
 	match unit_data.unit_name:
 		"warmaster":
-			notes_label.text = "Heroic Ability: Pull an enemy unit (within 3) 2 squares towards this hero."
+			notes_label.text = "HEROIC ABILITY:\n\nPull an enemy unit (within 3) 2 squares towards this hero."
 		"wizard":
-			notes_label.text = "Heroic Ability: Push all enemy units (within 4) back 2 squares."
+			notes_label.text = "HEROIC ABILITY:\n\nPush all enemy units (within 4) back 2 squares."
 		"drummer":
-			notes_label.text = "Heroic Ability: Pick 2 friendly units (within 3) to move 2 squares."
+			notes_label.text = "HEROIC ABILITY:\n\nPick 2 friendly units (within 3) to move 2 squares."
 		"cleric":
-			notes_label.text = "Heroic Ability: Pick 1 friendly unit (within 3) to fully heal. Cannot select self."
+			notes_label.text = "HEROIC ABILITY:\n\nPick 1 friendly unit (within 3) to fully heal. Cannot select self."
 		"infantry":
 			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders."
 		"cavalry":

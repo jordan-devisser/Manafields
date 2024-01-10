@@ -1177,6 +1177,7 @@ func set_selected_unit(unit_data : Unit):
 	selected_unit = unit_data
 	grid_manager.update_selected_unit_highlight(unit_data.grid_xy)
 	ui_manager.stats_mini_frame.enable_frame(unit_data, false) # TO-DO: CALCULATE ARMOUR BUFF
+	ui_manager.stats_panel_maximised.populate_stats_panel(unit_data)
 
 func clear_selection():
 	if selected_unit != null:
@@ -1185,6 +1186,7 @@ func clear_selection():
 		ui_manager.nullify_normal_actions_menu()
 		grid_manager.remove_tile_highlights()
 		ui_manager.stats_mini_frame.disable_frame()
+		ui_manager.stats_panel_maximised.visible = false
 
 func new_state_ready(state : Match_State):
 	# after each tick or turn roll over, clear tile highlights and unit selections

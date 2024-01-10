@@ -30,6 +30,8 @@ var selected_order : Order_Button = Order_Button.NONE
 @onready var left_player_panel = get_node("Left_Margin_Container").get_node("Left_Player_Panel")
 @onready var right_player_panel = get_node("Right_Margin_Container").get_node("Right_Player_Panel")
 
+@onready var stats_panel_maximised = get_node("Stats_Panel_Maximised")
+
 @onready var TEXTURES = {
 	"humans": {
 		'infantry': preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
@@ -280,3 +282,6 @@ func _on_grid_toggle_button_pressed():
 
 func _on_end_turn_button_pressed():
 	client_manager.submit_action_end_turn()
+
+func _on_stats_frame_button_pressed():
+	stats_panel_maximised.visible = !stats_panel_maximised.visible

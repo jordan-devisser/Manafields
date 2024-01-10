@@ -1,4 +1,4 @@
-[gd_scene load_steps=73 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=77 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -49,6 +49,10 @@
 [ext_resource type="Texture2D" uid="uid://c81kp88eei3nt" path="res://art/ui/log_close_button.png" id="47_jgffw"]
 [ext_resource type="StyleBox" uid="uid://by0ssi6gnv47n" path="res://prefabs/ui_prefabs/nine_patch_buttons/invert_nine_patch.tres" id="48_f42ne"]
 [ext_resource type="StyleBox" uid="uid://60odnm1aicg" path="res://prefabs/ui_prefabs/nine_patch_buttons/paper_nine_patch.tres" id="49_buyxw"]
+[ext_resource type="Texture2D" uid="uid://cs4pgbckg7m8i" path="res://art/ui/grey_nine_patch.png" id="50_1n7qr"]
+[ext_resource type="Script" path="res://levels/unit_stats_panel.gd" id="51_w1s0m"]
+[ext_resource type="Texture2D" uid="uid://clifdajvt7wgc" path="res://art/ui/invert_empty_nine_patch.png" id="52_hey4t"]
+[ext_resource type="Texture2D" uid="uid://minkav0flhxw" path="res://art/ui/speed_stat_mini.png" id="53_fwyc8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -1225,6 +1229,7 @@ Line 3
 Line 4"
 
 [node name="Game_Log_Panel" type="Panel" parent="UI_Manager"]
+visible = false
 offset_left = 53.0
 offset_top = 87.0
 offset_right = 190.0
@@ -1232,6 +1237,7 @@ offset_bottom = 196.0
 theme_override_styles/panel = ExtResource("46_bsva8")
 
 [node name="Close_Log_Button" type="TextureButton" parent="UI_Manager/Game_Log_Panel"]
+layout_mode = 0
 offset_left = -22.0
 offset_right = 27.0
 offset_bottom = 28.0
@@ -1302,6 +1308,280 @@ Points: 3"
 fit_content = true
 scroll_active = false
 
+[node name="Stats_Panel_Maximised" type="NinePatchRect" parent="UI_Manager"]
+visible = false
+offset_left = 84.0
+offset_top = 12.0
+offset_right = 257.0
+offset_bottom = 245.0
+mouse_filter = 0
+mouse_force_pass_scroll_events = false
+texture = ExtResource("50_1n7qr")
+patch_margin_left = 2
+patch_margin_top = 2
+patch_margin_right = 2
+patch_margin_bottom = 2
+script = ExtResource("51_w1s0m")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Stats_Panel_Maximised"]
+offset_right = 185.0
+offset_bottom = 232.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 27
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Unit_Name_Container" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Unit_Name_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Name_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 20
+text = "???"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit_Points_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Name_Container"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 17
+text = "(?)"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Unit_Icons_Container" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Unit_Sprite" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Sprite_Frame" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/Unit_Sprite"]
+layout_mode = 2
+offset_top = -1.0
+offset_right = 64.0
+offset_bottom = 53.0
+texture = ExtResource("52_hey4t")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="GridContainer" type="GridContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.74
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 0
+columns = 3
+
+[node name="HP_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+texture = ExtResource("36_wpcck")
+expand_mode = 2
+
+[node name="Unit_HP_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 13
+text = "0"
+vertical_alignment = 1
+
+[node name="HP_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "HP"
+vertical_alignment = 1
+
+[node name="Armour_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+texture = ExtResource("37_utb4x")
+expand_mode = 2
+
+[node name="Unit_Armour_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 13
+text = "0+"
+vertical_alignment = 1
+
+[node name="Armour_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "Armour"
+vertical_alignment = 1
+
+[node name="Speed_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+texture = ExtResource("53_fwyc8")
+expand_mode = 2
+
+[node name="Unit_Speed_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 13
+text = "0"
+vertical_alignment = 1
+
+[node name="Speed_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "Speed"
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Melee_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = -1
+
+[node name="Melee_Profile_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer/Melee_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 11
+text = "Melee:"
+vertical_alignment = 1
+
+[node name="Unit_Melee_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer/Melee_Container"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/normal_font = ExtResource("24_wigvv")
+theme_override_fonts/bold_font = ExtResource("24_wigvv")
+theme_override_fonts/italics_font = ExtResource("24_wigvv")
+theme_override_fonts/bold_italics_font = ExtResource("24_wigvv")
+theme_override_fonts/mono_font = ExtResource("24_wigvv")
+theme_override_font_sizes/normal_font_size = 10
+theme_override_styles/focus = ExtResource("49_buyxw")
+theme_override_styles/normal = ExtResource("49_buyxw")
+text = "To Hit: 0+ 
+Damage: 0"
+
+[node name="Shooting_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = -1
+
+[node name="Shooting_Profile_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer/Shooting_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 11
+text = "Shooting:"
+vertical_alignment = 1
+
+[node name="Unit_Shooting_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer/Shooting_Container"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/normal_font = ExtResource("24_wigvv")
+theme_override_fonts/bold_font = ExtResource("24_wigvv")
+theme_override_fonts/italics_font = ExtResource("24_wigvv")
+theme_override_fonts/bold_italics_font = ExtResource("24_wigvv")
+theme_override_fonts/mono_font = ExtResource("24_wigvv")
+theme_override_font_sizes/normal_font_size = 10
+theme_override_styles/focus = ExtResource("49_buyxw")
+theme_override_styles/normal = ExtResource("49_buyxw")
+text = "To Hit: 0+ 
+Damage: 0
+Range: 0 "
+fit_content = true
+scroll_active = false
+
+[node name="Notes_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+theme_override_constants/separation = -1
+
+[node name="Notes_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Notes_Container"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 11
+text = "Notes:"
+vertical_alignment = 1
+
+[node name="Unit_Notes_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Notes_Container"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("24_wigvv")
+theme_override_fonts/bold_font = ExtResource("24_wigvv")
+theme_override_fonts/italics_font = ExtResource("24_wigvv")
+theme_override_fonts/bold_italics_font = ExtResource("24_wigvv")
+theme_override_fonts/mono_font = ExtResource("24_wigvv")
+theme_override_font_sizes/normal_font_size = 10
+theme_override_styles/focus = ExtResource("49_buyxw")
+theme_override_styles/normal = ExtResource("49_buyxw")
+text = "..."
+
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
 [connection signal="confirm_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_confirm_button_pressed"]
@@ -1327,6 +1607,7 @@ scroll_active = false
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="Event_Bus" method="_on_faction_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="UI_Manager" method="_on_faction_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Grid_Toggle_Button" to="UI_Manager" method="_on_grid_toggle_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame/Stats_Frame_Button" to="UI_Manager" method="_on_stats_frame_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Cancel_Button" to="Event_Bus" method="_on_cancel_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Cancel_Button" to="UI_Manager" method="_on_cancel_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Confirm_Button" to="Event_Bus" method="_on_confirm_button_pressed"]
