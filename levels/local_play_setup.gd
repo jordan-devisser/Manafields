@@ -78,3 +78,9 @@ func _on_player_1_confirm_button_pressed():
 func _on_player_2_confirm_button_pressed():
 	p2_confirmed_list = unpacked_army_lists[p2_drop_down.get_item_text(p2_drop_down.get_item_index(p2_drop_down.get_selected_id())) + ".json"]
 	hide_player(2)
+
+func _on_start_button_pressed():
+	MatchSettings.is_hotseat_game = true
+	MatchSettings.p1_army_list_basic = p1_confirmed_list
+	MatchSettings.p2_army_list_basic = p2_confirmed_list
+	get_tree().change_scene_to_file("res://levels/default_level.tscn")

@@ -207,7 +207,7 @@ func process_phase_awaiting():
 
 		# NOTE: in future, user will construct and select army list in-app
 		var army_list_from_json : Dictionary = DEBUG_army_list_from_json()
-
+		
 		validator.set_army_list(army_list_from_json)
 		var is_valid = validator.is_valid()
 		validator.queue_free()

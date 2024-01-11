@@ -307,12 +307,30 @@ layout_mode = 0
 offset_left = 4.0
 offset_top = 24.0
 offset_right = 155.0
-offset_bottom = 153.0
+offset_bottom = 190.0
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 6
 
+[node name="The_Clearing_Button" type="Button" parent="UI_Manager/Scenario_Select_Panel/MarginContainer"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_m3abx")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("10_tuf05")
+theme_override_styles/hover = ExtResource("10_tuf05")
+theme_override_styles/pressed = ExtResource("10_tuf05")
+theme_override_styles/disabled = ExtResource("10_tuf05")
+theme_override_styles/focus = ExtResource("10_tuf05")
+text = "The Clearing"
+
 [connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Start_Button" to="UI_Manager" method="_on_start_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Player_1_List_Select_Panel/MarginContainer/Control/Player_1_Confirm_Button" to="UI_Manager" method="_on_player_1_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Player_2_List_Select_Panel/MarginContainer/Control/Player_2_Confirm_Button" to="UI_Manager" method="_on_player_2_confirm_button_pressed"]

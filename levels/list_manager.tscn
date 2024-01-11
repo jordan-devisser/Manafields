@@ -91,6 +91,7 @@ text = "My Army Lists:"
 label_settings = SubResource("LabelSettings_wx660")
 
 [node name="Panel" type="Panel" parent="UI_Manager/Lists_Manager_Panel"]
+layout_mode = 0
 offset_left = 12.0
 offset_top = 29.0
 offset_right = 245.0
