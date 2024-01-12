@@ -4,24 +4,18 @@ var authoritative_match_state : Match_State = null
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 
-func perform_init_handshake(army_list : Dictionary):
+func perform_init_handshake(p1_army_list : Dictionary, p2_army_list : Dictionary):
 	# Create Match State in order to get instance IDs for units
 	authoritative_match_state = Match_State.new()
 
-	var unpacked_army_list_p1 = unpack_army_list(army_list, 0)
-	var unpacked_army_list_p2 = unpack_army_list(army_list, 1)
+	var unpacked_army_list_p1 = unpack_army_list(p1_army_list, 0)
+	var unpacked_army_list_p2 = unpack_army_list(p2_army_list, 1)
 
 	create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
 	return authoritative_match_state
 
 func unpack_army_list(basic_list : Dictionary, player_index : int):
-	var faction
-	if player_index == 0:
-		faction = DebugArmySelections.player_0
-		print("PLAYER 1: " + DebugArmySelections.player_0)
-	elif player_index == 1:
-		faction = DebugArmySelections.player_1
-		print("PLAYER 2: " + DebugArmySelections.player_1)
+	var faction = basic_list["faction"]
 	
 	var general = create_new_hero(basic_list['general'], faction, create_instance_id(basic_list['general'], player_index), player_index, true)
 	

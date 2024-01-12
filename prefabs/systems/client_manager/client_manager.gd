@@ -13,6 +13,7 @@ var currently_rolling : bool = false
 var selected_unit : Unit = null
 
 var local_army_list = null
+var hotseat_opponent_army_list = null
 @onready var local_army_list_validator = preload("res://prefabs/systems/client_manager/local_army_list_validator.tscn")
 
 var match_state = null
@@ -46,7 +47,10 @@ func _process(delta):
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
-		process_phase_awaiting()
+		if MatchSettings.is_hotseat_game:
+			process_hotseat_phase_awaiting()
+		else:
+			process_phase_awaiting()
 	elif phase == Phase.MATCH_SETUP:
 		process_phase_match_setup()
 	elif phase == Phase.DEPLOY_LOOP:
@@ -196,7 +200,38 @@ func process_phase_match_setup():
 	event_bus.submit_state(match_state)
 	phase = Phase.DEPLOY_LOOP
 	event_bus.flag_entered_phase_deploy_loop()
+
+func process_hotseat_phase_awaiting():
+	if match_state == null && local_army_list == null && hotseat_opponent_army_list == null:
+		var validator = local_army_list_validator.instantiate()
+		add_child(validator)
+		
+		validator.set_army_list(MatchSettings.p1_army_list_basic)
+		var p1_valid = validator.is_valid()
+		
+		validator.set_army_list(MatchSettings.p2_army_list_basic)
+		var p2_valid = validator.is_valid()
+		
+		validator.queue_free()
+		
+		if p1_valid && p2_valid:
+			local_army_list = MatchSettings.p1_army_list_basic
+			hotseat_opponent_army_list = MatchSettings.p2_army_list_basic
+		else:
+			assert(false, "ERROR - One of the submitted army lists was found to be invalid!")
 	
+	if (local_army_list != null && hotseat_opponent_army_list != null) && match_state == null:
+		var reply = server_facade.perform_init_handshake(local_army_list, hotseat_opponent_army_list)
+		
+		# !!!! THIS IS NOT ASYNC - In future, send init handshake with army list, and then poll occasionally for reply
+		if reply == null:
+			# HANDLE: SERVER SAYS NO, INVALID LIST, TRY AGAIN
+			pass
+		else:
+			match_state = reply
+			phase = Phase.MATCH_SETUP
+			event_bus.flag_entered_phase_match_setup()
+
 func process_phase_awaiting():
 	# if server handshake has not been made, and local army list has not been
 	# validated, validate local army list
@@ -204,7 +239,7 @@ func process_phase_awaiting():
 		# spin up an instance of the local army list validator
 		var validator = local_army_list_validator.instantiate()
 		add_child(validator)
-
+		
 		# NOTE: in future, user will construct and select army list in-app
 		var army_list_from_json : Dictionary = DEBUG_army_list_from_json()
 		
