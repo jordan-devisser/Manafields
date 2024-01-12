@@ -16,6 +16,8 @@ var dice_roller_ui = null
 enum Order_Button {NONE, MOVE, FIGHT, SHOOT, ABILITY, MARCH, FACTION}
 var selected_order : Order_Button = Order_Button.NONE
 
+@onready var game_log_panel = get_node("Game_Log_Panel")
+
 @onready var bottom_left_button_container = get_node("Bottom_Left_Button_Container")
 @onready var confirm_button = bottom_left_button_container.get_node("Confirm_Button")
 @onready var cancel_button = bottom_left_button_container.get_node("Cancel_Button")
@@ -285,3 +287,11 @@ func _on_end_turn_button_pressed():
 
 func _on_stats_frame_button_pressed():
 	stats_panel_maximised.visible = !stats_panel_maximised.visible
+
+func _on_game_log_panel_close_log_pressed():
+	game_log_panel.visible = false
+
+func _on_game_log_button_pressed():
+	if client_manager.match_state != null:
+		if client_manager.match_state.is_game_loop || client_manager.match_state.is_game_over:
+			game_log_panel.visible = true
