@@ -42,6 +42,7 @@ extends CharacterBody2D
 
 @onready var hp_status_label = get_node("HP_Status_Label")
 @onready var armour_buff = get_node("Armour_Buff")
+@onready var general_icon = get_node("General_Icon")
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 @onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
@@ -97,6 +98,7 @@ func init_unit(unit_data : Unit):
 	self.unit_name = unit_data.unit_name
 	if unit_data is Hero_Unit:
 		self.is_general = unit_data.is_general
+		general_icon.visible = unit_data.is_general
 	else:
 		self.is_general = false
 	self.buff_to_hit = false

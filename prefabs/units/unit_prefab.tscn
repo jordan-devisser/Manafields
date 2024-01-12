@@ -1,8 +1,9 @@
-[gd_scene load_steps=9 format=3 uid="uid://ddjktvdg5h8w6"]
+[gd_scene load_steps=10 format=3 uid="uid://ddjktvdg5h8w6"]
 
 [ext_resource type="Script" path="res://prefabs/units/unit_prefab.gd" id="1_ycyua"]
 [ext_resource type="Texture2D" uid="uid://d0i6c4stcupbl" path="res://art/placeholder/high-fidelity placeholder/shield3.png" id="3_dvxrt"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_wa2kh"]
+[ext_resource type="Texture2D" uid="uid://oxxsn8c833pu" path="res://art/ui/crown_mini.png" id="4_huep3"]
 
 [sub_resource type="Animation" id="Animation_4j6jd"]
 length = 0.001
@@ -93,9 +94,13 @@ offset_left = -22.0
 offset_top = -27.0
 offset_right = -7.0
 offset_bottom = -8.0
-theme_override_colors/font_color = Color(1, 0.345098, 0.282353, 1)
-theme_override_colors/font_shadow_color = Color(0.568627, 0.192157, 0.192157, 1)
-theme_override_colors/font_outline_color = Color(1, 0.313726, 0.247059, 1)
+theme_override_colors/font_color = Color(0.784314, 0.239216, 0.196078, 1)
+theme_override_colors/font_shadow_color = Color(0.964706, 0.717647, 0.698039, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 5
+theme_override_constants/shadow_outline_size = 9
 theme_override_fonts/font = ExtResource("3_wa2kh")
 theme_override_font_sizes/font_size = 21
 
@@ -115,5 +120,17 @@ shape = SubResource("RectangleShape2D_wsy5a")
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="."]
 position = Vector2(3, -15)
 shape = SubResource("CircleShape2D_3kutb")
+
+[node name="General_Icon" type="TextureRect" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.780392)
+clip_children = 2
+offset_left = -28.0
+offset_top = -30.0
+offset_right = -12.0
+offset_bottom = -14.0
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("4_huep3")
+stretch_mode = 5
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]
