@@ -1,0 +1,15 @@
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://cxnmts2af85cy"]
+
+[ext_resource type="Texture2D" uid="uid://c7rol7wuelnf1" path="res://art/ui/main_menu_square_button_disabled.png" id="1_p46f1"]
+
+[resource]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+content_margin_bottom = 3.0
+texture = ExtResource("1_p46f1")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+region_rect = Rect2(0, 0, 37, 37)

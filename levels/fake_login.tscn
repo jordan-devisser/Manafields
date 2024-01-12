@@ -1,0 +1,85 @@
+[gd_scene load_steps=9 format=3 uid="uid://boo1e648cc6oq"]
+
+[ext_resource type="Script" path="res://levels/fake_login.gd" id="1_mdh8e"]
+[ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_gqs86"]
+[ext_resource type="Texture2D" uid="uid://c12iks6rh33e7" path="res://art/ui/manafields_big_title.png" id="3_10odq"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="4_u07rw"]
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="5_67hif"]
+[ext_resource type="StyleBox" uid="uid://cxnmts2af85cy" path="res://prefabs/ui_prefabs/nine_patch_buttons/grey_glowing_nine_patch_button.tres" id="6_dsvi3"]
+[ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="6_xunv7"]
+[ext_resource type="StyleBox" uid="uid://by0ssi6gnv47n" path="res://prefabs/ui_prefabs/nine_patch_buttons/invert_nine_patch.tres" id="7_sk6di"]
+
+[node name="Main" type="Node2D"]
+
+[node name="Static_Camera" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+
+[node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_mdh8e")
+
+[node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
+offset_left = -225.0
+offset_top = -54.0
+offset_right = 959.0
+offset_bottom = 402.0
+texture = ExtResource("2_gqs86")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Manafields_Title" type="TextureRect" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 304.0
+offset_bottom = 72.0
+texture = ExtResource("3_10odq")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Enter_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 151.0
+offset_top = 174.0
+offset_right = 309.0
+offset_bottom = 211.0
+texture_normal = ExtResource("5_67hif")
+texture_disabled = ExtResource("6_xunv7")
+
+[node name="Label" type="Label" parent="UI_Manager/Enter_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_u07rw")
+theme_override_font_sizes/font_size = 22
+text = "ENTER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Panel" type="Panel" parent="UI_Manager"]
+offset_left = 120.0
+offset_top = 104.0
+offset_right = 339.0
+offset_bottom = 165.0
+theme_override_styles/panel = ExtResource("6_dsvi3")
+
+[node name="LineEdit" type="LineEdit" parent="UI_Manager/Panel"]
+offset_left = 30.0
+offset_top = 13.0
+offset_right = 187.0
+offset_bottom = 48.0
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("4_u07rw")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = ExtResource("7_sk6di")
+theme_override_styles/focus = ExtResource("7_sk6di")
+theme_override_styles/read_only = ExtResource("7_sk6di")
+placeholder_text = "[Passcode]"
+alignment = 1
+secret = true
+
+[connection signal="pressed" from="UI_Manager/Enter_Button" to="UI_Manager" method="_on_enter_button_pressed"]
+[connection signal="text_submitted" from="UI_Manager/Panel/LineEdit" to="UI_Manager" method="_on_line_edit_text_submitted"]

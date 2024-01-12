@@ -135,10 +135,12 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Learn_Button" type="TextureButton" parent="UI_Manager"]
+self_modulate = Color(1, 1, 1, 0.6)
 offset_left = 16.0
 offset_top = 216.0
 offset_right = 174.0
 offset_bottom = 253.0
+disabled = true
 texture_normal = ExtResource("2_8y0ne")
 texture_disabled = ExtResource("4_4pfaw")
 
@@ -157,18 +159,22 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Hamburger_Button" type="TextureButton" parent="UI_Manager"]
+modulate = Color(1, 1, 1, 0.6)
 offset_left = 344.0
 offset_top = 27.0
 offset_right = 381.0
 offset_bottom = 64.0
+disabled = true
 texture_normal = ExtResource("6_05dsn")
 texture_disabled = ExtResource("7_ckaqe")
 
 [node name="News_Button" type="TextureButton" parent="UI_Manager"]
+modulate = Color(1, 1, 1, 0.6)
 offset_left = 384.0
 offset_top = 27.0
 offset_right = 421.0
 offset_bottom = 64.0
+disabled = true
 texture_normal = ExtResource("8_06gvn")
 texture_disabled = ExtResource("9_gj2ov")
 
