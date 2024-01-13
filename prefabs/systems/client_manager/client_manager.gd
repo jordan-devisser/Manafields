@@ -1233,7 +1233,7 @@ func new_state_ready(state : Match_State):
 	event_bus.submit_state(state)
 	
 	# HOTSEAT MULTIPLAYER ONLY: In Game loop, switch to active player
-	if MatchSettings.is_hotseat_game && match_state.is_game_loop:
+	if MatchSettings.is_hotseat_game && match_state.is_game_loop && !context_mode is Priority_Mode:
 		if match_state.active_player != local_player_index:
 			DEBUG_rotate_hotseat_player()
 	

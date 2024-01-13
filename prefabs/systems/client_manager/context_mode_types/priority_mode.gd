@@ -25,6 +25,12 @@ func pressed_confirm() -> bool:
 	# First, determine whether the button is acting as a Roll button or a Begin Game button
 	if prio_ui.prio_complete == false:
 		client_manager.notify_roll_completed()
+	else:
+		# Button is now showing "Begin Game", so abort this context
+		# But first, in hotseat mode, manually check for and switch hotseat mode
+		if MatchSettings.is_hotseat_game && client_manager.local_player_index != client_manager.match_state.active_player:
+			client_manager.DEBUG_rotate_hotseat_player()
+		
 		return false
 
 	return true
