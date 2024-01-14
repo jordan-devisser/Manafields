@@ -1,0 +1,14 @@
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://c0unq01vtrycr"]
+
+[ext_resource type="Texture2D" uid="uid://cxp4p26go5r2n" path="res://art/ui/scroll.png" id="1_t1pjc"]
+
+[resource]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+texture = ExtResource("1_t1pjc")
+texture_margin_left = 12.0
+texture_margin_top = 2.0
+texture_margin_right = 12.0
+texture_margin_bottom = 9.0
+region_rect = Rect2(0, 11, 64, 41)

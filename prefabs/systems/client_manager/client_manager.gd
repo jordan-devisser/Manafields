@@ -1425,7 +1425,7 @@ func _on_event_bus_confirm_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
 	#if currently_rolling:
 		#return
-	
+
 	if context_mode != null:
 		var action_handled : bool = context_mode.pressed_confirm()
 		

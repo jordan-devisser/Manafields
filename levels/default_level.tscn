@@ -894,6 +894,7 @@ zoom = Vector2(0.425, 0.425)
 
 [node name="Zoom_Pan_Camera" type="Camera2D" parent="Grid_Manager/Camera_Manager"]
 position = Vector2(496, 367)
+zoom = Vector2(0.75, 0.75)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
 script = ExtResource("16_sf2pl")
@@ -1503,6 +1504,15 @@ theme_override_font_sizes/normal_font_size = 10
 theme_override_styles/focus = ExtResource("49_buyxw")
 theme_override_styles/normal = ExtResource("49_buyxw")
 text = "..."
+
+[node name="CenterContainer" type="CenterContainer" parent="UI_Manager"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 81.0
+offset_right = -80.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]

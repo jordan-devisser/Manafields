@@ -59,7 +59,7 @@ func update_ui():
 	# 4) IF LOCAL PLAYER (P2) HAS NOT ROLLED YET, SHOW ROLL BUTTON
 	if !p2_rolled:
 		confirm_button.visible = true
-		confirm_button_label.text = "ROLL!"
+		confirm_button_label.text = "ROLL >"
 	
 	elif p2_rolled && !p1_rolled:
 		confirm_button.visible = false
@@ -67,7 +67,7 @@ func update_ui():
 	elif p2_rolled && p1_rolled:
 		prio_complete = true
 		confirm_button.visible = true
-		confirm_button_label.text = "BEGIN GAME"
+		confirm_button_label.text = "BEGIN >"
 	
 func _on_priority_button_pressed():
 	client_manager._on_event_bus_confirm_button_pressed()

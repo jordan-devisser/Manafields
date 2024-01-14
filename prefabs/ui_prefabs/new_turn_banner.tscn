@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://div31j6bcoc7q"]
+
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="1_dxg8c"]
+[ext_resource type="StyleBox" uid="uid://c0unq01vtrycr" path="res://prefabs/ui_prefabs/nine_patch_buttons/glow_scroll_nine_patch.tres" id="2_13n1l"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/new_turn_banner.gd" id="3_a1uqh"]
+
+[node name="New_Turn_Banner" type="Label"]
+custom_minimum_size = Vector2(86, 39)
+offset_left = -51.0
+offset_top = -52.0
+offset_right = 60.0
+offset_bottom = -2.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("1_dxg8c")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("2_13n1l")
+text = "Player ?'s Turn!"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_a1uqh")

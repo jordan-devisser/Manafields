@@ -34,6 +34,9 @@ var selected_order : Order_Button = Order_Button.NONE
 
 @onready var stats_panel_maximised = get_node("Stats_Panel_Maximised")
 
+@onready var center_container = get_node("CenterContainer")
+@onready var turn_banner_prefab = preload("res://prefabs/ui_prefabs/new_turn_banner.tscn")
+
 @onready var TEXTURES = {
 	"humans": {
 		'infantry': preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
@@ -87,8 +90,13 @@ func _process(delta):
 		else:
 			self.visible = true
 
-func _on_event_bus_state_ready(state):
-	self.state = state
+func _on_event_bus_state_ready(_new_state : Match_State):
+	if self.state != null && self.state.active_player != _new_state.active_player:
+		var banner = turn_banner_prefab.instantiate()
+		banner.init_text("Player " + str(_new_state.active_player + 1) + "'s Turn!")
+		center_container.add_child(banner)
+		
+	self.state = _new_state
 	update_player_panels()
 
 func update_player_panels():

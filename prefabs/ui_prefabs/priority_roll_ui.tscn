@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://ctxm8uid1mx0j"]
+[gd_scene load_steps=9 format=3 uid="uid://ctxm8uid1mx0j"]
 
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/priority_roll_ui.gd" id="1_mu5ya"]
 [ext_resource type="Texture2D" uid="uid://bo7djyvfsenrd" path="res://art/ui/generic_frame.png" id="1_p6xsf"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://52fujwcoremk" path="res://art/ui/generic_button.png" id="4_021i5"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="5_0qlyr"]
 [ext_resource type="PackedScene" uid="uid://ppj5radgaue" path="res://prefabs/systems/ui_manager/dice_roller_ui/dice_prefab.tscn" id="6_y1hk3"]
+[ext_resource type="StyleBox" uid="uid://c0unq01vtrycr" path="res://prefabs/ui_prefabs/nine_patch_buttons/glow_scroll_nine_patch.tres" id="8_4xk03"]
 
 [node name="Priority_Slots_Container" type="CenterContainer"]
 offset_left = 80.0
@@ -80,6 +81,23 @@ scale = Vector2(2, 2)
 visible = false
 position = Vector2(58, 25)
 scale = Vector2(2, 2)
+
+[node name="Priority_Banner" type="Label" parent="HBoxContainer/Priority_Slots_Texture"]
+layout_mode = 2
+offset_left = -51.0
+offset_top = -52.0
+offset_right = 131.0
+offset_bottom = -2.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("5_0qlyr")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("8_4xk03")
+text = "PRIORITY: 
+ROLL OFF FOR FIRST TURN!"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="P2_Frame" type="TextureRect" parent="HBoxContainer"]
 layout_mode = 2
