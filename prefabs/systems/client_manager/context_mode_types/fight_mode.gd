@@ -21,6 +21,10 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	if !self.grid_was_visible:
 		grid_manager.show_grid()
 	
+	# Show a Cancel button before target is selected
+	ui_manager.enable_cancel_confirm_buttons(client_manager.evaluate_fight_cost(client_manager.selected_unit), 0)
+	ui_manager.disable_confirm_button(true)
+	
 	# Highlight fight squares
 	grid_manager.highlight_combat_squares(self.fight_squares)
 
@@ -104,8 +108,8 @@ func pressed_confirm() -> bool:
 	return true
 
 func pressed_cancel() -> bool:
-	# No behaviour!
-	return true
+	# Abort context
+	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
 	# NO BEHAVIOUR IN THIS CONTEXT, RETURN FALSE

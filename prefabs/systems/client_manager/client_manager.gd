@@ -38,9 +38,10 @@ func _process(delta):
 	
 	# DEBUG - Hold Backspace to print a turn summary	
 	if Input.is_action_pressed("ui_filedialog_up_one_level"):
-		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
-	else:
-		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
+		get_tree().change_scene_to_file("res://levels/main_menu.tscn")
+		#ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
+	#else:
+		#ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 	
 	if phase == Phase.GAME_LOOP:
 		evaluate_multi_cost_actions()

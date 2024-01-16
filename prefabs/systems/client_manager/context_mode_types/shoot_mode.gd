@@ -21,6 +21,10 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	if !self.grid_was_visible:
 		grid_manager.show_grid()
 	
+	# Show a Cancel button before target is selected
+	ui_manager.enable_cancel_confirm_buttons(client_manager.evaluate_shoot_cost(client_manager.selected_unit), 0)
+	ui_manager.disable_confirm_button(true)
+	
 	# Highlight fight squares
 	grid_manager.highlight_combat_squares(self.shoot_squares)
 
