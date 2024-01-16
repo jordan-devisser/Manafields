@@ -1,0 +1,220 @@
+[gd_scene load_steps=13 format=3 uid="uid://cqsqxax04pm3w"]
+
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/combat_summary.gd" id="1_bv4bq"]
+[ext_resource type="Texture2D" uid="uid://cxp4p26go5r2n" path="res://art/ui/scroll.png" id="1_rg8pv"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="2_tje2f"]
+[ext_resource type="Texture2D" uid="uid://c57uwk5nlihar" path="res://art/comissioned_placeholder/no_anims/humans/human_cavalry_no_anim.png" id="3_0jgmt"]
+[ext_resource type="Texture2D" uid="uid://bh1sb28tld84w" path="res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png" id="4_pwg3i"]
+[ext_resource type="Texture2D" uid="uid://nlvxiyrrjqdl" path="res://art/ui/dice_icon.png" id="5_f1yym"]
+[ext_resource type="Texture2D" uid="uid://dpi5jtfoc2e85" path="res://art/ui/melee_icon.png" id="6_2jytw"]
+[ext_resource type="Texture2D" uid="uid://brrn02q1p3xrh" path="res://art/ui/to_break_icon.png" id="7_2i46t"]
+[ext_resource type="Texture2D" uid="uid://c8ly2gegrlml2" path="res://art/ui/cancel_button.png" id="8_ch2k5"]
+[ext_resource type="Texture2D" uid="uid://8rwv3lcdrxl7" path="res://art/ui/thin_confirm_button.png" id="9_0qxmy"]
+[ext_resource type="Texture2D" uid="uid://cjjqvyh2e7akq" path="res://art/ui/tiny_order_point_icon.png" id="10_a0xj1"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o5u1f"]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+texture = ExtResource("1_rg8pv")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 13.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 2
+region_rect = Rect2(1, 12, 62, 39)
+
+[node name="Combat_Summary" type="VBoxContainer"]
+script = ExtResource("1_bv4bq")
+
+[node name="Panel" type="Panel" parent="."]
+custom_minimum_size = Vector2(200, 115)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_o5u1f")
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 144.0
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="Order_Type_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 15
+text = "?COMBAT ORDER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Attacker_Sprite" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 10
+texture = ExtResource("3_0jgmt")
+stretch_mode = 5
+
+[node name="Order_Type_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 12
+text = "vs >"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Target_Sprite" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 2
+texture = ExtResource("4_pwg3i")
+stretch_mode = 5
+
+[node name="GridContainer" type="GridContainer" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+columns = 6
+
+[node name="Num_Dice_Icon" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+texture = ExtResource("5_f1yym")
+expand_mode = 4
+stretch_mode = 4
+
+[node name="Num_Dice_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 12
+text = "x3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="To_Hit_Icon" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+texture = ExtResource("6_2jytw")
+expand_mode = 4
+stretch_mode = 4
+
+[node name="To_Hit_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 12
+text = "4+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="To_Break_Icon" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+texture = ExtResource("7_2i46t")
+expand_mode = 4
+stretch_mode = 4
+
+[node name="To_Break_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 12
+text = "4+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Average_Damage_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 12
+text = "Average Damage: 12"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Cancel_Button" type="TextureButton" parent="HBoxContainer"]
+layout_mode = 2
+texture_normal = ExtResource("8_ch2k5")
+
+[node name="Cancel_Label" type="Label" parent="HBoxContainer/Cancel_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 2.0
+offset_right = 77.0
+offset_bottom = 27.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 12
+text = "CANCEL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Confirm_Button" type="TextureButton" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 10
+texture_normal = ExtResource("9_0qxmy")
+
+[node name="Confirm_Label" type="Label" parent="HBoxContainer/Confirm_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 63.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 12
+text = "CONFIRM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Order_Points_Icon" type="TextureRect" parent="HBoxContainer/Confirm_Button"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 8.0
+offset_right = 72.0
+offset_bottom = 20.0
+texture = ExtResource("10_a0xj1")
+stretch_mode = 2
+
+[node name="Order_Points_Cost" type="Label" parent="HBoxContainer/Confirm_Button"]
+layout_mode = 0
+offset_left = 63.0
+offset_top = 8.0
+offset_right = 70.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.527344, 0.753906, 0.910156, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_tje2f")
+theme_override_font_sizes/font_size = 12
+text = "2"
+
+[connection signal="pressed" from="HBoxContainer/Cancel_Button" to="." method="_on_cancel_button_pressed"]
+[connection signal="pressed" from="HBoxContainer/Confirm_Button" to="." method="_on_confirm_button_pressed"]

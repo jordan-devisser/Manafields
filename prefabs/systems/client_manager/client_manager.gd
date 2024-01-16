@@ -1028,6 +1028,75 @@ func evaluate_can_march(order_points_cost : int, morale_cost : int):
 
 	return is_player_turn && has_order_points && has_morale
 
+func get_num_attacks(unit_data : Unit):
+	if unit_data.faction == "orcs" && unit_data is Troops_Unit:
+		return unit_data.hp_total
+	
+	return unit_data.hp_total - unit_data.hp_lost
+
+func get_melee_to_hit_target(unit_data : Unit):
+	var to_hit_bonus = 0
+	var base_to_hit = unit_data.melee.to_hit
+	
+	# CHECK FOR +1 HIT FROM HERO ON OBJECTIVE
+	var has_hero_buff = false
+	
+	# Determine which objective (if any) the unit is standing on
+	for objective in match_state.scenario.objectives:
+		var squares = objective.get_all_squares()
+
+		# Unit was found on this objective, now check for Hero
+		if unit_data.grid_xy in squares:
+			for square in squares:
+				var value = match_state.grid_array[square.x][square.y]
+				if value is Hero_Unit:
+					if value.player_index == unit_data.player_index:
+						has_hero_buff = true
+	
+	if has_hero_buff:
+		to_hit_bonus += 1
+	
+	return base_to_hit - to_hit_bonus
+
+func get_to_break_target(unit_data : Unit):
+	var to_break_bonus = 0
+	var base_to_break = unit_data.armour
+	
+	# CHECK FOR HUMANS FACTION ABILITY (+1 ARMOUR)
+	var has_humans_buff = false
+	
+	if unit_data.faction == "humans":
+		if match_state.game_summary.size() > 1:
+			for order in match_state.game_summary[-2].orders:
+				if order is Humans_Order:
+					if order.player_index == unit_data.player_index:
+						has_humans_buff = true
+	
+	if has_humans_buff:
+		to_break_bonus += 1
+	
+	return base_to_break - to_break_bonus
+	
+func get_melee_damage(attacker : Unit, target : Unit):
+	var damage_bonus = 0
+	var base_damage = attacker.melee.damage
+	
+	if attacker.faction == "humans" && attacker is Troops_Unit:
+		var has_moved = false
+		for event in match_state.events_this_turn:
+			if event is Unit_Moved_Event:
+				if event.unit_instance_id == attacker.instance_id:
+					has_moved = true
+					break
+		
+		if !has_moved:
+			damage_bonus += 1
+	
+	if unit_has_advantage(attacker, target):
+		damage_bonus += 1
+	
+	return base_damage + damage_bonus
+
 func get_unit_by_instance_id(instance_id : String):
 	for x in match_state.grid_array.size():
 		for y in match_state.grid_array[x].size():

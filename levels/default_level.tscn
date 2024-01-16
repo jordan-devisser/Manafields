@@ -1,4 +1,4 @@
-[gd_scene load_steps=80 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=75 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -49,12 +49,8 @@
 [ext_resource type="StyleBox" uid="uid://60odnm1aicg" path="res://prefabs/ui_prefabs/nine_patch_buttons/paper_nine_patch.tres" id="49_buyxw"]
 [ext_resource type="Texture2D" uid="uid://cs4pgbckg7m8i" path="res://art/ui/grey_nine_patch.png" id="50_1n7qr"]
 [ext_resource type="Script" path="res://levels/unit_stats_panel.gd" id="51_w1s0m"]
-[ext_resource type="Texture2D" uid="uid://cxp4p26go5r2n" path="res://art/ui/scroll.png" id="52_3k2f5"]
 [ext_resource type="Texture2D" uid="uid://clifdajvt7wgc" path="res://art/ui/invert_empty_nine_patch.png" id="52_hey4t"]
-[ext_resource type="Texture2D" uid="uid://8rwv3lcdrxl7" path="res://art/ui/thin_confirm_button.png" id="53_4tdlm"]
 [ext_resource type="Texture2D" uid="uid://minkav0flhxw" path="res://art/ui/speed_stat_mini.png" id="53_fwyc8"]
-[ext_resource type="Texture2D" uid="uid://c57uwk5nlihar" path="res://art/comissioned_placeholder/no_anims/humans/human_cavalry_no_anim.png" id="53_w27k0"]
-[ext_resource type="Texture2D" uid="uid://bh1sb28tld84w" path="res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png" id="54_4sngq"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("4_5vx0g")
@@ -783,19 +779,6 @@ size = Vector2(992, 736)
 
 [sub_resource type="Theme" id="Theme_bv4kb"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o5u1f"]
-content_margin_left = 7.0
-content_margin_top = 4.0
-content_margin_right = 7.0
-texture = ExtResource("52_3k2f5")
-texture_margin_left = 12.0
-texture_margin_top = 10.0
-texture_margin_right = 12.0
-texture_margin_bottom = 13.0
-axis_stretch_horizontal = 1
-axis_stretch_vertical = 2
-region_rect = Rect2(1, 12, 62, 39)
-
 [node name="Main" type="Node2D"]
 
 [node name="Server_Facade" parent="." instance=ExtResource("1_vs20d")]
@@ -1523,7 +1506,6 @@ theme_override_styles/normal = ExtResource("49_buyxw")
 text = "..."
 
 [node name="CenterContainer" type="CenterContainer" parent="UI_Manager"]
-visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1531,140 +1513,6 @@ offset_left = 81.0
 offset_right = -80.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/CenterContainer"]
-layout_mode = 2
-
-[node name="Panel" type="Panel" parent="UI_Manager/CenterContainer/VBoxContainer"]
-custom_minimum_size = Vector2(200, 100)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_o5u1f")
-
-[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/CenterContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_right = 200.0
-offset_bottom = 144.0
-theme_override_constants/margin_left = 5
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 5
-theme_override_constants/margin_bottom = 5
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/CenterContainer/VBoxContainer/Panel/MarginContainer"]
-layout_mode = 2
-
-[node name="Order_Type_Label" type="Label" parent="UI_Manager/CenterContainer/VBoxContainer/Panel/MarginContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 15
-text = "?COMBAT ORDER"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/CenterContainer/VBoxContainer/Panel/MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Attacker_Sprite" type="TextureRect" parent="UI_Manager/CenterContainer/VBoxContainer/Panel/MarginContainer/VBoxContainer/HBoxContainer"]
-custom_minimum_size = Vector2(32, 32)
-layout_mode = 2
-size_flags_horizontal = 10
-texture = ExtResource("53_w27k0")
-stretch_mode = 5
-
-[node name="Order_Type_Label" type="Label" parent="UI_Manager/CenterContainer/VBoxContainer/Panel/MarginContainer/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "vs >"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Target_Sprite" type="TextureRect" parent="UI_Manager/CenterContainer/VBoxContainer/Panel/MarginContainer/VBoxContainer/HBoxContainer"]
-custom_minimum_size = Vector2(32, 32)
-layout_mode = 2
-size_flags_horizontal = 2
-texture = ExtResource("54_4sngq")
-stretch_mode = 5
-
-[node name="Average_Damage_Label" type="Label" parent="UI_Manager/CenterContainer/VBoxContainer/Panel/MarginContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "Average Damage: 12"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/CenterContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="Cancel_Button" type="TextureButton" parent="UI_Manager/CenterContainer/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-texture_normal = ExtResource("35_4sdso")
-
-[node name="Cancel_Label" type="Label" parent="UI_Manager/CenterContainer/VBoxContainer/HBoxContainer/Cancel_Button"]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 2.0
-offset_right = 77.0
-offset_bottom = 27.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "CANCEL"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Confirm_Button" type="TextureButton" parent="UI_Manager/CenterContainer/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 10
-texture_normal = ExtResource("53_4tdlm")
-
-[node name="Confirm_Label" type="Label" parent="UI_Manager/CenterContainer/VBoxContainer/HBoxContainer/Confirm_Button"]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 1.0
-offset_right = 63.0
-offset_bottom = 29.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "CONFIRM"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Order_Points_Icon" type="TextureRect" parent="UI_Manager/CenterContainer/VBoxContainer/HBoxContainer/Confirm_Button"]
-layout_mode = 0
-offset_left = 60.0
-offset_top = 8.0
-offset_right = 72.0
-offset_bottom = 20.0
-texture = ExtResource("34_877d2")
-stretch_mode = 2
-
-[node name="Order_Points_Cost" type="Label" parent="UI_Manager/CenterContainer/VBoxContainer/HBoxContainer/Confirm_Button"]
-layout_mode = 0
-offset_left = 63.0
-offset_top = 8.0
-offset_right = 70.0
-offset_bottom = 24.0
-theme_override_colors/font_color = Color(0.527344, 0.753906, 0.910156, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "2"
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]

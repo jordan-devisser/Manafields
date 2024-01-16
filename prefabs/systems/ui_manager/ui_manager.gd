@@ -220,6 +220,9 @@ func set_selected_order(order : String):
 	elif order == "FACTION":
 		selected_order = Order_Button.FACTION
 
+func add_combat_summary(combat_summary : Control):
+	get_node("CenterContainer").add_child(combat_summary)
+
 func enable_cancel_confirm_buttons(order_points_cost : int, morale_points_cost : int):
 	disable_end_turn_button()
 	
