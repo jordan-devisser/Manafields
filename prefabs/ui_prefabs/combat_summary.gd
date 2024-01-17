@@ -82,11 +82,7 @@ func init_summary(combat_type : String, order_cost : int, attacker_name : String
 	
 	# Set the average damage
 	#( HP * ((7 - TOHIT) / 6) * ((7 - ARMOUR) / 6) ) * DMG
-	var to_hit_chance = (7 - to_hit_target) / 6
-	var to_break_chance = (7 - to_break_target) / 6
-	var avg_damage = ( num_dice * (to_hit_chance * to_break_chance) ) * damage
-	print(str(to_hit_chance))
-	print(str(to_break_chance))
+	var avg_damage = ( num_dice * ((7 - to_hit_target) / 6.0) * ((7 - to_break_target) / 6.0) ) * damage
 	average_damage_label.text = "Average Damage: " + str(avg_damage)
 	
 	# Set the order cost

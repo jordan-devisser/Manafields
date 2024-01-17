@@ -26,9 +26,8 @@ var forced_grid_on : bool = false
 
 func _ready():
 	event_bus.flag_entered_phase_awaiting()
-	
 	ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
-
+	
 func _process(delta):
 	process_finite_state()
 	

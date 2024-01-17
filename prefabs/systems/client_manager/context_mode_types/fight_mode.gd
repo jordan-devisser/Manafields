@@ -145,6 +145,8 @@ func toggle_grid() -> bool:
 	return false
 
 func cleanup():
+	print("CLEANED UP FIGHT CONTEXT")
+	
 	# Set grid visibility toggle back to user default prior to move context
 	if self.grid_was_visible:
 		grid_manager.show_grid()
