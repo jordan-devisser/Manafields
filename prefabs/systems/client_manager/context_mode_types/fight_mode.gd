@@ -94,6 +94,10 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	# Set the selected target
 	target_unit = unit_data
 	
+	# Clear the combat summary if one already exists
+	if self.summary != null:
+		self.summary.queue_free()
+	
 	# Create the combat summary to show average damage, and reveal Confirm/Cancel buttons
 	self.summary = combat_summary_prefab.instantiate()
 	ui_manager.add_combat_summary(self.summary)
@@ -110,6 +114,8 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	var damage = client_manager.get_melee_damage(self.selected_unit, self.target_unit)
 	
 	self.summary.init_summary("Fight Order", order_cost, attacker_name, attacker_faction, target_name, target_faction, num_dice, to_hit_target, to_break_target, damage)
+	self.summary.connect("pressed_cancel", Callable(self, "pressed_cancel"))
+	self.summary.connect("pressed_confirm", Callable(self, "pressed_confirm"))
 	
 	return true
 	

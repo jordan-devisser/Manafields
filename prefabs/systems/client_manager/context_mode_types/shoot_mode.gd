@@ -1,6 +1,9 @@
 extends Context_Mode
 class_name Shoot_Mode
 
+var combat_summary_prefab = preload("res://prefabs/ui_prefabs/combat_summary.tscn")
+var summary = null
+
 var selected_unit : Unit = null
 var shoot_squares : Array = [] # Array of Vector2
 
@@ -88,7 +91,31 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	# TO-DO: SHOW CONFIRM BUTTON AND SUBMIT ACTION FROM THERE INSTEAD!
 	
 	target_unit = unit_data
-	client_manager.submit_action_shoot(client_manager.selected_unit, target_unit)
+	
+	# Clear the combat summary if one already exists
+	if self.summary != null:
+		self.summary.queue_free()
+	
+	# Create the combat summary to show average damage, and reveal Confirm/Cancel buttons
+	self.summary = combat_summary_prefab.instantiate()
+	ui_manager.add_combat_summary(self.summary)
+	
+	# Calculate data for combat summary
+	var order_cost = client_manager.evaluate_shoot_cost(self.selected_unit)
+	var attacker_name = self.selected_unit.unit_name
+	var attacker_faction = self.selected_unit.faction
+	var target_name = self.target_unit.unit_name
+	var target_faction = self.target_unit.faction
+	var num_dice = client_manager.get_num_attacks(self.selected_unit)
+	var to_hit_target = client_manager.get_shooting_to_hit_target(self.selected_unit)
+	var to_break_target = client_manager.get_to_break_target(self.target_unit)
+	var damage = client_manager.get_shooting_damage(self.selected_unit, self.target_unit)
+	
+	self.summary.init_summary("Shoot Order", order_cost, attacker_name, attacker_faction, target_name, target_faction, num_dice, to_hit_target, to_break_target, damage)
+	self.summary.connect("pressed_cancel", Callable(self, "pressed_cancel"))
+	self.summary.connect("pressed_confirm", Callable(self, "pressed_confirm"))
+	
+	return true
 	
 	return true
 
@@ -97,12 +124,15 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 	return false
 
 func pressed_confirm() -> bool:
-	# No behaviour!
-	return true
+	if target_unit == null:
+		return true
+	
+	client_manager.submit_action_shoot(client_manager.selected_unit, target_unit)
+	return false
 
 func pressed_cancel() -> bool:
-	# No behaviour!
-	return true
+	# Abort context
+	return false
 
 func ok_to_drag(unit_data : Unit) -> bool:
 	# NO BEHAVIOUR IN THIS CONTEXT, RETURN FALSE

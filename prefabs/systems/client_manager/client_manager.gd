@@ -1057,6 +1057,10 @@ func get_melee_to_hit_target(unit_data : Unit):
 	
 	return base_to_hit - to_hit_bonus
 
+func get_shooting_to_hit_target(unit_data : Unit):
+	# FOR NOW, only source of +1 Hit also applies to shooting
+	return get_melee_to_hit_target(unit_data)
+
 func get_to_break_target(unit_data : Unit):
 	var to_break_bonus = 0
 	var base_to_break = unit_data.armour
@@ -1095,6 +1099,12 @@ func get_melee_damage(attacker : Unit, target : Unit):
 		damage_bonus += 1
 	
 	return base_damage + damage_bonus
+
+func get_shooting_damage(attacker : Unit, target : Unit):
+	if attacker.shooting == null:
+		assert(false, "ERROR - Attempted to get shooting damage for unit with no shooting profile!")
+	
+	return attacker.shooting.damage
 
 func get_unit_by_instance_id(instance_id : String):
 	for x in match_state.grid_array.size():

@@ -41,6 +41,7 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Client_Version_Label" type="Label" parent="UI_Manager"]
+visible = false
 offset_left = 16.0
 offset_top = 72.0
 offset_right = 158.0
@@ -54,6 +55,7 @@ text = "Client version:"
 vertical_alignment = 1
 
 [node name="User_Label" type="Label" parent="UI_Manager"]
+visible = false
 offset_left = 344.0
 offset_top = 16.0
 offset_right = 464.0
