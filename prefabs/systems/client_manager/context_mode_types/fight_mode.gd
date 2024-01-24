@@ -160,6 +160,7 @@ func cleanup():
 		grid_manager.hide_grid()
 
 	# Destroy the combat summary
-	self.summary.queue_free()
+	if self.summary != null:
+		self.summary.queue_free()
 	
 	grid_manager.remove_tile_highlights()
