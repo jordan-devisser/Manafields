@@ -8,8 +8,6 @@ var local_player_index : int = 0
 var context_mode : Context_Mode = null
 var context_destroy_queue : Array[Dictionary] = [] # Contains Dict of scheme { context_mode : ContextMode, frames_alive : int }
 
-var currently_rolling : bool = false
-
 var selected_unit : Unit = null
 
 var local_army_list = null
@@ -37,10 +35,10 @@ func _process(delta):
 	
 	# DEBUG - Hold Backspace to print a turn summary	
 	if Input.is_action_pressed("ui_filedialog_up_one_level"):
-		get_tree().change_scene_to_file("res://levels/main_menu.tscn")
-		#ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
-	#else:
-		#ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
+		#get_tree().change_scene_to_file("res://levels/main_menu.tscn")
+		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
+	else:
+		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 	
 	if phase == Phase.GAME_LOOP:
 		evaluate_multi_cost_actions()
@@ -126,23 +124,6 @@ func process_phase_game_loop():
 	
 	# Process the garbage collection of discarded Context_Mode objects
 	process_context_destroy_queue()
-	
-	# Check if the local player has outstanding Fight Order roll
-	if !currently_rolling && match_state.active_player == local_player_index && match_state.pending_combat_data != null:
-		process_combat_roll()
-
-func process_combat_roll():
-	if match_state.pending_combat_data == null:
-		assert(false, "ERROR - Attempted to launch dice roller without a Pending_Combat_Data in match state!")
-		return
-	
-	var data : Pending_Combat_Data = match_state.pending_combat_data
-	
-	#var attacker = get_unit_by_instance_id(data.attacker_instance_id)
-	#var target = get_unit_by_instance_id(data.target_instance_id)
-
-	currently_rolling = true
-	ui_manager.run_combat_roll(data.to_hit_results, data.to_hit_target, data.to_break_results, data.to_break_target, data.total_damage)
 
 func process_phase_priority():
 	# If we are in hotseat multiplayer, and the local player has rolled, but the opponent has not - auto-rotate
@@ -294,8 +275,8 @@ func DEBUG_army_list_from_json():
 
 # Be really careful of having this inside loops or per-frame process functions
 func DEBUG_rotate_hotseat_player():
-	if currently_rolling:
-		return
+	#if context_mode is Rolling_Mode:
+		#return
 	
 	print("SWITCHING HOTSEAT PLAYER")
 	
@@ -785,7 +766,7 @@ func submit_action_end_turn():
 
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
-	currently_rolling = false
+	destroy_context_mode(true)
 
 func evaluate_normal_actions(unit_data : Unit):
 	# If we are in the game loop:
@@ -1276,6 +1257,8 @@ func destroy_context_mode(clear_selection : bool):
 	if context_mode == null:
 		return
 	
+	print("Cleaning up " + context_mode.get_context_name())
+	
 	# 1) Call the context mode's cleanup method to tidy up UI elements and selections etc
 	context_mode.cleanup()
 	
@@ -1306,7 +1289,6 @@ func new_state_ready(state : Match_State):
 	# after each tick or turn roll over, clear tile highlights and unit selections
 	if self.match_state.tick_num != state.tick_num:
 		clear_selection()
-		currently_rolling = false # assume that new tick means rolling is completed
 	
 	self.match_state = state
 	event_bus.submit_state(state)
@@ -1320,19 +1302,25 @@ func new_state_ready(state : Match_State):
 	if phase == Phase.GAME_LOOP && match_state.active_player == local_player_index:
 	
 		if match_state.pending_combat_data != null:
+			print("Client_Manager: New state ready, detected pending combat.")
+			
 			# If a context exists, destroy it
 			if context_mode != null:
 				destroy_context_mode(true)
 			
-			# TO-DO: CREATE Rolling_Mode context!
-			# context_mode = Rolling_Mode.new(foo, bar)
+			# Create Rolling_Mode context!
+			context_mode = Rolling_Mode.new(self, grid_manager, ui_manager)
+			
+			# Start rolling!
+			var data : Pending_Combat_Data = match_state.pending_combat_data
+			ui_manager.run_combat_roll(data.to_hit_results, data.to_hit_target, data.to_break_results, data.to_break_target, data.total_damage)
 		
 		# Evaluate March and Faction Order buttons
 		evaluate_multi_cost_actions()
 
 func ok_to_drag(unit_data : Unit):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if currently_rolling:
+	if context_mode is Rolling_Mode:
 		return false
 	
 	if context_mode != null:
@@ -1342,7 +1330,7 @@ func ok_to_drag(unit_data : Unit):
 
 func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if currently_rolling:
+	if context_mode is Rolling_Mode:
 		return
 	
 	# 1) If a context mode exists, pass the user action into it
@@ -1357,7 +1345,7 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if currently_rolling:
+	if context_mode is Rolling_Mode:
 		return
 	
 	# If the Client_Manager has forced the grid on, switch it off again
@@ -1423,7 +1411,7 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 
 func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if currently_rolling:
+	if context_mode is Rolling_Mode:
 		return
 	
 	# 1) If a context exists, pass the user event on
@@ -1447,7 +1435,7 @@ func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 
 func _on_event_bus_action_button_pressed(button : String):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if currently_rolling:
+	if context_mode is Rolling_Mode:
 		return
 	
 	# 1) Ensure that we are in the game loop
@@ -1502,9 +1490,9 @@ func _on_event_bus_action_button_pressed(button : String):
 
 func _on_event_bus_confirm_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	#if currently_rolling:
+	#if context_mode is Rolling_Mode:
 		#return
-
+	print("CONFIRM PRESSED")
 	if context_mode != null:
 		var action_handled : bool = context_mode.pressed_confirm()
 		
@@ -1515,8 +1503,8 @@ func _on_event_bus_confirm_button_pressed():
 
 func _on_event_bus_cancel_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if currently_rolling:
-		return
+	#if currently_rolling:
+		#return
 	
 	if context_mode != null:
 		var action_handled : bool = context_mode.pressed_cancel()
@@ -1528,7 +1516,7 @@ func _on_event_bus_cancel_button_pressed():
 
 func toggle_grid():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if currently_rolling:
+	if context_mode is Rolling_Mode:
 		return
 	
 	if context_mode != null:

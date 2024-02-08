@@ -11,6 +11,7 @@ signal pressed_confirm
 @onready var num_dice_label = get_node("Panel/MarginContainer/VBoxContainer/GridContainer/Num_Dice_Label")
 @onready var to_hit_label = get_node("Panel/MarginContainer/VBoxContainer/GridContainer/To_Hit_Label")
 @onready var to_break_label = get_node("Panel/MarginContainer/VBoxContainer/GridContainer/To_Break_Label")
+@onready var damage_label = get_node("Panel/MarginContainer/VBoxContainer/GridContainer/Damage_Label")
 @onready var average_damage_label = get_node("Panel/MarginContainer/VBoxContainer/Average_Damage_Label")
 
 @onready var order_points_icon = get_node("HBoxContainer/Confirm_Button/Order_Points_Icon")
@@ -75,10 +76,13 @@ func init_summary(combat_type : String, order_cost : int, attacker_name : String
 	num_dice_label.text = "x" + str(num_dice)
 	
 	# Set the To Hit target
-	to_hit_label = str(to_hit_target) + "+"
+	to_hit_label.text = str(to_hit_target) + "+"
 	
 	# Set the To Break target
-	to_break_label = str(to_break_target) + "+"
+	to_break_label.text = str(to_break_target) + "+"
+	
+	# Set the damage per dice
+	damage_label.text = str(damage) + "x"
 	
 	# Set the average damage
 	#( HP * ((7 - TOHIT) / 6) * ((7 - ARMOUR) / 6) ) * DMG

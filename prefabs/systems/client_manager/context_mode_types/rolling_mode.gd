@@ -36,4 +36,4 @@ func toggle_grid() -> bool:
 	return false
 
 func cleanup():
-	assert(false, "ERROR - You have not implemented this method yet!")
+	pass

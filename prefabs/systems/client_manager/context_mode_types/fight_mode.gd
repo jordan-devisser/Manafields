@@ -115,7 +115,7 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	
 	self.summary.init_summary("Fight Order", order_cost, attacker_name, attacker_faction, target_name, target_faction, num_dice, to_hit_target, to_break_target, damage)
 	self.summary.connect("pressed_cancel", Callable(self, "pressed_cancel"))
-	self.summary.connect("pressed_confirm", Callable(self, "pressed_confirm"))
+	self.summary.connect("pressed_confirm", Callable(client_manager, "_on_event_bus_confirm_button_pressed"))
 	
 	return true
 	
@@ -130,7 +130,8 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 func pressed_confirm() -> bool:
 	if target_unit == null:
 		return true
-	
+
+	print("Fight_Mode: Submitted action fight to client manager.")
 	client_manager.submit_action_fight(client_manager.selected_unit, target_unit)
 	return false
 
@@ -151,8 +152,6 @@ func toggle_grid() -> bool:
 	return false
 
 func cleanup():
-	print("CLEANED UP FIGHT CONTEXT")
-	
 	# Set grid visibility toggle back to user default prior to move context
 	if self.grid_was_visible:
 		grid_manager.show_grid()
