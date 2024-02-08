@@ -25,8 +25,8 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 		grid_manager.show_grid()
 	
 	# Show a Cancel button before target is selected
-	ui_manager.enable_cancel_confirm_buttons(client_manager.evaluate_fight_cost(client_manager.selected_unit), 0)
-	ui_manager.disable_confirm_button(true)
+	#ui_manager.enable_cancel_confirm_buttons(client_manager.evaluate_fight_cost(client_manager.selected_unit), 0)
+	#ui_manager.disable_confirm_button(true)
 	
 	# Highlight fight squares
 	grid_manager.highlight_combat_squares(self.fight_squares)
@@ -114,7 +114,7 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	var damage = client_manager.get_melee_damage(self.selected_unit, self.target_unit)
 	
 	self.summary.init_summary("Fight Order", order_cost, attacker_name, attacker_faction, target_name, target_faction, num_dice, to_hit_target, to_break_target, damage)
-	self.summary.connect("pressed_cancel", Callable(self, "pressed_cancel"))
+	self.summary.connect("pressed_cancel", Callable(client_manager, "_on_event_bus_cancel_button_pressed"))
 	self.summary.connect("pressed_confirm", Callable(client_manager, "_on_event_bus_confirm_button_pressed"))
 	
 	return true

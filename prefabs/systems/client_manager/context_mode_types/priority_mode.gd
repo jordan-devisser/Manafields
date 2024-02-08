@@ -1,4 +1,4 @@
-extends Rolling_Mode
+extends Context_Mode
 class_name Priority_Mode
 
 var prio_ui_prefab = preload("res://prefabs/ui_prefabs/priority_roll_ui.tscn")

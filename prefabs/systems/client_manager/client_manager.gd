@@ -119,6 +119,9 @@ func process_phase_game_loop():
 	else:
 		ui_manager.disable_end_turn_button()
 	
+	if MatchSettings.is_hotseat_game && match_state.active_player != local_player_index:
+		DEBUG_rotate_hotseat_player()
+	
 	# TO-DO (FUTURE) - If it is not the local player's turn, occasionally poll for updates (? once per ~10 seconds)
 	# TO-DO - Check for game over from match_state and progress Phase
 	
@@ -129,19 +132,6 @@ func process_phase_priority():
 	# If we are in hotseat multiplayer, and the local player has rolled, but the opponent has not - auto-rotate
 	if MatchSettings.is_hotseat_game && match_state.is_priority && match_state.player_data[local_player_index].awaiting_prio == false:
 		DEBUG_rotate_hotseat_player()
-	
-	"""
-	if Input.is_action_just_pressed("ui_accept"):
-		# if the local player hasn't rolled yet, and they press the prompt, begin rolling for priority:
-		if match_state.player_data[local_player_index].awaiting_prio == true:
-			currently_rolling = true
-			ui_manager.run_priority_roll(match_state.player_data[local_player_index].prio_result)
-		# if both players have rolled priority, and the local player has pressed the prompt to continue, enter game loop
-		elif match_state.player_data[0].awaiting_prio == false && match_state.player_data[1].awaiting_prio == false:
-			phase = Phase.GAME_LOOP
-			if grid_manager.grid_visible:
-				grid_manager.hide_grid()
-			event_bus.flag_entered_phase_game_loop()"""
 	
 	# If it is the priority phase, create the relevant context
 	if match_state.is_priority && context_mode == null:
@@ -1302,8 +1292,6 @@ func new_state_ready(state : Match_State):
 	if phase == Phase.GAME_LOOP && match_state.active_player == local_player_index:
 	
 		if match_state.pending_combat_data != null:
-			print("Client_Manager: New state ready, detected pending combat.")
-			
 			# If a context exists, destroy it
 			if context_mode != null:
 				destroy_context_mode(true)
@@ -1490,9 +1478,9 @@ func _on_event_bus_action_button_pressed(button : String):
 
 func _on_event_bus_confirm_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	#if context_mode is Rolling_Mode:
-		#return
-	print("CONFIRM PRESSED")
+	if context_mode is Rolling_Mode:
+		return
+
 	if context_mode != null:
 		var action_handled : bool = context_mode.pressed_confirm()
 		
@@ -1503,8 +1491,8 @@ func _on_event_bus_confirm_button_pressed():
 
 func _on_event_bus_cancel_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	#if currently_rolling:
-		#return
+	if context_mode is Rolling_Mode:
+		return
 	
 	if context_mode != null:
 		var action_handled : bool = context_mode.pressed_cancel()
