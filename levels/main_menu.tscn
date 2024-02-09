@@ -41,7 +41,6 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="Client_Version_Label" type="Label" parent="UI_Manager"]
-visible = false
 offset_left = 16.0
 offset_top = 72.0
 offset_right = 158.0
@@ -51,7 +50,7 @@ theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1
 theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("2_70c63")
 theme_override_font_sizes/font_size = 9
-text = "Client version:"
+text = "Client version: Alpha 0.1.0"
 vertical_alignment = 1
 
 [node name="User_Label" type="Label" parent="UI_Manager"]

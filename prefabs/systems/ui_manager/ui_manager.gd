@@ -3,6 +3,8 @@ extends CanvasLayer
 @onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
 var dice_roller_ui = null
 
+@onready var game_over_prefab = preload("res://prefabs/ui_prefabs/game_over_panel.tscn")
+
 @onready var stats_mini_frame = get_node("Bottom_Left_Button_Container/Stats_Mini_Frame")
 
 @onready var action_button_container = get_node("Action_Button_Container")
@@ -189,12 +191,26 @@ func update_faction_button(can_faction : bool):
 
 func show_game_over_screen():
 	var winner
+	var loser
 	if state.player_data[0].score > state.player_data[1].score:
 		winner = 0
+		loser = 1
 	else:
 		winner = 1
-		
-	print("GAME OVER - Player " + str(winner + 1) + " won!")
+		loser = 0
+	
+	var winner_faction = state.player_data[winner].army_list.faction
+	var loser_faction = state.player_data[loser].army_list.faction
+	
+	var winner_general_name = state.player_data[winner].army_list.general.unit_name
+	var loser_general_name = state.player_data[loser].army_list.general.unit_name
+	
+	var winner_score = state.player_data[winner].score
+	var loser_score = state.player_data[loser].score
+	
+	var game_over_panel = game_over_prefab.instantiate()
+	center_container.add_child(game_over_panel)
+	game_over_panel.init_game_over_panel(winner_faction, winner_general_name, winner_score, loser_faction, loser_general_name, loser_score)
 
 func _on_event_bus_switched_hotseat_player(player_index):
 	update_player_panels()
