@@ -1,0 +1,188 @@
+[gd_scene load_steps=11 format=3 uid="uid://5rpq8hcmqj5i"]
+
+[ext_resource type="Texture2D" uid="uid://cxp4p26go5r2n" path="res://art/ui/scroll.png" id="1_vbvos"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="2_cx0b0"]
+[ext_resource type="Texture2D" uid="uid://c57uwk5nlihar" path="res://art/comissioned_placeholder/no_anims/humans/human_cavalry_no_anim.png" id="3_tapu6"]
+[ext_resource type="Texture2D" uid="uid://bh1sb28tld84w" path="res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png" id="4_dv7mb"]
+[ext_resource type="Texture2D" uid="uid://nlvxiyrrjqdl" path="res://art/ui/dice_icon.png" id="5_31ed4"]
+[ext_resource type="Texture2D" uid="uid://dpi5jtfoc2e85" path="res://art/ui/melee_icon.png" id="6_mdo0h"]
+[ext_resource type="Texture2D" uid="uid://brrn02q1p3xrh" path="res://art/ui/to_break_icon.png" id="7_slhag"]
+[ext_resource type="Texture2D" uid="uid://nqfgdhfihy4d" path="res://art/ui/damage_icon.png" id="8_0mhgb"]
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="9_qgn1x"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_utona"]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+texture = ExtResource("1_vbvos")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 13.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 2
+region_rect = Rect2(1, 12, 62, 39)
+
+[node name="game_over_panel" type="VBoxContainer"]
+
+[node name="Panel" type="Panel" parent="."]
+custom_minimum_size = Vector2(200, 115)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_utona")
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 144.0
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="Game_Over_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_cx0b0")
+theme_override_font_sizes/font_size = 15
+text = "GAME OVER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Attacker_Sprite" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 10
+texture = ExtResource("3_tapu6")
+stretch_mode = 5
+
+[node name="Order_Type_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_cx0b0")
+theme_override_font_sizes/font_size = 12
+text = "vs >"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Target_Sprite" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 2
+texture = ExtResource("4_dv7mb")
+stretch_mode = 5
+
+[node name="GridContainer" type="GridContainer" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+columns = 8
+
+[node name="Num_Dice_Icon" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+texture = ExtResource("5_31ed4")
+expand_mode = 4
+stretch_mode = 4
+
+[node name="Num_Dice_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_cx0b0")
+theme_override_font_sizes/font_size = 12
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="To_Hit_Icon" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+texture = ExtResource("6_mdo0h")
+expand_mode = 4
+stretch_mode = 4
+
+[node name="To_Hit_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_cx0b0")
+theme_override_font_sizes/font_size = 12
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="To_Break_Icon" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+texture = ExtResource("7_slhag")
+expand_mode = 4
+stretch_mode = 4
+
+[node name="To_Break_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_cx0b0")
+theme_override_font_sizes/font_size = 12
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Damage_Icon" type="TextureRect" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+texture = ExtResource("8_0mhgb")
+expand_mode = 4
+stretch_mode = 4
+
+[node name="Damage_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer/GridContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_cx0b0")
+theme_override_font_sizes/font_size = 12
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Average_Damage_Label" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_cx0b0")
+theme_override_font_sizes/font_size = 12
+text = "Average Damage: ?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Confirm_Button" type="TextureButton" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("9_qgn1x")
+
+[node name="Confirm_Label" type="Label" parent="Confirm_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 157.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_cx0b0")
+theme_override_font_sizes/font_size = 12
+text = "FINISH"
+horizontal_alignment = 1
+vertical_alignment = 1

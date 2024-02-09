@@ -114,7 +114,7 @@ func process_debug_outputs():
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
 
 func process_phase_game_loop():
-	if match_state.active_player == local_player_index && context_mode == null:
+	if match_state.is_game_loop && match_state.active_player == local_player_index && context_mode == null:
 		ui_manager.enable_end_turn_button()
 	else:
 		ui_manager.disable_end_turn_button()
@@ -1305,6 +1305,17 @@ func new_state_ready(state : Match_State):
 		
 		# Evaluate March and Faction Order buttons
 		evaluate_multi_cost_actions()
+	
+	elif phase == Phase.GAME_LOOP && match_state.is_game_over:
+		phase = Phase.GAME_OVER
+		context_mode = null
+		clear_selection()
+		ui_manager.disable_cancel_confirm_buttons()
+		ui_manager.disable_end_turn_button()
+		ui_manager.nullify_normal_actions_menu()
+		ui_manager.nullify_multi_cost_actions_menu()
+		
+		ui_manager.show_game_over_screen()
 
 func ok_to_drag(unit_data : Unit):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
@@ -1333,7 +1344,7 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode:
+	if context_mode is Rolling_Mode || match_state.is_game_over:
 		return
 	
 	# If the Client_Manager has forced the grid on, switch it off again
@@ -1399,7 +1410,7 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 
 func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode:
+	if context_mode is Rolling_Mode || match_state.is_game_over:
 		return
 	
 	# 1) If a context exists, pass the user event on
@@ -1423,7 +1434,7 @@ func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 
 func _on_event_bus_action_button_pressed(button : String):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode:
+	if context_mode is Rolling_Mode || match_state.is_game_over:
 		return
 	
 	# 1) Ensure that we are in the game loop
@@ -1491,7 +1502,7 @@ func _on_event_bus_confirm_button_pressed():
 
 func _on_event_bus_cancel_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode:
+	if context_mode is Rolling_Mode || match_state.is_game_over:
 		return
 	
 	if context_mode != null:

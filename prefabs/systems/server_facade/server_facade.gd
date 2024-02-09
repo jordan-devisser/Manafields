@@ -2265,11 +2265,11 @@ func continue_game_loop(force_new_turn : bool):
 	
 	# 2) CHECK FOR GAME OVER STATE, END GAME IF SO
 	if (authoritative_match_state.player_data[0].score - authoritative_match_state.player_data[1].score >= authoritative_match_state.WIN_CON_POINTS_LEAD):
-		print("SERVER: DEBUG - Player 1 has won the game!")
-		# TO-DO: MOVE TO GAMEOVER STATE
+		authoritative_match_state.is_game_loop = false
+		authoritative_match_state.is_game_over = true
 	elif (authoritative_match_state.player_data[1].score - authoritative_match_state.player_data[0].score >= authoritative_match_state.WIN_CON_POINTS_LEAD):
-		print("SERVER: DEBUG - Player 2 has won the game!")
-		# TO-DO: MOVE TO GAMEOVER STATE
+		authoritative_match_state.is_game_loop = false
+		authoritative_match_state.is_game_over = true
 	
 	# 3) SEND OUT NEW STATE
 	send_new_state_to_client(true)

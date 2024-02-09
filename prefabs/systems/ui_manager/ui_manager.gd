@@ -187,6 +187,15 @@ func update_march_button(can_march : bool, order_points_cost : int, morale_cost 
 func update_faction_button(can_faction : bool):
 	faction_button.set_order_button(0, 5, can_faction)
 
+func show_game_over_screen():
+	var winner
+	if state.player_data[0].score > state.player_data[1].score:
+		winner = 0
+	else:
+		winner = 1
+		
+	print("GAME OVER - Player " + str(winner + 1) + " won!")
+
 func _on_event_bus_switched_hotseat_player(player_index):
 	update_player_panels()
 
