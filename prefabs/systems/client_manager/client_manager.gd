@@ -281,6 +281,7 @@ func DEBUG_rotate_hotseat_player():
 		ui_manager.disable_end_turn_button()
 	
 	if context_mode != null:
+		print("Context Mode destroyed! (Hotseat switching)")
 		destroy_context_mode(true)
 
 	clear_selection()
@@ -1029,8 +1030,13 @@ func get_melee_to_hit_target(unit_data : Unit):
 	return base_to_hit - to_hit_bonus
 
 func get_shooting_to_hit_target(unit_data : Unit):
-	# FOR NOW, only source of +1 Hit also applies to shooting
-	return get_melee_to_hit_target(unit_data)
+	if unit_data.shooting == null:
+		assert(false, "ERROR: Attempted to get shooting To Hit value, but unit has no shooting profile!")
+		return
+	
+	var base_to_hit = unit_data.shooting.to_hit
+	
+	return base_to_hit
 
 func get_to_break_target(unit_data : Unit):
 	var to_break_bonus = 0
@@ -1248,6 +1254,9 @@ func destroy_context_mode(clear_selection : bool):
 		return
 	
 	print("Cleaning up " + context_mode.get_context_name())
+	
+	if context_mode.get_context_name() == "Rolling_Mode":
+		pass
 	
 	# 1) Call the context mode's cleanup method to tidy up UI elements and selections etc
 	context_mode.cleanup()

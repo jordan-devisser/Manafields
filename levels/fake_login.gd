@@ -29,7 +29,8 @@ var passcodes = [
 	"920710",
 	"537b80",
 	"86d789",
-	"bbfe18"
+	"bbfe18",
+	"glutthold"
 ]
 
 func check_passcode():

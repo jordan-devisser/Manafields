@@ -25,8 +25,8 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 		grid_manager.show_grid()
 	
 	# Show a Cancel button before target is selected
-	#ui_manager.enable_cancel_confirm_buttons(client_manager.evaluate_fight_cost(client_manager.selected_unit), 0)
-	#ui_manager.disable_confirm_button(true)
+	ui_manager.enable_cancel_confirm_buttons(client_manager.evaluate_fight_cost(client_manager.selected_unit), 0)
+	ui_manager.disable_confirm_button(true)
 	
 	# Highlight fight squares
 	grid_manager.highlight_combat_squares(self.fight_squares)
@@ -162,4 +162,5 @@ func cleanup():
 	if self.summary != null:
 		self.summary.queue_free()
 	
+	ui_manager.disable_cancel_confirm_buttons()
 	grid_manager.remove_tile_highlights()

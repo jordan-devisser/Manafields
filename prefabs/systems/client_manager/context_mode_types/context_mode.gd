@@ -9,6 +9,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	self.client_manager = client_manager
 	self.grid_manager = grid_manager
 	self.ui_manager = ui_manager
+	#print("Context mode " + self.get_context_name() + " created!")
 
 func get_context_name() -> String:
 	assert(false, "ERROR - Called method on generic Context_Mode class!")

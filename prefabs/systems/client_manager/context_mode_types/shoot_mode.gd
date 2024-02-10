@@ -112,8 +112,8 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	var damage = client_manager.get_shooting_damage(self.selected_unit, self.target_unit)
 	
 	self.summary.init_summary("Shoot Order", order_cost, attacker_name, attacker_faction, target_name, target_faction, num_dice, to_hit_target, to_break_target, damage)
-	self.summary.connect("pressed_cancel", Callable(self, "pressed_cancel"))
-	self.summary.connect("pressed_confirm", Callable(self, "pressed_confirm"))
+	self.summary.connect("pressed_cancel", Callable(client_manager, "_on_event_bus_cancel_button_pressed"))
+	self.summary.connect("pressed_confirm", Callable(client_manager, "_on_event_bus_confirm_button_pressed"))
 	
 	return true
 	
@@ -156,5 +156,6 @@ func cleanup():
 	# Destroy the combat summary
 		if self.summary != null:
 			self.summary.queue_free()
-
+	
+	ui_manager.disable_cancel_confirm_buttons()
 	grid_manager.remove_tile_highlights()
