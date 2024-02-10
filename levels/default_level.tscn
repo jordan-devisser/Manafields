@@ -977,10 +977,12 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Pause_Menu_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container/HBoxContainer"]
+self_modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
 texture_normal = ExtResource("32_f62td")
 
 [node name="Game_Log_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container/HBoxContainer"]
+modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
 texture_normal = ExtResource("33_mthwf")
 
