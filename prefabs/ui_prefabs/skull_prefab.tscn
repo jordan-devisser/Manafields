@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://cr5s8vemdq2af"]
+
+[ext_resource type="Texture2D" uid="uid://dqxr3kyyfrv7f" path="res://art/ui/state_event_died.png" id="1_31sut"]
+
+[node name="skull_prefab" type="Sprite2D"]
+position = Vector2(24, 24)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("1_31sut")

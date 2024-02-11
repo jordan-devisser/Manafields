@@ -3,6 +3,10 @@ extends TileMap
 @onready var units_container = get_node("Units_Container")
 @onready var tray_units_container = get_node("Tray_Units_Container")
 @onready var ghosts_container = get_node("Ghosts_Container")
+
+@onready var died_events_container = get_node("Died_Events_Container")
+@onready var skull_prefab = preload("res://prefabs/ui_prefabs/skull_prefab.tscn")
+
 @onready var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
 
 @onready var client_manager = get_parent().get_node("Client_Manager")
@@ -60,6 +64,7 @@ func _on_event_bus_state_ready(state : Match_State):
 	
 	update_objective_control()
 	redraw_all_units(false)
+	redraw_unit_died_events()
 
 func update_objective_control():
 	for objective in state.scenario.objectives:
@@ -129,6 +134,38 @@ func redraw_all_units(preserve_ghosts : bool):
 				# add friendly unit highlight tile
 				if unit.player_index == client_manager.local_player_index:
 					set_cell(FRIENDLY_UNIT_LAYER_ID, Vector2(x, y), FRIENDLY_UNIT_TILE_ID, Vector2i(0,0), 0)
+
+func redraw_unit_died_events():
+	# STEP 1: Destroy all skull sprites
+	for sprite in died_events_container.get_children():
+		sprite.queue_free()
+	
+	var event_positions = []
+	
+	# Get position of all dead units last turn
+	# Do not record the position if the square is now occupied, and only record the same position once
+	for event in state.events_last_turn:
+		if event is Unit_Died_Event:
+			var pos = event.died_pos
+			if state.grid_array[pos.x][pos.y] in [0]:
+				if pos not in event_positions:
+					event_positions.append(pos)
+	
+	# Do the same for unit died events this turn
+	for event in state.events_this_turn:
+		if event is Unit_Died_Event:
+			var pos = event.died_pos
+			if state.grid_array[pos.x][pos.y] in [0]:
+				if pos not in event_positions:
+					event_positions.append(pos)
+	
+	# Create a skull at all positions in array
+	for pos in event_positions:
+		var skull = skull_prefab.instantiate()
+		died_events_container.add_child(skull)
+		
+		skull.position = vector_from_grid_xy(pos)
+		snap_node_to_grid(skull)
 
 func draw_unit_as_ghost(unit_data : Unit, new_pos : Vector2):
 	var unit = null

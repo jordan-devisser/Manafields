@@ -873,6 +873,8 @@ layer_11/z_index = 3
 layer_11/tile_data = PackedInt32Array()
 script = ExtResource("5_23p1v")
 
+[node name="Died_Events_Container" type="Node2D" parent="Grid_Manager"]
+
 [node name="Units_Container" type="Node2D" parent="Grid_Manager"]
 z_index = 2
 

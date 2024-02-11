@@ -82,5 +82,32 @@ placeholder_text = "[Passcode]"
 alignment = 1
 secret = true
 
+[node name="Client_Version_Label" type="Label" parent="UI_Manager"]
+offset_left = 16.0
+offset_top = 72.0
+offset_right = 158.0
+offset_bottom = 85.0
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_u07rw")
+theme_override_font_sizes/font_size = 9
+text = "Client version: Alpha 0.1.1"
+vertical_alignment = 1
+
+[node name="Client_Version_Label2" type="Label" parent="UI_Manager"]
+offset_left = 104.0
+offset_top = 221.0
+offset_right = 356.0
+offset_bottom = 234.0
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_u07rw")
+theme_override_font_sizes/font_size = 9
+text = "(Join the Discord to become part of early alpha playtesting!)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [connection signal="pressed" from="UI_Manager/Enter_Button" to="UI_Manager" method="_on_enter_button_pressed"]
 [connection signal="text_submitted" from="UI_Manager/Panel/LineEdit" to="UI_Manager" method="_on_line_edit_text_submitted"]
