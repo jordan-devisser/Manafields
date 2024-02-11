@@ -215,6 +215,33 @@ func show_game_over_screen():
 func _on_event_bus_switched_hotseat_player(player_index):
 	update_player_panels()
 
+func set_active_order_button(order_name : String):
+	move_button.set_button_default()
+	fight_button.set_button_default()
+	shoot_button.set_button_default()
+	ability_button.set_button_default()
+	march_button.set_button_default()
+	faction_button.set_button_default()
+	
+	# Passing in NONE sets all buttons to default state
+	if order_name == "NONE":
+		return
+	
+	if order_name == "MOVE":
+		move_button.set_button_active()
+	elif order_name == "FIGHT":
+		fight_button.set_button_active()
+	elif order_name == "SHOOT":
+		shoot_button.set_button_active()
+	elif order_name == "ABILITY":
+		ability_button.set_button_active()
+	elif order_name == "MARCH":
+		march_button.set_button_active()
+	elif order_name == "FACTION":
+		faction_button.set_button_active()
+	else:
+		assert(false, "ERROR: Attempted to change active state of button, but corresponding state " + str(order_name) + " was not recognised!")
+
 func get_selected_order():
 	if selected_order == Order_Button.MOVE:
 		return "MOVE"

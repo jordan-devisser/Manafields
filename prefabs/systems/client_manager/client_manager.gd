@@ -1250,6 +1250,9 @@ func destroy_context_mode(clear_selection : bool):
 	if clear_selection:
 		clear_selection()
 	
+	# Set all Order Buttons to default styling
+	ui_manager.set_active_order_button("NONE")
+	
 	if context_mode == null:
 		return
 	
@@ -1479,22 +1482,28 @@ func _on_event_bus_action_button_pressed(button : String):
 	if button == "MOVE":
 		context_mode = Move_Mode.new(self, grid_manager, ui_manager)
 		ui_manager.set_selected_order("MOVE")
+		ui_manager.set_active_order_button("MOVE")
 	elif button == "FIGHT":
 		context_mode = Fight_Mode.new(self, grid_manager, ui_manager)
 		ui_manager.set_selected_order("FIGHT")
+		ui_manager.set_active_order_button("FIGHT")
 	elif button == "SHOOT":
 		context_mode = Shoot_Mode.new(self, grid_manager, ui_manager)
 		ui_manager.set_selected_order("SHOOT")
+		ui_manager.set_active_order_button("SHOOT")
 	elif button == "ABILITY":
 		context_mode = get_heroic_context_mode(selected_unit)
 		ui_manager.set_selected_order("ABILITY")
+		ui_manager.set_active_order_button("ABILITY")
 		pass
 	elif button == "MARCH":
 		context_mode = March_Mode.new(self, grid_manager, ui_manager)
 		ui_manager.set_selected_order("MARCH")
+		ui_manager.set_active_order_button("MARCH")
 	elif button == "FACTION":
 		context_mode = get_faction_context_mode(match_state.player_data[match_state.active_player].army_list.faction)
 		ui_manager.set_selected_order("FACTION")
+		ui_manager.set_active_order_button("FACTION")
 
 func _on_event_bus_confirm_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE

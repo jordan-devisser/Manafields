@@ -37,7 +37,7 @@ extends VBoxContainer
 func update_player_panel(num_order_points : int, num_morale_points : int, num_score : int, opponent_score : int, faction : String, general_unit_name : String):
 	order_points_container.update_order_points(num_order_points)
 	morale_points_container.update_morale_points(num_morale_points)
-	score_label.text = str(num_score)
+	score_label.text = "Score: " + str(num_score)
 
 	if faction in ["elves", "humans", "orcs", "undead"]:
 		user_texture.texture = TEXTURES[faction][general_unit_name]
