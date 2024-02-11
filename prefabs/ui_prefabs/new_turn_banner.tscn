@@ -1,8 +1,11 @@
-[gd_scene load_steps=4 format=3 uid="uid://div31j6bcoc7q"]
+[gd_scene load_steps=5 format=3 uid="uid://div31j6bcoc7q"]
 
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="1_dxg8c"]
 [ext_resource type="StyleBox" uid="uid://c0unq01vtrycr" path="res://prefabs/ui_prefabs/nine_patch_buttons/glow_scroll_nine_patch.tres" id="2_13n1l"]
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/new_turn_banner.gd" id="3_a1uqh"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hnfwy"]
+size = Vector2(113, 54)
 
 [node name="New_Turn_Banner" type="Label"]
 custom_minimum_size = Vector2(86, 39)
@@ -20,3 +23,11 @@ text = "Player ?'s Turn!"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("3_a1uqh")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(55.5, 25)
+shape = SubResource("RectangleShape2D_hnfwy")
+
+[connection signal="mouse_entered" from="Area2D" to="." method="_on_area_2d_mouse_entered"]
