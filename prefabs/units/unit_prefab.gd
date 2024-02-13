@@ -125,13 +125,13 @@ func check_for_humans_buff():
 	if client_manager.match_state.game_summary.size() > 0:
 		for order in client_manager.match_state.game_summary[-1].orders:
 			if order is Humans_Order:
-				if order.player_index == 0:
+				if order.player_index == unit_data.player_index:
 					set_armour_buff(true)
 		
 	if client_manager.match_state.game_summary.size() > 1:
 		for order in client_manager.match_state.game_summary[-2].orders:
 			if order is Humans_Order:
-				if order.player_index == 0:
+				if order.player_index == unit_data.player_index:
 					set_armour_buff(true)
 
 func set_armour_buff(show : bool):
