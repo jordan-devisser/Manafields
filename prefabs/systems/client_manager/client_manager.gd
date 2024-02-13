@@ -22,6 +22,8 @@ var match_state = null
 
 var forced_grid_on : bool = false
 
+var currently_rolling : bool = false
+
 func _ready():
 	event_bus.flag_entered_phase_awaiting()
 	ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
@@ -969,7 +971,7 @@ func evaluate_march_order_points_cost():
 	if undead_ability_active():
 		return 0
 	else:
-		return 3
+		return 1
 	
 func evaluate_march_morale_cost():
 	if undead_ability_active():
@@ -989,7 +991,7 @@ func undead_ability_active():
 				if order.cost == 0:
 					num_marches += 1
 		
-		if undead_ability_used && num_marches < 2:
+		if undead_ability_used && num_marches < 3:
 			return true
 
 func evaluate_can_march(order_points_cost : int, morale_cost : int):
@@ -1308,8 +1310,9 @@ func new_state_ready(state : Match_State):
 			if context_mode != null:
 				destroy_context_mode(true)
 			
-			# Create Rolling_Mode context!
+			# Create Rolling_Mode context! (DEBUG - Back to using currently_rolling bool, issues with Rolling_Mode being destroyed...)
 			context_mode = Rolling_Mode.new(self, grid_manager, ui_manager)
+			currently_rolling = true
 			
 			# Start rolling!
 			var data : Pending_Combat_Data = match_state.pending_combat_data
@@ -1356,7 +1359,7 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2):
 # Handle player clicking on unit game objects	
 func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode || match_state.is_game_over:
+	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return
 	
 	# If the Client_Manager has forced the grid on, switch it off again
@@ -1422,7 +1425,7 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 
 func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode || match_state.is_game_over:
+	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return
 	
 	# 1) If a context exists, pass the user event on
@@ -1446,7 +1449,7 @@ func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 
 func _on_event_bus_action_button_pressed(button : String):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode || match_state.is_game_over:
+	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return
 	
 	# 1) Ensure that we are in the game loop
@@ -1507,7 +1510,7 @@ func _on_event_bus_action_button_pressed(button : String):
 
 func _on_event_bus_confirm_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode:
+	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return
 
 	if context_mode != null:
@@ -1520,7 +1523,7 @@ func _on_event_bus_confirm_button_pressed():
 
 func _on_event_bus_cancel_button_pressed():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode || match_state.is_game_over:
+	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return
 	
 	if context_mode != null:
@@ -1533,7 +1536,7 @@ func _on_event_bus_cancel_button_pressed():
 
 func toggle_grid():
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
-	if context_mode is Rolling_Mode:
+	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return
 	
 	if context_mode != null:

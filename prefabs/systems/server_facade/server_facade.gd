@@ -648,7 +648,7 @@ func submit_action_end_turn(player_index : int):
 		continue_game_loop(true)
 
 func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	var ORDER_POINTS_COST = 3
+	var ORDER_POINTS_COST = 1
 	var MORALE_COST = 1
 	
 	# 0) Is it the game loop?
@@ -660,7 +660,9 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 	if authoritative_match_state.active_player != player_index:
 		print("SERVER FACADE: DEBUG - Attempted to march, but player was not the active player!")
 		return
-
+	
+	const UNDEAD_MARCH_ORDER_NUM = 3
+	
 	# 2) If the player is Undead, and has used their Faction Ability this turn, modify the cost of this March Order up to two times
 	if authoritative_match_state.player_data[player_index].army_list.faction == "undead":
 		var undead_ability_activated = false
@@ -672,7 +674,7 @@ func submit_action_march(submittable_moves : Array, player_index : int): # Array
 				if order.cost == 0:
 					num_march_orders += 1
 		
-		if undead_ability_activated && num_march_orders < 2:
+		if undead_ability_activated && num_march_orders < UNDEAD_MARCH_ORDER_NUM:
 			ORDER_POINTS_COST = 0
 			MORALE_COST = 0
 
@@ -1824,7 +1826,7 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 		return
 	
 	# 6) Calculate damage (Infantry take less, don't allow damage to go below 0)
-	var damage = max(0, distance - 1)
+	var damage = max(0, distance)
 	
 	if damage <= 0:
 		return
