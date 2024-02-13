@@ -2399,7 +2399,9 @@ func generate_priority_rolls():
 func roll_dice(num_dice : int):
 	var results = []
 	for dice in num_dice:
-		var result = RandomNumberGenerator.new().randi_range(1, 6)
+		var rng = RandomNumberGenerator.new()
+		rng.randomize()
+		var result = rng.randi_range(1, 6)
 		results.append(result)
 	return results
 
