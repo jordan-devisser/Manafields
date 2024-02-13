@@ -181,7 +181,7 @@ func update_ability_button(can_ability : bool, ability_cost : int):
 
 func update_march_button(can_march : bool, order_points_cost : int, morale_cost : int):
 	if order_points_cost == -1 || morale_cost == -1:
-		order_points_cost = 3
+		order_points_cost = 1
 		morale_cost = 1
 	
 	march_button.set_order_button(order_points_cost, morale_cost, can_march)
