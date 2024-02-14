@@ -759,6 +759,7 @@ func submit_action_end_turn():
 
 func notify_roll_completed():
 	server_facade.notify_roll_completed(local_player_index)
+	currently_rolling = false
 	destroy_context_mode(true)
 
 func evaluate_normal_actions(unit_data : Unit):

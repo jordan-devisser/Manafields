@@ -46,6 +46,8 @@ var invert_board : bool = false
 
 var state : Match_State = null
 
+var cell_quadrant_size = 32
+
 func get_layer_id_by_name(layer_name : String):
 	for i in range(get_layers_count()):
 		if get_layer_name(i) == layer_name:
