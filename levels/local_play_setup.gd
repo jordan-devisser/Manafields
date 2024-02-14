@@ -23,11 +23,16 @@ var p2_confirmed_list = null
 
 var unpacked_army_lists = {}
 
+var no_saved_lists : bool = false
+
 func _ready():
 	hide_player(2)
 	refresh_saved_lists()
 
 func _process(delta):
+	if no_saved_lists:
+		get_tree().change_scene_to_file("res://levels/list_manager.tscn")
+	
 	if p1_confirmed_list == null || p2_confirmed_list == null:
 		start_button.disabled = true
 		start_button.self_modulate.a = 0.6
@@ -47,6 +52,10 @@ func hide_player(player : int):
 func refresh_saved_lists():
 	p1_drop_down.clear()
 	p2_drop_down.clear()
+	
+	if !DirAccess.dir_exists_absolute("user://army-lists"):
+		no_saved_lists = true
+		return
 	
 	var all_files = DirAccess.get_files_at("user://army-lists")
 	
