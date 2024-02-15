@@ -207,3 +207,5 @@ text = "JOIN"
 
 [connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
 [connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/List_Select_Container/Confirm_List_Button" to="UI_Manager" method="_on_confirm_list_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer/Create_Match_Button" to="UI_Manager" method="_on_create_match_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer/Join_Match_Button" to="UI_Manager" method="_on_join_match_button_pressed"]

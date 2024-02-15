@@ -66,3 +66,27 @@ func _on_back_button_pressed():
 func _on_confirm_list_button_pressed():
 	confirmed_list = unpacked_army_lists[drop_down.get_item_text(drop_down.get_item_index(drop_down.get_selected_id())) + ".json"]
 	confirm_button.visible = false
+
+
+func _on_create_match_button_pressed():
+	# TODO:
+	# Record list in MatchSettings as p1_army_list_basic
+	# Set MatchSettings.is_online_game to true
+	# Navigate to Server / Awaiting player 2 lobby level
+	
+	# REMEMBER:
+	# This player will be the server, with the local server logic
+	# They will need to receive the other player's list to set up the game
+	# Remember that the Godot client server logic needs to broadcast state at all times
+	pass
+
+func _on_join_match_button_pressed():
+	# TODO:
+	# Record list in MatchSettings as p2_army_list_basic
+	# Set MatchSettings.is_online_game to true
+	# Navigate to Join With Code level
+	
+	# REMEMBER:
+	# This player will need to have a local server facade rather than true local server logic
+	# At that threshold, this player's client should flip grid state on INBOUND game state, and flip it again for OUTBOUND
+	pass
