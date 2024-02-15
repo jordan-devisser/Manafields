@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+@onready var client_version_label = $Client_Version_Label
+
 @onready var text_field = get_node("Panel/LineEdit")
 
 var passcode_saved : bool = false
@@ -38,6 +40,9 @@ var passcodes = [
 
 func _init():
 	check_for_existing_passcode()
+
+func _ready():
+	client_version_label.text = MenuGlobals.client_version
 
 func _process(delta):
 	if passcode_saved:

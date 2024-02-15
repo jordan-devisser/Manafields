@@ -50,7 +50,7 @@ theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1
 theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("2_70c63")
 theme_override_font_sizes/font_size = 9
-text = "Client version: Alpha 0.1.4"
+text = "Client version: (?)"
 vertical_alignment = 1
 
 [node name="User_Label" type="Label" parent="UI_Manager"]
