@@ -78,6 +78,8 @@ func _on_create_match_button_pressed():
 	# This player will be the server, with the local server logic
 	# They will need to receive the other player's list to set up the game
 	# Remember that the Godot client server logic needs to broadcast state at all times
+	
+	# Also remember to correctly assign local_player_index on the client!
 	pass
 
 func _on_join_match_button_pressed():
@@ -89,4 +91,6 @@ func _on_join_match_button_pressed():
 	# REMEMBER:
 	# This player will need to have a local server facade rather than true local server logic
 	# At that threshold, this player's client should flip grid state on INBOUND game state, and flip it again for OUTBOUND
+	
+	# Also remember to correctly assign local_player_index on the client!
 	pass
