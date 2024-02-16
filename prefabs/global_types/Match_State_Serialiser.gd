@@ -394,6 +394,7 @@ static func order_to_dict(order : Order) -> Dictionary:
 	elif order is March_Order:
 		output["custom_class"] = "March_Order"
 		output["num_targets"] = order.num_targets as int
+		output["morale_cost"] = order.morale_cost as int
 	elif order is Undead_Order:
 		output["custom_class"] = "Undead_Order"
 	elif order is Orcs_Order:
@@ -525,24 +526,200 @@ static func event_from_dict(dict : Dictionary) -> Event:
 		output = Unit_Healed_Event.new(unit_instance_id, dict["healing_amount"])
 	elif dict["custom_class"] == "Unit_Zombified_Event":
 		output = Unit_Zombified_Event.new(unit_instance_id, dict["zombie_instance_id"])
+	
+	return output
 
 static func pending_combat_data_from_dict(dict : Dictionary) -> Pending_Combat_Data:
-	pass
+	var attacking_player_id = dict["attacking_player_id"]
+	
+	var attacker_instance_id = dict["attacker_instance_id"]
+	var target_instance_id = dict["target_instance_id"]
+	
+	var buff_to_hit = dict["buff_to_hit"]
+	var buff_to_break = dict["buff_to_break"]
+	var buff_to_armour = dict["buff_to_armour"]
+	
+	var to_hit_target = dict["to_hit_target"]
+	var to_break_target = dict["to_break_target"]
+	
+	var to_hit_results = []
+	for result in dict["to_hit_results"]:
+		to_hit_results.append(result)
+	
+	var to_break_results = []
+	for result in dict["to_break_results"]:
+		to_break_results.append(result)
+	
+	var total_damage = dict["total_damage"]
+	
+	var output : Pending_Combat_Data
+	
+	if dict["custom_class"] == "Pending_Melee_Data":
+		output = Pending_Melee_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, to_hit_results, to_break_results, total_damage)
+	elif dict["custom_class"] == "Pending_Shoot_Data":
+		output = Pending_Shoot_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, to_hit_results, to_break_results, total_damage)
+	
+	return output
 
-static func grid_array_from_dict(dict : Dictionary) -> Array:
-	pass
-
-static func objective_from_dict(dict : Dictionary) -> Objective:
-	pass
+static func grid_array_from_dict(dict_array : Array) -> Array:
+	var output = []
+	
+	for x in range(dict_array.size()):
+		var y_column = []
+		for y in range(dict_array[x].size()):
+			if dict_array[x][y] in [0]:
+				y_column.append(0)
+			elif dict_array[x][y] in ["BT"]:
+				y_column.append("BT")
+			elif dict_array[x][y] in ["OT"]:
+				y_column.append("OT")
+			elif dict_array[x][y] is Unit:
+				y_column.append(unit_from_dict(dict_array[x][y]))
+			else:
+				assert(false, "ERROR - Attempted to deserialise a cell from grid_array, but did not recognise value!")
+		output.append(y_column)
+	
+	return output
 
 static func army_list_from_dict(dict : Dictionary) -> Army_List:
-	pass
+	var player_index = dict["player_index"]
+	var faction = dict["faction"]
+	
+	var total_points = dict["total_points"]
+	
+	var general = unit_from_dict(dict["general"])
+	
+	var heroes = []
+	for hero in heroes:
+		heroes.append(unit_from_dict(hero))
+	
+	var troops = []
+	for troop in troops:
+		troops.append(unit_from_dict(troop))
+	
+	var output = Army_List.new(player_index, faction, general, heroes, troops)
+	return output
 
 static func unit_from_dict(dict : Dictionary) -> Unit:
-	pass
+	# Common to all Unit objects
+	var player_index = dict["player_index"]
+	var instance_id = dict["instance_id"]
+	var faction = dict["faction"]
+	var hp_lost = dict["hp_lost"]
+	var grid_xy = vector_from_dict(dict["grid_xy"])
+	
+	var output : Unit
+	
+	if dict["custom_class"] in ["Warmaster_Unit", "Wizard_Unit", "Drummer_Unit", "Cleric_Unit"]:
+		var is_general = dict["is_general"]
+		
+		if dict["custom_class"] == "Warmaster_Unit":
+			output = Warmaster_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy, is_general)
+		elif dict["custom_class"] == "Wizard_Unit":
+			output = Wizard_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy, is_general)
+		elif dict["custom_class"] == "Drummer_Unit":
+			output = Drummer_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy, is_general)
+		elif dict["custom_class"] == "Cleric_Unit":
+			output = Cleric_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy, is_general)
+	
+	elif dict["custom_class"] in ["Infantry_Unit", "Cavalry_Unit", "Archers_Unit"]:
+		if dict["custom_class"] == "Infantry_Unit":
+			output = Infantry_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy)
+		elif dict["custom_class"] == "Cavalry_Unit":
+			output = Cavalry_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy)
+		elif dict["custom_class"] == "Archers_Unit":
+			output = Archers_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy)
+	
+	return output
 
 static func order_from_dict(dict : Dictionary) -> Order:
-	pass
+	# Common to all orders:
+	var player_index = dict["player_index"]
+	var cost = dict["cost"]
+	
+	var output : Order
+	
+	if dict["custom_class"] in ["Fight_Order", "Shoot_Order"]:
+		var attacker_instance_id = dict["attacker_instance_id"]
+		var attacker_name = dict["attacker_name"]
+		var target_instance_id = dict["target_instance_id"]
+		var target_name = dict["target_name"]
+		var num_hits = dict["num_hits"]
+		var num_breaks = dict["num_breaks"]
+		var total_damage = dict["total_damage"]
+		var target_killed = dict["target_killed"]
+		
+		if dict["custom_class"] == "Fight_Order":
+			output = Fight_Order.new(player_index, cost, attacker_instance_id, attacker_name, target_instance_id, target_name, num_hits, num_breaks, total_damage, target_killed)
+		elif dict["custom_class"] == "Shoot_Order":
+			output = Shoot_Order.new(player_index, cost, attacker_instance_id, attacker_name, target_instance_id, target_name, num_hits, num_breaks, total_damage, target_killed)
+	
+	elif dict["custom_class"] == "Move_Order":
+		var receiving_unit_instance_id = dict["receiving_unit_instance_id"]
+		var receiving_unit_name = dict["receiving_unit_name"]
+		
+		output = Move_Order.new(player_index, cost, receiving_unit_instance_id, receiving_unit_name)
+	
+	elif dict["custom_class"] in ["Wizard_Order", "Warmaster_Order", "Cleric_Order", "Drummer_Order"]:
+		var receiving_unit_instance_id = dict["receiving_unit_instance_id"]
+		var receiving_unit_name = dict["receiving_unit_name"]
+		
+		if dict["custom_class"] == "Wizard_Order":
+			var num_targets = dict["num_targets"]
+			output = Wizard_Order.new(player_index, cost, receiving_unit_instance_id, receiving_unit_name, num_targets)
+			
+		elif dict["custom_class"] == "Warmaster_Order":
+			var target_instance_id = dict["target_instance_id"]
+			var target_name = dict["target_name"]
+			output = Warmaster_Order.new(player_index, cost, receiving_unit_instance_id, receiving_unit_name, target_instance_id, target_name)
+			
+		elif dict["custom_class"] == "Cleric_Order":
+			var target_instance_id = dict["target_instance_id"]
+			var target_name = ["target_name"]
+			var num_healed = ["num_healed"]
+			output = Cleric_Order.new(player_index, cost, receiving_unit_instance_id, receiving_unit_name, target_instance_id, target_name, num_healed)
+			
+		elif dict["custom_class"] == "Drummer_Order":
+			var target_names = []
+			for name in dict["target_names"]:
+				target_names.append(name)
+			output = Drummer_Order.new(player_index, cost, receiving_unit_instance_id, receiving_unit_name, target_names)
+	
+	elif dict["custom_class"] == "March_Order":
+		var num_targets = dict["num_targets"]
+		var morale_cost = dict["morale_cost"]
+		output = March_Order.new(player_index, cost, morale_cost, num_targets)
+		
+	elif dict["custom_class"] == "Undead_Order":
+		output = Undead_Order.new(player_index, cost)
+		
+	elif dict["custom_class"] == "Orcs_Order":
+		output = Orcs_Order.new(player_index, cost)
+		
+	elif dict["custom_class"] == "Humans_Order":
+		output = Humans_Order.new(player_index, cost)
+		
+	elif dict["custom_class"] == "Elves_Order":
+		var target_instance_ids = []
+		for target in dict["target_instance_ids"]:
+			target_instance_ids.append(target)
+		
+		var target_names = []
+		for name in dict["target_names"]:
+			target_names.append(name)
+
+		output = Elves_Order.new(player_index, cost, target_instance_ids, target_names)
+
+	return output
+
+static func objective_from_dict(dict : Dictionary) -> Objective:
+	var controlling_player = dict["controlling_player"]
+	var centre_square = vector_from_dict(dict["centre_square"])
+	
+	var output = Objective.new(centre_square)
+	output.controlling_player = controlling_player
+	
+	return output
 
 static func vector_from_dict(dict : Dictionary) -> Vector2:
 	# NOTE: Deserialisation assumes Client / Player 2 status, so all Vector2 values should be flipped during unpacking.
