@@ -212,6 +212,12 @@ func process_hotseat_phase_awaiting():
 			event_bus.flag_entered_phase_match_setup()
 
 func process_phase_awaiting():
+	# (ARMY LIST VALIDATION SHOULD HAPPEN IN PREVIOUS SCREEN)
+	# Step 1) Set local_player_index to 0 / 1 depending on which army list exists
+	# Step 2) Create local server (Player 1) or server facade (Player 2)
+	# Step 3) 	Player 1: establish game state with lists etc
+	#			Player 2: send an READY_FOR_INIT_STATE message
+	
 	# if server handshake has not been made, and local army list has not been
 	# validated, validate local army list
 	if match_state == null && local_army_list == null:
