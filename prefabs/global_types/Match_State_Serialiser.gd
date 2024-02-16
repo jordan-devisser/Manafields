@@ -58,8 +58,57 @@ static func match_state_to_dict(state : Match_State) -> Dictionary:
 
 static func match_state_from_dict(state : Dictionary) -> Match_State:
 	# "Client" deserialises key-value state back to a native Match_State object
-	# NOTE: The Client is always Player 2, and as such will flip all Vector2 values that it deserialises
 	
+	var output : Match_State = Match_State.new()
+	
+	output.is_deploy_loop = state["is_deploy_loop"] as bool
+	output.is_priority = state["is_priority"] as bool
+	output.is_game_loop = state["is_game_loop"] as bool
+	output.is_game_over = state["is_game_over"] as bool
+	
+	if state["scenario"] != null:
+		output.scenario = scenario_data_from_dict(state["scenario"])
+	else:
+		output.scenario = null
+	
+	var player_data = []
+	for data in state["player_data"]:
+		player_data.append(player_data_from_dict(data))
+	output.player_data = player_data
+
+	var game_summary = []
+	for turn in state["game_summary"]:
+		game_summary.append(turn_from_dict(turn))
+	output.game_summary = game_summary
+	
+	output.tick_num = state["tick_num"] as int
+	
+	var events_last_turn = []
+	for event in state["events_last_turn"]:
+		events_last_turn.append(event_from_dict(event))
+	output.events_last_turn = events_last_turn
+
+	var events_this_turn = []
+	for event in state["events_this_turn"]:
+		events_this_turn.append(event_from_dict(event))
+	output.events_this_turn = events_this_turn
+	
+	output.player_score = [ state["player_score"][0], state["player_score"][1] ]
+	output.player_general_dead = [ state["player_general_dead"][0], state["player_general_dead"][1] ]
+	
+	output.active_player = state["active_player"]
+	output.order_points_remaining = state["order_points_remaining"]
+	
+	if state["pending_combat_data"] != null:
+		output.pending_combat_data = pending_combat_data_from_dict(state["pending_combat_data"])
+	else:
+		output.pending_combat_data = null
+
+	output.grid_array = grid_array_from_dict(state["grid_array"])
+	
+	output.next_instance_id = state["next_instance_id"]
+	
+	return output
 
 # INTERNAL SERIALISATION OF CUSTOM CLASSES
 
@@ -385,6 +434,115 @@ static func vector_to_dict(pos : Vector2) -> Dictionary:
 	}
 
 # INTERNAL DESERIALISATION OF CUSTOM CLASSES
+
+static func scenario_data_from_dict(dict : Dictionary) -> Scenario_Data:
+	var output : Scenario_Data
+	
+	if dict["custom_class"] == "Scenario_The_Clearing":
+		output = Scenario_The_Clearing.new()
+	else:
+		assert(false, "ERROR - Attempted to deserialise Scenario_Data object, but concrete type was not recognised!")
+	
+	var objectives = []
+	for obj in dict["objectives"]:
+		objectives.append(objective_from_dict(obj))
+	output.objectives = objectives
+	
+	return output
+
+static func player_data_from_dict(dict : Dictionary) -> Player_Data:
+	var player_index = dict["player_index"]
+	
+	var faction = dict["faction"]
+	var army_list = army_list_from_dict(dict["army_list"])
+	
+	var score = dict["score"]
+	var morale = dict["morale"]
+	var general_dead = dict["general_dead"]
+	
+	var resigned = dict["resigned"]
+	
+	var deployment_tray = []
+	for unit in dict["deployment_tray"]:
+		deployment_tray.append(unit_from_dict(unit))
+	
+	var dead_unit_tray = []
+	for unit in dict["dead_unit_tray"]:
+		dead_unit_tray.append(unit_from_dict(unit))
+	
+	var can_deploy = dict["can_deploy"]
+	
+	var prio_result = dict["prio_result"]
+	var awaiting_prio = dict["awaiting_prio"]
+	
+	var output = Player_Data.new(player_index, army_list)
+	output.faction = faction
+	output.score = score
+	output.morale = morale
+	output.general_dead = general_dead
+	output.resigned = resigned
+	output.deployment_tray = deployment_tray
+	output.dead_unit_tray = dead_unit_tray
+	output.can_deploy = can_deploy
+	output.prio_result = prio_result
+	output.awaiting_prio = awaiting_prio
+	
+	return output
+
+static func turn_from_dict(dict : Dictionary) -> Turn:
+	var player_index = dict["player_index"]
+	
+	var orders = []
+	for order in dict["orders"]:
+		orders.append(order_from_dict(order))
+	
+	var turn_complete = dict["turn_complete"]
+	var turn_score = dict["turn_score"]
+	
+	var player_general_died_this_turn = [ dict["player_general_died_this_turn"][0], dict["player_general_died_this_turn"][1] ]
+	
+	var output = Turn.new(player_index)
+	output.orders = orders
+	output.turn_complete = turn_complete
+	output.turn_score = turn_score
+	output.player_general_died_this_turn = player_general_died_this_turn
+	
+	return output
+
+static func event_from_dict(dict : Dictionary) -> Event:
+	# ASSUMPTION: All events are Unit_State_Events
+	
+	var output : Event
+	var unit_instance_id = dict["unit_instance_id"]
+	
+	if dict["custom_class"] == "Unit_Died_Event":
+		output = Unit_Died_Event.new(unit_instance_id, vector_from_dict(dict["died_pos"]))
+	elif dict["custom_class"] == "Unit_Damaged_Event":
+		output = Unit_Damaged_Event.new(unit_instance_id, dict["damage_amount"])
+	elif dict["custom_class"] == "Unit_Moved_Event":
+		output = Unit_Moved_Event.new(unit_instance_id, vector_from_dict(dict["start_pos"]), vector_from_dict(dict["end_pos"]))
+	elif dict["custom_class"] == "Unit_Healed_Event":
+		output = Unit_Healed_Event.new(unit_instance_id, dict["healing_amount"])
+	elif dict["custom_class"] == "Unit_Zombified_Event":
+		output = Unit_Zombified_Event.new(unit_instance_id, dict["zombie_instance_id"])
+
+static func pending_combat_data_from_dict(dict : Dictionary) -> Pending_Combat_Data:
+	pass
+
+static func grid_array_from_dict(dict : Dictionary) -> Array:
+	pass
+
+static func objective_from_dict(dict : Dictionary) -> Objective:
+	pass
+
+static func army_list_from_dict(dict : Dictionary) -> Army_List:
+	pass
+
+static func unit_from_dict(dict : Dictionary) -> Unit:
+	pass
+
+static func order_from_dict(dict : Dictionary) -> Order:
+	pass
 
 static func vector_from_dict(dict : Dictionary) -> Vector2:
 	# NOTE: Deserialisation assumes Client / Player 2 status, so all Vector2 values should be flipped during unpacking.
