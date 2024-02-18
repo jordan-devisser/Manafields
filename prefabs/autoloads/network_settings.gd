@@ -63,6 +63,27 @@ func send_handshake():
 	
 	local_handshake_complete = true
 
+func cancel_networking():
+	connected_peer = {
+		"matcha_peer": null, # MatchaPeer
+		"player_index": null, # int
+		"army_list": null, # Dictionary
+		"client_version": null, # String (from MenuGlobals)
+	}
+	
+	local_player_index = -1
+	
+	local_handshake_complete = false
+	remote_handshake_complete = false
+
+	room = null
+	peer_found = false
+
+	local_army_list = {}
+	
+	MatchSettings.is_hotseat_game = false
+	MatchSettings.is_online_game = false
+
 func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	var army_list : Dictionary = init_dict.army_list
 	var client_version : String = init_dict.client_version

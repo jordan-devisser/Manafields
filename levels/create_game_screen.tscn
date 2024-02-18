@@ -1,5 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://4sio6rke0vq4"]
+[gd_scene load_steps=9 format=3 uid="uid://4sio6rke0vq4"]
 
+[ext_resource type="Script" path="res://levels/create_game_screen.gd" id="1_mvm2k"]
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_gw736"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="3_etv5x"]
 [ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="4_y0fqx"]
@@ -7,7 +8,7 @@
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="6_coacw"]
 [ext_resource type="Texture2D" uid="uid://g04xpyb54is7" path="res://art/ui/menu_frame.png" id="7_rjsoe"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_1l8pt"]
+[sub_resource type="LabelSettings" id="LabelSettings_elnvh"]
 line_spacing = 0.0
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
@@ -19,6 +20,7 @@ position = Vector2(368, 304)
 zoom = Vector2(0.425, 0.425)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_mvm2k")
 
 [node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
 offset_left = -225.0
@@ -69,26 +71,57 @@ patch_margin_top = 3
 patch_margin_right = 3
 patch_margin_bottom = 3
 
-[node name="List_Select_Label" type="Label" parent="UI_Manager/List_Select_Panel"]
-layout_mode = 2
-offset_left = 10.0
-offset_top = 9.0
-offset_right = 150.0
-offset_bottom = 26.0
-size_flags_horizontal = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("6_coacw")
-text = "Creating Online Match..."
-label_settings = SubResource("LabelSettings_1l8pt")
-
 [node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Select_Panel"]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 28.0
+offset_top = 7.0
 offset_right = 270.0
 offset_bottom = 111.0
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 6
+
+[node name="CenterContainer" type="CenterContainer" parent="UI_Manager/List_Select_Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer"]
+layout_mode = 2
+
+[node name="Instructions_Label" type="Label" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_coacw")
+text = "Join Code:"
+label_settings = SubResource("LabelSettings_elnvh")
+horizontal_alignment = 1
+
+[node name="Join_Code_Label" type="RichTextLabel" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(180, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/normal_font = ExtResource("6_coacw")
+theme_override_fonts/bold_font = ExtResource("6_coacw")
+theme_override_fonts/italics_font = ExtResource("6_coacw")
+theme_override_fonts/bold_italics_font = ExtResource("6_coacw")
+theme_override_fonts/mono_font = ExtResource("6_coacw")
+bbcode_enabled = true
+text = "(Loading...)"
+selection_enabled = true
+
+[node name="Instructions_Label2" type="Label" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_coacw")
+text = "(Awaiting Player 2)"
+label_settings = SubResource("LabelSettings_elnvh")
+horizontal_alignment = 1
+
+[connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
