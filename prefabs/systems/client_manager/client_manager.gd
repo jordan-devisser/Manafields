@@ -32,14 +32,20 @@ func _ready():
 	ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 	
 	if MatchSettings.is_online_game && NetworkSettings.local_player_index == 1:
+		print("Registered poll timer!")
+		
 		poll_timer = Timer.new()
-		self.add_child(poll_timer)
+		
 		
 		poll_timer.wait_time = 5.0
 		poll_timer.one_shot = false
 		poll_timer.autostart = true
 		
+		
+		
 		poll_timer.connect("timeout", Callable(self, "poll_new_state"))
+		
+		self.add_child(poll_timer)
 	
 func _process(delta):
 	process_finite_state()
@@ -47,6 +53,9 @@ func _process(delta):
 	# DEBUG - Press Tab to switch hotseat player
 	# if Input.is_action_just_pressed("ui_focus_next"):
 		# DEBUG_rotate_hotseat_player()
+	
+	if Input.is_action_just_pressed("ui_filedialog_up_one_level"):
+		print("C_M Phase: " + str(phase))
 	
 	# DEBUG - Hold Backspace to print a turn summary	
 	if Input.is_action_pressed("ui_filedialog_up_one_level"):
@@ -149,6 +158,8 @@ func process_phase_game_loop():
 	process_context_destroy_queue()
 
 func poll_new_state():
+	print("Polling new state!")
+	
 	if match_state == null:
 		server_facade.poll_new_state(-1)
 	else:

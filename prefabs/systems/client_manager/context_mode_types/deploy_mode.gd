@@ -41,6 +41,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	ui_manager.enable_cancel_confirm_buttons(0, 0)
 	ui_manager.disable_confirm_button(true)
 
+func _process(delta):
+	if MatchSettings.is_online_game:
+		if client_manager.match_state.player_data[client_manager.local_player_index].can_deploy == false:
+			client_manager.destroy_context_mode(true)
+
 func clear_unit_tray():
 	# Clear all units out of tray
 	for unit in tray_units.get_children():

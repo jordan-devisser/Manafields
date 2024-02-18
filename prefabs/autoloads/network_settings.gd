@@ -26,14 +26,9 @@ func _process(delta):
 	if peer_found && local_handshake_complete == false:
 		send_handshake()
 	
-	if !game_started:
+	if !game_started && local_player_index == 0:
 		if local_handshake_complete && remote_handshake_complete:
-			MatchSettings.is_hotseat_game = false
-			MatchSettings.is_online_game = true
-			
-			# KICK OFF THE GAME!
-			get_tree().change_scene_to_file("res://levels/default_level.tscn")
-			game_started = true
+			progress_to_game()
 
 func create_game(army_list : Dictionary):
 	# Set self as player 1
@@ -46,6 +41,14 @@ func join_game(army_list : Dictionary, join_code : String):
 	local_player_index = 1
 	local_army_list = army_list
 	room = MatchaRoom.create_client_room(join_code)
+
+func progress_to_game():
+	MatchSettings.is_hotseat_game = false
+	MatchSettings.is_online_game = true
+	
+	# KICK OFF THE GAME!
+	get_tree().change_scene_to_file("res://levels/default_level.tscn")
+	game_started = true
 
 func search_for_peer():
 	# Iterate over connected peers, attempt first connection possible
@@ -63,6 +66,9 @@ func search_for_peer():
 			print("SERVER: Peer found!")
 		elif local_player_index == 1:
 			print("CLIENT: Peer found!")
+			
+			# Listen for the signal from server that it is ok to load in
+			peer.on_event("game_ready", self._on_peer_game_ready.bind(peer))
 
 func send_handshake():
 	connected_peer.matcha_peer.send_event("handshake", [{
@@ -108,3 +114,6 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 		get_tree().quit()
 	
 	remote_handshake_complete = true
+
+func _on_peer_game_ready(_peer : MatchaPeer):
+	progress_to_game()
