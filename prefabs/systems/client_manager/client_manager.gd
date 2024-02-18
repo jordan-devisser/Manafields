@@ -1,4 +1,5 @@
 extends Node2D
+class_name Client_Manager
 
 enum Phase {AWAITING, MATCH_SETUP, DEPLOY_LOOP, PRIORITY, GAME_LOOP, GAME_OVER}
 var phase : Phase = Phase.AWAITING
