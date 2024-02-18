@@ -105,6 +105,17 @@ func update_player_panels():
 	var local_player_index = client_manager.local_player_index
 	var other_player_index = 1 - local_player_index
 	
+	# If this is an online game, update the status icon
+	if MatchSettings.is_online_game:
+		# Enable opponent icon, disable your own
+		right_player_panel.show_status_icon(false)
+		left_player_panel.show_status_icon(true)
+		# Check connection state for opponent
+		left_player_panel.update_status_icon(NetworkSettings.connected_peer.matcha_peer.is_connected)
+	
+	if self.state == null:
+		return
+	
 	#order, morale, score, faction
 	
 	var left_order_points = 0

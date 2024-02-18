@@ -24,6 +24,7 @@ var match_state = null
 var forced_grid_on : bool = false
 
 var currently_rolling : bool = false
+var deployment_confirmed : bool = false # For online use only
 
 var poll_timer : Timer = null
 
@@ -33,19 +34,25 @@ func _ready():
 	
 	if MatchSettings.is_online_game && NetworkSettings.local_player_index == 1:
 		print("Registered poll timer!")
-		
+
 		poll_timer = Timer.new()
-		
-		
-		poll_timer.wait_time = 5.0
+		poll_timer.wait_time = 2.0
 		poll_timer.one_shot = false
 		poll_timer.autostart = true
 		
-		
-		
 		poll_timer.connect("timeout", Callable(self, "poll_new_state"))
-		
 		self.add_child(poll_timer)
+	
+	if MatchSettings.is_online_game:
+		print("Registered connection status timer!")
+		
+		var timer = Timer.new()
+		timer.wait_time = 5.0
+		timer.one_shot = false
+		timer.autostart = true
+		
+		timer.connect("timeout", Callable(self, "poll_connection_status"))
+		self.add_child(timer)
 	
 func _process(delta):
 	process_finite_state()
@@ -94,8 +101,11 @@ func process_debug_outputs():
 	
 	var current_player = str(local_player_index + 1)
 	
-	var p1_deployed = "(complete)" if match_state.player_data[0].deployment_tray.size() == 0 else "(waiting)"
-	var p2_deployed = "(complete)" if match_state.player_data[1].deployment_tray.size() == 0 else "(waiting)"
+	#var p1_deployed = "(complete)" if match_state.player_data[0].deployment_tray.size() == 0 else "(waiting)"
+	#var p2_deployed = "(complete)" if match_state.player_data[1].deployment_tray.size() == 0 else "(waiting)"
+	
+	var p1_deployed = str(!match_state.player_data[0].can_deploy)
+	var p2_deployed = str(!match_state.player_data[1].can_deploy)
 	
 	var p1_rolled_prio = str(match_state.player_data[0].prio_result) if match_state.player_data[0].awaiting_prio == false else "(SPACE)"
 	var p2_rolled_prio = str(match_state.player_data[1].prio_result) if match_state.player_data[1].awaiting_prio == false else "(SPACE)"
@@ -131,7 +141,7 @@ func process_debug_outputs():
 		output_str += "TICK: " + tick_num + "\n"
 		
 	if match_state != null:
-		output_str = "CONTEXT: " + current_context + "\nTICK: " + str(tick_num) + "\n"
+		output_str += "\nCONTEXT: " + current_context + "\nTICK: " + str(tick_num) + "\n"
 		output_str += "IS_DEPLOY_LOOP? " + str(match_state.is_deploy_loop) + "\n"
 		output_str += "IS_PRIORITY? " + str(match_state.is_priority) + "\n"
 		output_str += "IS_GAME_LOOP? " + str(match_state.is_game_loop) + "\n"
@@ -158,12 +168,14 @@ func process_phase_game_loop():
 	process_context_destroy_queue()
 
 func poll_new_state():
-	print("Polling new state!")
-	
 	if match_state == null:
 		server_facade.poll_new_state(-1)
 	else:
 		server_facade.poll_new_state(match_state.tick_num)
+
+func poll_connection_status():
+	# Update the online status of opponent
+	ui_manager.update_player_panels()
 
 func process_phase_priority():
 	# If we are in hotseat multiplayer, and the local player has rolled, but the opponent has not - auto-rotate
@@ -191,6 +203,9 @@ func process_phase_deploy_loop():
 		elif MatchSettings.is_hotseat_game:
 			# Auto-rotate when first player has completed deployment (only in hotseat multiplayer!)
 			DEBUG_rotate_hotseat_player()
+	elif MatchSettings.is_online_game && deployment_confirmed && context_mode is Deploy_Mode:
+		# Destroy Deploy_Mode - sequence issue due to latency in receiving confirmation of deployment
+		destroy_context_mode(true)
 
 	# detect end of deployment and kick off priority
 	if match_state.is_deploy_loop == false && match_state.is_priority == true:
@@ -1326,6 +1341,10 @@ func new_state_ready(state : Match_State):
 	
 	self.match_state = state
 	event_bus.submit_state(state)
+	
+	# ISSUE: Given latency, Deploy Mode tries to force itself on again while waiting for new state. Set boolean flag
+	if match_state.player_data[local_player_index].can_deploy == false:
+		deployment_confirmed = true
 	
 	# HOTSEAT MULTIPLAYER ONLY: In Game loop, switch to active player
 	if MatchSettings.is_hotseat_game && match_state.is_game_loop && !context_mode is Priority_Mode:

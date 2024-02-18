@@ -6,6 +6,11 @@ extends VBoxContainer
 @onready var user_texture = get_node("HBoxContainer").get_node("VBoxContainer").get_node("Container").get_node("User_Texture")
 @onready var score_label = get_node("HBoxContainer").get_node("VBoxContainer").get_node("Score_Panel").get_node("Score_Label")
 
+@onready var status_icon = $HBoxContainer/VBoxContainer/Container/Profile_Frame/Online_Status_Icon
+@onready var grey_icon = preload("res://art/ui/status_icon_unknown.png")
+@onready var green_icon = preload("res://art/ui/status_icon_online.png")
+@onready var red_icon = preload("res://art/ui/status_icon_offline.png")
+
 @onready var TEXTURES = {
 	"humans": {
 		'warmaster': preload("res://art/comissioned_placeholder/no_anims/humans/human_warmaster_no_anim.png"),
@@ -41,4 +46,15 @@ func update_player_panel(num_order_points : int, num_morale_points : int, num_sc
 
 	if faction in ["elves", "humans", "orcs", "undead"]:
 		user_texture.texture = TEXTURES[faction][general_unit_name]
-	
+
+func show_status_icon(show_icon : bool):
+	if show_icon:
+		status_icon.visible = true
+	else:
+		status_icon.visible = false
+
+func update_status_icon(is_connected : bool):
+	if is_connected:
+		status_icon.texture = green_icon
+	else:
+		status_icon.texture = red_icon

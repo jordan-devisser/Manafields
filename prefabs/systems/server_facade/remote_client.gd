@@ -38,6 +38,8 @@ func publish_state(state : Match_State):
 	var match_state_dict : Dictionary = Match_State_Serialiser.match_state_to_dict(state)
 	peer.send_event("NewStateEvent", [match_state_dict])
 
+	print("SERVER: Sent new state to client! Tick num was: " + str(state.tick_num))
+
 # DESERIALISING (NEVER FLIP - FLIPPING ONLY OCCURS ON REMOTE_SERVER)
 # (PLAYER INDEX IS ALWAYS 1, THESE HANDLERS ARE FOR INCOMING P2 ACTIONS)
 
