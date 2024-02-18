@@ -2,32 +2,38 @@ extends Game_Server
 class_name Remote_Server
 
 # For sending ActionEvents to
-@onready var peer = NetworkSettings.connected_peer.matcha_peer
+var peer = NetworkSettings.connected_peer.matcha_peer
 
 func _init(server_facade : Server_Facade):
 	super(server_facade)
 	
 	# Listen for NewStateEvents coming over the wire from Player 1
-	NetworkSettings.setup_remote_server_listeners(self)
+	peer.on_event("NewStateEvent", self._on_new_state_event.bind(peer))
 
-# DESERIALISING
+# DESERIALISING (ALWAYS FLIP WHEN RECEIVING STATE)
 
 func _on_new_state_event(state : Dictionary, _peer : MatchaPeer):
-	# TODO: Deserialise Match State, flip all Vectors, then deliver to Server_Facade
-	#var match_state : Match_State = ???
-	#server_facade.new_state_ready(match_state)
-	assert(false, "Needs implementing!")
-	pass
+	# NOTE: Match_State_Serialiser.match_state_from_dict will flip vectors automatically
+	var match_state : Match_State = Match_State_Serialiser.match_state_from_dict(state)
+	server_facade.new_state_ready(match_state)
 
-# SERIALISING
+# SERIALISING (ALWAYS FLIP (BACK TO NORMAL) WHEN SENDING ACTIONS)
 
 func submit_action_deployment(player_index : int, submitted_deployments : Array): # Array of Dicts, schema { 'unit': String (instance_id), 'new_pos': Vector2 }
-	assert(false, "Needs implementation!")
-	# Rebuild submitted deployments, with flipped Vectors as dicts
-	# Send to peer as DeploymentActionEvent
+	var deployments = []
+	for submitted_deployment in submitted_deployments:
+		var deployment = {}
+		deployment["unit"] = submitted_deployment.unit as String
+		deployment["new_pos"] = Match_State_Serialiser.vector_to_dict(submitted_deployment.new_pos, true) as Dictionary
+		
+		deployments.append(deployment)
+	
+	peer.send_event("DeploymentActionEvent", [deployments])
 
 func submit_action_move_unit(submitted_unit_instance_id : String, player : int, coords : Vector2):
-	assert(false, "Needs implementation!")
+	var coords_dict : Dictionary = Match_State_Serialiser.vector_to_dict(coords, true)
+	
+	peer.send_event("MoveActionEvent", [submitted_unit_instance_id, coords_dict])
 
 func submit_action_fight(submitted_attacker_instance_id : String, player : int, submitted_target_instance_id : String):
 	peer.send_event("FightActionEvent", [submitted_attacker_instance_id, submitted_target_instance_id])
@@ -39,7 +45,15 @@ func submit_action_end_turn(player_index : int):
 	peer.send_event("EndTurnActionEvent")
 
 func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	assert(false, "Needs implementation!")
+	var moves = []
+	for submittable_move in submittable_moves:
+		var move = {}
+		move["unit"] = submittable_move.unit as String
+		move["new_pos"] = Match_State_Serialiser.vector_to_dict(submittable_move.new_pos, true) as Dictionary
+		
+		moves.append(move)
+	
+	peer.send_event("MarchActionEvent", [moves])
 
 func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
 	peer.send_event("ClericActionEvent", [submitted_unit_instance_id, submitted_target_instance_id])
@@ -51,7 +65,15 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	peer.send_event("WarmasterActionEvent", [submitted_unit_instance_id, submitted_target_instance_id])
 
 func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int, submittable_moves : Array): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	assert(false, "Needs implementation!")
+	var moves = []
+	for submittable_move in submittable_moves:
+		var move = {}
+		move["unit"] = submittable_move.unit as String
+		move["new_pos"] = Match_State_Serialiser.vector_to_dict(submittable_move.new_pos, true) as Dictionary
+		
+		moves.append(move)
+	
+	peer.send_event("DrummerActionEvent", [submitted_unit_instance_id, moves])
 
 func submit_action_humans_ability(player_index : int):
 	peer.send_event("HumansActionEvent")
@@ -63,7 +85,15 @@ func submit_action_undead_ability(player_index : int):
 	peer.send_event("UndeadActionEvent")
 
 func submit_action_elves_ability(player_index : int, submittable_moves : Array): # schema { 'unit': String (instance_id), 'new_pos': Vector2 }
-	assert(false, "Needs implementation!")
+	var moves = []
+	for submittable_move in submittable_moves:
+		var move = {}
+		move["unit"] = submittable_move.unit as String
+		move["new_pos"] = Match_State_Serialiser.vector_to_dict(submittable_move.new_pos, true) as Dictionary
+		
+		moves.append(move)
+	
+	peer.send_event("ElvesActionEvent", [moves])
 
 func notify_roll_completed(player : int):
 	peer.send_event("NotifyRollActionEvent")

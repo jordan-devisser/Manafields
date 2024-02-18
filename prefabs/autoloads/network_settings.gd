@@ -27,6 +27,9 @@ func _process(delta):
 	if local_handshake_complete && remote_handshake_complete:
 		MatchSettings.is_hotseat_game = false
 		MatchSettings.is_online_game = true
+		
+		# KICK OFF THE GAME!
+		get_tree().change_scene_to_file("res://levels/default_level.tscn")
 
 func create_game(army_list : Dictionary):
 	# Set self as player 1
@@ -73,35 +76,3 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 		get_tree().quit()
 	
 	remote_handshake_complete = true
-
-# Player 1 will call this during game level setup to begin listening for [X]ActionEvents
-func setup_remote_client_listeners(remote_client : Remote_Client):
-	var peer = connected_peer.matcha_peer
-	
-	peer.on_event("EndTurnActionEvent", remote_client._on_end_turn_action_event.bind(peer))
-	peer.on_event("NotifyRollActionEvent", remote_client._on_notify_roll_action_event.bind(peer))
-	
-	peer.on_event("DeploymentActionEvent", remote_client._on_deployment_action_event.bind(peer))
-	
-	peer.on_event("MoveActionEvent", remote_client._on_move_action_event.bind(peer))
-	peer.on_event("MarchActionEvent", remote_client._on_march_action_event.bind(peer))
-	peer.on_event("FightActionEvent", remote_client._on_fight_action_event.bind(peer))
-	peer.on_event("ShootActionEvent", remote_client._on_shoot_action_event.bind(peer))
-	
-	peer.on_event("ClericActionEvent", remote_client._on_cleric_action_event.bind(peer))
-	peer.on_event("WizardActionEvent", remote_client._on_wizard_action_event.bind(peer))
-	peer.on_event("WarmasterActionEvent", remote_client._on_warmaster_action_event.bind(peer))
-	peer.on_event("DrummerActionEvent", remote_client._on_drummer_action_event.bind(peer))
-	
-	peer.on_event("HumansActionEvent", remote_client._on_humans_action_event.bind(peer))
-	peer.on_event("OrcsActionEvent", remote_client._on_orcs_action_event.bind(peer))
-	peer.on_event("UndeadActionEvent", remote_client._on_undead_action_event.bind(peer))
-	peer.on_event("ElvesActionEvent", remote_client._on_elves_action_event.bind(peer))
-	
-	peer.on_event("PollStateActionEvent", remote_client._on_poll_state_action_event.bind(peer))
-
-# Player 2 will call this during game level setup to begin listening for NewStateEvents
-func setup_remote_server_listeners(remote_server : Remote_Server):
-	var peer = connected_peer.matcha_peer
-	
-	peer.on_event("NewStateEvent", remote_server._on_new_state_event.bind(peer))

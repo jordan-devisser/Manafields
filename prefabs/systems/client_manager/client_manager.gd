@@ -40,12 +40,12 @@ func _process(delta):
 	if Input.is_action_pressed("ui_filedialog_up_one_level"):
 		#get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
-		if match_state != null:
-			var dict = Match_State_Serialiser.match_state_to_dict(match_state)
-			var file = FileAccess.open("user://state.json", FileAccess.WRITE)
-			var JSON_string = JSON.stringify(dict, '\t')
-			file.store_line(JSON_string)
-			file.close()
+		#if match_state != null:
+			#var dict = Match_State_Serialiser.match_state_to_dict(match_state)
+			#var file = FileAccess.open("user://state.json", FileAccess.WRITE)
+			#var JSON_string = JSON.stringify(dict, '\t')
+			#file.store_line(JSON_string)
+			#file.close()
 	else:
 		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 	
@@ -56,7 +56,7 @@ func process_finite_state():
 	if phase == Phase.AWAITING:
 		if MatchSettings.is_hotseat_game:
 			process_hotseat_phase_awaiting()
-		else:
+		elif MatchSettings.is_online_game:
 			process_online_phase_awaiting()
 	elif phase == Phase.MATCH_SETUP:
 		process_phase_match_setup()

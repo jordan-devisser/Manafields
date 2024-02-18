@@ -196,14 +196,14 @@ static func event_to_dict(event : Event) -> Dictionary:
 	
 	if event is Unit_Died_Event:
 		output["custom_class"] = "Unit_Died_Event"
-		output["died_pos"] = vector_to_dict(event.died_pos)
+		output["died_pos"] = vector_to_dict(event.died_pos, false)
 	elif event is Unit_Damaged_Event:
 		output["custom_class"] = "Unit_Damaged_Event"
 		output["damage_amount"] = event.damage_amount as int
 	elif event is Unit_Moved_Event:
 		output["custom_class"] = "Unit_Moved_Event"
-		output["start_pos"] = vector_to_dict(event.start_pos)
-		output["end_pos"] = vector_to_dict(event.end_pos)
+		output["start_pos"] = vector_to_dict(event.start_pos, false)
+		output["end_pos"] = vector_to_dict(event.end_pos, false)
 	elif event is Unit_Healed_Event:
 		output["custom_class"] = "Unit_Healed_Event"
 		output["healing_amount"] = event.healing_amount as int
@@ -312,7 +312,7 @@ static func unit_to_dict(unit : Unit) -> Dictionary:
 	output["faction"] = unit.faction as String
 	
 	output["hp_lost"] = unit.hp_lost as int
-	output["grid_xy"] = vector_to_dict(unit.grid_xy)
+	output["grid_xy"] = vector_to_dict(unit.grid_xy, false)
 	
 	if unit is Hero_Unit:
 		output["is_general"] = unit.is_general as bool
@@ -422,17 +422,26 @@ static func objective_to_dict(obj : Objective) -> Dictionary:
 	var output = {}
 	output["custom_class"] = "Objective"
 	
-	output["centre_square"] = vector_to_dict(obj.centre_square)
+	output["centre_square"] = vector_to_dict(obj.centre_square, false)
 	output["controlling_player"] = obj.controlling_player as int
 	
 	return output
 
-static func vector_to_dict(pos : Vector2) -> Dictionary:
-	return {
-		"custom_class": "Vector2",
-		"x": pos.x,
-		"y": pos.y
-	}
+static func vector_to_dict(pos : Vector2, flip_board : bool) -> Dictionary:
+	if flip_board:
+		var new_vector = flip_vector(pos)
+		
+		return {
+			"custom_class": "Vector2",
+			"x": new_vector.x,
+			"y": new_vector.y
+		}
+	else:
+		return {
+			"custom_class": "Vector2",
+			"x": pos.x,
+			"y": pos.y
+		}
 
 # INTERNAL DESERIALISATION OF CUSTOM CLASSES
 
@@ -517,11 +526,11 @@ static func event_from_dict(dict : Dictionary) -> Event:
 	var unit_instance_id = dict["unit_instance_id"]
 	
 	if dict["custom_class"] == "Unit_Died_Event":
-		output = Unit_Died_Event.new(unit_instance_id, vector_from_dict(dict["died_pos"]))
+		output = Unit_Died_Event.new(unit_instance_id, vector_from_dict(dict["died_pos"], true))
 	elif dict["custom_class"] == "Unit_Damaged_Event":
 		output = Unit_Damaged_Event.new(unit_instance_id, dict["damage_amount"])
 	elif dict["custom_class"] == "Unit_Moved_Event":
-		output = Unit_Moved_Event.new(unit_instance_id, vector_from_dict(dict["start_pos"]), vector_from_dict(dict["end_pos"]))
+		output = Unit_Moved_Event.new(unit_instance_id, vector_from_dict(dict["start_pos"], true), vector_from_dict(dict["end_pos"], true))
 	elif dict["custom_class"] == "Unit_Healed_Event":
 		output = Unit_Healed_Event.new(unit_instance_id, dict["healing_amount"])
 	elif dict["custom_class"] == "Unit_Zombified_Event":
@@ -606,7 +615,7 @@ static func unit_from_dict(dict : Dictionary) -> Unit:
 	var instance_id = dict["instance_id"]
 	var faction = dict["faction"]
 	var hp_lost = dict["hp_lost"]
-	var grid_xy = vector_from_dict(dict["grid_xy"])
+	var grid_xy = vector_from_dict(dict["grid_xy"], true)
 	
 	var output : Unit
 	
@@ -714,17 +723,21 @@ static func order_from_dict(dict : Dictionary) -> Order:
 
 static func objective_from_dict(dict : Dictionary) -> Objective:
 	var controlling_player = dict["controlling_player"]
-	var centre_square = vector_from_dict(dict["centre_square"])
+	var centre_square = vector_from_dict(dict["centre_square"], true)
 	
 	var output = Objective.new(centre_square)
 	output.controlling_player = controlling_player
 	
 	return output
 
-static func vector_from_dict(dict : Dictionary) -> Vector2:
+static func vector_from_dict(dict : Dictionary, flip_board : bool) -> Vector2:
 	# NOTE: Deserialisation assumes Client / Player 2 status, so all Vector2 values should be flipped during unpacking.
 	var vector = Vector2(dict.x, dict.y)
-	return flip_vector(vector)
+	
+	if flip_board:
+		return flip_vector(vector)
+	else:
+		return vector
 
 # UTILITIES
 
