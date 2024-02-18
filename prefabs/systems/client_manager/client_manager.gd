@@ -138,8 +138,9 @@ func process_phase_game_loop():
 	if MatchSettings.is_hotseat_game && match_state.active_player != local_player_index:
 		DEBUG_rotate_hotseat_player()
 	
-	# TO-DO (FUTURE) - If it is not the local player's turn, occasionally poll for updates (? once per ~10 seconds)
-	# TO-DO - Check for game over from match_state and progress Phase
+	if MatchSettings.is_online_game:
+		# server_facade.poll_new_state(match_state.tick_num)
+		pass # TODO: FIGURE OUT HOW TO POLL OCCASIONALLY
 	
 	# Process the garbage collection of discarded Context_Mode objects
 	process_context_destroy_queue()

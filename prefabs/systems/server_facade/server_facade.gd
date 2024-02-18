@@ -10,15 +10,15 @@ func _ready():
 	if MatchSettings.is_hotseat_game:
 		server = Local_Server.new(self)
 	elif MatchSettings.is_online_game:
-		var local_player_index = -1 # ask NetworkingAutoload (?) if we are player 1 or two
+		var local_player_index = NetworkSettings.local_player_index
+		
 		if local_player_index == 0:
 			server = Local_Server.new(self)
 		elif local_player_index == 1:
-			pass # server = Remote_Server.new(self)
+			server = Remote_Server.new(self)
 
-func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
+func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary): # Array of Dicts, schema { 'unit': String (instance_id), 'new_pos': Vector2 }
 	server.perform_match_setup(p1_army_list, p2_army_list)
-	# TODO: This is old, needs refactor
 
 func submit_action_deployment(player_index : int, submitted_deployments : Array):
 	server.submit_action_deployment(player_index, submitted_deployments)
@@ -65,5 +65,9 @@ func submit_action_elves_ability(player_index : int, submittable_moves : Array):
 func notify_roll_completed(player : int):
 	server.notify_roll_completed(player)
 
+func poll_new_state(local_tick_num : int):
+	server.poll_new_state(local_tick_num)
+
+# Local_Server OR Remote_Server will deliver new state here to be sent to Client_Manager
 func new_state_ready(state : Match_State):
 	client_manager.new_state_ready(state)

@@ -1,11 +1,26 @@
 extends Game_Server
 class_name Remote_Server
 
-func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
-	assert(false, "Needs implementation!")
+@onready var peer = NetworkSettings.connected_peer.matcha_peer
 
-func submit_action_deployment(player_index : int, submitted_deployments : Array):
+func _init(server_facade : Server_Facade):
+	super(server_facade)
+	
+	# Listen for NewStateEvents coming over the wire from Player 1
+	NetworkSettings.setup_remote_server_listeners(self)
+
+# DESERIALISING
+
+func _on_new_state_event(state : Dictionary, _peer : MatchaPeer):
+	# TODO: Deserialise Match State, flip all Vectors, then deliver to Server_Facade
+	pass
+
+# SERIALISING
+
+func submit_action_deployment(player_index : int, submitted_deployments : Array): # Array of Dicts, schema { 'unit': String (instance_id), 'new_pos': Vector2 }
 	assert(false, "Needs implementation!")
+	# Rebuild submitted deployments, with flipped Vectors as dicts
+	# Send to peer as DeploymentActionEvent
 
 func submit_action_move_unit(submitted_unit_instance_id : String, player : int, coords : Vector2):
 	assert(false, "Needs implementation!")
@@ -47,4 +62,7 @@ func submit_action_elves_ability(player_index : int, submittable_moves : Array):
 	assert(false, "Needs implementation!")
 
 func notify_roll_completed(player : int):
+	assert(false, "Needs implementation!")
+
+func poll_new_state(local_tick_num : int):
 	assert(false, "Needs implementation!")

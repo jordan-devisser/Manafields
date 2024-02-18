@@ -3,11 +3,14 @@ class_name Local_Server
 
 var authoritative_match_state : Match_State = null
 
-var remote_client = null # Server_Remote instance, for online play only
+var remote_client : Remote_Client = null # Server_Remote instance, for online play only
+
+func _init(server_facade : Server_Facade):
+	super(server_facade)
 
 func _ready():
 	if MatchSettings.is_online_game:
-		#remote_client = Remote_Client.new()
+		remote_client = Remote_Client.new(self)
 		pass
 		
 func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
@@ -2477,7 +2480,13 @@ func initialise_game_loop():
 
 	# send state to clients to kick off game loop
 	send_new_state_to_client(true)
-	
+
+func poll_new_state(local_tick_num : int):
+	# Compare authoritative tick num with reported tick num from remote Player 2
+	# If Player 2 is behind, send new state
+	if local_tick_num < authoritative_match_state.tick_num:
+		send_new_state_to_client(false)
+
 func send_new_state_to_client(increment_tick : bool):
 	# Centralise the tick system to minimise side effects
 	if increment_tick:
