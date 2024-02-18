@@ -3,7 +3,7 @@ class_name Local_Server
 
 var authoritative_match_state : Match_State = null
 
-@onready var server_facade = get_tree().get_root().get_node("Main").get_node("Server_Facade")
+#@onready var server_facade = get_tree().get_root().get_node("Main").get_node("Server_Facade")
 var remote_client = null # Server_Remote instance, for online play only
 
 func _ready():
@@ -514,6 +514,7 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# QUESTION 6: Does the player own the attacking unit?
 	if !auth_attacker.player_index == player:
 		print("SERVER FACADE: DEBUG - Attempted to shoot, but local player does not own the attacking unit!")
+		print("Attacker player index: " + str(auth_attacker.player_index) + ", Submitted player index: " + str(player))
 		return
 	
 	# QUESTION 7: Does the target belong to their opponent?

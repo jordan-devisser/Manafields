@@ -119,6 +119,13 @@ func process_debug_outputs():
 		output_str += "IS_DEPLOY_LOOP? " + str(match_state.is_deploy_loop) + "\n"
 		output_str += "IS_PRIORITY? " + str(match_state.is_priority) + "\n"
 		output_str += "IS_GAME_LOOP? " + str(match_state.is_game_loop) + "\n"
+		output_str += "ACTIVE_PLAYER: " + str(match_state.active_player) + "\n"
+	
+	if selected_unit != null:
+		output_str += "\nSELECTED UNIT: " + str(selected_unit.instance_id) + "\n"
+		output_str += "UNIT NAME: " + str(selected_unit.unit_name) + "\n"
+		output_str += "FACTION: " + str(selected_unit.faction) + "\n"
+		output_str += "PLAYER_INDEX: " + str(selected_unit.player_index) + "\n"
 	
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
 

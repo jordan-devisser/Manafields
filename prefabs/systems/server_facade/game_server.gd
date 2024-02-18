@@ -2,6 +2,11 @@ extends Node2D
 class_name Game_Server
 # ABSTRACT CLASS - Children: Local_Server, Remote_Server
 
+var server_facade : Server_Facade
+
+func _init(server_facade : Server_Facade):
+	self.server_facade = server_facade
+
 func perform_init_handshake(p1_army_list : Dictionary, p2_army_list : Dictionary):
 	assert(false, "Called unimplemented method on abstract parent class!")
 
