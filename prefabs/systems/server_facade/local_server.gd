@@ -3,7 +3,6 @@ class_name Local_Server
 
 var authoritative_match_state : Match_State = null
 
-#@onready var server_facade = get_tree().get_root().get_node("Main").get_node("Server_Facade")
 var remote_client = null # Server_Remote instance, for online play only
 
 func _ready():
@@ -11,7 +10,7 @@ func _ready():
 		#remote_client = Remote_Client.new()
 		pass
 		
-func perform_init_handshake(p1_army_list : Dictionary, p2_army_list : Dictionary):
+func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
 	# Create Match State in order to get instance IDs for units
 	authoritative_match_state = Match_State.new()
 
@@ -19,7 +18,7 @@ func perform_init_handshake(p1_army_list : Dictionary, p2_army_list : Dictionary
 	var unpacked_army_list_p2 = unpack_army_list(p2_army_list, 1)
 
 	create_new_match_state(unpacked_army_list_p1, unpacked_army_list_p2)
-	return authoritative_match_state
+	send_new_state_to_client(true)
 
 func unpack_army_list(basic_list : Dictionary, player_index : int):
 	var faction = basic_list["faction"]

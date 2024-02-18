@@ -7,7 +7,7 @@ var server_facade : Server_Facade
 func _init(server_facade : Server_Facade):
 	self.server_facade = server_facade
 
-func perform_init_handshake(p1_army_list : Dictionary, p2_army_list : Dictionary):
+func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
 	assert(false, "Called unimplemented method on abstract parent class!")
 
 func submit_action_deployment(player_index : int, submitted_deployments : Array):

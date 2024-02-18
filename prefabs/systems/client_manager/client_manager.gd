@@ -57,7 +57,7 @@ func process_finite_state():
 		if MatchSettings.is_hotseat_game:
 			process_hotseat_phase_awaiting()
 		else:
-			process_phase_awaiting()
+			process_online_phase_awaiting()
 	elif phase == Phase.MATCH_SETUP:
 		process_phase_match_setup()
 	elif phase == Phase.DEPLOY_LOOP:
@@ -208,7 +208,7 @@ func process_hotseat_phase_awaiting():
 			assert(false, "ERROR - One of the submitted army lists was found to be invalid!")
 	
 	if (local_army_list != null && hotseat_opponent_army_list != null) && match_state == null:
-		var reply = server_facade.perform_init_handshake(local_army_list, hotseat_opponent_army_list)
+		var reply = server_facade.perform_match_setup(local_army_list, hotseat_opponent_army_list)
 		
 		# !!!! THIS IS NOT ASYNC - In future, send init handshake with army list, and then poll occasionally for reply
 		if reply == null:
@@ -219,45 +219,18 @@ func process_hotseat_phase_awaiting():
 			phase = Phase.MATCH_SETUP
 			event_bus.flag_entered_phase_match_setup()
 
-func process_phase_awaiting():
-	# (ARMY LIST VALIDATION SHOULD HAPPEN IN PREVIOUS SCREEN)
-	# Step 1) Set local_player_index to 0 / 1 depending on which army list exists
-	# Step 2) Create local server (Player 1) or server facade (Player 2)
-	# Step 3) 	Player 1: establish game state with lists etc
-	#			Player 2: send an READY_FOR_INIT_STATE message
+func process_online_phase_awaiting():
+	# SET THIS FOR THE FIRST AND ONLY TIME
+	self.local_player_index = NetworkSettings.local_player_index
 	
-	# if server handshake has not been made, and local army list has not been
-	# validated, validate local army list
-	if match_state == null && local_army_list == null:
-		# spin up an instance of the local army list validator
-		var validator = local_army_list_validator.instantiate()
-		add_child(validator)
-		
-		# NOTE: in future, user will construct and select army list in-app
-		var army_list_from_json : Dictionary = DEBUG_army_list_from_json()
-		
-		validator.set_army_list(army_list_from_json)
-		var is_valid = validator.is_valid()
-		validator.queue_free()
-		
-		if is_valid:
-			local_army_list = army_list_from_json
-		else:
-			assert(false, "ERROR: Army list invalid! Implement notifying user & allowing them to retry")
+	# Player 2 has nothing left to do in this phase
+	if local_player_index == 1:
+		return
 	
-	# perform initialisation handshake with server, passing in locally validated army list
-	if local_army_list != null && match_state == null:
-		var reply = server_facade.perform_init_handshake(local_army_list)
-		
-		# !!!! THIS IS NOT ASYNC - In future, send init handshake with army list, and then poll occasionally for reply
-		if reply == null:
-			# HANDLE: SERVER SAYS NO, INVALID LIST, TRY AGAIN
-			pass
-		else:
-			match_state = reply
-			phase = Phase.MATCH_SETUP
-			event_bus.flag_entered_phase_match_setup()
-
+	var p1_army_list = NetworkSettings.local_army_list
+	var p2_army_list = NetworkSettings.connected_peer.army_list
+	server_facade.perform_match_setup(p1_army_list, p2_army_list)
+	
 func process_context_destroy_queue():
 	for item in context_destroy_queue:
 		item['frames_alive'] += 1
@@ -1311,9 +1284,14 @@ func clear_selection():
 		ui_manager.stats_panel_maximised.visible = false
 
 func new_state_ready(state : Match_State):
+	if self.match_state == null && phase == Phase.AWAITING:
+		phase = Phase.MATCH_SETUP
+		event_bus.flag_entered_phase_match_setup()
+	
 	# after each tick or turn roll over, clear tile highlights and unit selections
-	if self.match_state.tick_num != state.tick_num:
-		clear_selection()
+	if self.match_state != null:
+		if self.match_state.tick_num != state.tick_num:
+			clear_selection()
 	
 	self.match_state = state
 	event_bus.submit_state(state)

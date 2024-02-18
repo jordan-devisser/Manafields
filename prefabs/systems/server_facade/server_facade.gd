@@ -16,8 +16,8 @@ func _ready():
 		elif local_player_index == 1:
 			pass # server = Remote_Server.new(self)
 
-func perform_init_handshake(p1_army_list : Dictionary, p2_army_list : Dictionary):
-	return server.perform_init_handshake(p1_army_list, p2_army_list)
+func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
+	server.perform_match_setup(p1_army_list, p2_army_list)
 	# TODO: This is old, needs refactor
 
 func submit_action_deployment(player_index : int, submitted_deployments : Array):

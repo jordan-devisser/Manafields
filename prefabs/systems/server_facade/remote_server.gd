@@ -1,7 +1,7 @@
 extends Game_Server
 class_name Remote_Server
 
-func perform_init_handshake(p1_army_list : Dictionary, p2_army_list : Dictionary):
+func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
 	assert(false, "Needs implementation!")
 
 func submit_action_deployment(player_index : int, submitted_deployments : Array):

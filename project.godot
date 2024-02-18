@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.2", "Mobile")
 DebugArmySelections="*res://prefabs/autoloads/debug_army_selections.gd"
 MatchSettings="*res://prefabs/autoloads/match_settings.gd"
 MenuGlobals="*res://prefabs/autoloads/menu_globals.gd"
+NetworkSettings="*res://prefabs/autoloads/network_settings.gd"
 
 [display]
 
