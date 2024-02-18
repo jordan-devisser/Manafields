@@ -25,9 +25,21 @@ var forced_grid_on : bool = false
 
 var currently_rolling : bool = false
 
+var poll_timer : Timer = null
+
 func _ready():
 	event_bus.flag_entered_phase_awaiting()
 	ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
+	
+	if MatchSettings.is_online_game && NetworkSettings.local_player_index == 1:
+		poll_timer = Timer.new()
+		self.add_child(poll_timer)
+		
+		poll_timer.wait_time = 5.0
+		poll_timer.one_shot = false
+		poll_timer.autostart = true
+		
+		poll_timer.connect("timeout", Callable(self, "poll_new_state"))
 	
 func _process(delta):
 	process_finite_state()
@@ -38,14 +50,9 @@ func _process(delta):
 	
 	# DEBUG - Hold Backspace to print a turn summary	
 	if Input.is_action_pressed("ui_filedialog_up_one_level"):
-		#get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
-		#if match_state != null:
-			#var dict = Match_State_Serialiser.match_state_to_dict(match_state)
-			#var file = FileAccess.open("user://state.json", FileAccess.WRITE)
-			#var JSON_string = JSON.stringify(dict, '\t')
-			#file.store_line(JSON_string)
-			#file.close()
+		#if NetworkSettings.connected_peer != null:
+			#print("Peer is connected: " + NetworkSettings.connected_peer.matcha_peer.is_connected)
 	else:
 		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 	
@@ -138,12 +145,14 @@ func process_phase_game_loop():
 	if MatchSettings.is_hotseat_game && match_state.active_player != local_player_index:
 		DEBUG_rotate_hotseat_player()
 	
-	if MatchSettings.is_online_game:
-		# server_facade.poll_new_state(match_state.tick_num)
-		pass # TODO: FIGURE OUT HOW TO POLL OCCASIONALLY
-	
 	# Process the garbage collection of discarded Context_Mode objects
 	process_context_destroy_queue()
+
+func poll_new_state():
+	if match_state == null:
+		server_facade.poll_new_state(-1)
+	else:
+		server_facade.poll_new_state(match_state.tick_num)
 
 func process_phase_priority():
 	# If we are in hotseat multiplayer, and the local player has rolled, but the opponent has not - auto-rotate
@@ -223,6 +232,16 @@ func process_hotseat_phase_awaiting():
 func process_online_phase_awaiting():
 	# SET THIS FOR THE FIRST AND ONLY TIME
 	self.local_player_index = NetworkSettings.local_player_index
+	
+	if MatchSettings.is_online_game && local_player_index == 1 && poll_timer == null:
+		poll_timer = Timer.new()
+		self.add_child(poll_timer)
+		
+		poll_timer.wait_time = 5.0
+		poll_timer.one_shot = false
+		poll_timer.autostart = true
+		
+		poll_timer.connect("timeout", Callable(self, "poll_new_state"))
 	
 	# Player 2 has nothing left to do in this phase
 	if local_player_index == 1:

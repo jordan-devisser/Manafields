@@ -8,9 +8,7 @@ var peer = NetworkSettings.connected_peer.matcha_peer
 
 func _init(local_server : Local_Server):
 	self.server = local_server
-	
-	print("CLIENT: Remote_Client initiated!")
-	
+
 	# Listen for ActionEvents coming over the wire from Player 2
 	peer.on_event("EndTurnActionEvent", self._on_end_turn_action_event.bind(peer))
 	peer.on_event("NotifyRollActionEvent", self._on_notify_roll_action_event.bind(peer))

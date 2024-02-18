@@ -1,8 +1,6 @@
 extends Node2D
 class_name Server_Facade
 
-var authoritative_match_state : Match_State = null
-
 var server : Game_Server = null # Is either a Local_Server instance, or a Remote_Server instance
 @onready var client_manager : Client_Manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
 
@@ -13,10 +11,8 @@ func _ready():
 		var local_player_index = NetworkSettings.local_player_index
 		
 		if local_player_index == 0:
-			print("SERVER: Initiated Server_Facade, now creating Local_Server.")
 			server = Local_Server.new(self)
 		elif local_player_index == 1:
-			print("CLIENT: Initiated Server_Facade, now creating Remote_Server.")
 			server = Remote_Server.new(self)
 
 func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary): # Array of Dicts, schema { 'unit': String (instance_id), 'new_pos': Vector2 }

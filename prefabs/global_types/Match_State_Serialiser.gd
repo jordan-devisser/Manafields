@@ -128,6 +128,16 @@ static func scenario_data_to_dict(data : Scenario_Data) -> Dictionary:
 	else:
 		assert(false, "ERROR - Tried to serialise a Scenario_Data type does that not exist!")
 	
+	var p1_deployment_squares = []
+	for square in data.player_deployment_squares[0]:
+		p1_deployment_squares.append(vector_to_dict(square, false))
+	
+	var p2_deployment_squares = []
+	for square in data.player_deployment_squares[1]:
+		p2_deployment_squares.append(vector_to_dict(square, false))
+	
+	output["player_deployment_squares"] = [p1_deployment_squares, p2_deployment_squares]
+	
 	var objectives = []
 	for objective in data.objectives:
 		objectives.append(objective_to_dict(objective))
@@ -453,6 +463,16 @@ static func scenario_data_from_dict(dict : Dictionary) -> Scenario_Data:
 	else:
 		assert(false, "ERROR - Attempted to deserialise Scenario_Data object, but concrete type was not recognised!")
 	
+	var p1_deployment_squares = []
+	for square in dict["player_deployment_squares"][0]:
+		p1_deployment_squares.append(vector_from_dict(square, true))
+	
+	var p2_deployment_squares = []
+	for square in dict["player_deployment_squares"][1]:
+		p2_deployment_squares.append(vector_from_dict(square, true))
+	
+	output.player_deployment_squares = [p1_deployment_squares, p2_deployment_squares]
+	
 	var objectives = []
 	for obj in dict["objectives"]:
 		objectives.append(objective_from_dict(obj))
@@ -571,6 +591,8 @@ static func pending_combat_data_from_dict(dict : Dictionary) -> Pending_Combat_D
 	return output
 
 static func grid_array_from_dict(dict_array : Array) -> Array:
+	# THIS METHOD FLIPS THE GRID (FOR PLAYER 2)
+	
 	var output = []
 	
 	for x in range(dict_array.size()):
@@ -582,13 +604,27 @@ static func grid_array_from_dict(dict_array : Array) -> Array:
 				y_column.append("BT")
 			elif dict_array[x][y] in ["OT"]:
 				y_column.append("OT")
-			elif dict_array[x][y] is Unit:
+			elif dict_array[x][y].custom_class in ["Infantry_Unit", "Cavalry_Unit", "Archers_Unit", 
+			"Warmaster_Unit", "Wizard_Unit", "Drummer_Unit", "Cleric_Unit"]:
 				y_column.append(unit_from_dict(dict_array[x][y]))
 			else:
-				assert(false, "ERROR - Attempted to deserialise a cell from grid_array, but did not recognise value!")
+				assert(false, "ERROR - Attempted to deserialise a cell from grid_array, but did not recognise value! Value was: " + str(dict_array[x][y]))
 		output.append(y_column)
 	
-	return output
+	# Grid array has been deserialised, now flip
+	
+	var flipped_output = []
+	
+	# Iterate over the original in reverse order
+	for i in range(output.size() - 1, -1, -1):
+		# Get the current row and reverse it
+		var row = output[i].duplicate()
+		row.reverse()
+		
+		# Add the reversed row to the new array
+		flipped_output.append(row)
+	
+	return flipped_output
 
 static func army_list_from_dict(dict : Dictionary) -> Army_List:
 	var player_index = dict["player_index"]

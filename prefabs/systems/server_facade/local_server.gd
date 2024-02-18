@@ -8,12 +8,11 @@ var remote_client : Remote_Client = null # Server_Remote instance, for online pl
 func _init(server_facade : Server_Facade):
 	super(server_facade)
 	
-	print("SERVER: Initiated Local_Server!")
-
-func _ready():
 	if MatchSettings.is_online_game:
 		remote_client = Remote_Client.new(self)
-		pass
+
+func _ready():
+	pass
 		
 func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
 	# Create Match State in order to get instance IDs for units
@@ -2484,6 +2483,9 @@ func initialise_game_loop():
 	send_new_state_to_client(true)
 
 func poll_new_state(local_tick_num : int):
+	if authoritative_match_state == null:
+		return
+	
 	# Compare authoritative tick num with reported tick num from remote Player 2
 	# If Player 2 is behind, send new state
 	if local_tick_num < authoritative_match_state.tick_num:

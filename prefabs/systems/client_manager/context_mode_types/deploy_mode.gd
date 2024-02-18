@@ -221,6 +221,7 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 	# Ensure that the drop coords are within the player's DZ
 	var within_dz = coords in client_manager.match_state.scenario.player_deployment_squares[client_manager.local_player_index]
 	if not within_dz:
+		print("Unit returned to tray - not within DZ! Square was: " + str(coords))
 		# RETURN UNIT TO TRAY!
 		return_unit_to_tray(unit_data)
 		return true

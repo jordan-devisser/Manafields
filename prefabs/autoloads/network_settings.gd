@@ -17,6 +17,8 @@ var peer_found : bool = false
 
 var local_army_list : Dictionary
 
+var game_started : bool = false
+
 func _process(delta):
 	if peer_found == false && room != null:
 		search_for_peer()
@@ -24,12 +26,14 @@ func _process(delta):
 	if peer_found && local_handshake_complete == false:
 		send_handshake()
 	
-	if local_handshake_complete && remote_handshake_complete:
-		MatchSettings.is_hotseat_game = false
-		MatchSettings.is_online_game = true
-		
-		# KICK OFF THE GAME!
-		get_tree().change_scene_to_file("res://levels/default_level.tscn")
+	if !game_started:
+		if local_handshake_complete && remote_handshake_complete:
+			MatchSettings.is_hotseat_game = false
+			MatchSettings.is_online_game = true
+			
+			# KICK OFF THE GAME!
+			get_tree().change_scene_to_file("res://levels/default_level.tscn")
+			game_started = true
 
 func create_game(army_list : Dictionary):
 	# Set self as player 1
