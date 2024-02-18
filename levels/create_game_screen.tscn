@@ -1,0 +1,94 @@
+[gd_scene load_steps=8 format=3 uid="uid://4sio6rke0vq4"]
+
+[ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_gw736"]
+[ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="3_etv5x"]
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="4_y0fqx"]
+[ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="5_uix8v"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="6_coacw"]
+[ext_resource type="Texture2D" uid="uid://g04xpyb54is7" path="res://art/ui/menu_frame.png" id="7_rjsoe"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_1l8pt"]
+line_spacing = 0.0
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[node name="Main" type="Node2D"]
+
+[node name="Static_Camera" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+
+[node name="UI_Manager" type="CanvasLayer" parent="."]
+
+[node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
+offset_left = -225.0
+offset_top = -54.0
+offset_right = 959.0
+offset_bottom = 402.0
+texture = ExtResource("2_gw736")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Backdrop_Shadow" type="TextureRect" parent="UI_Manager"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("3_etv5x")
+
+[node name="Back_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 152.0
+offset_top = 201.0
+offset_right = 310.0
+offset_bottom = 238.0
+texture_normal = ExtResource("4_y0fqx")
+texture_disabled = ExtResource("5_uix8v")
+
+[node name="Label" type="Label" parent="UI_Manager/Back_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_coacw")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List_Select_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 95.0
+offset_top = 71.0
+offset_right = 369.0
+offset_bottom = 189.0
+texture = ExtResource("7_rjsoe")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="List_Select_Label" type="Label" parent="UI_Manager/List_Select_Panel"]
+layout_mode = 2
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 150.0
+offset_bottom = 26.0
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_coacw")
+text = "Creating Online Match..."
+label_settings = SubResource("LabelSettings_1l8pt")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Select_Panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 28.0
+offset_right = 270.0
+offset_bottom = 111.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
