@@ -7,6 +7,8 @@ var remote_client : Remote_Client = null # Server_Remote instance, for online pl
 
 func _init(server_facade : Server_Facade):
 	super(server_facade)
+	
+	print("SERVER: Initiated Local_Server!")
 
 func _ready():
 	if MatchSettings.is_online_game:

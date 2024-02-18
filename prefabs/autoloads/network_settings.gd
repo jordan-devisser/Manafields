@@ -54,6 +54,11 @@ func search_for_peer():
 		
 		# Listen for a handshake from the peer
 		peer.on_event("handshake", self._on_peer_handshake.bind(peer))
+		
+		if local_player_index == 0:
+			print("SERVER: Peer found!")
+		elif local_player_index == 1:
+			print("CLIENT: Peer found!")
 
 func send_handshake():
 	connected_peer.matcha_peer.send_event("handshake", [{
@@ -83,6 +88,8 @@ func cancel_networking():
 	
 	MatchSettings.is_hotseat_game = false
 	MatchSettings.is_online_game = false
+	MatchSettings.p1_army_list_basic = {}
+	MatchSettings.p2_army_list_basic = {}
 
 func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	var army_list : Dictionary = init_dict.army_list

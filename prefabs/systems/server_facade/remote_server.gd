@@ -7,6 +7,8 @@ var peer = NetworkSettings.connected_peer.matcha_peer
 func _init(server_facade : Server_Facade):
 	super(server_facade)
 	
+	print("CLIENT: Remote_Server initiated!")
+	
 	# Listen for NewStateEvents coming over the wire from Player 1
 	peer.on_event("NewStateEvent", self._on_new_state_event.bind(peer))
 
