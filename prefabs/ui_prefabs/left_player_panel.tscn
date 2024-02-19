@@ -46,6 +46,7 @@ expand_mode = 2
 
 [node name="Online_Status_Icon" type="TextureRect" parent="HBoxContainer/VBoxContainer/Container/Profile_Frame"]
 visible = false
+layout_mode = 0
 texture = ExtResource("6_agp2o")
 expand_mode = 3
 stretch_mode = 2

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://4sio6rke0vq4"]
+[gd_scene load_steps=10 format=3 uid="uid://4sio6rke0vq4"]
 
 [ext_resource type="Script" path="res://levels/create_game_screen.gd" id="1_mvm2k"]
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_gw736"]
@@ -10,6 +10,13 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_elnvh"]
 line_spacing = 0.0
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_i8gaf"]
+line_spacing = 0.0
+font_size = 11
+font_color = Color(0.568627, 0.956863, 1, 1)
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
 
@@ -114,5 +121,16 @@ theme_override_fonts/mono_font = ExtResource("6_coacw")
 bbcode_enabled = true
 text = "[center](Loading...)[/center]"
 selection_enabled = true
+
+[node name="Updates_Label" type="Label" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_coacw")
+theme_override_font_sizes/font_size = 9
+text = "Awaiting Player 2..."
+label_settings = SubResource("LabelSettings_i8gaf")
+horizontal_alignment = 1
 
 [connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://dweey27ouwicl"]
+[gd_scene load_steps=12 format=3 uid="uid://dweey27ouwicl"]
 
 [ext_resource type="Script" path="res://levels/join_game_screen.gd" id="1_0nfjx"]
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_nyhpt"]
@@ -12,6 +12,13 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_1l8pt"]
 line_spacing = 0.0
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_6ltgb"]
+line_spacing = 0.0
+font_size = 11
+font_color = Color(0.568627, 0.956863, 1, 1)
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
 
@@ -96,6 +103,18 @@ theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 6
+
+[node name="Updates_Label" type="Label" parent="UI_Manager/List_Select_Panel/MarginContainer"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_5arb0")
+theme_override_font_sizes/font_size = 9
+text = "Awaiting Player 2..."
+label_settings = SubResource("LabelSettings_6ltgb")
+horizontal_alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer"]
 layout_mode = 2

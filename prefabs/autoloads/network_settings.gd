@@ -1,5 +1,12 @@
 extends Node
 
+signal creating_server
+signal joining_server
+signal peer_discovered
+signal performing_handshake
+signal handshake_complete
+signal waiting_for_server
+
 var connected_peer = {
 	"matcha_peer": null, # MatchaPeer
 	"player_index": null, # int
@@ -26,6 +33,11 @@ func _process(delta):
 	if peer_found && local_handshake_complete == false:
 		send_handshake()
 	
+	if !game_started && local_handshake_complete && remote_handshake_complete && local_player_index == 1:
+		waiting_for_server.emit()
+	elif local_handshake_complete && remote_handshake_complete:
+		handshake_complete.emit()
+	
 	if !game_started && local_player_index == 0:
 		if local_handshake_complete && remote_handshake_complete:
 			progress_to_game()
@@ -36,12 +48,16 @@ func create_game(army_list : Dictionary):
 	local_army_list = army_list
 	room = MatchaRoom.create_server_room()
 	#room = MatchaRoom.create_server_room({"peer_id":"test123", "id":"test123", "room_id":"test123"}) # <- "Tracker failure: invalid info_hash, Tracker: wss://tracker.files.fm:7073/announce
+	
+	creating_server.emit()
 
 func join_game(army_list : Dictionary, join_code : String):
 	# Set self as player 2
 	local_player_index = 1
 	local_army_list = army_list
 	room = MatchaRoom.create_client_room(join_code)
+	
+	joining_server.emit()
 
 func progress_to_game():
 	MatchSettings.is_hotseat_game = false
@@ -63,6 +79,9 @@ func search_for_peer():
 		# Listen for a handshake from the peer
 		peer.on_event("handshake", self._on_peer_handshake.bind(peer))
 		
+		# Emit "peer_discovered" for use on client lobby screens
+		peer_discovered.emit()
+		
 		if local_player_index == 0:
 			print("SERVER: Peer found!")
 		elif local_player_index == 1:
@@ -76,6 +95,8 @@ func send_handshake():
 		"army_list": local_army_list,
 		"client_version": MenuGlobals.client_version
 	}])
+	
+	performing_handshake.emit()
 	
 	local_handshake_complete = true
 
@@ -113,6 +134,8 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 		print("CLIENT VERSIONS DID NOT MATCH! - Make this elegant.")
 		# TODO: Elegantly inform player of client version mismatch
 		get_tree().quit()
+	
+	performing_handshake.emit()
 	
 	remote_handshake_complete = true
 
