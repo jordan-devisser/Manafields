@@ -1,5 +1,5 @@
 # Generate an random string with a certain length
-static func gen_id(len:=5, charset:="0123456789aAbBcCdDeEfFgGhHiIjJkKlLmMnNoOpPqQrRsStTuUvVwWxXyYzZ") -> String:
+static func gen_id(len:=20, charset:="0123456789aAbBcCdDeEfFgGhHiIjJkKlLmMnNoOpPqQrRsStTuUvVwWxXyYzZ") -> String:
 	var word: String
 	var n_char = len(charset)
 	for i in range(len):
