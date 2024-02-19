@@ -165,6 +165,18 @@ func process_phase_game_loop():
 	
 	# Process the garbage collection of discarded Context_Mode objects
 	process_context_destroy_queue()
+	
+	if match_state.is_game_over: # phase == Phase.GAME_LOOP && match_state.is_game_over:
+		print("Player " + str(local_player_index + 1) + " just progressed to GAME_OVER.")
+		context_mode = null
+		clear_selection()
+		ui_manager.disable_cancel_confirm_buttons()
+		ui_manager.disable_end_turn_button()
+		ui_manager.nullify_normal_actions_menu()
+		ui_manager.nullify_multi_cost_actions_menu()
+		
+		ui_manager.show_game_over_screen()
+		phase = Phase.GAME_OVER
 
 func poll_new_state():
 	if match_state == null:
@@ -1368,17 +1380,6 @@ func new_state_ready(state : Match_State):
 		
 		# Evaluate March and Faction Order buttons
 		evaluate_multi_cost_actions()
-	
-	elif phase == Phase.GAME_LOOP && match_state.is_game_over:
-		context_mode = null
-		clear_selection()
-		ui_manager.disable_cancel_confirm_buttons()
-		ui_manager.disable_end_turn_button()
-		ui_manager.nullify_normal_actions_menu()
-		ui_manager.nullify_multi_cost_actions_menu()
-		
-		ui_manager.show_game_over_screen()
-		phase = Phase.GAME_OVER
 
 func ok_to_drag(unit_data : Unit):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE

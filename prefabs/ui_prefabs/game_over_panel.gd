@@ -43,4 +43,6 @@ func init_game_over_panel(winner_faction : String, winner_general_name : String,
 
 
 func _on_confirm_button_pressed():
+	if MatchSettings.is_online_game:
+		NetworkSettings.cancel_networking()
 	get_tree().change_scene_to_file("res://levels/main_menu.tscn")
