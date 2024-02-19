@@ -56,7 +56,6 @@ func _ready():
 	
 func _process(delta):
 	process_finite_state()
-	process_debug_outputs()
 	
 	# DEBUG - Press Tab to switch hotseat player
 	# if Input.is_action_just_pressed("ui_focus_next"):
@@ -85,10 +84,13 @@ func process_finite_state():
 	elif phase == Phase.MATCH_SETUP:
 		process_phase_match_setup()
 	elif phase == Phase.DEPLOY_LOOP:
+		process_debug_outputs()
 		process_phase_deploy_loop()
 	elif phase == Phase.PRIORITY:
+		process_debug_outputs()
 		process_phase_priority()
 	elif phase == Phase.GAME_LOOP:
+		process_debug_outputs()
 		process_phase_game_loop()
 	elif phase == Phase.GAME_OVER:
 		# DO GAME OVER STUFF
