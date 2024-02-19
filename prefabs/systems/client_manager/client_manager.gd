@@ -36,7 +36,7 @@ func _ready():
 		print("Registered poll timer!")
 
 		poll_timer = Timer.new()
-		poll_timer.wait_time = 2.0
+		poll_timer.wait_time = 0.5
 		poll_timer.one_shot = false
 		poll_timer.autostart = true
 		
