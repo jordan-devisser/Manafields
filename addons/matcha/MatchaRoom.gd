@@ -17,7 +17,7 @@ var _state := State.NEW # Internal state
 var _tracker_urls := [] # A list of tracker urls
 var _tracker_clients: Array[TrackerClient] = [] # A list of tracker clients we use to share/get offers/answers
 var _id: String # An unique id for this room
-var _peer_id := Utils.gen_id()
+var _peer_id := Utils.gen_id_hack()
 var _type: String
 var _offer_timeout := 120
 var _pool_size := 40

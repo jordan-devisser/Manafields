@@ -16,7 +16,7 @@ func _ready():
 
 func _process(delta):
 	if NetworkSettings.room != null && join_code == "":
-		join_code = str(NetworkSettings.room.id)
+		join_code = str(NetworkSettings.room.id).substr(0, 4)
 		show_join_code()
 
 func show_join_code():

@@ -20,7 +20,7 @@ func attempt_join():
 	NetworkSettings.waiting_for_server.connect(self._on_waiting_for_server)
 	
 	var join_code = text_field.text
-	NetworkSettings.join_game(MatchSettings.p2_army_list_basic, join_code)
+	NetworkSettings.join_game(MatchSettings.p2_army_list_basic, join_code + "zzzzzzzzzzzzzzz")
 
 func _on_join_button_pressed():
 	if text_field.text != "":
