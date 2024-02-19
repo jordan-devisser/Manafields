@@ -64,6 +64,10 @@ func _on_event_bus_state_ready(state : Match_State):
 		highlight_deployments(state.scenario.player_deployment_squares[0], state.scenario.player_deployment_squares[1])
 		initialised = true
 	
+	# Do not delete units when new state arrives during deployment!
+	if state.is_deploy_loop:
+		return
+	
 	update_objective_control()
 	redraw_all_units(false)
 	redraw_unit_died_events()
@@ -208,21 +212,6 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	# return unit from method in case it needs to be used elsewhere (e.g. for ghosting effects during secret deployment)
 	return unit
 	
-#func create_unit_in_tray(unit_data : Unit, grid_xy : Vector2):
-	# STEP 1: Instantiate unit prefab, set its Sprite, pass its state into it
-	#var unit = unit_prefab.instantiate()
-	#tray_units_container.add_child(unit)
-	#unit.init_unit(unit_data)
-	
-	# STEP 2: Place it at correct coordinates
-	# STEP 3: Add it as child of Units_Container node
-	#unit.position = vector_from_grid_xy(grid_xy)
-	#snap_node_to_grid(unit)
-	#unit.snap_pos = unit.position
-	
-	# return unit from method in case it needs to be used elsewhere (e.g. for ghosting effects during secret deployment)
-	#return unit
-
 func highlight_deployments(player_0_dz : Array, player_1_dz : Array):
 	for grid_xy in player_0_dz:
 		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, DEPLOYMENT_TILE_ID, Vector2i(0,0), 0)
