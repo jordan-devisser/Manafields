@@ -488,6 +488,9 @@ func resolve_fight_order(player_index : int):
 	# 7) Add order to Turn summary
 	add_order_to_turn_summary(fight_order)
 	
+	# 8) Add Event to this turn
+	authoritative_match_state.events_this_turn.append(Unit_Fought_Event.new(auth_attacker.instance_id, auth_target.grid_xy))
+	
 	# 8) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop(false)
 
@@ -1667,6 +1670,9 @@ func resolve_shoot_order(player_index : int):
 	
 	# 9) Add order to Turn summary
 	add_order_to_turn_summary(shoot_order)
+	
+	# 10) Add Event to this turn
+	authoritative_match_state.events_this_turn.append(Unit_Shot_Event.new(auth_attacker.instance_id, auth_target.grid_xy))
 	
 	# 10) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop(false)

@@ -33,6 +33,9 @@ const COMBAT_SQUARE_TILE_ID = 11
 const BLUE_OBJECTIVE_TILE_ID = 18
 const RED_OBJECTIVE_TILE_ID = 19
 
+@onready var TARGET_SQUARE_LAYER_ID = get_layer_id_by_name("Target_Squares")
+const TARGET_SQUARE_TILE_ID = 20
+
 @onready var FRIENDLY_UNIT_LAYER_ID = get_layer_id_by_name("Ownership_Highlights")
 const FRIENDLY_UNIT_TILE_ID = 12
 
@@ -67,7 +70,7 @@ func _on_event_bus_state_ready(state : Match_State):
 	# Do not delete units when new state arrives during deployment!
 	if state.is_deploy_loop:
 		return
-	
+
 	update_objective_control()
 	redraw_all_units(false)
 	redraw_unit_died_events()
@@ -120,6 +123,26 @@ func redraw_all_units(preserve_ghosts : bool):
 	# STEP 2: Remove friendly unit tile highlights
 	clear_layer(FRIENDLY_UNIT_LAYER_ID)
 	
+	# Get all instance_ids for units that shot and fought
+	var fought_ids = []
+	var shot_ids = []
+	
+	for event in state.events_last_turn:
+		if event is Unit_Fought_Event:
+			if event.unit_instance_id not in fought_ids:
+				fought_ids.append(event.unit_instance_id)
+		elif event is Unit_Shot_Event:
+			if event.unit_instance_id not in shot_ids:
+				shot_ids.append(event.unit_instance_id)
+	
+	for event in state.events_this_turn:
+		if event is Unit_Fought_Event:
+			if event.unit_instance_id not in fought_ids:
+				fought_ids.append(event.unit_instance_id)
+		elif event is Unit_Shot_Event:
+			if event.unit_instance_id not in shot_ids:
+				shot_ids.append(event.unit_instance_id)
+	
 	# STEP 3: Redraw all units from grid array data model (and draw friendly unit highlight if applicable)
 	for x in range(state.grid_array.size()):
 		for y in range(state.grid_array[x].size()):
@@ -135,7 +158,9 @@ func redraw_all_units(preserve_ghosts : bool):
 				if state.is_deploy_loop && unit.player_index == client_manager.local_player_index:
 					create_unit_from_data(unit, Vector2(x, y))
 				elif !state.is_deploy_loop: # else, during normal game loop, draw all units
-					create_unit_from_data(unit, Vector2(x, y))
+					var prefab = create_unit_from_data(unit, Vector2(x, y))
+					prefab.set_fought_icon(unit.instance_id in fought_ids)
+					prefab.set_shot_icon(unit.instance_id in shot_ids)
 				
 				# add friendly unit highlight tile
 				if unit.player_index == client_manager.local_player_index:
@@ -413,6 +438,12 @@ func highlight_combat_squares(squares : Array):
 	for square in squares:
 		if is_within_grid(square):
 			set_cell(COMBAT_SQUARE_LAYER_ID, square, COMBAT_SQUARE_TILE_ID, Vector2i(0,0), 0)
+
+func highlight_target_squares(squares : Array):
+	clear_layer(TARGET_SQUARE_LAYER_ID)
+	for square in squares:
+		if is_within_grid(square):
+			set_cell(TARGET_SQUARE_LAYER_ID, square, TARGET_SQUARE_TILE_ID, Vector2i(0,0), 0)
 
 func remove_tile_highlights():
 	clear_layer(TILE_HIGHLIGHT_LAYER_ID)

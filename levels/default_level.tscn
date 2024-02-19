@@ -1,4 +1,4 @@
-[gd_scene load_steps=75 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=77 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://prefabs/systems/camera_manager/camera_manager.gd" id="14_gfvfy"]
 [ext_resource type="Texture2D" uid="uid://dg18ekff3r0ob" path="res://art/placeholder/high-fidelity placeholder/red objective.png" id="15_bjb18"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
+[ext_resource type="Texture2D" uid="uid://clbjqy5ewfvx7" path="res://art/placeholder/ui/target_square.png" id="17_6vboe"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="24_wigvv"]
 [ext_resource type="PackedScene" uid="uid://dw02qraryqp0c" path="res://prefabs/ui_prefabs/left_player_panel.tscn" id="28_a8btm"]
 [ext_resource type="PackedScene" uid="uid://cytta36paya1w" path="res://prefabs/ui_prefabs/right_player_panel.tscn" id="29_ax2lp"]
@@ -432,6 +433,11 @@ texture = ExtResource("6_j5e1i")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_copht"]
+texture = ExtResource("17_6vboe")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6bdic"]
 texture = ExtResource("7_eig07")
 texture_region_size = Vector2i(32, 32)
@@ -773,6 +779,7 @@ sources/16 = SubResource("TileSetAtlasSource_8dowj")
 sources/17 = SubResource("TileSetAtlasSource_6e64m")
 sources/18 = SubResource("TileSetAtlasSource_3c27e")
 sources/19 = SubResource("TileSetAtlasSource_po1ri")
+sources/20 = SubResource("TileSetAtlasSource_copht")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
 size = Vector2(992, 736)
@@ -804,22 +811,24 @@ layer_4/name = "Objectives"
 layer_4/tile_data = PackedInt32Array()
 layer_5/name = "Grid"
 layer_5/tile_data = PackedInt32Array()
-layer_6/name = "Ownership_Highlights"
-layer_6/z_index = 3
+layer_6/name = "Target_Squares"
 layer_6/tile_data = PackedInt32Array()
-layer_7/name = "Legal_Squares"
+layer_7/name = "Ownership_Highlights"
+layer_7/z_index = 3
 layer_7/tile_data = PackedInt32Array()
-layer_8/name = "Terrain 1"
-layer_8/z_index = 1
-layer_8/tile_data = PackedInt32Array(131087, 65542, 1, 131088, 196614, 1, 196624, 196614, 2, 851975, 196614, 1, 917511, 196614, 2, 851974, 65542, 1, 917510, 65542, 2, 196623, 65542, 2, 262145, 589833, 5, 327681, 589833, 6, 262146, 589833, 5, 327682, 589833, 6, 720910, 655369, 2, 786446, 655369, 3, 720911, 917513, 3, 786447, 917513, 4, 720909, 589833, 2, 786445, 589833, 3, 786452, 589833, 4, 851988, 589833, 5, 917524, 589833, 6, 786453, 589833, 4, 851989, 589833, 5, 917525, 589833, 6, 196609, 589833, 4, 196610, 589833, 4, 262151, 917513, 3, 327687, 917513, 4, 262152, 589833, 2, 327688, 589833, 3, 262153, 655369, 2, 327689, 655369, 3)
-layer_9/name = "Terrain 2"
+layer_8/name = "Legal_Squares"
+layer_8/tile_data = PackedInt32Array()
+layer_9/name = "Terrain 1"
 layer_9/z_index = 1
-layer_9/tile_data = PackedInt32Array(786446, 655369, 2, 851982, 655369, 3, 786447, 917513, 3, 851983, 917513, 4, 786445, 589833, 2, 851981, 589833, 3, 327687, 917513, 3, 393223, 917513, 4, 327688, 589833, 2, 393224, 589833, 3, 327689, 655369, 2, 393225, 655369, 3, 327681, 917513, 3, 393217, 917513, 4, 327682, 917513, 3, 393218, 917513, 4, 720916, 917513, 3, 786452, 917513, 4, 720917, 917513, 3, 786453, 917513, 4)
-layer_10/name = "Combat_Squares"
-layer_10/tile_data = PackedInt32Array()
-layer_11/name = "Selected_Unit"
-layer_11/z_index = 3
+layer_9/tile_data = PackedInt32Array(131087, 65542, 1, 131088, 196614, 1, 196624, 196614, 2, 851975, 196614, 1, 917511, 196614, 2, 851974, 65542, 1, 917510, 65542, 2, 196623, 65542, 2, 262145, 589833, 5, 327681, 589833, 6, 262146, 589833, 5, 327682, 589833, 6, 720910, 655369, 2, 786446, 655369, 3, 720911, 917513, 3, 786447, 917513, 4, 720909, 589833, 2, 786445, 589833, 3, 786452, 589833, 4, 851988, 589833, 5, 917524, 589833, 6, 786453, 589833, 4, 851989, 589833, 5, 917525, 589833, 6, 196609, 589833, 4, 196610, 589833, 4, 262151, 917513, 3, 327687, 917513, 4, 262152, 589833, 2, 327688, 589833, 3, 262153, 655369, 2, 327689, 655369, 3)
+layer_10/name = "Terrain 2"
+layer_10/z_index = 1
+layer_10/tile_data = PackedInt32Array(786446, 655369, 2, 851982, 655369, 3, 786447, 917513, 3, 851983, 917513, 4, 786445, 589833, 2, 851981, 589833, 3, 327687, 917513, 3, 393223, 917513, 4, 327688, 589833, 2, 393224, 589833, 3, 327689, 655369, 2, 393225, 655369, 3, 327681, 917513, 3, 393217, 917513, 4, 327682, 917513, 3, 393218, 917513, 4, 720916, 917513, 3, 786452, 917513, 4, 720917, 917513, 3, 786453, 917513, 4)
+layer_11/name = "Combat_Squares"
 layer_11/tile_data = PackedInt32Array()
+layer_12/name = "Selected_Unit"
+layer_12/z_index = 3
+layer_12/tile_data = PackedInt32Array()
 script = ExtResource("5_23p1v")
 
 [node name="Died_Events_Container" type="Node2D" parent="Grid_Manager"]

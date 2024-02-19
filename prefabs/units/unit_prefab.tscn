@@ -1,9 +1,12 @@
-[gd_scene load_steps=10 format=3 uid="uid://ddjktvdg5h8w6"]
+[gd_scene load_steps=13 format=3 uid="uid://ddjktvdg5h8w6"]
 
 [ext_resource type="Script" path="res://prefabs/units/unit_prefab.gd" id="1_ycyua"]
+[ext_resource type="Texture2D" uid="uid://cgumsa8rn0bxg" path="res://art/comissioned_placeholder/idle_anims/elves/elf_archer_idle_anim.png" id="2_wnml2"]
 [ext_resource type="Texture2D" uid="uid://d0i6c4stcupbl" path="res://art/placeholder/high-fidelity placeholder/shield3.png" id="3_dvxrt"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_wa2kh"]
 [ext_resource type="Texture2D" uid="uid://oxxsn8c833pu" path="res://art/ui/crown_mini.png" id="4_huep3"]
+[ext_resource type="Texture2D" uid="uid://b4jcrurm47hys" path="res://art/ui/fought_icon.png" id="6_god4g"]
+[ext_resource type="Texture2D" uid="uid://bm2yymjegsmnb" path="res://art/ui/shot_icon.png" id="7_kaknr"]
 
 [sub_resource type="Animation" id="Animation_4j6jd"]
 length = 0.001
@@ -79,14 +82,15 @@ script = ExtResource("1_ycyua")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(0, -8)
 scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_wnml2")
 hframes = 3
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-autoplay = "idle_animation"
 reset_on_save = false
 libraries = {
 "": SubResource("AnimationLibrary_wht5g")
 }
+autoplay = "idle_animation"
 
 [node name="HP_Status_Label" type="Label" parent="."]
 z_index = 3
@@ -104,20 +108,12 @@ theme_override_constants/shadow_outline_size = 9
 theme_override_fonts/font = ExtResource("3_wa2kh")
 theme_override_font_sizes/font_size = 21
 
-[node name="Armour_Buff" type="TextureRect" parent="."]
-visible = false
-texture_filter = 1
-offset_left = -16.0
-offset_top = -2.0
-offset_right = 2.0
-offset_bottom = 16.0
-texture = ExtResource("3_dvxrt")
-expand_mode = 1
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+visible = false
 shape = SubResource("RectangleShape2D_wsy5a")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="."]
+visible = false
 position = Vector2(3, -15)
 shape = SubResource("CircleShape2D_3kutb")
 
@@ -132,5 +128,35 @@ offset_bottom = -14.0
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("4_huep3")
 stretch_mode = 5
+
+[node name="Armour_Buff" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+offset_left = -16.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 16.0
+texture = ExtResource("3_dvxrt")
+expand_mode = 1
+
+[node name="Fought_Icon" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+offset_left = 6.0
+offset_top = -30.0
+offset_right = 23.0
+offset_bottom = -13.0
+texture = ExtResource("6_god4g")
+expand_mode = 1
+
+[node name="Shot_Icon" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+offset_left = 5.0
+offset_top = -30.0
+offset_right = 22.0
+offset_bottom = -13.0
+texture = ExtResource("7_kaknr")
+expand_mode = 1
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]

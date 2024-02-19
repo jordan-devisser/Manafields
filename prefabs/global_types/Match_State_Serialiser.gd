@@ -207,6 +207,12 @@ static func event_to_dict(event : Event) -> Dictionary:
 	if event is Unit_Died_Event:
 		output["custom_class"] = "Unit_Died_Event"
 		output["died_pos"] = vector_to_dict(event.died_pos, false)
+	elif event is Unit_Fought_Event:
+		output["custom_class"] = "Unit_Fought_Event"
+		output["target_pos"] = vector_to_dict(event.target_pos, false)
+	elif event is Unit_Shot_Event:
+		output["custom_class"] = "Unit_Shot_Event"
+		output["target_pos"] = vector_to_dict(event.target_pos, false)
 	elif event is Unit_Damaged_Event:
 		output["custom_class"] = "Unit_Damaged_Event"
 		output["damage_amount"] = event.damage_amount as int
@@ -547,6 +553,10 @@ static func event_from_dict(dict : Dictionary) -> Event:
 	
 	if dict["custom_class"] == "Unit_Died_Event":
 		output = Unit_Died_Event.new(unit_instance_id, vector_from_dict(dict["died_pos"], true))
+	elif dict["custom_class"] == "Unit_Fought_Event":
+		output = Unit_Fought_Event.new(unit_instance_id, vector_from_dict(dict["target_pos"], true))
+	elif dict["custom_class"] == "Unit_Shot_Event":
+		output = Unit_Shot_Event.new(unit_instance_id, vector_from_dict(dict["target_pos"], true))
 	elif dict["custom_class"] == "Unit_Damaged_Event":
 		output = Unit_Damaged_Event.new(unit_instance_id, dict["damage_amount"])
 	elif dict["custom_class"] == "Unit_Moved_Event":

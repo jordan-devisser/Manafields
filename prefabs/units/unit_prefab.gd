@@ -51,6 +51,9 @@ extends CharacterBody2D
 @onready var sprite = get_node("Sprite2D")
 @onready var animation_player = get_node("AnimationPlayer")
 
+@onready var fought_icon = $Fought_Icon
+@onready var shot_icon = $Shot_Icon
+
 var unit_data : Unit
 
 var snap_pos : Vector2 = Vector2(-1, 0) # default value
@@ -139,6 +142,18 @@ func set_armour_buff(show : bool):
 		armour_buff.visible = true
 	else:
 		armour_buff.visible = false
+
+func set_shot_icon(show : bool):
+	if show:
+		shot_icon.visible = true
+	else:
+		shot_icon.visible = false
+
+func set_fought_icon(show : bool):
+	if show:
+		fought_icon.visible = true
+	else:
+		fought_icon.visible = false
 
 func _on_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):
