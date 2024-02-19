@@ -35,6 +35,7 @@ func create_game(army_list : Dictionary):
 	local_player_index = 0
 	local_army_list = army_list
 	room = MatchaRoom.create_server_room()
+	#room = MatchaRoom.create_server_room({"id":"test123"}) <- "Tracker failure: invalid info_hash, Tracker: wss://tracker.files.fm:7073/announce
 
 func join_game(army_list : Dictionary, join_code : String):
 	# Set self as player 2
