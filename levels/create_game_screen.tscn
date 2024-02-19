@@ -87,6 +87,7 @@ layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer"]
 layout_mode = 2
+theme_override_constants/separation = 18
 
 [node name="Instructions_Label" type="Label" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer/VBoxContainer"]
 layout_mode = 2
@@ -99,7 +100,7 @@ label_settings = SubResource("LabelSettings_elnvh")
 horizontal_alignment = 1
 
 [node name="Join_Code_Label" type="RichTextLabel" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer/VBoxContainer"]
-custom_minimum_size = Vector2(180, 24)
+custom_minimum_size = Vector2(200, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 2
@@ -111,17 +112,7 @@ theme_override_fonts/italics_font = ExtResource("6_coacw")
 theme_override_fonts/bold_italics_font = ExtResource("6_coacw")
 theme_override_fonts/mono_font = ExtResource("6_coacw")
 bbcode_enabled = true
-text = "(Loading...)"
+text = "[center](Loading...)[/center]"
 selection_enabled = true
-
-[node name="Instructions_Label2" type="Label" parent="UI_Manager/List_Select_Panel/MarginContainer/CenterContainer/VBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("6_coacw")
-text = "(Awaiting Player 2)"
-label_settings = SubResource("LabelSettings_elnvh")
-horizontal_alignment = 1
 
 [connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]

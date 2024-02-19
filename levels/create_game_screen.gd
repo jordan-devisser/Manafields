@@ -12,7 +12,7 @@ func _process(delta):
 		show_join_code()
 
 func show_join_code():
-	join_code_label.text = join_code
+	join_code_label.text = "[center]" + join_code + "[/center]"
 
 func _on_back_button_pressed():
 	NetworkSettings.cancel_networking()

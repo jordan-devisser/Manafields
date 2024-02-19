@@ -30,11 +30,17 @@ func _process(delta):
 		create_button.disabled = true
 		join_button.disabled = true
 		
+		create_button.visible = false
+		join_button.visible = false
+		
 		create_button.self_modulate.a = 0.6
 		join_button.self_modulate.a = 0.6
 	else:
 		create_button.disabled = false
 		join_button.disabled = false
+		
+		create_button.visible = true
+		join_button.visible = true
 		
 		create_button.self_modulate.a = 1
 		join_button.self_modulate.a = 1
