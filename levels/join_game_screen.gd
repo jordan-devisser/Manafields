@@ -15,9 +15,10 @@ func attempt_join():
 	# Subscribe to signals from NetworkSettings
 	NetworkSettings.joining_server.connect(self._on_joining_server)
 	NetworkSettings.peer_discovered.connect(self._on_peer_discovered)
-	NetworkSettings.performing_handshake.connect(self._on_performing_handshake)
-	NetworkSettings.handshake_complete.connect(self._on_handshake_complete)
+	NetworkSettings.handshake_sent.connect(self._on_handshake_sent)
+	NetworkSettings.handshake_received.connect(self._on_handshake_received)
 	NetworkSettings.waiting_for_server.connect(self._on_waiting_for_server)
+	NetworkSettings.client_version_mismatch.connect(self._on_client_version_mismatch)
 	
 	var join_code = text_field.text
 	NetworkSettings.join_game(MatchSettings.p2_army_list_basic, join_code + "zzzzzzzzzzzzzzz")
@@ -30,17 +31,23 @@ func _on_back_button_pressed():
 	NetworkSettings.cancel_networking()
 	get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 
+# PROGRESS UPDATE SIGNALS (track which type was the latest, track number of times it is emitted, animate dots to show this)
+
 func _on_joining_server():
 	updates_label.text = "Attempting to join..."
 
 func _on_peer_discovered():
 	updates_label.text = "Successfully joined! Awaiting handshake..."
 
-func _on_performing_handshake():
-	updates_label.text = "Performing handshake..."
+func _on_handshake_sent():
+	updates_label.text = "Sending handshake..."
 
-func _on_handshake_complete():
-	updates_label.text = "Handshake complete! Awaiting game start..."
+func _on_handshake_received():
+	updates_label.text = "Handshake received!"
 
 func _on_waiting_for_server():
 	updates_label.text = "Game has begun. Waiting for server..."
+
+func _on_client_version_mismatch():
+	updates_label.text = "Match cancelled: Client versions did not match!"
+	NetworkSettings.cancel_networking()
