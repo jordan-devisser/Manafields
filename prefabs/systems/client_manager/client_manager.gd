@@ -1,4 +1,5 @@
 extends Node2D
+class_name Client_Manager
 
 enum Phase {AWAITING, MATCH_SETUP, DEPLOY_LOOP, PRIORITY, GAME_LOOP, GAME_OVER}
 var phase : Phase = Phase.AWAITING
@@ -23,10 +24,35 @@ var match_state = null
 var forced_grid_on : bool = false
 
 var currently_rolling : bool = false
+var deployment_confirmed : bool = false # For online use only
+
+var poll_timer : Timer = null
 
 func _ready():
 	event_bus.flag_entered_phase_awaiting()
 	ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
+	
+	if MatchSettings.is_online_game && NetworkSettings.local_player_index == 1:
+		print("Registered poll timer!")
+
+		poll_timer = Timer.new()
+		poll_timer.wait_time = 0.5
+		poll_timer.one_shot = false
+		poll_timer.autostart = true
+		
+		poll_timer.connect("timeout", Callable(self, "poll_new_state"))
+		self.add_child(poll_timer)
+	
+	if MatchSettings.is_online_game:
+		print("Registered connection status timer!")
+		
+		var timer = Timer.new()
+		timer.wait_time = 5.0
+		timer.one_shot = false
+		timer.autostart = true
+		
+		timer.connect("timeout", Callable(self, "poll_connection_status"))
+		self.add_child(timer)
 	
 func _process(delta):
 	process_finite_state()
@@ -35,10 +61,14 @@ func _process(delta):
 	# if Input.is_action_just_pressed("ui_focus_next"):
 		# DEBUG_rotate_hotseat_player()
 	
+	if Input.is_action_just_pressed("ui_filedialog_up_one_level"):
+		print("C_M Phase: " + str(phase))
+	
 	# DEBUG - Hold Backspace to print a turn summary	
 	if Input.is_action_pressed("ui_filedialog_up_one_level"):
-		#get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
+		#if NetworkSettings.connected_peer != null:
+			#print("Peer is connected: " + NetworkSettings.connected_peer.matcha_peer.is_connected)
 	else:
 		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 	
@@ -49,19 +79,19 @@ func process_finite_state():
 	if phase == Phase.AWAITING:
 		if MatchSettings.is_hotseat_game:
 			process_hotseat_phase_awaiting()
-		else:
-			process_phase_awaiting()
+		elif MatchSettings.is_online_game:
+			process_online_phase_awaiting()
 	elif phase == Phase.MATCH_SETUP:
 		process_phase_match_setup()
 	elif phase == Phase.DEPLOY_LOOP:
+		process_debug_outputs()
 		process_phase_deploy_loop()
-		process_debug_outputs()
 	elif phase == Phase.PRIORITY:
+		process_debug_outputs()
 		process_phase_priority()
-		process_debug_outputs()
 	elif phase == Phase.GAME_LOOP:
-		process_phase_game_loop()
 		process_debug_outputs()
+		process_phase_game_loop()
 	elif phase == Phase.GAME_OVER:
 		# DO GAME OVER STUFF
 		pass
@@ -71,8 +101,11 @@ func process_debug_outputs():
 	
 	var current_player = str(local_player_index + 1)
 	
-	var p1_deployed = "(complete)" if match_state.player_data[0].deployment_tray.size() == 0 else "(waiting)"
-	var p2_deployed = "(complete)" if match_state.player_data[1].deployment_tray.size() == 0 else "(waiting)"
+	#var p1_deployed = "(complete)" if match_state.player_data[0].deployment_tray.size() == 0 else "(waiting)"
+	#var p2_deployed = "(complete)" if match_state.player_data[1].deployment_tray.size() == 0 else "(waiting)"
+	
+	var p1_deployed = str(!match_state.player_data[0].can_deploy)
+	var p2_deployed = str(!match_state.player_data[1].can_deploy)
 	
 	var p1_rolled_prio = str(match_state.player_data[0].prio_result) if match_state.player_data[0].awaiting_prio == false else "(SPACE)"
 	var p2_rolled_prio = str(match_state.player_data[1].prio_result) if match_state.player_data[1].awaiting_prio == false else "(SPACE)"
@@ -108,10 +141,17 @@ func process_debug_outputs():
 		output_str += "TICK: " + tick_num + "\n"
 		
 	if match_state != null:
-		output_str = "CONTEXT: " + current_context + "\nTICK: " + str(tick_num) + "\n"
+		output_str += "\nCONTEXT: " + current_context + "\nTICK: " + str(tick_num) + "\n"
 		output_str += "IS_DEPLOY_LOOP? " + str(match_state.is_deploy_loop) + "\n"
 		output_str += "IS_PRIORITY? " + str(match_state.is_priority) + "\n"
 		output_str += "IS_GAME_LOOP? " + str(match_state.is_game_loop) + "\n"
+		output_str += "ACTIVE_PLAYER: " + str(match_state.active_player) + "\n"
+	
+	if selected_unit != null:
+		output_str += "\nSELECTED UNIT: " + str(selected_unit.instance_id) + "\n"
+		output_str += "UNIT NAME: " + str(selected_unit.unit_name) + "\n"
+		output_str += "FACTION: " + str(selected_unit.faction) + "\n"
+		output_str += "PLAYER_INDEX: " + str(selected_unit.player_index) + "\n"
 	
 	ui_manager.get_node("DEBUG_Generic_Message_Label").text = output_str
 
@@ -124,11 +164,18 @@ func process_phase_game_loop():
 	if MatchSettings.is_hotseat_game && match_state.active_player != local_player_index:
 		DEBUG_rotate_hotseat_player()
 	
-	# TO-DO (FUTURE) - If it is not the local player's turn, occasionally poll for updates (? once per ~10 seconds)
-	# TO-DO - Check for game over from match_state and progress Phase
-	
 	# Process the garbage collection of discarded Context_Mode objects
 	process_context_destroy_queue()
+
+func poll_new_state():
+	if match_state == null:
+		server_facade.poll_new_state(-1)
+	else:
+		server_facade.poll_new_state(match_state.tick_num)
+
+func poll_connection_status():
+	# Update the online status of opponent
+	ui_manager.update_player_panels()
 
 func process_phase_priority():
 	# If we are in hotseat multiplayer, and the local player has rolled, but the opponent has not - auto-rotate
@@ -156,6 +203,9 @@ func process_phase_deploy_loop():
 		elif MatchSettings.is_hotseat_game:
 			# Auto-rotate when first player has completed deployment (only in hotseat multiplayer!)
 			DEBUG_rotate_hotseat_player()
+	elif MatchSettings.is_online_game && deployment_confirmed && context_mode is Deploy_Mode:
+		# Destroy Deploy_Mode - sequence issue due to latency in receiving confirmation of deployment
+		destroy_context_mode(true)
 
 	# detect end of deployment and kick off priority
 	if match_state.is_deploy_loop == false && match_state.is_priority == true:
@@ -194,7 +244,7 @@ func process_hotseat_phase_awaiting():
 			assert(false, "ERROR - One of the submitted army lists was found to be invalid!")
 	
 	if (local_army_list != null && hotseat_opponent_army_list != null) && match_state == null:
-		var reply = server_facade.perform_init_handshake(local_army_list, hotseat_opponent_army_list)
+		var reply = server_facade.perform_match_setup(local_army_list, hotseat_opponent_army_list)
 		
 		# !!!! THIS IS NOT ASYNC - In future, send init handshake with army list, and then poll occasionally for reply
 		if reply == null:
@@ -205,39 +255,28 @@ func process_hotseat_phase_awaiting():
 			phase = Phase.MATCH_SETUP
 			event_bus.flag_entered_phase_match_setup()
 
-func process_phase_awaiting():
-	# if server handshake has not been made, and local army list has not been
-	# validated, validate local army list
-	if match_state == null && local_army_list == null:
-		# spin up an instance of the local army list validator
-		var validator = local_army_list_validator.instantiate()
-		add_child(validator)
-		
-		# NOTE: in future, user will construct and select army list in-app
-		var army_list_from_json : Dictionary = DEBUG_army_list_from_json()
-		
-		validator.set_army_list(army_list_from_json)
-		var is_valid = validator.is_valid()
-		validator.queue_free()
-		
-		if is_valid:
-			local_army_list = army_list_from_json
-		else:
-			assert(false, "ERROR: Army list invalid! Implement notifying user & allowing them to retry")
+func process_online_phase_awaiting():
+	# SET THIS FOR THE FIRST AND ONLY TIME
+	self.local_player_index = NetworkSettings.local_player_index
 	
-	# perform initialisation handshake with server, passing in locally validated army list
-	if local_army_list != null && match_state == null:
-		var reply = server_facade.perform_init_handshake(local_army_list)
+	if MatchSettings.is_online_game && local_player_index == 1 && poll_timer == null:
+		poll_timer = Timer.new()
+		self.add_child(poll_timer)
 		
-		# !!!! THIS IS NOT ASYNC - In future, send init handshake with army list, and then poll occasionally for reply
-		if reply == null:
-			# HANDLE: SERVER SAYS NO, INVALID LIST, TRY AGAIN
-			pass
-		else:
-			match_state = reply
-			phase = Phase.MATCH_SETUP
-			event_bus.flag_entered_phase_match_setup()
-
+		poll_timer.wait_time = 5.0
+		poll_timer.one_shot = false
+		poll_timer.autostart = true
+		
+		poll_timer.connect("timeout", Callable(self, "poll_new_state"))
+	
+	# Player 2 has nothing left to do in this phase
+	if local_player_index == 1:
+		return
+	
+	var p1_army_list = NetworkSettings.local_army_list
+	var p2_army_list = NetworkSettings.connected_peer.army_list
+	server_facade.perform_match_setup(p1_army_list, p2_army_list)
+	
 func process_context_destroy_queue():
 	for item in context_destroy_queue:
 		item['frames_alive'] += 1
@@ -1291,12 +1330,21 @@ func clear_selection():
 		ui_manager.stats_panel_maximised.visible = false
 
 func new_state_ready(state : Match_State):
+	if self.match_state == null && phase == Phase.AWAITING:
+		phase = Phase.MATCH_SETUP
+		event_bus.flag_entered_phase_match_setup()
+	
 	# after each tick or turn roll over, clear tile highlights and unit selections
-	if self.match_state.tick_num != state.tick_num:
-		clear_selection()
+	if self.match_state != null:
+		if self.match_state.tick_num != state.tick_num:
+			clear_selection()
 	
 	self.match_state = state
 	event_bus.submit_state(state)
+	
+	# ISSUE: Given latency, Deploy Mode tries to force itself on again while waiting for new state. Set boolean flag
+	if match_state.player_data[local_player_index].can_deploy == false:
+		deployment_confirmed = true
 	
 	# HOTSEAT MULTIPLAYER ONLY: In Game loop, switch to active player
 	if MatchSettings.is_hotseat_game && match_state.is_game_loop && !context_mode is Priority_Mode:

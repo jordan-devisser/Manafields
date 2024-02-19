@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://dw02qraryqp0c"]
+[gd_scene load_steps=10 format=3 uid="uid://dw02qraryqp0c"]
 
 [ext_resource type="PackedScene" uid="uid://dk8jjpt455877" path="res://prefabs/ui_prefabs/order_points_container.tscn" id="1_2v3ce"]
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/player_panel.gd" id="1_h15lm"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://qrlpkgxss8gs" path="res://art/ui/score_banner.png" id="4_0g0xj"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="5_p16ab"]
 [ext_resource type="PackedScene" uid="uid://6mi5hscgjxho" path="res://prefabs/ui_prefabs/morale_points_container.tscn" id="6_1md2m"]
+[ext_resource type="Texture2D" uid="uid://by3dvx5nhumtv" path="res://art/ui/status_icon_unknown.png" id="6_agp2o"]
 
 [node name="Left_Player_Panel" type="VBoxContainer"]
 script = ExtResource("1_h15lm")
@@ -42,6 +43,13 @@ custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("3_n3s3v")
 expand_mode = 2
+
+[node name="Online_Status_Icon" type="TextureRect" parent="HBoxContainer/VBoxContainer/Container/Profile_Frame"]
+visible = false
+layout_mode = 0
+texture = ExtResource("6_agp2o")
+expand_mode = 3
+stretch_mode = 2
 
 [node name="Score_Panel" type="TextureRect" parent="HBoxContainer/VBoxContainer"]
 layout_mode = 2

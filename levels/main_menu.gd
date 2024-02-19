@@ -15,3 +15,6 @@ func _on_play_local_button_pressed():
 
 func _on_my_lists_button_pressed():
 	get_tree().change_scene_to_file("res://levels/list_manager.tscn")
+
+func _on_play_online_button_pressed():
+	get_tree().change_scene_to_file("res://levels/online_play_setup.tscn")

@@ -1,7 +1,7 @@
 extends TileMap
 
 @onready var units_container = get_node("Units_Container")
-@onready var tray_units_container = get_node("Tray_Units_Container")
+#@onready var tray_units_container = get_node("Tray_Units_Container")
 @onready var ghosts_container = get_node("Ghosts_Container")
 
 @onready var died_events_container = get_node("Died_Events_Container")
@@ -208,20 +208,20 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	# return unit from method in case it needs to be used elsewhere (e.g. for ghosting effects during secret deployment)
 	return unit
 	
-func create_unit_in_tray(unit_data : Unit, grid_xy : Vector2):
+#func create_unit_in_tray(unit_data : Unit, grid_xy : Vector2):
 	# STEP 1: Instantiate unit prefab, set its Sprite, pass its state into it
-	var unit = unit_prefab.instantiate()
-	tray_units_container.add_child(unit)
-	unit.init_unit(unit_data)
+	#var unit = unit_prefab.instantiate()
+	#tray_units_container.add_child(unit)
+	#unit.init_unit(unit_data)
 	
 	# STEP 2: Place it at correct coordinates
 	# STEP 3: Add it as child of Units_Container node
-	unit.position = vector_from_grid_xy(grid_xy)
-	snap_node_to_grid(unit)
-	unit.snap_pos = unit.position
+	#unit.position = vector_from_grid_xy(grid_xy)
+	#snap_node_to_grid(unit)
+	#unit.snap_pos = unit.position
 	
 	# return unit from method in case it needs to be used elsewhere (e.g. for ghosting effects during secret deployment)
-	return unit
+	#return unit
 
 func highlight_deployments(player_0_dz : Array, player_1_dz : Array):
 	for grid_xy in player_0_dz:

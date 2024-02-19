@@ -68,12 +68,10 @@ text = "User: username123"
 vertical_alignment = 1
 
 [node name="Play_Online_Button" type="TextureButton" parent="UI_Manager"]
-self_modulate = Color(1, 1, 1, 0.6)
 offset_left = 16.0
 offset_top = 96.0
 offset_right = 174.0
 offset_bottom = 133.0
-disabled = true
 texture_normal = ExtResource("2_8y0ne")
 texture_disabled = ExtResource("4_4pfaw")
 
@@ -189,5 +187,6 @@ disabled = true
 texture_normal = ExtResource("9_rc3o3")
 texture_disabled = ExtResource("11_0b61r")
 
+[connection signal="pressed" from="UI_Manager/Play_Online_Button" to="UI_Manager" method="_on_play_online_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Play_Local_Button" to="UI_Manager" method="_on_play_local_button_pressed"]
 [connection signal="pressed" from="UI_Manager/My_Lists_Button" to="UI_Manager" method="_on_my_lists_button_pressed"]

@@ -1,0 +1,211 @@
+[gd_scene load_steps=15 format=3 uid="uid://ubngea57xews"]
+
+[ext_resource type="Script" path="res://levels/online_play_setup.gd" id="1_xp5qw"]
+[ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_7joco"]
+[ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="3_f4wh2"]
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="4_an1f1"]
+[ext_resource type="Texture2D" uid="uid://cfyc2a4cg4hjr" path="res://art/ui/main_menu_button_disabled.png" id="5_6gwve"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="6_ndoe0"]
+[ext_resource type="Texture2D" uid="uid://g04xpyb54is7" path="res://art/ui/menu_frame.png" id="7_dax6h"]
+[ext_resource type="Texture2D" uid="uid://kkrytdkeg7k" path="res://art/ui/grey_ui_option_arrow.png" id="8_pmu8h"]
+[ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="9_6dtlb"]
+[ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="10_e3won"]
+[ext_resource type="Texture2D" uid="uid://mxb07p2hud6y" path="res://art/ui/gold_ui_down_arrow.png" id="11_a5q6t"]
+[ext_resource type="StyleBox" uid="uid://0ujdrc24tpf8" path="res://prefabs/ui_prefabs/nine_patch_buttons/glowing_gold_nine_patch.tres" id="12_aa8x5"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_1l8pt"]
+line_spacing = 0.0
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="Theme" id="Theme_bfnd3"]
+default_font = ExtResource("6_ndoe0")
+PopupMenu/constants/h_separation = 3
+PopupMenu/constants/indent = 0
+PopupMenu/constants/item_end_padding = 0
+PopupMenu/constants/item_start_padding = 0
+PopupMenu/icons/radio_checked = ExtResource("8_pmu8h")
+PopupMenu/icons/radio_unchecked = ExtResource("8_pmu8h")
+PopupMenu/styles/hover = ExtResource("9_6dtlb")
+PopupMenu/styles/panel = ExtResource("10_e3won")
+
+[node name="Main" type="Node2D"]
+
+[node name="Static_Camera" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+
+[node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_xp5qw")
+
+[node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
+offset_left = -225.0
+offset_top = -54.0
+offset_right = 959.0
+offset_bottom = 402.0
+texture = ExtResource("2_7joco")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Backdrop_Shadow" type="TextureRect" parent="UI_Manager"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("3_f4wh2")
+
+[node name="Back_Button" type="TextureButton" parent="UI_Manager"]
+offset_left = 152.0
+offset_top = 201.0
+offset_right = 310.0
+offset_bottom = 238.0
+texture_normal = ExtResource("4_an1f1")
+texture_disabled = ExtResource("5_6gwve")
+
+[node name="Label" type="Label" parent="UI_Manager/Back_Button"]
+layout_mode = 0
+offset_top = 3.0
+offset_right = 160.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_ndoe0")
+theme_override_font_sizes/font_size = 22
+text = "< BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="List_Select_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 95.0
+offset_top = 71.0
+offset_right = 369.0
+offset_bottom = 189.0
+texture = ExtResource("7_dax6h")
+region_rect = Rect2(0, 0, 64, 64)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="List_Select_Label" type="Label" parent="UI_Manager/List_Select_Panel"]
+layout_mode = 2
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 150.0
+offset_bottom = 26.0
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_ndoe0")
+text = "Online Play - Setup:"
+label_settings = SubResource("LabelSettings_1l8pt")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Select_Panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 28.0
+offset_right = 270.0
+offset_bottom = 111.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Player_List_Secret_Label" type="Label" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_ndoe0")
+text = "(Secret!)"
+label_settings = SubResource("LabelSettings_1l8pt")
+horizontal_alignment = 1
+
+[node name="List_Select_Container" type="HBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="List_Select_Dropdown" type="OptionButton" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/List_Select_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 4.69
+theme = SubResource("Theme_bfnd3")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/arrow_margin = -3
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_ndoe0")
+theme_override_icons/arrow = ExtResource("11_a5q6t")
+theme_override_styles/focus = ExtResource("9_6dtlb")
+theme_override_styles/normal = ExtResource("9_6dtlb")
+theme_override_styles/hover = ExtResource("9_6dtlb")
+theme_override_styles/pressed = ExtResource("9_6dtlb")
+theme_override_styles/disabled = ExtResource("9_6dtlb")
+theme_override_styles/normal_mirrored = ExtResource("9_6dtlb")
+theme_override_styles/hover_mirrored = ExtResource("9_6dtlb")
+theme_override_styles/pressed_mirrored = ExtResource("9_6dtlb")
+theme_override_styles/disabled_mirrored = ExtResource("9_6dtlb")
+alignment = 1
+item_count = 1
+selected = 0
+popup/item_0/text = "[Select List]"
+popup/item_0/id = 0
+
+[node name="Confirm_List_Button" type="Button" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/List_Select_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_ndoe0")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("12_aa8x5")
+theme_override_styles/hover = ExtResource("12_aa8x5")
+theme_override_styles/pressed = ExtResource("12_aa8x5")
+theme_override_styles/disabled = ExtResource("12_aa8x5")
+theme_override_styles/focus = ExtResource("12_aa8x5")
+text = "CONFIRM"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Create_Match_Button" type="Button" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_ndoe0")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("12_aa8x5")
+theme_override_styles/hover = ExtResource("12_aa8x5")
+theme_override_styles/pressed = ExtResource("12_aa8x5")
+theme_override_styles/disabled = ExtResource("12_aa8x5")
+theme_override_styles/focus = ExtResource("12_aa8x5")
+disabled = true
+text = "CREATE"
+
+[node name="Join_Match_Button" type="Button" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_ndoe0")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("12_aa8x5")
+theme_override_styles/hover = ExtResource("12_aa8x5")
+theme_override_styles/pressed = ExtResource("12_aa8x5")
+theme_override_styles/disabled = ExtResource("12_aa8x5")
+theme_override_styles/focus = ExtResource("12_aa8x5")
+disabled = true
+text = "JOIN"
+
+[connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/List_Select_Container/Confirm_List_Button" to="UI_Manager" method="_on_confirm_list_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer/Create_Match_Button" to="UI_Manager" method="_on_create_match_button_pressed"]
+[connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer/Join_Match_Button" to="UI_Manager" method="_on_join_match_button_pressed"]

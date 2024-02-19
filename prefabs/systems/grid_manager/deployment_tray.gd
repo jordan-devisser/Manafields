@@ -14,9 +14,10 @@ func _ready():
 	bottom_player_y = global_position.y
 	top_player_y = global_position.y - 221
 	
-	var local_player = get_tree().get_root().get_node("Main").get_node("Client_Manager").local_player_index
-	if local_player == 1:
-		global_position.y = top_player_y
+	if MatchSettings.is_hotseat_game:
+		var local_player = get_tree().get_root().get_node("Main").get_node("Client_Manager").local_player_index
+		if local_player == 1:
+			global_position.y = top_player_y
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
