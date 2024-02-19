@@ -9,8 +9,9 @@ func _ready():
 	# Subscribe to signals from NetworkSettings
 	NetworkSettings.creating_server.connect(self._on_creating_server)
 	NetworkSettings.peer_discovered.connect(self._on_peer_discovered)
-	NetworkSettings.performing_handshake.connect(self._on_performing_handshake)
-	NetworkSettings.handshake_complete.connect(self._on_handshake_complete)
+	NetworkSettings.handshake_sent.connect(self._on_handshake_sent)
+	NetworkSettings.handshake_received.connect(self._on_handshake_received)
+	NetworkSettings.client_version_mismatch.connect(self._on_client_version_mismatch)
 	
 	NetworkSettings.create_game(MatchSettings.p1_army_list_basic)
 
@@ -32,8 +33,12 @@ func _on_creating_server():
 func _on_peer_discovered():
 	updates_label.text = "Found an opponent! Awaiting handshake..."
 
-func _on_performing_handshake():
-	updates_label.text = "Performing handshake..."
+func _on_handshake_sent():
+	updates_label.text = "Sending handshake..."
 
-func _on_handshake_complete():
-	updates_label.text = "Handshake complete! Progressing to game..."
+func _on_handshake_received():
+	updates_label.text = "Handshake received!"
+
+func _on_client_version_mismatch():
+	updates_label.text = "Match cancelled: Client versions did not match!"
+	NetworkSettings.cancel_networking()

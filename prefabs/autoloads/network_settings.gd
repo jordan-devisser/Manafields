@@ -3,8 +3,9 @@ extends Node
 signal creating_server
 signal joining_server
 signal peer_discovered
-signal performing_handshake
-signal handshake_complete
+signal handshake_sent
+signal handshake_received
+signal client_version_mismatch
 signal waiting_for_server
 
 var connected_peer = {
@@ -26,12 +27,14 @@ var local_army_list : Dictionary
 
 var game_started : bool = false
 
+var handshake_timer : Timer = null
+
 func _process(delta):
 	if peer_found == false && room != null:
 		search_for_peer()
 	
 	elif peer_found && local_handshake_complete == false:
-		send_handshake()
+		send_handshake(false)
 	
 	elif local_handshake_complete && remote_handshake_complete && local_player_index == 1:
 		waiting_for_server.emit()
@@ -87,15 +90,34 @@ func search_for_peer():
 			# Listen for the signal from server that it is ok to load in
 			peer.on_event("game_ready", self._on_peer_game_ready.bind(peer))
 
-func send_handshake():
+func send_handshake(request_again : bool):
 	connected_peer.matcha_peer.send_event("handshake", [{
 		"army_list": local_army_list,
-		"client_version": MenuGlobals.client_version
+		"client_version": MenuGlobals.client_version,
+		"request_again": request_again
 	}])
 	
-	performing_handshake.emit()
+	handshake_sent.emit()
+	
+	set_handshake_timer()
 	
 	local_handshake_complete = true
+
+func set_handshake_timer():
+	handshake_timer = Timer.new()
+	
+	handshake_timer.wait_time = 3.0 # 3 seconds
+	handshake_timer.one_shot = true
+	handshake_timer.autostart = true
+	
+	handshake_timer.connect("timeout", Callable(self._on_handshake_timer_timeout))
+	self.add_child(handshake_timer)
+
+func _on_handshake_timer_timeout():
+	print("Player " + str(local_player_index + 1) + "'s handshake timer timed out! Peer connection status: " + str(connected_peer.matcha_peer.is_connected))
+	if remote_handshake_complete == false:
+		print("Player " + str(local_player_index + 1) + " asked for a second handshake! Peer connection status: " + str(connected_peer.matcha_peer.is_connected))
+		send_handshake(true)
 
 func cancel_networking():
 	connected_peer = {
@@ -109,6 +131,9 @@ func cancel_networking():
 	
 	local_handshake_complete = false
 	remote_handshake_complete = false
+	
+	handshake_timer.stop()
+	handshake_timer.queue_free()
 
 	room = null
 	peer_found = false
@@ -128,13 +153,14 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	connected_peer.client_version = client_version
 	
 	if client_version != MenuGlobals.client_version:
-		print("CLIENT VERSIONS DID NOT MATCH! - Make this elegant.")
-		# TODO: Elegantly inform player of client version mismatch
-		get_tree().quit()
+		client_version_mismatch.emit()
 	
-	performing_handshake.emit()
-	
+	handshake_received.emit()
 	remote_handshake_complete = true
+	
+	# If the handshake contains a request_again flag, send handshake once more
+	if init_dict.request_again:
+		send_handshake(false)
 
 func _on_peer_game_ready(_peer : MatchaPeer):
 	progress_to_game()
