@@ -30,13 +30,11 @@ func _process(delta):
 	if peer_found == false && room != null:
 		search_for_peer()
 	
-	if peer_found && local_handshake_complete == false:
+	elif peer_found && local_handshake_complete == false:
 		send_handshake()
 	
-	if !game_started && local_handshake_complete && remote_handshake_complete && local_player_index == 1:
+	elif local_handshake_complete && remote_handshake_complete && local_player_index == 1:
 		waiting_for_server.emit()
-	elif local_handshake_complete && remote_handshake_complete:
-		handshake_complete.emit()
 	
 	if !game_started && local_player_index == 0:
 		if local_handshake_complete && remote_handshake_complete:
