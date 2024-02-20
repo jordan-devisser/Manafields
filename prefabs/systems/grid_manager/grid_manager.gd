@@ -439,11 +439,10 @@ func highlight_combat_squares(squares : Array):
 		if is_within_grid(square):
 			set_cell(COMBAT_SQUARE_LAYER_ID, square, COMBAT_SQUARE_TILE_ID, Vector2i(0,0), 0)
 
-func highlight_target_squares(squares : Array):
+func highlight_target_square(square : Vector2):
 	clear_layer(TARGET_SQUARE_LAYER_ID)
-	for square in squares:
-		if is_within_grid(square):
-			set_cell(TARGET_SQUARE_LAYER_ID, square, TARGET_SQUARE_TILE_ID, Vector2i(0,0), 0)
+	if is_within_grid(square):
+		set_cell(TARGET_SQUARE_LAYER_ID, square, TARGET_SQUARE_TILE_ID, Vector2i(0,0), 0)
 
 func remove_tile_highlights():
 	clear_layer(TILE_HIGHLIGHT_LAYER_ID)

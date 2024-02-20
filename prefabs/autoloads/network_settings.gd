@@ -108,6 +108,11 @@ func send_handshake():
 	
 	handshake_sent.emit()
 	local_handshake_complete = true
+	
+	if local_player_index == 0:
+		print("SERVER: Sent handshake!")
+	elif local_player_index == 1:
+		print("CLIENT: Sent handshake!")
 
 func cancel_networking():
 	connected_peer = {

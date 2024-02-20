@@ -46,6 +46,7 @@ func publish_click_event(grid_xy : Vector2):
 	peer.send_event("ClickEvent", [Match_State_Serialiser.vector_to_dict(grid_xy, false)])
 
 func publish_activity_event(context_name : String):
+	print("SERVER IS SENDING EVENT: " + context_name)
 	peer.send_event("ActivityEvent", [context_name])
 
 # DESERIALISING (NEVER FLIP - FLIPPING ONLY OCCURS ON REMOTE_SERVER)

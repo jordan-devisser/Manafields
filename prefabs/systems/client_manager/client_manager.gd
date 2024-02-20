@@ -28,6 +28,24 @@ var deployment_confirmed : bool = false # For online use only
 
 var poll_timer : Timer = null
 
+const ACTIVITY_STRINGS = {
+	"Fight_Mode": "Opponent is considering a Fight Order...",
+	"Fight_Mode_Rolling": "Opponent is rolling attacks for a Fight Order!",
+	"March_Mode": "Opponent is considering a March Order...",
+	"Move_Mode": "Opponent is considering a Move Order...",
+	"Shoot_Mode": "Opponent is considering a Shoot Order...",
+	"Shoot_Mode_Rolling": "Opponent is rolling attacks for a Shoot Order!",
+	"Elves_Faction_Mode": "Opponent is considering their Elves Faction Order...",
+	"Humans_Faction_Mode": "Opponent is considering their Humans Faction Order...",
+	"Orcs_Faction_Mode": "Opponent is considering their Orcs Faction Order...",
+	"Undead_Faction_Mode": "Opponent is considering their Undead Faction Order...",
+	"Cleric_Mode": "Opponent is considering their Cleric Heroic Ability Order...",
+	"Drummer_Mode": "Opponent is considering their Drummer Heroic Ability Order...",
+	"Warmaster_Mode": "Opponent is considering their Warmaster Heroic Ability Order...",
+	"Wizard_Mode": "Opponent is considering their Wizard Heroic Ability Order...",
+	"None": ""
+}
+
 func _init():
 	# For online games, set local_player_index immediately
 	if MatchSettings.is_online_game:
@@ -64,6 +82,11 @@ func _ready():
 	
 func _process(delta):
 	process_finite_state()
+	
+	if MatchSettings.is_online_game && match_state != null:
+		if (match_state.is_game_loop || match_state.is_game_over) && !currently_rolling:
+			if grid_manager.mouse_is_on_game_board():
+				server_facade.submit_click_event(grid_manager.grid_xy_from_mouse())
 	
 	# DEBUG - Press Tab to switch hotseat player
 	# if Input.is_action_just_pressed("ui_focus_next"):
@@ -1352,6 +1375,10 @@ func destroy_context_mode(clear_selection : bool):
 	}
 	context_destroy_queue.append(destroy_dict)
 	context_mode = null
+	
+	if MatchSettings.is_online_game && match_state != null:
+		if match_state.is_game_loop:
+			server_facade.submit_activity_event("None")
 
 func set_selected_unit(unit_data : Unit):
 	selected_unit = unit_data
@@ -1405,17 +1432,24 @@ func new_state_ready(state : Match_State):
 			# Start rolling!
 			var data : Pending_Combat_Data = match_state.pending_combat_data
 			ui_manager.run_combat_roll(data.to_hit_results, data.to_hit_target, data.to_break_results, data.to_break_target, data.total_damage)
-		
+			
+			# BUG - Context mode is destroyed instantly, hiding this activity event,
+			# but ONLY when the server is the one rolling attacks...
+			if MatchSettings.is_online_game:
+				if data is Pending_Melee_Data:
+					server_facade.submit_activity_event("Fight_Mode_Rolling")
+				elif data is Pending_Shoot_Data:
+					server_facade.submit_activity_event("Shoot_Mode_Rolling")
+			
 		# Evaluate March and Faction Order buttons
 		evaluate_multi_cost_actions()
 
 func new_click_event(grid_xy : Vector2):
-	print("Opponent clicked at: " + str(grid_xy))
-	pass
+	grid_manager.highlight_target_square(grid_xy)
 
 func new_activity_event(context_name : String):
-	print("Opponent is in context mode: " + context_name)
-	pass
+	var opponent_activity_string = ACTIVITY_STRINGS[context_name]
+	ui_manager.set_tooltip_constant(opponent_activity_string)
 
 func ok_to_drag(unit_data : Unit):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
@@ -1448,9 +1482,9 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		return
 	
 	# Send a ClickEvent to online oppponent (ONLY during game loop)
-	if match_state != null && grid_manager.is_within_grid(unit_data.grid_xy):
-		if MatchSettings.is_online_game && match_state.is_game_loop:
-			server_facade.submit_click_event(unit_data.grid_xy)
+	#if match_state != null && grid_manager.is_within_grid(unit_data.grid_xy):
+		#if MatchSettings.is_online_game && match_state.is_game_loop:
+			#server_facade.submit_click_event(unit_data.grid_xy)
 	
 	# If the Client_Manager has forced the grid on, switch it off again
 	if forced_grid_on:
@@ -1515,9 +1549,9 @@ func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 		return
 	
 	# Send a ClickEvent to online oppponent (ONLY during game loop)
-	if match_state != null && grid_manager.is_within_grid(grid_xy):
-		if MatchSettings.is_online_game && match_state.is_game_loop:
-			server_facade.submit_click_event(grid_xy)
+	#if match_state != null && grid_manager.is_within_grid(grid_xy):
+		#if MatchSettings.is_online_game && match_state.is_game_loop:
+			#server_facade.submit_click_event(grid_xy)
 	
 	# 1) If a context exists, pass the user event on
 	if context_mode != null:
