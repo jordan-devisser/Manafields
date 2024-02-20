@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://bhpeewjxdybyt"]
+[gd_scene load_steps=14 format=3 uid="uid://bhpeewjxdybyt"]
 
 [ext_resource type="Texture2D" uid="uid://c12iks6rh33e7" path="res://art/ui/manafields_big_title.png" id="1_6cuym"]
 [ext_resource type="Script" path="res://levels/main_menu.gd" id="1_6qdti"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://dcel7su3ogctu" path="res://art/ui/main_menu_news_button_disabled.png" id="9_gj2ov"]
 [ext_resource type="Texture2D" uid="uid://cltqn1mvim6sq" path="res://art/ui/main_menu_cart_button.png" id="9_rc3o3"]
 [ext_resource type="Texture2D" uid="uid://ip8aitjv6eob" path="res://art/ui/main_menu_cart_button_disabled.png" id="11_0b61r"]
+[ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="13_xcnwh"]
 
 [node name="Main" type="Node2D"]
 
@@ -186,6 +187,31 @@ offset_bottom = 64.0
 disabled = true
 texture_normal = ExtResource("9_rc3o3")
 texture_disabled = ExtResource("11_0b61r")
+
+[node name="Backdrop_Shadow" type="TextureRect" parent="UI_Manager"]
+offset_left = 210.0
+offset_top = 106.0
+offset_right = 450.0
+offset_bottom = 241.0
+mouse_filter = 2
+texture = ExtResource("13_xcnwh")
+
+[node name="News_Label" type="Label" parent="UI_Manager"]
+offset_left = 217.0
+offset_top = 126.0
+offset_right = 444.0
+offset_bottom = 219.0
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "NEWS:
+
+The Manafields Early Access is now live!
+
+Join the Discord (link below) to find opponents, discuss the game, and give feedback to assist with ongoing development."
+autowrap_mode = 2
 
 [connection signal="pressed" from="UI_Manager/Play_Online_Button" to="UI_Manager" method="_on_play_online_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Play_Local_Button" to="UI_Manager" method="_on_play_local_button_pressed"]
