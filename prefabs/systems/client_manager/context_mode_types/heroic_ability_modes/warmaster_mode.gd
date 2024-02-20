@@ -9,6 +9,8 @@ var selected_target : Unit = null
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
+	ui_manager.set_tooltip_constant("Select an enemy unit in range to pull them towards you.")
+	
 	if client_manager.selected_unit == null:
 		assert(false, "ERROR - Attempted to enter Warmaster Mode without a selected unit!")
 

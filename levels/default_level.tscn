@@ -1,4 +1,4 @@
-[gd_scene load_steps=77 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=78 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -784,6 +784,9 @@ sources/20 = SubResource("TileSetAtlasSource_copht")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
 size = Vector2(992, 736)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vcrw1"]
+size = Vector2(329, 24)
+
 [sub_resource type="Theme" id="Theme_bv4kb"]
 
 [node name="Main" type="Node2D"]
@@ -858,6 +861,27 @@ zoom = Vector2(0.75, 0.75)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
 script = ExtResource("16_sf2pl")
+
+[node name="Tooltip_Label" type="Label" parent="UI_Manager"]
+modulate = Color(1, 1, 1, 0.8)
+offset_left = 76.0
+offset_top = 6.0
+offset_right = 404.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 7
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Area2D" type="Area2D" parent="UI_Manager/Tooltip_Label"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UI_Manager/Tooltip_Label/Area2D"]
+position = Vector2(164.5, 11)
+shape = SubResource("RectangleShape2D_vcrw1")
 
 [node name="Left_Margin_Container" type="MarginContainer" parent="UI_Manager"]
 offset_right = 40.0
@@ -1488,6 +1512,9 @@ grow_vertical = 2
 [connection signal="switched_hotseat_player" from="Event_Bus" to="UI_Manager" method="_on_event_bus_switched_hotseat_player"]
 [connection signal="unit_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_unit_clicked"]
 [connection signal="input_event" from="Grid_Manager/Grid_Area" to="Grid_Manager" method="_on_grid_area_input_event"]
+[connection signal="input_event" from="UI_Manager/Tooltip_Label/Area2D" to="UI_Manager" method="_on_tooltip_input_event"]
+[connection signal="mouse_entered" from="UI_Manager/Tooltip_Label/Area2D" to="UI_Manager" method="_on_tooltip_mouse_entered"]
+[connection signal="mouse_exited" from="UI_Manager/Tooltip_Label/Area2D" to="UI_Manager" method="_on_tooltip_mouse_exited"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Move_Button" to="Event_Bus" method="_on_move_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Move_Button" to="UI_Manager" method="_on_move_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Fight_Button" to="Event_Bus" method="_on_fight_button_pressed"]

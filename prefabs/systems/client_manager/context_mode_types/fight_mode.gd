@@ -14,6 +14,8 @@ var grid_was_visible : bool = false
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
+	ui_manager.set_tooltip_constant("Click to target an enemy unit in melee.")
+	
 	self.selected_unit = client_manager.selected_unit
 	self.fight_squares = get_fight_squares(selected_unit)
 	

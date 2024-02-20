@@ -22,6 +22,8 @@ const ABILITY_RANGE = 3
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
+	ui_manager.set_tooltip_constant("Pick 2 friendly units in range, move each of them up to 2 squares.")
+	
 	var unit = client_manager.selected_unit
 	var order_points_cost = client_manager.evaluate_ability_cost(unit)
 	

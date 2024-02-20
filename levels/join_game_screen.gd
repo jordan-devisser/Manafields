@@ -19,6 +19,7 @@ func attempt_join():
 	NetworkSettings.handshake_received.connect(self._on_handshake_received)
 	NetworkSettings.waiting_for_server.connect(self._on_waiting_for_server)
 	NetworkSettings.client_version_mismatch.connect(self._on_client_version_mismatch)
+	NetworkSettings.client_timed_out.connect(self._on_client_timed_out)
 	
 	var join_code = text_field.text
 	NetworkSettings.join_game(MatchSettings.p2_army_list_basic, join_code + "zzzzzzzzzzzzzzz")
@@ -26,6 +27,9 @@ func attempt_join():
 func _on_join_button_pressed():
 	if text_field.text != "":
 		attempt_join()
+
+func _on_line_edit_text_submitted(_new_text):
+	_on_join_button_pressed()
 
 func _on_back_button_pressed():
 	NetworkSettings.cancel_networking()
@@ -46,8 +50,10 @@ func _on_handshake_received():
 	updates_label.text = "Handshake received!"
 
 func _on_waiting_for_server():
-	updates_label.text = "Game has begun. Waiting for server..."
+	updates_label.text = "Waiting for server to begin the game..."
 
 func _on_client_version_mismatch():
 	updates_label.text = "Match cancelled: Client versions did not match!"
-	NetworkSettings.cancel_networking()
+
+func _on_client_timed_out():
+	updates_label.text = "Connection to server timed out! Please try again."

@@ -3,6 +3,11 @@ extends CanvasLayer
 @onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
 var dice_roller_ui = null
 
+@onready var tooltip = $Tooltip_Label
+var tooltip_fade_timer : Timer = null
+var hide_tooltip : bool = false
+const TOOLTIP_DEFAULT_VISIBILITY = 0.8
+
 @onready var game_over_prefab = preload("res://prefabs/ui_prefabs/game_over_panel.tscn")
 
 @onready var stats_mini_frame = get_node("Bottom_Left_Button_Container/Stats_Mini_Frame")
@@ -286,6 +291,27 @@ func set_selected_order(order : String):
 func add_combat_summary(combat_summary : Control):
 	get_node("CenterContainer").add_child(combat_summary)
 
+func clear_tooltip():
+	tooltip.text = ""
+
+func set_tooltip_constant(message : String):
+	tooltip.text = message
+
+func set_tooltip_fade(message : String, fade_time : float):
+	tooltip.text = message
+	
+	if tooltip_fade_timer != null:
+		tooltip_fade_timer.stop()
+		tooltip_fade_timer.queue_free()
+	
+	tooltip_fade_timer = Timer.new()
+	tooltip_fade_timer.wait_time = fade_time
+	tooltip_fade_timer.autostart = true
+	tooltip_fade_timer.one_shot = true
+	tooltip_fade_timer.timeout.connect(func():
+		tooltip.text = ""
+	)
+
 func enable_cancel_confirm_buttons(order_points_cost : int, morale_points_cost : int):
 	disable_end_turn_button()
 	
@@ -369,3 +395,21 @@ func _on_game_log_button_pressed():
 	if client_manager.match_state != null:
 		if client_manager.match_state.is_game_loop || client_manager.match_state.is_game_over:
 			game_log_panel.visible = true
+
+# THESE ARE NOT MOBILE FRIENDLY
+func _on_tooltip_mouse_entered():
+	if !hide_tooltip:
+		tooltip.modulate.a = 0.1
+
+func _on_tooltip_mouse_exited():
+	if !hide_tooltip:
+		tooltip.modulate.a = TOOLTIP_DEFAULT_VISIBILITY
+
+func _on_tooltip_input_event(viewport, event, shape_idx):
+	if Input.is_action_just_pressed("click"):
+		if tooltip.modulate.a > 0:
+			hide_tooltip = true
+			tooltip.modulate.a = 0
+		else:
+			hide_tooltip = false
+			tooltip.modulate.a = TOOLTIP_DEFAULT_VISIBILITY

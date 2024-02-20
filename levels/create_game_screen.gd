@@ -36,6 +36,7 @@ func show_join_code():
 	join_code_label.text = "[center]" + join_code + "[/center]"
 	join_code_label.visible = true
 	_on_creating_server()
+	
 
 func _on_back_button_pressed():
 	NetworkSettings.cancel_networking()

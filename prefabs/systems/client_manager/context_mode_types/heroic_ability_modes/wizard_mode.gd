@@ -8,6 +8,8 @@ var grid_was_visible : bool
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 
+	ui_manager.set_tooltip_constant("Units shown in red will be pushed away from the Wizard. Press Confirm or Cancel.")
+
 	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
 	self.grid_was_visible = grid_manager.grid_visible
 	

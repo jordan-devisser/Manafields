@@ -18,6 +18,8 @@ var submittable_moves : Array # Array of Dicts, schema: { 'unit': Unit, 'new_pos
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
+	ui_manager.set_tooltip_constant("All friendly units (that are not in combat) can move 1 square.\n(Cannot end adjacent to enemies)")
+	
 	# DO NOT MUTATE
 	self.grid_array = client_manager.match_state.grid_array
 	

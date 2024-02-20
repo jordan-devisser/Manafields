@@ -12,6 +12,8 @@ var submittable_moves : Array = [] # schema { 'unit': Unit, 'new_pos': Vector2 }
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 
+	ui_manager.set_tooltip_constant("Teleport up to 3 friendly units onto objectives, then press Confirm.")
+
 	# Update legal squares once on init, and then after each ghost move
 	legal_squares = get_legal_squares()
 	

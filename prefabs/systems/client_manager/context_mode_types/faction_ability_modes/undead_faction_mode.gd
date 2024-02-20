@@ -4,6 +4,8 @@ class_name Undead_Faction_Mode
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 
+	ui_manager.set_tooltip_constant("Press Confirm to receive 3 FREE March Orders this turn.")
+
 	var highlight_squares = []
 
 	for prefab in grid_manager.units_container.get_children():

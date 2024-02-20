@@ -164,6 +164,7 @@ func process_debug_outputs():
 
 func process_phase_game_loop():
 	if match_state.is_game_loop && match_state.active_player == local_player_index && context_mode == null:
+		ui_manager.set_tooltip_constant("Remember:\nYou cannot control objectives until your General is outside of your territory.")
 		ui_manager.enable_end_turn_button()
 	else:
 		ui_manager.disable_end_turn_button()
@@ -1313,6 +1314,9 @@ func destroy_context_mode(clear_selection : bool):
 	
 	# Set all Order Buttons to default styling
 	ui_manager.set_active_order_button("NONE")
+	
+	# Clear the tooltip
+	ui_manager.clear_tooltip()
 	
 	if context_mode == null:
 		return
