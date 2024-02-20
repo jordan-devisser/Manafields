@@ -31,6 +31,7 @@ func _init(local_server : Local_Server):
 	peer.on_event("ElvesActionEvent", self._on_elves_action_event.bind(peer))
 	
 	peer.on_event("PollStateActionEvent", self._on_poll_state_action_event.bind(peer))
+	peer.on_event("ClickEvent", self._on_click_event.bind(peer))
 
 # SERIALISING (NEVER FLIP - FLIPPING ONLY OCCURS ON REMOTE_SERVER)
 
@@ -39,6 +40,9 @@ func publish_state(state : Match_State):
 	peer.send_event("NewStateEvent", [match_state_dict])
 
 	print("SERVER: Sent new state to client! Tick num was: " + str(state.tick_num))
+
+func publish_click_event(grid_xy : Vector2):
+	peer.send_event("ClickEvent", [Match_State_Serialiser.vector_to_dict(grid_xy, false)])
 
 # DESERIALISING (NEVER FLIP - FLIPPING ONLY OCCURS ON REMOTE_SERVER)
 # (PLAYER INDEX IS ALWAYS 1, THESE HANDLERS ARE FOR INCOMING P2 ACTIONS)
@@ -124,6 +128,10 @@ func _on_elves_action_event(submittable_moves : Array, _peer : MatchaPeer):
 
 func _on_poll_state_action_event(local_tick_num : int, _peer : MatchaPeer):
 	server.poll_new_state(local_tick_num)
+
+func _on_click_event(pos : Dictionary, _peer : MatchaPeer):
+	var grid_xy = Match_State_Serialiser.vector_from_dict(pos, false)
+	server.new_click_event(grid_xy)
 
 
 

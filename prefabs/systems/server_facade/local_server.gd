@@ -2442,6 +2442,13 @@ func count_successful_rolls(roll_results : Array, target_value : int):
 			count += 1
 	return count
 
+func submit_click_event(grid_xy : Vector2):
+	if remote_client != null:
+		remote_client.publish_click_event(grid_xy)
+
+func new_click_event(grid_xy : Vector2):
+	server_facade.new_click_event(grid_xy)
+
 func notify_roll_completed(player : int):
 	# flag players that have completed their roll
 	if authoritative_match_state.is_priority:

@@ -9,6 +9,7 @@ func _init(server_facade : Server_Facade):
 
 	# Listen for NewStateEvents coming over the wire from Player 1
 	peer.on_event("NewStateEvent", self._on_new_state_event.bind(peer))
+	peer.on_event("ClickEvent", self._on_click_event.bind(peer))
 
 # DESERIALISING (ALWAYS FLIP WHEN RECEIVING STATE)
 
@@ -16,6 +17,10 @@ func _on_new_state_event(state : Dictionary, _peer : MatchaPeer):
 	# NOTE: Match_State_Serialiser.match_state_from_dict will flip vectors automatically
 	var match_state : Match_State = Match_State_Serialiser.match_state_from_dict(state)
 	server_facade.new_state_ready(match_state)
+
+func _on_click_event(pos : Dictionary, _peer : MatchaPeer):
+	var grid_xy = Match_State_Serialiser.vector_from_dict(pos, true)
+	server_facade.new_click_event(grid_xy)
 
 # SERIALISING (ALWAYS FLIP (BACK TO NORMAL) WHEN SENDING ACTIONS)
 
@@ -100,3 +105,6 @@ func notify_roll_completed(player : int):
 
 func poll_new_state(local_tick_num : int):
 	peer.send_event("PollStateActionEvent", [local_tick_num])
+
+func submit_click_event(grid_xy : Vector2):
+	peer.send_event("ClickEvent", [Match_State_Serialiser.vector_to_dict(grid_xy, true)])

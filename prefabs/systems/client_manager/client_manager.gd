@@ -1393,6 +1393,10 @@ func new_state_ready(state : Match_State):
 		# Evaluate March and Faction Order buttons
 		evaluate_multi_cost_actions()
 
+func new_click_event(grid_xy : Vector2):
+	print("Opponent clicked at: " + str(grid_xy))
+	pass
+
 func ok_to_drag(unit_data : Unit):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
 	if context_mode is Rolling_Mode:
@@ -1423,14 +1427,15 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return
 	
+	# Send a ClickEvent to online oppponent (ONLY during game loop)
+	if match_state != null && grid_manager.is_within_grid(unit_data.grid_xy):
+		if MatchSettings.is_online_game && match_state.is_game_loop:
+			server_facade.submit_click_event(unit_data.grid_xy)
+	
 	# If the Client_Manager has forced the grid on, switch it off again
 	if forced_grid_on:
 		forced_grid_on = false
 		grid_manager.hide_grid()
-	
-	# TO-DO: Handle user actions outside of game loop!
-	#if phase != Phase.GAME_LOOP:
-		#return
 	
 	# If a context mode exists, route user actions to context mode!
 	if context_mode != null:
@@ -1488,6 +1493,11 @@ func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
 	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return
+	
+	# Send a ClickEvent to online oppponent (ONLY during game loop)
+	if match_state != null && grid_manager.is_within_grid(grid_xy):
+		if MatchSettings.is_online_game && match_state.is_game_loop:
+			server_facade.submit_click_event(grid_xy)
 	
 	# 1) If a context exists, pass the user event on
 	if context_mode != null:

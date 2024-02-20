@@ -66,6 +66,12 @@ func notify_roll_completed(player : int):
 func poll_new_state(local_tick_num : int):
 	server.poll_new_state(local_tick_num)
 
+func submit_click_event(grid_xy : Vector2):
+	server.submit_click_event(grid_xy)
+
 # Local_Server OR Remote_Server will deliver new state here to be sent to Client_Manager
 func new_state_ready(state : Match_State):
 	client_manager.new_state_ready(state)
+
+func new_click_event(grid_xy : Vector2):
+	client_manager.new_click_event(grid_xy)
