@@ -69,9 +69,15 @@ func poll_new_state(local_tick_num : int):
 func submit_click_event(grid_xy : Vector2):
 	server.submit_click_event(grid_xy)
 
+func submit_activity_event(context_name : String):
+	server.submit_activity_event(context_name)
+
 # Local_Server OR Remote_Server will deliver new state here to be sent to Client_Manager
 func new_state_ready(state : Match_State):
 	client_manager.new_state_ready(state)
 
 func new_click_event(grid_xy : Vector2):
 	client_manager.new_click_event(grid_xy)
+
+func new_activity_event(context_name : String):
+	client_manager.new_activity_event(context_name)

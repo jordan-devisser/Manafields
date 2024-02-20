@@ -1236,24 +1236,40 @@ func get_heroic_context_mode(unit_data : Unit):
 		false
 	
 	if unit_data is Warmaster_Unit:
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Warmaster_Mode")
 		return Warmaster_Mode.new(self, grid_manager, ui_manager)
 	elif unit_data is Wizard_Unit:
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Wizard_Mode")
 		return Wizard_Mode.new(self, grid_manager, ui_manager)
 	elif unit_data is Cleric_Unit:
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Cleric_Mode")
 		return Cleric_Mode.new(self, grid_manager, ui_manager)
 	elif unit_data is Drummer_Unit:
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Drummer_Mode")
 		return Drummer_Mode.new(self, grid_manager, ui_manager)
 	else:
 		assert(false, "ERROR - Could not resolve the concrete type for provided Hero Unit when attempting to get context mode for ability.")
 
 func get_faction_context_mode(faction_str : String):
 	if faction_str == "humans":
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Humans_Faction_Mode")
 		return Humans_Faction_Mode.new(self, grid_manager, ui_manager)
 	elif faction_str == "elves":
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Elves_Faction_Mode")
 		return Elves_Faction_Mode.new(self, grid_manager, ui_manager)
 	elif faction_str == "orcs":
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Orcs_Faction_Mode")
 		return Orcs_Faction_Mode.new(self, grid_manager, ui_manager)
 	elif faction_str == "undead":
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Undead_Mode")
 		return Undead_Faction_Mode.new(self, grid_manager, ui_manager)
 	else:
 		assert(false, "ERROR - Could not resolve the concrete type for Faction Order context mode.")
@@ -1395,6 +1411,10 @@ func new_state_ready(state : Match_State):
 
 func new_click_event(grid_xy : Vector2):
 	print("Opponent clicked at: " + str(grid_xy))
+	pass
+
+func new_activity_event(context_name : String):
+	print("Opponent is in context mode: " + context_name)
 	pass
 
 func ok_to_drag(unit_data : Unit):
@@ -1555,14 +1575,20 @@ func _on_event_bus_action_button_pressed(button : String):
 	# 6) Create the new context mode
 	if button == "MOVE":
 		context_mode = Move_Mode.new(self, grid_manager, ui_manager)
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Move_Mode")
 		ui_manager.set_selected_order("MOVE")
 		ui_manager.set_active_order_button("MOVE")
 	elif button == "FIGHT":
 		context_mode = Fight_Mode.new(self, grid_manager, ui_manager)
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Fight_Mode")
 		ui_manager.set_selected_order("FIGHT")
 		ui_manager.set_active_order_button("FIGHT")
 	elif button == "SHOOT":
 		context_mode = Shoot_Mode.new(self, grid_manager, ui_manager)
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("Shoot_Mode")
 		ui_manager.set_selected_order("SHOOT")
 		ui_manager.set_active_order_button("SHOOT")
 	elif button == "ABILITY":
@@ -1572,6 +1598,8 @@ func _on_event_bus_action_button_pressed(button : String):
 		pass
 	elif button == "MARCH":
 		context_mode = March_Mode.new(self, grid_manager, ui_manager)
+		if MatchSettings.is_online_game:
+			server_facade.submit_activity_event("March_Mode")
 		ui_manager.set_selected_order("MARCH")
 		ui_manager.set_active_order_button("MARCH")
 	elif button == "FACTION":

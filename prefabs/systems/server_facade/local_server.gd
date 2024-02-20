@@ -2446,8 +2446,15 @@ func submit_click_event(grid_xy : Vector2):
 	if remote_client != null:
 		remote_client.publish_click_event(grid_xy)
 
+func submit_activity_event(context_name : String):
+	if remote_client != null:
+		remote_client.publish_activity_event(context_name)
+
 func new_click_event(grid_xy : Vector2):
 	server_facade.new_click_event(grid_xy)
+
+func new_activity_event(context_name : String):
+	server_facade.new_activity_event(context_name)
 
 func notify_roll_completed(player : int):
 	# flag players that have completed their roll
