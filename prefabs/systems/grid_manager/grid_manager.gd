@@ -68,7 +68,7 @@ func _on_event_bus_state_ready(state : Match_State):
 		initialised = true
 	
 	# Do not delete units when new state arrives during deployment!
-	if state.is_deploy_loop:
+	if state.is_deploy_loop && state.player_data[client_manager.local_player_index].deployment_tray.size() != 0:
 		return
 
 	update_objective_control()

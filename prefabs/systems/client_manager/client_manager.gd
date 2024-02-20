@@ -4,7 +4,7 @@ class_name Client_Manager
 enum Phase {AWAITING, MATCH_SETUP, DEPLOY_LOOP, PRIORITY, GAME_LOOP, GAME_OVER}
 var phase : Phase = Phase.AWAITING
 
-var local_player_index : int = 0
+var local_player_index : int = -1
 
 var context_mode : Context_Mode = null
 var context_destroy_queue : Array[Dictionary] = [] # Contains Dict of scheme { context_mode : ContextMode, frames_alive : int }
@@ -27,6 +27,14 @@ var currently_rolling : bool = false
 var deployment_confirmed : bool = false # For online use only
 
 var poll_timer : Timer = null
+
+func _init():
+	# For online games, set local_player_index immediately
+	if MatchSettings.is_online_game:
+		self.local_player_index = NetworkSettings.local_player_index
+	elif MatchSettings.is_hotseat_game:
+		# Start local games as Player 1
+		self.local_player_index = 0
 
 func _ready():
 	event_bus.flag_entered_phase_awaiting()

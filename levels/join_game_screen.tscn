@@ -129,6 +129,7 @@ theme_override_fonts/font = ExtResource("6_5arb0")
 theme_override_styles/normal = ExtResource("8_ev47l")
 theme_override_styles/focus = ExtResource("8_ev47l")
 theme_override_styles/read_only = ExtResource("8_ev47l")
+alignment = 1
 
 [node name="Join_Button" type="Button" parent="UI_Manager/List_Select_Panel/MarginContainer/HBoxContainer"]
 custom_minimum_size = Vector2(0, 32)
