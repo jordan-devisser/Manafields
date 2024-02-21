@@ -50,14 +50,12 @@ func _process(delta):
 		# If both handshakes complete, wait for the server to begin the game:
 		if local_handshake_complete && remote_handshake_complete:
 			waiting_for_server.emit()
-			send_handshake()
 
 func create_game(army_list : Dictionary):
 	# Set self as player 1
 	local_player_index = 0
 	local_army_list = army_list
 	room = MatchaRoom.create_server_room()
-	
 	creating_server.emit()
 
 func join_game(army_list : Dictionary, join_code : String):
