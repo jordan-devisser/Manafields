@@ -50,14 +50,12 @@ func _process(delta):
 		# If both handshakes complete, wait for the server to begin the game:
 		if local_handshake_complete && remote_handshake_complete:
 			waiting_for_server.emit()
-			send_handshake()
 
 func create_game(army_list : Dictionary):
 	# Set self as player 1
 	local_player_index = 0
 	local_army_list = army_list
 	room = MatchaRoom.create_server_room()
-	
 	creating_server.emit()
 
 func join_game(army_list : Dictionary, join_code : String):
@@ -98,7 +96,6 @@ func search_for_peer():
 			peer.on_event("game_ready", self._on_peer_game_ready.bind(peer))
 		
 		peer_found = true
-		room = null
 
 func send_handshake():
 	connected_peer.matcha_peer.send_event("handshake", [{
@@ -150,7 +147,7 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 		client_version_mismatch.emit()
 		NetworkSettings.cancel_networking()
 		return
-	
+
 	handshake_received.emit()
 	remote_handshake_complete = true
 

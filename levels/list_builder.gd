@@ -9,6 +9,7 @@ var grey_button_stylebox = load("res://prefabs/ui_prefabs/nine_patch_buttons/def
 @onready var unit_selection = get_node("Unit_Selection")
 @onready var unit_stats_panel = unit_selection.get_node("Unit_Stats_Panel")
 
+@onready var scroll_container = list_builder.get_node("Army_List_Panel/MarginContainer/ScrollContainer")
 @onready var general_container = list_builder.get_node("Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/General_Container")
 @onready var heroes_container = list_builder.get_node("Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container")
 @onready var troops_container = list_builder.get_node("Army_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container")
@@ -409,6 +410,12 @@ func add_troop_unit(unit_name : String):
 	
 	rebuild_units_in_list()
 	_on_close_button_pressed()
+	call_deferred("scroll_to_bottom")
+
+func scroll_to_bottom():
+	# Move to the bottom of the unit list to save the user some scrolling
+	var scroll_bar = scroll_container.get_v_scroll_bar()
+	scroll_bar.value = scroll_bar.max_value
 
 func _on_warmaster_button_pressed():
 	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("warmaster"))
