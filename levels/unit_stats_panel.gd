@@ -81,10 +81,10 @@ func populate_stats_panel(unit_data : Unit):
 		"cleric":
 			notes_label.text = "HEROIC ABILITY:\n\nPick 1 friendly unit (within 3) to fully heal. Cannot select self."
 		"infantry":
-			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders."
+			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders.\n+1 Damage vs Cavalry"
 		"cavalry":
-			notes_label.text = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)"
+			notes_label.text = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n+1 Damage vs Archers"
 		"archers":
-			notes_label.text = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2)."
+			notes_label.text = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n+1 Damage vs Infantry"
 	
 	
