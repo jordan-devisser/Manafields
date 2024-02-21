@@ -27,6 +27,7 @@ var currently_rolling : bool = false
 var deployment_confirmed : bool = false # For online use only
 
 var poll_timer : Timer = null
+var latest_mouse_pos : Vector2 = Vector2(-1, -1)
 
 const ACTIVITY_STRINGS = {
 	"Fight_Mode": "Opponent is considering a Fight Order...",
@@ -86,7 +87,13 @@ func _process(delta):
 	if MatchSettings.is_online_game && match_state != null:
 		if (match_state.is_game_loop || match_state.is_game_over) && !currently_rolling:
 			if grid_manager.mouse_is_on_game_board():
-				server_facade.submit_click_event(grid_manager.grid_xy_from_mouse())
+				var current_mouse_pos = grid_manager.grid_xy_from_mouse()
+
+				# If the mouse position has changed since the last ClickEvent sent, send a new one
+				if self.latest_mouse_pos != current_mouse_pos:
+					server_facade.submit_click_event(current_mouse_pos)
+				
+				self.latest_mouse_pos = current_mouse_pos
 	
 	# DEBUG - Press Tab to switch hotseat player
 	# if Input.is_action_just_pressed("ui_focus_next"):
