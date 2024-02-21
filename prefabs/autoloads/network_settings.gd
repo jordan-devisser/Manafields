@@ -96,7 +96,6 @@ func search_for_peer():
 			peer.on_event("game_ready", self._on_peer_game_ready.bind(peer))
 		
 		peer_found = true
-		room = null
 
 func send_handshake():
 	connected_peer.matcha_peer.send_event("handshake", [{
@@ -148,7 +147,7 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 		client_version_mismatch.emit()
 		NetworkSettings.cancel_networking()
 		return
-	
+
 	handshake_received.emit()
 	remote_handshake_complete = true
 
