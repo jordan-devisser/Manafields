@@ -3,4 +3,4 @@ extends Node
 var editable_list_path = null
 var editable_list_contents = null
 
-var client_version = "Client version: Alpha 0.2.4"
+var client_version = "Client version: Alpha 0.2.5"
