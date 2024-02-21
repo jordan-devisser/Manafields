@@ -2,12 +2,17 @@ extends Game_Server
 class_name Local_Server
 
 var authoritative_match_state : Match_State = null
+var rng : RandomNumberGenerator = null
 
 var remote_client : Remote_Client = null # Server_Remote instance, for online play only
 
 func _init(server_facade : Server_Facade):
 	super(server_facade)
 	
+	# Initialise the dice roller, calling randomize() only once
+	self.rng = RandomNumberGenerator.new()
+	self.rng.randomize()
+
 	if MatchSettings.is_online_game:
 		remote_client = Remote_Client.new(self)
 
@@ -2423,8 +2428,6 @@ func generate_priority_rolls():
 func roll_dice(num_dice : int):
 	var results = []
 	for dice in num_dice:
-		var rng = RandomNumberGenerator.new()
-		rng.randomize()
 		var result = rng.randi_range(1, 6)
 		results.append(result)
 	return results
