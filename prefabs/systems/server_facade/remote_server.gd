@@ -11,6 +11,9 @@ func _init(server_facade : Server_Facade):
 	peer.on_event("NewStateEvent", self._on_new_state_event.bind(peer))
 	peer.on_event("ClickEvent", self._on_click_event.bind(peer))
 	peer.on_event("ActivityEvent", self._on_activity_event.bind(peer))
+	
+	# Signal to the server that the client has loaded into the game
+	peer.send_event("game_ready")
 
 # DESERIALISING (ALWAYS FLIP WHEN RECEIVING STATE)
 

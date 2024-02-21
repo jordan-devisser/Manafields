@@ -1,12 +1,10 @@
-[gd_scene load_steps=11 format=3 uid="uid://b3bs1qj2uwpt8"]
+[gd_scene load_steps=9 format=3 uid="uid://b3bs1qj2uwpt8"]
 
 [ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="1_vdn8e"]
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/game_log_panel.gd" id="2_sx378"]
 [ext_resource type="Texture2D" uid="uid://c81kp88eei3nt" path="res://art/ui/log_close_button.png" id="2_xyowi"]
 [ext_resource type="StyleBox" uid="uid://by0ssi6gnv47n" path="res://prefabs/ui_prefabs/nine_patch_buttons/invert_nine_patch.tres" id="3_rqc5e"]
-[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="4_mjy4c"]
 [ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="5_2mgh3"]
-[ext_resource type="StyleBox" uid="uid://60odnm1aicg" path="res://prefabs/ui_prefabs/nine_patch_buttons/paper_nine_patch.tres" id="5_4yp67"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yevoq"]
 content_margin_left = 7.0
@@ -23,8 +21,8 @@ VScrollBar/styles/scroll_focus = SubResource("StyleBoxEmpty_f6gbf")
 [node name="Game_Log_Panel" type="Panel"]
 offset_left = 53.0
 offset_top = 87.0
-offset_right = 190.0
-offset_bottom = 196.0
+offset_right = 260.0
+offset_bottom = 242.0
 theme_override_styles/panel = ExtResource("1_vdn8e")
 script = ExtResource("2_sx378")
 
@@ -39,16 +37,16 @@ texture_normal = ExtResource("2_xyowi")
 layout_mode = 0
 offset_left = 4.0
 offset_top = 4.0
-offset_right = 133.0
-offset_bottom = 105.0
+offset_right = 203.0
+offset_bottom = 151.0
 theme_override_styles/panel = ExtResource("3_rqc5e")
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 4.0
-offset_right = 133.0
-offset_bottom = 105.0
+offset_right = 202.0
+offset_bottom = 149.0
 theme_override_constants/margin_left = 3
 theme_override_constants/margin_top = 3
 theme_override_constants/margin_right = 3
@@ -69,42 +67,5 @@ theme_override_constants/margin_right = 1
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-
-[node name="RichTextLabel" type="RichTextLabel" parent="MarginContainer/ScrollContainer/MarginContainer/VBoxContainer"]
-layout_direction = 2
-layout_mode = 2
-theme_override_colors/default_color = Color(0, 0, 0, 1)
-theme_override_fonts/normal_font = ExtResource("4_mjy4c")
-theme_override_fonts/bold_font = ExtResource("4_mjy4c")
-theme_override_fonts/italics_font = ExtResource("4_mjy4c")
-theme_override_font_sizes/normal_font_size = 8
-theme_override_font_sizes/bold_font_size = 8
-theme_override_font_sizes/italics_font_size = 8
-theme_override_styles/normal = ExtResource("5_4yp67")
-text = "PLAYER 1 TURN:
-
-- Infantry unit received Move Order.
-- Infantry unit received Move Order.
-- Cavalry unit received Move Order.
-
-Points: 3"
-fit_content = true
-scroll_active = false
-
-[node name="RichTextLabel2" type="RichTextLabel" parent="MarginContainer/ScrollContainer/MarginContainer/VBoxContainer"]
-layout_direction = 2
-layout_mode = 2
-theme_override_colors/default_color = Color(0, 0, 0, 1)
-theme_override_fonts/normal_font = ExtResource("4_mjy4c")
-theme_override_font_sizes/normal_font_size = 8
-theme_override_styles/normal = ExtResource("5_4yp67")
-text = "PLAYER 1 TURN:
-- Infantry unit received Move Order.
-- Infantry unit received Move Order.
-- Cavalry unit received Move Order.
-
-Points: 3"
-fit_content = true
-scroll_active = false
 
 [connection signal="pressed" from="Close_Log_Button" to="." method="_on_close_log_button_pressed"]

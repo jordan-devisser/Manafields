@@ -1,0 +1,44 @@
+[gd_scene load_steps=4 format=3 uid="uid://ov33hmhhewtx"]
+
+[ext_resource type="StyleBox" uid="uid://cxnmts2af85cy" path="res://prefabs/ui_prefabs/nine_patch_buttons/grey_glowing_nine_patch_button.tres" id="1_jv3hv"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="2_d4ipy"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/game_log_turn_entry.gd" id="2_ja5vt"]
+
+[node name="GameLogTurnEntry" type="PanelContainer"]
+theme_override_styles/panel = ExtResource("1_jv3hv")
+script = ExtResource("2_ja5vt")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_bottom = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="Turn_Title_Label" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_d4ipy")
+theme_override_font_sizes/font_size = 13
+text = "PLAYER ? - TURN ?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Order_Container" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Score_Label" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_d4ipy")
+theme_override_font_sizes/font_size = 8
+text = "SCORE: +?"
+horizontal_alignment = 1
+vertical_alignment = 1

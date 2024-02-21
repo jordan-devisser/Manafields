@@ -8,4 +8,4 @@ func _init(player_index : int, cost : int, morale_cost : int, num_targets : int)
 	self.num_targets = num_targets
 
 func summarise() -> String:
-	return "The March Order was issued to " + str(num_targets) + " units!"
+	return str(num_targets) + " units marched, up to 1 square each!"

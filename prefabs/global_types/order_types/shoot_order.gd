@@ -9,6 +9,6 @@ func _init(player_index : int, cost : int, attacker_instance_id : String, attack
 
 func summarise() -> String:
 	if target_killed:
-		return attacker_name + " killed " + target_name + " while carrying out a Shoot Order."
+		return attacker_name + " killed " + target_name + "! (Total Damage: " + str(total_damage) + ")"
 	else:
-		return attacker_name + " dealt " + str(total_damage) + " Damage to " + target_name + " with a Shoot Order."
+		return attacker_name + " shot " + target_name + "! (Total Damage: " + str(total_damage) + ")"

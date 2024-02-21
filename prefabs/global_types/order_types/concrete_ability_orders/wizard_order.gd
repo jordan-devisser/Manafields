@@ -9,4 +9,4 @@ func _init(player_index : int, cost : int, receiving_unit_instance_id : String, 
 	self.num_targets = num_targets
 
 func summarise() -> String:
-	return receiving_unit_name + " pushed " + str(num_targets) + " units back with an Ability Order!"
+	return receiving_unit_name + " pushed " + str(num_targets) + " enemies away!"

@@ -10,4 +10,4 @@ func _init(player_index : int, cost : int, receiving_unit_instance_id : String, 
 	self.receiving_unit_instance_id = receiving_unit_instance_id
 
 func summarise() -> String:
-	return self.receiving_unit_name + " received a Move Order (Cost: " + str(self.cost) + ")"
+	return self.receiving_unit_name + " unit moved!"

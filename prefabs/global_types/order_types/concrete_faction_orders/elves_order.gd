@@ -9,4 +9,19 @@ func _init(player_index : int, cost : int, target_instance_ids : Array, target_n
 	self.target_names = target_names
 
 func summarise() -> String:
-	return "Issued the Elves Faction Order, teleporting: " + str(target_names)
+	var output = "Elves Order: Teleported "
+	
+	var i = 0
+	for target in target_names:
+		if target_names.size() == 1:
+			output += target + " "
+		elif i == target_names.size() - 1:
+			output += " and " + target + " "
+		else:
+			output += target + ", "
+		
+		i += 1
+	
+	output += "onto objective squares!"
+	
+	return output

@@ -105,6 +105,7 @@ func _on_event_bus_state_ready(_new_state : Match_State):
 		
 	self.state = _new_state
 	update_player_panels()
+	game_log_panel.update_game_log(state.game_summary)
 
 func update_player_panels():
 	var local_player_index = client_manager.local_player_index

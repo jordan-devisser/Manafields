@@ -89,11 +89,14 @@ func search_for_peer():
 		
 		if local_player_index == 0:
 			print("SERVER: Peer found!")
+			
+			# Listen for signal from client that they have successfully loaded in
+			peer.on_event("game_ready", self._on_client_game_ready.bind(peer))
 		elif local_player_index == 1:
 			print("CLIENT: Peer found!")
 			
 			# Listen for the signal from server that it is ok to load in
-			peer.on_event("game_ready", self._on_peer_game_ready.bind(peer))
+			peer.on_event("game_ready", self._on_server_game_ready.bind(peer))
 		
 		peer_found = true
 
@@ -151,5 +154,9 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	handshake_received.emit()
 	remote_handshake_complete = true
 
-func _on_peer_game_ready(_peer : MatchaPeer):
+func _on_client_game_ready(_peer : MatchaPeer):
+	room = null
+
+func _on_server_game_ready(_peer : MatchaPeer):
 	progress_to_game()
+	room = null

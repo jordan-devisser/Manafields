@@ -20,5 +20,5 @@ func summarise() -> String:
 			else:
 				output += ", "
 	
-	output += " to move with an Ability Order."
+	output += " to move!"
 	return output

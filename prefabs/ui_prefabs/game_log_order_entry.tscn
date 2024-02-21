@@ -1,0 +1,78 @@
+[gd_scene load_steps=6 format=3 uid="uid://gdnew13o8pdc"]
+
+[ext_resource type="StyleBox" uid="uid://60odnm1aicg" path="res://prefabs/ui_prefabs/nine_patch_buttons/paper_nine_patch.tres" id="1_slbl8"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="2_0us4f"]
+[ext_resource type="Script" path="res://prefabs/ui_prefabs/game_log_order_entry.gd" id="2_yb747"]
+[ext_resource type="Texture2D" uid="uid://cjjqvyh2e7akq" path="res://art/ui/tiny_order_point_icon.png" id="3_5e6ib"]
+[ext_resource type="Texture2D" uid="uid://sknmevjvdu02" path="res://art/ui/tiny_morale_point_icon.png" id="4_eah84"]
+
+[node name="GameLogOrderEntry" type="PanelContainer"]
+theme_override_styles/panel = ExtResource("1_slbl8")
+script = ExtResource("2_yb747")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="Order_Name_Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_0us4f")
+theme_override_font_sizes/font_size = 11
+text = "? ORDER"
+vertical_alignment = 1
+
+[node name="Order_Point_Icon" type="TextureRect" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+texture = ExtResource("3_5e6ib")
+stretch_mode = 5
+
+[node name="Order_Points_Cost" type="Label" parent="VBoxContainer/HBoxContainer/Order_Point_Icon"]
+layout_mode = 2
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 10.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.527344, 0.753906, 0.910156, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_0us4f")
+theme_override_font_sizes/font_size = 12
+text = "?"
+
+[node name="Morale_Point_Icon" type="TextureRect" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+texture = ExtResource("4_eah84")
+stretch_mode = 5
+
+[node name="Morale_Points_Cost" type="Label" parent="VBoxContainer/HBoxContainer/Morale_Point_Icon"]
+layout_mode = 2
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 8.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.910156, 0.527344, 0.527344, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_0us4f")
+theme_override_font_sizes/font_size = 12
+text = "?"
+
+[node name="Order_Description_Label" type="Label" parent="VBoxContainer"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("2_0us4f")
+theme_override_font_sizes/font_size = 8
+text = "<Order Description>"
+autowrap_mode = 3
