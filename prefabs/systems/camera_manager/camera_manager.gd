@@ -7,6 +7,8 @@ extends Node2D
 
 @onready var grid_manager = get_parent()
 
+@onready var game_log = $"../../UI_Manager/Game_Log_Panel"
+
 var speed = 2
 var margin = 50
 
@@ -18,6 +20,10 @@ func _ready():
 	activate_static_cam()
 
 func _process(delta):
+	if game_log.visible:
+		# REALLY HACKY FIX TO STOP SCROLLS ON GAME LOG FROM CAUSING ZOOM
+		return
+	
 	if Input.is_action_just_pressed("scroll_up") && grid_manager.mouse_is_on_game_board():
 		if static_cam.is_current():
 			activate_zoom_pan_cam()

@@ -13,4 +13,4 @@ func _init(player_index : int, cost : int, receiving_unit_instance_id : String, 
 	self.num_healed = num_healed
 
 func summarise() -> String:
-	return receiving_unit_name + " healed " + target_name + " for " + str(num_healed) + " HP!"
+	return receiving_unit_name.to_pascal_case() + " healed " + target_name.to_pascal_case() + " for " + str(num_healed) + " HP!"

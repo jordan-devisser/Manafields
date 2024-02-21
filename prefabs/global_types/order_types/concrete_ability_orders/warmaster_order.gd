@@ -11,4 +11,4 @@ func _init(player_index : int, cost : int, receiving_unit_instance_id : String, 
 	self.target_name = target_name
 
 func summarise() -> String:
-	return receiving_unit_name + " pulled " + target_name + " closer!"
+	return receiving_unit_name.to_pascal_case() + " pulled " + target_name.to_pascal_case() + " closer!"

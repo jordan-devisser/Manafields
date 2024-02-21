@@ -14,7 +14,7 @@ func summarise() -> String:
 	var i = 0
 	for name in target_names:
 		if name is String:
-			output += name
+			output += name.to_pascal_case()
 			if i == target_names.size() - 2:
 				output += " and "
 			else:

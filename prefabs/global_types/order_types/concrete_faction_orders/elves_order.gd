@@ -14,11 +14,11 @@ func summarise() -> String:
 	var i = 0
 	for target in target_names:
 		if target_names.size() == 1:
-			output += target + " "
+			output += target.to_pascal_case() + " "
 		elif i == target_names.size() - 1:
-			output += " and " + target + " "
+			output += " and " + target.to_pascal_case() + " "
 		else:
-			output += target + ", "
+			output += target.to_pascal_case() + ", "
 		
 		i += 1
 	

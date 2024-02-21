@@ -9,4 +9,4 @@ func _init(player_index : int, cost : int, receiving_unit_instance_id : String, 
 	self.num_targets = num_targets
 
 func summarise() -> String:
-	return receiving_unit_name + " pushed " + str(num_targets) + " enemies away!"
+	return receiving_unit_name.to_pascal_case() + " pushed " + str(num_targets) + " enemies away!"

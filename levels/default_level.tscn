@@ -966,7 +966,6 @@ layout_mode = 2
 texture_normal = ExtResource("32_f62td")
 
 [node name="Game_Log_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container/HBoxContainer"]
-modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
 texture_normal = ExtResource("33_mthwf")
 
@@ -1212,9 +1211,6 @@ Line 1
 Line 2
 Line 3
 Line 4"
-
-[node name="Game_Log_Panel" parent="UI_Manager" instance=ExtResource("46_xum6j")]
-visible = false
 
 [node name="Stats_Panel_Maximised" type="NinePatchRect" parent="UI_Manager"]
 visible = false
@@ -1499,6 +1495,9 @@ offset_left = 81.0
 offset_right = -80.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Game_Log_Panel" parent="UI_Manager" instance=ExtResource("46_xum6j")]
+visible = false
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
