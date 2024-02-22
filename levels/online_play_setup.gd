@@ -17,15 +17,10 @@ extends CanvasLayer
 var confirmed_list = null
 var unpacked_army_lists = {}
 
-var no_saved_lists : bool = false
-
 func _ready():
 	refresh_saved_lists()
 
 func _process(delta):
-	if no_saved_lists:
-		get_tree().change_scene_to_file("res://levels/list_manager.tscn")
-	
 	if confirmed_list == null:
 		create_button.disabled = true
 		join_button.disabled = true
@@ -45,18 +40,12 @@ func _process(delta):
 		create_button.self_modulate.a = 1
 		join_button.self_modulate.a = 1
 
+
 func refresh_saved_lists():
 	drop_down.clear()
 	
-	if !DirAccess.dir_exists_absolute("user://army-lists"):
-		no_saved_lists = true
-		return
-	
 	var all_files = DirAccess.get_files_at("user://army-lists")
-	
-	if all_files.size() == 0:
-		get_tree().change_scene_to_file("res://levels/list_manager.tscn")
-	
+
 	for file in all_files:
 		if file.contains(".json"):
 			var this_file = FileAccess.open("user://army-lists/" + file, FileAccess.READ)

@@ -11,10 +11,26 @@ func _process(delta):
 	pass
 
 func _on_play_local_button_pressed():
-	get_tree().change_scene_to_file("res://levels/local_play_setup.tscn")
+	if army_available():
+		get_tree().change_scene_to_file("res://levels/local_play_setup.tscn")
+	else:
+		get_tree().change_scene_to_file("res://levels/list_manager.tscn")
 
 func _on_my_lists_button_pressed():
 	get_tree().change_scene_to_file("res://levels/list_manager.tscn")
 
 func _on_play_online_button_pressed():
-	get_tree().change_scene_to_file("res://levels/online_play_setup.tscn")
+	if army_available():
+		get_tree().change_scene_to_file("res://levels/online_play_setup.tscn")
+	else:
+		get_tree().change_scene_to_file("res://levels/list_manager.tscn")
+
+func army_available():
+	if !DirAccess.dir_exists_absolute("user://army-lists"):
+		return false
+		
+	var all_files = DirAccess.get_files_at("user://army-lists")
+	if not all_files:
+		return false
+			
+	return true
