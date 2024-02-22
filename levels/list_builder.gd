@@ -20,7 +20,6 @@ var grey_button_stylebox = load("res://prefabs/ui_prefabs/nine_patch_buttons/def
 @onready var undead_button : Button = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Container/Undead_Button")
 
 @onready var faction_drop_down = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/VBoxContainer2/Faction_Select_Dropdown")
-
 @onready var faction_notes_label = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/Faction_Notes_Label")
 @onready var list_name_field = get_node("List_Builder/List_Settings_Panel/MarginContainer/VBoxContainer/List_Name_Container/List_Name_LineEdit")
 
@@ -54,6 +53,12 @@ func _ready():
 	# Otherwise, default to Humans in list builder
 	else:
 		_on_humans_button_pressed()
+		
+func _process(delta):
+	# This is needed because LineEdit signals are not working on android with the Virtual Keyboard
+	var new_text = list_name_field.text
+	if new_text != list_name:
+		validate_and_set_list_name(new_text)
 
 func resume_list(faction : String, list_path : String, general : String, heroes : Array, troops : Array):
 	self.faction = faction
@@ -343,20 +348,25 @@ func _on_option_button_item_selected(index):
 func _on_back_button_pressed():
 	get_tree().change_scene_to_file("res://levels/list_manager.tscn")
 
-func _on_list_name_line_edit_text_changed(new_text):
+func validate_and_set_list_name(new_list_name):
 	# Do not allow empty strings
-	if len(new_text) < 1:
+	if len(new_list_name) < 1:
 		list_name = null
 		refresh_save_button()
 		return
 	
-	if new_text.to_lower()[0] not in ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"]:
+	
+	if new_list_name.to_lower()[0] not in ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"]:
 		list_name = null
 		refresh_save_button()
 		return
 	
-	list_name = new_text.replace(" ", "_")
+	list_name = new_list_name.replace(" ", "_")
+	
 	refresh_save_button()
+
+func _on_list_name_line_edit_text_changed(new_text):
+	validate_and_set_list_name(new_text)
 
 func clear_unit(category : String, unit_name : String):
 	match category:

@@ -167,6 +167,7 @@ offset_left = 16.0
 offset_top = 16.0
 offset_right = 288.0
 offset_bottom = 208.0
+mouse_filter = 1
 texture = ExtResource("7_d3q0h")
 region_rect = Rect2(0, 0, 64, 64)
 patch_margin_left = 3
@@ -182,6 +183,7 @@ offset_right = 260.0
 offset_bottom = 180.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/panel = ExtResource("8_sdvjf")
 
 [node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Builder/Army_List_Panel"]
@@ -539,6 +541,7 @@ offset_right = 260.0
 offset_bottom = 180.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/panel = ExtResource("8_sdvjf")
 
 [node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Unit_Selection/Unit_List_Panel"]
@@ -579,6 +582,7 @@ label_settings = SubResource("LabelSettings_pfxy0")
 [node name="Warmaster_Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/normal = ExtResource("20_2idr4")
 theme_override_styles/hover = ExtResource("20_2idr4")
 theme_override_styles/pressed = ExtResource("20_2idr4")
@@ -621,6 +625,7 @@ text = "ADD +"
 [node name="Wizard_Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/normal = ExtResource("20_2idr4")
 theme_override_styles/hover = ExtResource("20_2idr4")
 theme_override_styles/pressed = ExtResource("20_2idr4")
@@ -663,6 +668,7 @@ text = "ADD +"
 [node name="Drummer_Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/normal = ExtResource("20_2idr4")
 theme_override_styles/hover = ExtResource("20_2idr4")
 theme_override_styles/pressed = ExtResource("20_2idr4")
@@ -705,6 +711,7 @@ text = "ADD +"
 [node name="Cleric_Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Heroes_Container"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/normal = ExtResource("20_2idr4")
 theme_override_styles/hover = ExtResource("20_2idr4")
 theme_override_styles/pressed = ExtResource("20_2idr4")
@@ -760,6 +767,7 @@ label_settings = SubResource("LabelSettings_pfxy0")
 [node name="Infantry_Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/normal = ExtResource("20_2idr4")
 theme_override_styles/hover = ExtResource("20_2idr4")
 theme_override_styles/pressed = ExtResource("20_2idr4")
@@ -802,6 +810,7 @@ text = "ADD +"
 [node name="Cavalry_Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/normal = ExtResource("20_2idr4")
 theme_override_styles/hover = ExtResource("20_2idr4")
 theme_override_styles/pressed = ExtResource("20_2idr4")
@@ -844,6 +853,7 @@ text = "ADD +"
 [node name="Archers_Button" type="Button" parent="UI_Manager/Unit_Selection/Unit_List_Panel/MarginContainer/ScrollContainer/VBoxContainer/Troops_Container"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 1
 theme_override_styles/normal = ExtResource("20_2idr4")
 theme_override_styles/hover = ExtResource("20_2idr4")
 theme_override_styles/pressed = ExtResource("20_2idr4")
@@ -889,6 +899,7 @@ offset_left = 296.0
 offset_top = 16.0
 offset_right = 464.0
 offset_bottom = 253.0
+mouse_filter = 1
 texture = ExtResource("7_d3q0h")
 region_rect = Rect2(0, 0, 64, 64)
 patch_margin_left = 3
