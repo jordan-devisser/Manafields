@@ -615,7 +615,7 @@ static func grid_array_from_dict(dict_array : Array) -> Array:
 			elif dict_array[x][y] in ["OT"]:
 				y_column.append("OT")
 			elif dict_array[x][y].custom_class in ["Infantry_Unit", "Cavalry_Unit", "Archers_Unit", 
-			"Warmaster_Unit", "Wizard_Unit", "Drummer_Unit", "Cleric_Unit"]:
+			"Warmaster_Unit", "Wizard_Unit", "Drummer_Unit", "Cleric_Unit", "Zombie_Unit"]:
 				y_column.append(unit_from_dict(dict_array[x][y]))
 			else:
 				assert(false, "ERROR - Attempted to deserialise a cell from grid_array, but did not recognise value! Value was: " + str(dict_array[x][y]))
@@ -677,13 +677,15 @@ static func unit_from_dict(dict : Dictionary) -> Unit:
 		elif dict["custom_class"] == "Cleric_Unit":
 			output = Cleric_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy, is_general)
 	
-	elif dict["custom_class"] in ["Infantry_Unit", "Cavalry_Unit", "Archers_Unit"]:
+	elif dict["custom_class"] in ["Infantry_Unit", "Cavalry_Unit", "Archers_Unit", "Zombie_Unit"]:
 		if dict["custom_class"] == "Infantry_Unit":
 			output = Infantry_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy)
 		elif dict["custom_class"] == "Cavalry_Unit":
 			output = Cavalry_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy)
 		elif dict["custom_class"] == "Archers_Unit":
 			output = Archers_Unit.new(player_index, instance_id, faction, hp_lost, grid_xy)
+		elif dict["custom_class"] == "Zombie_Unit":
+			output = Zombie_Unit.new(player_index, instance_id, hp_lost, grid_xy)
 	
 	return output
 
