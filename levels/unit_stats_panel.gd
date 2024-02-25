@@ -40,6 +40,8 @@ func populate_stats_panel(unit_data : Unit):
 			notes_label.text = "HEROIC ABILITY:\n\nPick 2 friendly units (within 3) to move 2 squares."
 		"cleric":
 			notes_label.text = "HEROIC ABILITY:\n\nPick 1 friendly unit (within 3) to fully heal. Cannot select self."
+		"zombie":
+			notes_label.text = "Zombie units can end their March Order moves adjacent to enemies. Zombies do not award Morale when they die."
 		"infantry_level1":
 			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders.\n+1 Damage vs Cavalry"
 		"infantry_level1":
