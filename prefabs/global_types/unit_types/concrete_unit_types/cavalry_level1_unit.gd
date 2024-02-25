@@ -1,12 +1,12 @@
-extends Troops_Unit
-class_name Infantry_Unit
+extends Cavalry_Unit
+class_name Cavalry_Level1_Unit
 
-const UNIT_NAME = "infantry"
+const UNIT_NAME = "cavalry_level1"
 const POINTS_COST = 15
 
-const HP_TOTAL = 12
-const SPEED = 3
-const ARMOUR = 4
+const HP_TOTAL = 8
+const SPEED = 4
+const ARMOUR = 3
 
 const MELEE_TO_HIT = 4
 const MELEE_DAMAGE = 2

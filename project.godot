@@ -20,6 +20,7 @@ DebugArmySelections="*res://prefabs/autoloads/debug_army_selections.gd"
 MatchSettings="*res://prefabs/autoloads/match_settings.gd"
 MenuGlobals="*res://prefabs/autoloads/menu_globals.gd"
 NetworkSettings="*res://prefabs/autoloads/network_settings.gd"
+GlobalTextures="*res://prefabs/autoloads/global_textures.gd"
 
 [debug]
 

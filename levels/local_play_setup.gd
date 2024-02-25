@@ -11,13 +11,6 @@ extends CanvasLayer
 
 @onready var start_button = get_node("Start_Button")
 
-@onready var ICONS = {
-	"humans": preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
-	"elves": preload("res://art/comissioned_placeholder/no_anims/elves/elf_infantry_no_anim.png"),
-	"orcs": preload("res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png"),
-	"undead": preload("res://art/comissioned_placeholder/no_anims/undead/undead_infantry_no_anim.png")
-}
-
 var p1_confirmed_list = null
 var p2_confirmed_list = null
 
@@ -57,8 +50,8 @@ func refresh_saved_lists():
 			unpacked_army_lists[file] = contents
 			
 			# Create an item in both player drop-downs for this list
-			p1_drop_down.add_icon_item(ICONS[contents["faction"]], file.replace(".json", ""))
-			p2_drop_down.add_icon_item(ICONS[contents["faction"]], file.replace(".json", ""))
+			p1_drop_down.add_icon_item(GlobalTextures.STATIC_TEXTURES[contents["faction"]].infantry_level2, file.replace(".json", ""))
+			p2_drop_down.add_icon_item(GlobalTextures.STATIC_TEXTURES[contents["faction"]].infantry_level2, file.replace(".json", ""))
 
 func _on_list_button_pressed(path : String):
 	print(path)

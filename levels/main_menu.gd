@@ -30,7 +30,26 @@ func army_available():
 		return false
 		
 	var all_files = DirAccess.get_files_at("user://army-lists")
-	if not all_files:
-		return false
+
+	var valid_list_count : int = 0
+	var lists_for_removal = []
+	
+	for file in all_files:
+		if file.contains(".json"):
+			var this_file = FileAccess.open("user://army-lists/" + file, FileAccess.READ)
+			var contents = JSON.parse_string(this_file.get_as_text())
 			
-	return true
+			if !contents.has("version") || contents["version"] != MenuGlobals.client_version:
+				lists_for_removal.append(file)
+			else:
+				valid_list_count += 1
+	
+	# Avoid deleting items when iterating over the list above
+	var saves = null
+	for list in lists_for_removal:
+		print("MAIN MENU: DELETED AN OUT OF DATE LIST")
+		if saves == null: 
+			saves = DirAccess.open("user://army-lists")
+		saves.remove(list)
+	
+	return valid_list_count > 0

@@ -11,13 +11,6 @@ signal list_delete_button_pressed(path : String)
 @onready var grey_stylebox = preload("res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres")
 @onready var gold_stylebox = preload("res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres")
 
-@onready var ICONS = {
-	"humans": preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
-	"elves": preload("res://art/comissioned_placeholder/no_anims/elves/elf_infantry_no_anim.png"),
-	"orcs": preload("res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png"),
-	"undead": preload("res://art/comissioned_placeholder/no_anims/undead/undead_infantry_no_anim.png")
-}
-
 var list_name : String
 
 func _ready():
@@ -30,7 +23,7 @@ func set_list_path(list_path : String):
 	item_button.text = list_name
 
 func set_list_faction(faction : String):
-	item_button.icon = ICONS[faction]
+	item_button.icon = GlobalTextures.STATIC_TEXTURES[faction].infantry_level2
 
 func set_read_only():
 	item_button.add_theme_font_size_override("font_size", 24)
