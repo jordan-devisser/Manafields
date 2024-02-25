@@ -2,6 +2,7 @@ extends Hero_Unit
 class_name Cleric_Unit
 
 const UNIT_NAME = "cleric"
+const PRETTY_NAME = "Cleric"
 const POINTS_COST = 20
 
 const HP_TOTAL = 10
@@ -15,4 +16,4 @@ func _init(player_index : int, instance_id : String, faction : String, hp_lost :
 	var melee = Melee_Profile.new(MELEE_TO_HIT, MELEE_DAMAGE)
 	
 	super(player_index, instance_id, faction, hp_lost, grid_xy,
-	UNIT_NAME, POINTS_COST, HP_TOTAL, SPEED, ARMOUR, melee, null, is_general)
+	UNIT_NAME, PRETTY_NAME, POINTS_COST, HP_TOTAL, SPEED, ARMOUR, melee, null, is_general)

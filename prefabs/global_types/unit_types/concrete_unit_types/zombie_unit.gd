@@ -2,6 +2,7 @@ extends Troops_Unit
 class_name Zombie_Unit
 
 const UNIT_NAME = "zombie"
+const PRETTY_NAME = "Zombie"
 const FACTION = "undead"
 const POINTS_COST = 1000
 
@@ -16,4 +17,4 @@ func _init(player_index : int, instance_id : String, hp_lost : int, grid_xy : Ve
 	var melee = Melee_Profile.new(MELEE_TO_HIT, MELEE_DAMAGE)
 	
 	super(player_index, instance_id, FACTION, hp_lost, grid_xy,
-	UNIT_NAME, POINTS_COST, HP_TOTAL, SPEED, ARMOUR, melee, null)
+	UNIT_NAME, PRETTY_NAME, POINTS_COST, HP_TOTAL, SPEED, ARMOUR, melee, null)

@@ -2,6 +2,7 @@ extends Archers_Unit
 class_name Archers_Level2_Unit
 
 const UNIT_NAME = "archers_level2"
+const PRETTY_NAME = "Archers **"
 const POINTS_COST = 20
 
 const HP_TOTAL = 8
@@ -20,4 +21,4 @@ func _init(player_index : int, instance_id : String, faction : String, hp_lost :
 	var shooting = Shooting_Profile.new(SHOOT_TO_HIT, SHOOT_DAMAGE, SHOOT_RANGE)
 	
 	super(player_index, instance_id, faction, hp_lost, grid_xy,
-	UNIT_NAME, POINTS_COST, HP_TOTAL, SPEED, ARMOUR, melee, shooting)
+	UNIT_NAME, PRETTY_NAME, POINTS_COST, HP_TOTAL, SPEED, ARMOUR, melee, shooting)

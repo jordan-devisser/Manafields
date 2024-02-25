@@ -2,6 +2,7 @@ extends Infantry_Unit
 class_name Infantry_Level1_Unit
 
 const UNIT_NAME = "infantry_level1"
+const PRETTY_NAME = "Infantry *"
 const POINTS_COST = 10
 
 const HP_TOTAL = 9
@@ -15,4 +16,4 @@ func _init(player_index : int, instance_id : String, faction : String, hp_lost :
 	var melee = Melee_Profile.new(MELEE_TO_HIT, MELEE_DAMAGE)
 	
 	super(player_index, instance_id, faction, hp_lost, grid_xy,
-	UNIT_NAME, POINTS_COST, HP_TOTAL, SPEED, ARMOUR, melee, null)
+	UNIT_NAME, PRETTY_NAME, POINTS_COST, HP_TOTAL, SPEED, ARMOUR, melee, null)
