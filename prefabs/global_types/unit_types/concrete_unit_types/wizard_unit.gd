@@ -14,7 +14,7 @@ const MELEE_DAMAGE = 2
 
 const SHOOT_TO_HIT = 6
 const SHOOT_DAMAGE = 5
-const SHOOT_RANGE = 3
+const SHOOT_RANGE = 4
 
 func _init(player_index : int, instance_id : String, faction : String, hp_lost : int, grid_xy : Vector2, is_general : bool):
 	var melee = Melee_Profile.new(MELEE_TO_HIT, MELEE_DAMAGE)
