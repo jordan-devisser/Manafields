@@ -12,51 +12,11 @@ extends NinePatchRect
 @onready var shooting_label = get_node("MarginContainer/VBoxContainer/HBoxContainer/Shooting_Container/Unit_Shooting_Label")
 @onready var notes_label = get_node("MarginContainer/VBoxContainer/Notes_Container/Unit_Notes_Label")
 
-@onready var TEXTURES = {
-	"humans": {
-		'infantry': preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
-		'cavalry': preload("res://art/comissioned_placeholder/no_anims/humans/human_cavalry_no_anim.png"),
-		'archers': preload("res://art/comissioned_placeholder/no_anims/humans/human_archer_no_anim.png"),
-		'warmaster': preload("res://art/comissioned_placeholder/no_anims/humans/human_warmaster_no_anim.png"),
-		'wizard': preload("res://art/comissioned_placeholder/no_anims/humans/human_wizard_no_anim.png"),
-		'drummer': preload("res://art/comissioned_placeholder/no_anims/humans/human_drummer_no_anim.png"),
-		'cleric': preload("res://art/comissioned_placeholder/no_anims/humans/human_cleric_no_anim.png")
-	},
-	"elves": {
-		'infantry': preload("res://art/comissioned_placeholder/no_anims/elves/elf_infantry_no_anim.png"),
-		'cavalry': preload("res://art/comissioned_placeholder/no_anims/elves/elf_cavalry_no_anim.png"),
-		'archers': preload("res://art/comissioned_placeholder/no_anims/elves/elf_archer_no_anim.png"),
-		'warmaster': preload("res://art/comissioned_placeholder/no_anims/elves/elf_warmaster_no_anim.png"),
-		'wizard': preload("res://art/comissioned_placeholder/no_anims/elves/elf_wizard_no_anim.png"),
-		'drummer': preload("res://art/comissioned_placeholder/no_anims/elves/elf_drummer_no_anim.png"),
-		'cleric': preload("res://art/comissioned_placeholder/no_anims/elves/elf_cleric_no_anim.png")
-	},
-	"orcs": {
-		'infantry': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png"),
-		'cavalry': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_cavalry_no_anim.png"),
-		'archers': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_archer_no_anim.png"),
-		'warmaster': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_warmaster_no_anim.png"),
-		'wizard': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_wizard_no_anim.png"),
-		'drummer': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_drummer_no_anim.png"),
-		'cleric': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_cleric_no_anim.png")
-	},
-	"undead": {
-		'infantry': preload("res://art/comissioned_placeholder/no_anims/undead/undead_infantry_no_anim.png"),
-		'cavalry': preload("res://art/comissioned_placeholder/no_anims/undead/undead_cavalry_no_anim.png"),
-		'archers': preload("res://art/comissioned_placeholder/no_anims/undead/undead_archer_no_anim.png"),
-		'warmaster': preload("res://art/comissioned_placeholder/no_anims/undead/undead_warmaster_no_anim.png"),
-		'wizard': preload("res://art/comissioned_placeholder/no_anims/undead/undead_wizard_no_anim.png"),
-		'drummer': preload("res://art/comissioned_placeholder/no_anims/undead/undead_drummer_no_anim.png"),
-		'cleric': preload("res://art/comissioned_placeholder/no_anims/undead/undead_cleric_no_anim.png"),
-		'zombie': preload("res://art/comissioned_placeholder/no_anims/undead/undead_zombie_no_anim.png")
-	}	
-}
-
 func populate_stats_panel(unit_data : Unit):
-	name_label.text = unit_data.unit_name.to_upper()
+	name_label.text = unit_data.pretty_name
 	points_label.text = "(" + str(unit_data.points_cost) + ")"
 	
-	unit_sprite.texture = TEXTURES[unit_data.faction][unit_data.unit_name]
+	unit_sprite.texture = GlobalTextures.STATIC_TEXTURES[unit_data.faction][unit_data.unit_name]
 	if unit_data.hp_lost > 0:
 		hp_label.text = str(unit_data.hp_total - unit_data.hp_lost) + " / " + str(unit_data.hp_total)
 	else:
@@ -80,11 +40,23 @@ func populate_stats_panel(unit_data : Unit):
 			notes_label.text = "HEROIC ABILITY:\n\nPick 2 friendly units (within 3) to move 2 squares."
 		"cleric":
 			notes_label.text = "HEROIC ABILITY:\n\nPick 1 friendly unit (within 3) to fully heal. Cannot select self."
-		"infantry":
+		"infantry_level1":
 			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders.\n+1 Damage vs Cavalry"
-		"cavalry":
+		"infantry_level1":
+			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders.\n+1 Damage vs Cavalry"
+		"infantry_level1":
+			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders.\n+1 Damage vs Cavalry"
+		"cavalry_level1":
 			notes_label.text = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n+1 Damage vs Archers"
-		"archers":
+		"cavalry_level2":
+			notes_label.text = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n+1 Damage vs Archers"
+		"cavalry_level3":
+			notes_label.text = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n+1 Damage vs Archers"
+		"archers_level1":
+			notes_label.text = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n+1 Damage vs Infantry"
+		"archers_level2":
+			notes_label.text = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n+1 Damage vs Infantry"
+		"archers_level3":
 			notes_label.text = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n+1 Damage vs Infantry"
 	
 	

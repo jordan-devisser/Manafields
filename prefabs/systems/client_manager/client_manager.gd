@@ -290,31 +290,14 @@ func process_phase_match_setup():
 	event_bus.flag_entered_phase_deploy_loop()
 
 func process_hotseat_phase_awaiting():
-	if match_state == null && local_army_list == null && hotseat_opponent_army_list == null:
-		var validator = local_army_list_validator.instantiate()
-		add_child(validator)
-		
-		validator.set_army_list(MatchSettings.p1_army_list_basic)
-		var p1_valid = validator.is_valid()
-		
-		validator.set_army_list(MatchSettings.p2_army_list_basic)
-		var p2_valid = validator.is_valid()
-		
-		validator.queue_free()
-		
-		if p1_valid && p2_valid:
-			local_army_list = MatchSettings.p1_army_list_basic
-			hotseat_opponent_army_list = MatchSettings.p2_army_list_basic
-		else:
-			assert(false, "ERROR - One of the submitted army lists was found to be invalid!")
+	local_army_list = MatchSettings.p1_army_list_basic
+	hotseat_opponent_army_list = MatchSettings.p2_army_list_basic
 	
 	if (local_army_list != null && hotseat_opponent_army_list != null) && match_state == null:
 		var reply = server_facade.perform_match_setup(local_army_list, hotseat_opponent_army_list)
 		
-		# !!!! THIS IS NOT ASYNC - In future, send init handshake with army list, and then poll occasionally for reply
 		if reply == null:
-			# HANDLE: SERVER SAYS NO, INVALID LIST, TRY AGAIN
-			pass
+			return
 		else:
 			match_state = reply
 			phase = Phase.MATCH_SETUP

@@ -7,13 +7,6 @@ extends CanvasLayer
 
 @onready var confirm_button = get_node("List_Select_Panel/MarginContainer/VBoxContainer/List_Select_Container/Confirm_List_Button")
 
-@onready var ICONS = {
-	"humans": preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
-	"elves": preload("res://art/comissioned_placeholder/no_anims/elves/elf_infantry_no_anim.png"),
-	"orcs": preload("res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png"),
-	"undead": preload("res://art/comissioned_placeholder/no_anims/undead/undead_infantry_no_anim.png")
-}
-
 var confirmed_list = null
 var unpacked_army_lists = {}
 
@@ -53,7 +46,7 @@ func refresh_saved_lists():
 			unpacked_army_lists[file] = contents
 			
 			# Create an item in the drop down for this list
-			drop_down.add_icon_item(ICONS[contents["faction"]], file.replace(".json", ""))
+			drop_down.add_icon_item(GlobalTextures.STATIC_TEXTURES[contents["faction"]].infantry_level2, file.replace(".json", ""))
 
 func _on_back_button_pressed():
 	get_tree().change_scene_to_file("res://levels/main_menu.tscn")

@@ -71,12 +71,24 @@ func create_new_hero(unit_name : String, faction : String, instance_id : String,
 func create_new_troop(unit_name : String, faction : String, instance_id : String, player_index : int):
 	var troop : Troops_Unit = null
 	
-	if unit_name == "infantry":
-		troop = Infantry_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
-	elif unit_name == "cavalry":
-		troop = Cavalry_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
-	elif unit_name == "archers":
-		troop = Archers_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	if unit_name == "infantry_level1":
+		troop = Infantry_Level1_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "infantry_level2":
+		troop = Infantry_Level2_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "infantry_level3":
+		troop = Infantry_Level3_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "cavalry_level1":
+		troop = Cavalry_Level1_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "cavalry_level2":
+		troop = Cavalry_Level2_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "cavalry_level3":
+		troop = Cavalry_Level3_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "archers_level1":
+		troop = Archers_Level1_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "archers_level2":
+		troop = Archers_Level2_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
+	elif unit_name == "archers_level3":
+		troop = Archers_Level3_Unit.new(player_index, instance_id, faction, 0, Vector2(0,0))
 	elif unit_name == "zombie":
 		troop = Zombie_Unit.new(player_index, instance_id, 0, Vector2(0,0))
 	else:

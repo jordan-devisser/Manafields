@@ -175,12 +175,27 @@ func get_unit_data_from_name(unit_name : String):
 			return Cleric_Unit.new(0, "abc", self.faction, 0, Vector2(0,0), false)
 		"drummer":
 			return Drummer_Unit.new(0, "abc", self.faction, 0, Vector2(0,0), false)
-		"infantry":
-			return Infantry_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
-		"cavalry":
-			return Cavalry_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
-		"archers":
-			return Archers_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+			
+		"infantry_level1":
+			return Infantry_Level1_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+		"infantry_level2":
+			return Infantry_Level2_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+		"infantry_level3":
+			return Infantry_Level3_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+		
+		"cavalry_level1":
+			return Cavalry_Level1_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+		"cavalry_level2":
+			return Cavalry_Level2_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+		"cavalry_level3":
+			return Cavalry_Level3_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+		
+		"archers_level1":
+			return Archers_Level1_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+		"archers_level2":
+			return Archers_Level2_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+		"archers_level3":
+			return Archers_Level3_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
 
 func set_selection_category(category : String):
 	if category not in ["general", "heroes", "troops"]:
@@ -226,7 +241,7 @@ func refresh_save_button():
 		heroes_rule_label.visible = true
 		validated = false
 		
-	if troops.count("infantry") < 4:
+	if troops.count("infantry_level1") < 4 && troops.count("infantry_level2") && troops.count("infantry_level3") < 4:
 		troops_rule_label.visible = true
 		validated = false
 	
@@ -353,20 +368,23 @@ func validate_and_set_list_name(new_list_name):
 	if len(new_list_name) < 1:
 		list_name = null
 		refresh_save_button()
-		return
+		return false
 	
 	
 	if new_list_name.to_lower()[0] not in ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"]:
 		list_name = null
 		refresh_save_button()
-		return
+		return false
 	
 	list_name = new_list_name.replace(" ", "_")
 	
 	refresh_save_button()
+	return true
 
-func _on_list_name_line_edit_text_changed(new_text):
-	validate_and_set_list_name(new_text)
+func _on_list_name_line_edit_text_changed(new_text : String):
+	var result = validate_and_set_list_name(new_text)
+	if !result:
+		list_name_field.text = ""
 
 func clear_unit(category : String, unit_name : String):
 	match category:
@@ -407,7 +425,11 @@ func add_hero_unit(unit_name : String):
 	_on_close_button_pressed()
 
 func add_troop_unit(unit_name : String):
-	if unit_name not in ["infantry", "cavalry", "archers"]:
+	if unit_name not in [
+		"infantry_level1", "infantry_level2", "infantry_level3",
+		"cavalry_level1", "cavalry_level2", "cavalry_level3",
+		"archers_level1", "archers_level2", "archers_level3"
+	]:
 		assert(false, "ERROR - Attempted to add a troops unit to list, but the unit name was not recognised! Name was: " + unit_name)
 		return
 	
@@ -439,18 +461,37 @@ func _on_drummer_button_pressed():
 func _on_cleric_button_pressed():
 	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("cleric"))
 
-func _on_infantry_button_pressed():
-	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("infantry"))
+func _on_infantry_level1_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("infantry_level1"))
 
-func _on_cavalry_button_pressed():
-	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("cavalry"))
+func _on_infantry_level2_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("infantry_level2"))
 
-func _on_archers_button_pressed():
-	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("archers"))
+func _on_infantry_level3_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("infantry_level3"))
+
+func _on_cavalry_level1_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("cavalry_level1"))
+
+func _on_cavalry_level2_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("cavalry_level2"))
+
+func _on_cavalry_level3_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("cavalry_level3"))
+
+func _on_archers_level1_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("archers_level1"))
+
+func _on_archers_level2_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("archers_level2"))
+
+func _on_archers_level3_button_pressed():
+	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("archers_level3"))
 
 func _on_save_button_pressed():
 	# SAVE THE LIST AS JSON IN THE user:// PATH
 	var output_dict = {
+		"version": MenuGlobals.client_version,
 		"faction": self.faction,
 		"general": self.general,
 		"heroes": self.heroes,
