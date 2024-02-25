@@ -17,46 +17,6 @@ signal pressed_confirm
 @onready var order_points_icon = get_node("HBoxContainer/Confirm_Button/Order_Points_Icon")
 @onready var order_points_label = get_node("HBoxContainer/Confirm_Button/Order_Points_Cost")
 
-@onready var TEXTURES = {
-	"humans": {
-		'infantry': preload("res://art/comissioned_placeholder/no_anims/humans/human_infantry_no_anim.png"),
-		'cavalry': preload("res://art/comissioned_placeholder/no_anims/humans/human_cavalry_no_anim.png"),
-		'archers': preload("res://art/comissioned_placeholder/no_anims/humans/human_archer_no_anim.png"),
-		'warmaster': preload("res://art/comissioned_placeholder/no_anims/humans/human_warmaster_no_anim.png"),
-		'wizard': preload("res://art/comissioned_placeholder/no_anims/humans/human_wizard_no_anim.png"),
-		'drummer': preload("res://art/comissioned_placeholder/no_anims/humans/human_drummer_no_anim.png"),
-		'cleric': preload("res://art/comissioned_placeholder/no_anims/humans/human_cleric_no_anim.png")
-	},
-	"elves": {
-		'infantry': preload("res://art/comissioned_placeholder/no_anims/elves/elf_infantry_no_anim.png"),
-		'cavalry': preload("res://art/comissioned_placeholder/no_anims/elves/elf_cavalry_no_anim.png"),
-		'archers': preload("res://art/comissioned_placeholder/no_anims/elves/elf_archer_no_anim.png"),
-		'warmaster': preload("res://art/comissioned_placeholder/no_anims/elves/elf_warmaster_no_anim.png"),
-		'wizard': preload("res://art/comissioned_placeholder/no_anims/elves/elf_wizard_no_anim.png"),
-		'drummer': preload("res://art/comissioned_placeholder/no_anims/elves/elf_drummer_no_anim.png"),
-		'cleric': preload("res://art/comissioned_placeholder/no_anims/elves/elf_cleric_no_anim.png")
-	},
-	"orcs": {
-		'infantry': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_no_anim.png"),
-		'cavalry': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_cavalry_no_anim.png"),
-		'archers': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_archer_no_anim.png"),
-		'warmaster': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_warmaster_no_anim.png"),
-		'wizard': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_wizard_no_anim.png"),
-		'drummer': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_drummer_no_anim.png"),
-		'cleric': preload("res://art/comissioned_placeholder/no_anims/orcs/orc_cleric_no_anim.png")
-	},
-	"undead": {
-		'infantry': preload("res://art/comissioned_placeholder/no_anims/undead/undead_infantry_no_anim.png"),
-		'cavalry': preload("res://art/comissioned_placeholder/no_anims/undead/undead_cavalry_no_anim.png"),
-		'archers': preload("res://art/comissioned_placeholder/no_anims/undead/undead_archer_no_anim.png"),
-		'warmaster': preload("res://art/comissioned_placeholder/no_anims/undead/undead_warmaster_no_anim.png"),
-		'wizard': preload("res://art/comissioned_placeholder/no_anims/undead/undead_wizard_no_anim.png"),
-		'drummer': preload("res://art/comissioned_placeholder/no_anims/undead/undead_drummer_no_anim.png"),
-		'cleric': preload("res://art/comissioned_placeholder/no_anims/undead/undead_cleric_no_anim.png"),
-		'zombie': preload("res://art/comissioned_placeholder/no_anims/undead/undead_zombie_no_anim.png")
-	}	
-}
-
 func init_summary(combat_type : String, order_cost : int, attacker_name : String, attacker_faction : String, target_name : String, target_faction : String, num_dice : int, to_hit_target : int, to_break_target : int, damage : int):
 	# Set the combat type label
 	if combat_type == "Fight Order":
@@ -67,10 +27,10 @@ func init_summary(combat_type : String, order_cost : int, attacker_name : String
 		assert(false, "ERROR - Attempted to create combat summary, but unknown order type was passed.")
 	
 	# Set the sprite for the attacker
-	attacker_sprite.texture = TEXTURES[attacker_faction][attacker_name]
+	attacker_sprite.texture = GlobalTextures.STATIC_TEXTURES[attacker_faction][attacker_name]
 	
 	# Set the sprite for the target
-	target_sprite.texture = TEXTURES[target_faction][target_name]
+	target_sprite.texture = GlobalTextures.STATIC_TEXTURES[target_faction][target_name]
 	
 	# Set the num dice
 	num_dice_label.text = "x" + str(num_dice)
