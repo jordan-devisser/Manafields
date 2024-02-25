@@ -34,17 +34,21 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	var north_1 = Vector2(x, y - 1)
 	var north_2 = Vector2(x, y - 2)
 	var north_3 = Vector2(x, y - 3)
+	var north_4 = Vector2(x, y - 4)
 	var east_1 = Vector2(x + 1, y)
 	var east_2 = Vector2(x + 2, y)
 	var east_3 = Vector2(x + 3, y)
+	var east_4 = Vector2(x + 4, y)
 	var south_1 = Vector2(x, y + 1)
 	var south_2 = Vector2(x, y + 2)
 	var south_3 = Vector2(x, y + 3)
+	var south_4 = Vector2(x, y + 4)
 	var west_1 = Vector2(x - 1, y)
 	var west_2 = Vector2(x - 2, y)
 	var west_3 = Vector2(x - 3, y)
+	var west_4 = Vector2(x - 4, y)
 	
-	var ability_squares = [north_1, north_2, north_3, east_1, east_2, east_3, south_1, south_2, south_3, west_1, west_2, west_3]
+	var ability_squares = [north_1, north_2, north_3, north_4, east_1, east_2, east_3, east_4, south_1, south_2, south_3, south_4, west_1, west_2, west_3, west_4]
 
 	# Highlight those squares red
 	grid_manager.highlight_red_squares(ability_squares)

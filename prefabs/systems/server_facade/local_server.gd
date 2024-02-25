@@ -1095,7 +1095,7 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	var second_square
 	var true_destination_square
 	
-	const ABILITY_RANGE = 3
+	const ABILITY_RANGE = 4
 	
 	if auth_unit.grid_xy.x == auth_target.grid_xy.x:
 		# Check that the distance on the shared axis is within the ability range
