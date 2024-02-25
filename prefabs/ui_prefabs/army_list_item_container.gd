@@ -15,7 +15,7 @@ func _ready():
 func select_unit(unit_data : Unit):
 	unit = unit_data
 	delete_button.visible = true
-	button.text = unit.unit_name.to_upper() + " (" + str(unit.points_cost) + ")"
+	button.text = unit.pretty_name + " (" + str(unit.points_cost) + ")"
 	button.add_theme_font_size_override("font_size", 13)
 	button.icon = GlobalTextures.STATIC_TEXTURES[unit.faction][unit.unit_name]
 

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/player_panel.gd" id="1_h15lm"]
 [ext_resource type="Texture2D" uid="uid://7oxvk5am7t2f" path="res://art/ui/profile_backdrop.png" id="2_fmaik"]
 [ext_resource type="Texture2D" uid="uid://cj4pvq351kk76" path="res://art/ui/profile_frame.png" id="3_n3s3v"]
-[ext_resource type="Texture2D" uid="uid://b6l3ag83n3xgw" path="res://art/comissioned_placeholder/no_anims/humans/human_warmaster_no_anim.png" id="3_ytuco"]
+[ext_resource type="Texture2D" uid="uid://dcavdo6f0n6yx" path="res://art/comissioned_placeholder/no_anims/humans/human_warmaster_no_anim.png" id="3_ytuco"]
 [ext_resource type="Texture2D" uid="uid://qrlpkgxss8gs" path="res://art/ui/score_banner.png" id="4_0g0xj"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="5_p16ab"]
 [ext_resource type="PackedScene" uid="uid://6mi5hscgjxho" path="res://prefabs/ui_prefabs/morale_points_container.tscn" id="6_1md2m"]

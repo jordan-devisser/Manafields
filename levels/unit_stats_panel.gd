@@ -13,7 +13,7 @@ extends NinePatchRect
 @onready var notes_label = get_node("MarginContainer/VBoxContainer/Notes_Container/Unit_Notes_Label")
 
 func populate_stats_panel(unit_data : Unit):
-	name_label.text = unit_data.unit_name.to_upper()
+	name_label.text = unit_data.pretty_name
 	points_label.text = "(" + str(unit_data.points_cost) + ")"
 	
 	unit_sprite.texture = GlobalTextures.STATIC_TEXTURES[unit_data.faction][unit_data.unit_name]

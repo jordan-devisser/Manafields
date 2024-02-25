@@ -368,20 +368,23 @@ func validate_and_set_list_name(new_list_name):
 	if len(new_list_name) < 1:
 		list_name = null
 		refresh_save_button()
-		return
+		return false
 	
 	
 	if new_list_name.to_lower()[0] not in ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"]:
 		list_name = null
 		refresh_save_button()
-		return
+		return false
 	
 	list_name = new_list_name.replace(" ", "_")
 	
 	refresh_save_button()
+	return true
 
-func _on_list_name_line_edit_text_changed(new_text):
-	validate_and_set_list_name(new_text)
+func _on_list_name_line_edit_text_changed(new_text : String):
+	var result = validate_and_set_list_name(new_text)
+	if !result:
+		list_name_field.text = ""
 
 func clear_unit(category : String, unit_name : String):
 	match category:
