@@ -234,7 +234,7 @@ func submit_action_move_unit(submitted_unit_instance_id : String, player : int, 
 	# FOLLOWING VALIDATION:
 	
 	# 1) CREATE AN ORDER SUMMARY
-	var move_order = Move_Order.new(player, move_cost, auth_unit.instance_id, auth_unit.unit_name)
+	var move_order = Move_Order.new(player, move_cost, auth_unit.instance_id, auth_unit.pretty_name)
 
 	# 2) RESOLVE UNIT MOVE
 	resolve_move_unit(auth_unit, coords)
@@ -489,8 +489,8 @@ func resolve_fight_order(player_index : int):
 	var target_killed = (auth_target.hp_lost + authoritative_match_state.pending_combat_data.total_damage) >= auth_target.hp_total
 	
 	# 4) Create an Order summary
-	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.unit_name,
-	auth_target.instance_id, auth_target.unit_name, authoritative_match_state.pending_combat_data.to_hit_results.size(), authoritative_match_state.pending_combat_data.to_break_results.size(),
+	var fight_order = Fight_Order.new(player_index, fight_cost, auth_attacker.instance_id, auth_attacker.pretty_name,
+	auth_target.instance_id, auth_target.pretty_name, authoritative_match_state.pending_combat_data.to_hit_results.size(), authoritative_match_state.pending_combat_data.to_break_results.size(),
 	authoritative_match_state.pending_combat_data.total_damage, target_killed)
 	
 	# 5) Resolve damage or death
@@ -914,7 +914,7 @@ func submit_action_cleric_ability(submitted_unit_instance_id : String, player_in
 	resolve_subtract_order_points(ability_cost, "ABILITY")
 	
 	# 4) Create Order object, add it to Turn summary
-	var order = Cleric_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.unit_name, auth_target.instance_id, auth_target.unit_name, original_hp_lost)
+	var order = Cleric_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, auth_target.instance_id, auth_target.pretty_name, original_hp_lost)
 	add_order_to_turn_summary(order)
 	
 	# 5) Continue game loop
@@ -1029,7 +1029,7 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 	resolve_subtract_order_points(ability_cost, "ABILITY")
 	
 	# Create Order object, add it to Turn summary
-	var order = Wizard_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.unit_name, queued_pushes.size())
+	var order = Wizard_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, queued_pushes.size())
 	add_order_to_turn_summary(order)
 	
 	# 5) Continue game loop
@@ -1151,7 +1151,7 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	resolve_subtract_order_points(ability_cost, "ABILITY")
 	
 	# Create Order object, add it to Turn summary
-	var order = Warmaster_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.unit_name, auth_target.instance_id, auth_target.unit_name)
+	var order = Warmaster_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, auth_target.instance_id, auth_target.pretty_name)
 	add_order_to_turn_summary(order)
 	
 	# 5) Continue game loop
@@ -1364,13 +1364,13 @@ func submit_action_drummer_ability(submitted_unit_instance_id : String, player_i
 		var new_pos = move['new_pos']
 		var auth_target = get_unit_by_instance_id(unit)
 		
-		target_names.append(auth_target.unit_name)
+		target_names.append(auth_target.pretty_name)
 		resolve_move_unit(auth_target, new_pos)
 	
 	# 2) Subtract Order Points from player
 	resolve_subtract_order_points(ability_cost, "ABILITY")
 	
-	var drummer_order = Drummer_Order.new(authoritative_match_state.active_player, ability_cost, auth_unit.instance_id, auth_unit.unit_name, target_names)
+	var drummer_order = Drummer_Order.new(authoritative_match_state.active_player, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, target_names)
 	
 	# 5) Add the March Order to game summary
 	add_order_to_turn_summary(drummer_order)
@@ -1608,7 +1608,7 @@ func submit_action_elves_ability(player_index : int, submittable_moves : Array):
 	var target_names = []
 	for auth_move in authorised_moves:
 		target_instance_ids.append(auth_move['unit'].instance_id)
-		target_names.append(auth_move['unit'].unit_name)
+		target_names.append(auth_move['unit'].pretty_name)
 		resolve_move_unit(auth_move['unit'], auth_move['new_pos'])
 	
 	# Subtract Morale from the player
@@ -1672,8 +1672,8 @@ func resolve_shoot_order(player_index : int):
 	var target_killed = (auth_target.hp_lost + authoritative_match_state.pending_combat_data.total_damage) >= auth_target.hp_total
 	
 	# 4) Create an Order summary
-	var shoot_order = Shoot_Order.new(player_index, shoot_cost, auth_attacker.instance_id, auth_attacker.unit_name, auth_target.instance_id, 
-	auth_target.unit_name, authoritative_match_state.pending_combat_data.to_hit_results.size(), authoritative_match_state.pending_combat_data.to_break_results.size(),
+	var shoot_order = Shoot_Order.new(player_index, shoot_cost, auth_attacker.instance_id, auth_attacker.pretty_name, auth_target.instance_id, 
+	auth_target.pretty_name, authoritative_match_state.pending_combat_data.to_hit_results.size(), authoritative_match_state.pending_combat_data.to_break_results.size(),
 	authoritative_match_state.pending_combat_data.total_damage, target_killed)
 	
 	# 5) Resolve damage / death
