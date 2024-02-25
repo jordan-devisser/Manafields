@@ -14,15 +14,17 @@ func refresh_saved_lists():
 		node.queue_free()
 	
 	var all_files = DirAccess.get_files_at("user://army-lists")
-	var lists_for_removal = []
 	
 	for file in all_files:
 		if file.contains(".json"):
 			var this_file = FileAccess.open("user://army-lists/" + file, FileAccess.READ)
+			if this_file == null:
+				print("FAILED TO OPEN user://army-lists/" + file)
+				continue
 			var contents = JSON.parse_string(this_file.get_as_text())
 			
 			if !contents.has("version") || contents["version"] != MenuGlobals.client_version:
-				lists_for_removal.append(file)
+				print("SKIP LISTS THAT ARE OUT OF VERSION")
 				continue
 			
 			unpacked_army_lists[file] = contents
@@ -35,10 +37,6 @@ func refresh_saved_lists():
 			item.connect("list_button_pressed", Callable(self, "_on_edit_list_pressed"))
 			item.connect("list_edit_button_pressed", Callable(self, "_on_edit_list_pressed"))
 			item.connect("list_delete_button_pressed", Callable(self, "_on_delete_list_pressed"))
-	
-	for list in lists_for_removal:
-		print("LIST MANAGER: DELETED AN OUT OF DATE LIST")
-		_on_delete_list_pressed(list)
 	
 	# Add a button for creating a new list
 	var item = list_item_prefab.instantiate()
