@@ -78,3 +78,60 @@ class_name New_Dice_Roller_UI
 @onready var roll_to_hit_button = $Roll_To_Hit_Button
 @onready var roll_to_break_button = $Roll_To_Break_Button
 @onready var continue_button = $Continue_Button
+
+var data : Pending_Combat_Data = null
+var attacker : Unit = null
+var target : Unit = null
+
+enum Phase { NONE, ROLL_TO_HIT, REMOVE_HIT_FAILS, ROLL_TO_BREAK, REMOVE_BREAK_FAILS, FINAL_RESULTS }
+var phase : Phase = Phase.NONE
+
+var roll_to_hit_setup_complete : bool = false
+var remove_hit_fails_setup_complete : bool = false
+var roll_to_break_setup_complete : bool = false
+var remove_break_fails_setup_complete : bool = false
+var final_results_setup_complete : bool = false
+
+func init_roll(data : Pending_Combat_Data, attacker_unit_data : Unit, target_unit_data : Unit):
+	self.data = data
+	self.attacker = attacker_unit_data
+	self.target = target_unit_data
+
+	init_unit_panels()
+	clear_all_dice()
+
+	# After initialisation, kick off the state machine
+	phase = Phase.ROLL_TO_HIT
+
+func _process(delta):
+	# Do not process the state machine until roll details are initialised
+	if phase == Phase.NONE:
+		return
+	
+	# Process finite state
+	elif phase == Phase.ROLL_TO_HIT:
+		process_roll_to_hit()
+	elif phase == Phase.REMOVE_HIT_FAILS:
+		process_remove_hit_fails()
+	elif phase == Phase.ROLL_TO_BREAK:
+		process_roll_to_break()
+	elif phase == Phase.REMOVE_BREAK_FAILS:
+		process_remove_break_fails()
+	elif phase == Phase.FINAL_RESULTS:
+		process_final_results()
+
+
+func init_unit_panels():
+	# Set the sprites for the units
+	# Set the HP values for the units
+
+	# Attacker: 
+	#	Set the To Hit value (show as green if buff_to_hit == true)
+	#	Set the Damage value (show as green if advantage vs target)
+
+	# Target:
+	#	Set the Armour value (show as green if buff_to_armour == true)
+	pass
+
+func clear_all_dice():
+	pass
