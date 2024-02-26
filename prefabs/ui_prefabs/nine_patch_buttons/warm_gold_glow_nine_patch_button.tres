@@ -1,0 +1,11 @@
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://s7hax1aw7kt5"]
+
+[ext_resource type="Texture2D" uid="uid://c4bjmh0o5x1v7" path="res://art/ui/main_menu_button.png" id="1_kml7p"]
+
+[resource]
+texture = ExtResource("1_kml7p")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+region_rect = Rect2(0, 0, 158, 37)

@@ -1,5 +1,6 @@
-[gd_scene load_steps=18 format=3 uid="uid://bpfli1h2gk0me"]
+[gd_scene load_steps=22 format=3 uid="uid://bpfli1h2gk0me"]
 
+[ext_resource type="Script" path="res://prefabs/systems/ui_manager/new_dice_roller_ui/new_dice_roller_ui.gd" id="1_qom3k"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_wa5da"]
 [ext_resource type="Texture2D" uid="uid://bkq2coe64pbw1" path="res://art/dice_roller/felt tray.png" id="3_h3vlh"]
 [ext_resource type="StyleBox" uid="uid://ci8yh7u3ocgeb" path="res://prefabs/ui_prefabs/nine_patch_buttons/red_nine_patch_button.tres" id="4_2hn5i"]
@@ -17,9 +18,16 @@
 [ext_resource type="Texture2D" uid="uid://c2llsnsejka4r" path="res://art/dice_roller/dice_red/dice red face 5.png" id="15_xiluv"]
 [ext_resource type="Texture2D" uid="uid://dva2gco06fdq6" path="res://art/dice_roller/dice_normal/dice face 6.png" id="16_u3ueo"]
 [ext_resource type="Texture2D" uid="uid://bsi3a2dh7csqj" path="res://art/dice_roller/dice_red/dice red face 6.png" id="17_b7fqs"]
+[ext_resource type="StyleBox" uid="uid://s7hax1aw7kt5" path="res://prefabs/ui_prefabs/nine_patch_buttons/warm_gold_glow_nine_patch_button.tres" id="19_j6nh8"]
+[ext_resource type="Texture2D" uid="uid://dpi5jtfoc2e85" path="res://art/ui/melee_icon.png" id="20_w1au7"]
+[ext_resource type="Texture2D" uid="uid://brrn02q1p3xrh" path="res://art/ui/to_break_icon.png" id="21_imuoc"]
 
-[node name="Dice_Roller_UI" type="Node2D"]
+[node name="New_Dice_Roller_UI" type="Control"]
 z_index = 4
+layout_mode = 3
+anchors_preset = 0
+mouse_force_pass_scroll_events = false
+script = ExtResource("1_qom3k")
 
 [node name="Backdrop_Shadow" type="TextureRect" parent="."]
 offset_right = 480.0
@@ -27,17 +35,35 @@ offset_bottom = 270.0
 mouse_filter = 2
 texture = ExtResource("2_wa5da")
 
-[node name="Felt_Tray" type="TextureRect" parent="."]
-offset_left = 99.0
-offset_top = 53.0
-offset_right = 385.0
-offset_bottom = 214.0
+[node name="Attacker_Unit_Container" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 83.0
+offset_right = 89.0
+offset_bottom = 191.0
+theme_override_styles/panel = ExtResource("5_ylibb")
+
+[node name="Target_Unit_Container" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 391.0
+offset_top = 83.0
+offset_right = 463.0
+offset_bottom = 191.0
+theme_override_styles/panel = ExtResource("5_ylibb")
+
+[node name="Tray_Center_Container" type="CenterContainer" parent="."]
+offset_right = 480.0
+offset_bottom = 270.0
+
+[node name="Felt_Tray" type="TextureRect" parent="Tray_Center_Container"]
+custom_minimum_size = Vector2(258, 137)
+layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("3_h3vlh")
-expand_mode = 1
-stretch_mode = 4
+stretch_mode = 2
 
 [node name="Dice_Container" type="Area2D" parent="."]
+position = Vector2(5, 2)
 
 [node name="Delete_1_Button" type="Button" parent="Dice_Container"]
 offset_left = 99.0
@@ -141,7 +167,6 @@ texture = ExtResource("6_rcc60")
 stretch_mode = 4
 
 [node name="Face_1_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_1_Button"]
-visible = false
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -327,7 +352,6 @@ texture = ExtResource("8_r04q8")
 stretch_mode = 4
 
 [node name="Face_2_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_2_Button"]
-visible = false
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -698,86 +722,86 @@ size_flags_horizontal = 3
 texture = ExtResource("12_0hlha")
 stretch_mode = 4
 
-[node name="Face_2_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_4_Button"]
+[node name="Face_4_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_4_Button"]
 visible = false
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
 theme_override_constants/separation = -21
 
-[node name="Dice_Spawn" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn2" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn2" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn3" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn3" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn4" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn4" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn5" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn5" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn6" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn6" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn7" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn7" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn8" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn8" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn9" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn9" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn10" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn10" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn11" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn11" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn12" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn12" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
 stretch_mode = 4
 
-[node name="Dice_Spawn13" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn13" type="TextureRect" parent="Dice_Container/Delete_4_Button/Face_4_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("13_febmc")
@@ -884,86 +908,86 @@ size_flags_horizontal = 3
 texture = ExtResource("14_26cyr")
 stretch_mode = 4
 
-[node name="Face_2_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_5_Button"]
+[node name="Face_5_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_5_Button"]
 visible = false
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
 theme_override_constants/separation = -21
 
-[node name="Dice_Spawn" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn2" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn2" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn3" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn3" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn4" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn4" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn5" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn5" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn6" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn6" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn7" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn7" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn8" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn8" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn9" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn9" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn10" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn10" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn11" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn11" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn12" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn12" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
 stretch_mode = 4
 
-[node name="Dice_Spawn13" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_2_Fail_Spawns"]
+[node name="Dice_Spawn13" type="TextureRect" parent="Dice_Container/Delete_5_Button/Face_5_Fail_Spawns"]
 layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("15_xiluv")
@@ -1154,3 +1178,101 @@ layout_mode = 2
 size_flags_horizontal = 3
 texture = ExtResource("17_b7fqs")
 stretch_mode = 4
+
+[node name="Roll_To_Hit_Button" type="Button" parent="."]
+layout_mode = 2
+offset_left = 175.0
+offset_top = 218.0
+offset_right = 303.0
+offset_bottom = 248.0
+theme_override_styles/normal = ExtResource("19_j6nh8")
+theme_override_styles/hover = ExtResource("19_j6nh8")
+theme_override_styles/pressed = ExtResource("19_j6nh8")
+theme_override_styles/disabled = ExtResource("19_j6nh8")
+theme_override_styles/focus = ExtResource("19_j6nh8")
+
+[node name="To_Hit_Icon" type="TextureRect" parent="Roll_To_Hit_Button"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 8.0
+offset_right = 25.0
+offset_bottom = 23.0
+texture = ExtResource("20_w1au7")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="Roll_To_Hit_Label" type="Label" parent="Roll_To_Hit_Button"]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 1.0
+offset_right = 120.0
+offset_bottom = 31.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 13
+text = "ROLL TO HIT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Roll_To_Break_Button" type="Button" parent="."]
+layout_mode = 2
+offset_left = 175.0
+offset_top = 218.0
+offset_right = 303.0
+offset_bottom = 248.0
+theme_override_styles/normal = ExtResource("19_j6nh8")
+theme_override_styles/hover = ExtResource("19_j6nh8")
+theme_override_styles/pressed = ExtResource("19_j6nh8")
+theme_override_styles/disabled = ExtResource("19_j6nh8")
+theme_override_styles/focus = ExtResource("19_j6nh8")
+
+[node name="To_Break_Icon" type="TextureRect" parent="Roll_To_Break_Button"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 8.0
+offset_right = 25.0
+offset_bottom = 23.0
+texture = ExtResource("21_imuoc")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="Roll_To_Break_Label" type="Label" parent="Roll_To_Break_Button"]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 1.0
+offset_right = 120.0
+offset_bottom = 31.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 13
+text = "ROLL TO BREAK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Continue_Button" type="Button" parent="."]
+layout_mode = 2
+offset_left = 175.0
+offset_top = 218.0
+offset_right = 303.0
+offset_bottom = 248.0
+theme_override_styles/normal = ExtResource("19_j6nh8")
+theme_override_styles/hover = ExtResource("19_j6nh8")
+theme_override_styles/pressed = ExtResource("19_j6nh8")
+theme_override_styles/disabled = ExtResource("19_j6nh8")
+theme_override_styles/focus = ExtResource("19_j6nh8")
+
+[node name="Continue_Label" type="Label" parent="Continue_Button"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 1.0
+offset_right = 120.0
+offset_bottom = 31.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 13
+text = "CONTINUE >"
+horizontal_alignment = 1
+vertical_alignment = 1
