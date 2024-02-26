@@ -2544,3 +2544,28 @@ func send_new_state_to_client(increment_tick : bool):
 		if remote_client == null:
 			assert(false, "ERROR - No Server_Remote setup for online game!")
 		remote_client.publish_state(authoritative_match_state)
+
+		# And save the game locally
+		save_game_to_disk()
+
+func save_game_to_disk():
+	var output_dict = {
+		"p1_faction": authoritative_match_state.player_data[0].army_list.faction,
+		"p2_faction": authoritative_match_state.player_data[1].army_list.faction,
+		"p1_score": authoritative_match_state.player_data[0].score,
+		"p2_score": authoritative_match_state.player_data[1].score,
+
+		"match_state": Match_State_Serialiser.match_state_to_dict(authoritative_match_state)
+	}
+
+	var json_string = JSON.stringify(output_dict)
+
+	# Check that the saves folder exists
+	var has_dir = DirAccess.dir_exists_absolute("user://saves")
+	if !has_dir:
+		# Create the saves folder
+		DirAccess.make_dir_absolute("user://saves")
+
+	var file = FileAccess.open("user://saves/" + NetworkSettings.join_code + ".json", FileAccess.WRITE)
+	file.store_line(json_string)
+	file.close()

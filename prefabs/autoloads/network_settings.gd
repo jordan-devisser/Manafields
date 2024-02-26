@@ -24,6 +24,8 @@ var remote_handshake_complete : bool = false
 var room : MatchaRoom = null
 var peer_found : bool = false
 
+var join_code : String
+
 var local_army_list : Dictionary
 
 var game_started : bool = false
@@ -56,6 +58,7 @@ func create_game(army_list : Dictionary):
 	local_player_index = 0
 	local_army_list = army_list
 	room = MatchaRoom.create_server_room()
+	join_code = room.id.substr(0, 5) # Used to name save game files
 	creating_server.emit()
 
 func join_game(army_list : Dictionary, join_code : String):
@@ -129,6 +132,8 @@ func cancel_networking():
 
 	room = null
 	peer_found = false
+
+	join_code = ""
 
 	local_army_list = {}
 	

@@ -13,7 +13,7 @@ static func match_state_to_dict(state : Match_State) -> Dictionary:
 	output["is_game_over"] = state.is_game_over as bool
 
 	if state.scenario != null:
-		output["scenario"] = scenario_data_to_dict(state.scenario)
+		output["scenario"] = scenario_data_to_dict(state.scenario, flip_grid)
 	else:
 		output["scenario"] = null
 
