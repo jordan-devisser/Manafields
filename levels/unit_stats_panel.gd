@@ -33,7 +33,7 @@ func populate_stats_panel(unit_data : Unit):
 	
 	match unit_data.unit_name:
 		"warmaster":
-			notes_label.text = "HEROIC ABILITY:\n\nPull an enemy unit (within 3) 2 squares towards this hero."
+			notes_label.text = "HEROIC ABILITY:\n\nPull an enemy unit (within 4) 2 squares towards this hero."
 		"wizard":
 			notes_label.text = "HEROIC ABILITY:\n\nPush all enemy units (within 4) back 2 squares."
 		"drummer":
