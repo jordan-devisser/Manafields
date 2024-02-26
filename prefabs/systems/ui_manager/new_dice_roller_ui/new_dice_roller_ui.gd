@@ -19,29 +19,61 @@ class_name New_Dice_Roller_UI
 	6: preload("res://art/dice_roller/dice_red/dice red face 6.png")
 }
 
-@onready var delete_1_button = $Dice_Container/Delete_1_Button
-@onready var face_1_successes = $Dice_Container/Delete_1_Button/Face_1_Success_Spawns
-@onready var face_1_fails = $Dice_Container/Delete_1_Button/Face_1_Fail_Spawns
+@onready var STEP_TABS = {
+	"step_1": {
+		"collapsed_label": $Step_Tabs_HBoxContainer/Step_1_Tab/Collapsed_Label,
+		"expanded_label": $Step_Tabs_HBoxContainer/Step_1_Tab/Expanded_Label,
+	},
+	"step_2": {
+		"collapsed_label": $Step_Tabs_HBoxContainer/Step_2_Tab/Collapsed_Label,
+		"expanded_label": $Step_Tabs_HBoxContainer/Step_2_Tab/Expanded_Label,
+	},
+	"step_3": {
+		"collapsed_label": $Step_Tabs_HBoxContainer/Step_3_Tab/Collapsed_Label,
+		"expanded_label": $Step_Tabs_HBoxContainer/Step_3_Tab/Expanded_Label,
+	},
+	"step_4": {
+		"collapsed_label": $Step_Tabs_HBoxContainer/Step_4_Tab/Collapsed_Label,
+		"expanded_label": $Step_Tabs_HBoxContainer/Step_4_Tab/Expanded_Label,
+	},
+	"step_5": {
+		"collapsed_label": $Step_Tabs_HBoxContainer/Step_5_Tab/Collapsed_Label,
+		"expanded_label": $Step_Tabs_HBoxContainer/Step_5_Tab/Expanded_Label,
+	}
+}
 
-@onready var delete_2_button = $Dice_Container/Delete_2_Button
-@onready var face_2_successes = $Dice_Container/Delete_2_Button/Face_2_Success_Spawns
-@onready var face_2_fails = $Dice_Container/Delete_2_Button/Face_2_Fail_Spawns
-
-@onready var delete_3_button = $Dice_Container/Delete_3_Button
-@onready var face_3_successes = $Dice_Container/Delete_3_Button/Face_3_Success_Spawns
-@onready var face_3_fails = $Dice_Container/Delete_3_Button/Face_3_Fail_Spawns
-
-@onready var delete_4_button = $Dice_Container/Delete_4_Button
-@onready var face_4_successes = $Dice_Container/Delete_4_Button/Face_4_Success_Spawns
-@onready var face_4_fails = $Dice_Container/Delete_4_Button/Face_4_Fail_Spawns
-
-@onready var delete_5_button = $Dice_Container/Delete_5_Button
-@onready var face_5_successes = $Dice_Container/Delete_5_Button/Face_5_Success_Spawns
-@onready var face_5_fails = $Dice_Container/Delete_5_Button/Face_5_Fail_Spawns
-
-@onready var delete_6_button = $Dice_Container/Delete_6_Button
-@onready var face_6_successes = $Dice_Container/Delete_6_Button/Face_6_Success_Spawns
-@onready var face_6_fails = $Dice_Container/Delete_6_Button/Face_6_Fail_Spawns
+@onready var DICE_ROWS = {
+	"face_1": {
+		"delete_button": $Dice_Container/Delete_1_Button,
+		"success_spawns": $Dice_Container/Delete_1_Button/Face_1_Success_Spawns,
+		"fail_spawns": $Dice_Container/Delete_1_Button/Face_1_Fail_Spawns,
+	},
+	"face_2": {
+		"delete_button": $Dice_Container/Delete_2_Button,
+		"success_spawns": $Dice_Container/Delete_2_Button/Face_2_Success_Spawns,
+		"fail_spawns": $Dice_Container/Delete_2_Button/Face_2_Fail_Spawns,
+	},
+	"face_3": {
+		"delete_button": $Dice_Container/Delete_3_Button,
+		"success_spawns": $Dice_Container/Delete_3_Button/Face_3_Success_Spawns,
+		"fail_spawns": $Dice_Container/Delete_3_Button/Face_3_Fail_Spawns,
+	},
+	"face_4": {
+		"delete_button": $Dice_Container/Delete_4_Button,
+		"success_spawns": $Dice_Container/Delete_4_Button/Face_4_Success_Spawns,
+		"fail_spawns": $Dice_Container/Delete_4_Button/Face_4_Fail_Spawns,
+	},
+	"face_5": {
+		"delete_button": $Dice_Container/Delete_5_Button,
+		"success_spawns": $Dice_Container/Delete_5_Button/Face_5_Success_Spawns,
+		"fail_spawns": $Dice_Container/Delete_5_Button/Face_5_Fail_Spawns,
+	},
+	"face_6": {
+		"delete_button": $Dice_Container/Delete_6_Button,
+		"success_spawns": $Dice_Container/Delete_6_Button/Face_6_Success_Spawns,
+		"fail_spawns": $Dice_Container/Delete_6_Button/Face_6_Fail_Spawns,
+	}
+}
 
 @onready var roll_to_hit_button = $Roll_To_Hit_Button
 @onready var roll_to_break_button = $Roll_To_Break_Button

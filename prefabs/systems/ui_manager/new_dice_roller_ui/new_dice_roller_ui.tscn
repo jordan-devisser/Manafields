@@ -51,6 +51,134 @@ offset_right = 463.0
 offset_bottom = 191.0
 theme_override_styles/panel = ExtResource("5_ylibb")
 
+[node name="Step_Tabs_HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 87.0
+offset_top = 20.0
+offset_right = 393.0
+offset_bottom = 60.0
+theme_override_constants/separation = -1
+
+[node name="Step_1_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_override_styles/panel = ExtResource("5_ylibb")
+
+[node name="Collapsed_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_1_Tab"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "STEP 1 >"
+horizontal_alignment = 1
+
+[node name="Expanded_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_1_Tab"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 14
+text = "1) ROLL TO HIT"
+
+[node name="Step_2_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_override_styles/panel = ExtResource("5_ylibb")
+
+[node name="Collapsed_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_2_Tab"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "STEP 2 >"
+horizontal_alignment = 1
+
+[node name="Expanded_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_2_Tab"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 14
+text = "2) REMOVE FAILS"
+
+[node name="Step_3_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_override_styles/panel = ExtResource("5_ylibb")
+
+[node name="Collapsed_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_3_Tab"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "STEP 3 >"
+horizontal_alignment = 1
+
+[node name="Expanded_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_3_Tab"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 14
+text = "3) ROLL TO BREAK"
+
+[node name="Step_4_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_override_styles/panel = ExtResource("5_ylibb")
+
+[node name="Collapsed_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_4_Tab"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "STEP 4 >"
+horizontal_alignment = 1
+
+[node name="Expanded_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_4_Tab"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 14
+text = "4) REMOVE FAILS"
+
+[node name="Step_5_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_override_styles/panel = ExtResource("5_ylibb")
+
+[node name="Collapsed_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_5_Tab"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "RESULTS!"
+horizontal_alignment = 1
+
+[node name="Expanded_Label" type="Label" parent="Step_Tabs_HBoxContainer/Step_5_Tab"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 14
+text = "5) RESULTS"
+
 [node name="Tray_Center_Container" type="CenterContainer" parent="."]
 offset_right = 480.0
 offset_bottom = 270.0
@@ -1216,6 +1344,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Roll_To_Break_Button" type="Button" parent="."]
+visible = false
 layout_mode = 2
 offset_left = 175.0
 offset_top = 218.0
@@ -1252,6 +1381,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Continue_Button" type="Button" parent="."]
+visible = false
 layout_mode = 2
 offset_left = 175.0
 offset_top = 218.0
