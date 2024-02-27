@@ -390,7 +390,9 @@ func _on_roll_to_hit_button_pressed():
 
 
 	# If this is an ONLINE GAME, send an event to opponent to notify them that the To Hit roll has been made
-	# TODO: ^
+	if MatchSettings.is_online_game:
+		# THIS IS NAUGHTY! Don't do this man, c'mon
+		ui_manager.client_manager.server_facade.submit_activity_event("Rolled_To_Hit")
 
 	# If there were any fails, progress to removal of failures
 	if num_fails > 0:
@@ -438,7 +440,9 @@ func _on_roll_to_break_button_pressed():
 			dice[j].self_modulate.a = 1
 	
 	# If this is an ONLINE GAME, send an event to opponent to notify them that the To Break roll has been made
-	# TODO: ^
+	if MatchSettings.is_online_game:
+		# THIS IS NAUGHTY! Don't do this man, c'mon
+		ui_manager.client_manager.server_facade.submit_activity_event("Rolled_To_Break")
 
 	# If there were any fails, progress to removal of failures
 	if num_fails > 0:

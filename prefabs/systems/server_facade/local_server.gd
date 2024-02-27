@@ -2305,6 +2305,8 @@ func continue_game_loop(force_new_turn : bool):
 		roll_new_turn()
 	
 	# 2) CHECK FOR GAME OVER STATE, END GAME IF SO
+	var p1_points_
+
 	if (authoritative_match_state.player_data[0].score - authoritative_match_state.player_data[1].score >= authoritative_match_state.WIN_CON_POINTS_LEAD):
 		authoritative_match_state.is_game_loop = false
 		authoritative_match_state.is_game_over = true

@@ -1456,8 +1456,30 @@ func new_click_event(grid_xy : Vector2):
 	grid_manager.highlight_target_square(grid_xy)
 
 func new_activity_event(context_name : String):
-	var opponent_activity_string = ACTIVITY_STRINGS[context_name]
-	ui_manager.set_tooltip_constant(opponent_activity_string)
+	# For most Activity Events, a simple tooltip update is all that is required
+	if context_name in ACTIVITY_STRINGS:
+		var opponent_activity_string = ACTIVITY_STRINGS[context_name]
+		ui_manager.set_tooltip_constant(opponent_activity_string)
+		return
+	
+	# For Rolled_To_Hit and Rolled_To_Break events, query the Pending_Combat_Data object for elaborate details
+	
+	elif context_name in ["Rolled_To_Hit"] && match_state.pending_combat_data != null:
+		var num_rolls = match_state.pending_combat_data.to_hit_results.size()
+		var target = match_state.pending_combat_data.to_hit_target
+
+		var num_successes = match_state.pending_combat_data.to_hit_results.filter(func(a): return a >= target).size()
+
+		ui_manager.set_tooltip_constant("Opponent rolled " + str(num_rolls) + " dice To Hit! (" + str(num_successes) + " successful rolls.)")
+	
+	elif context_name in ["Rolled_To_Break"] && match_state.pending_combat_data != null:
+		var num_rolls = match_state.pending_combat_data.to_break_results.size()
+		var target = match_state.pending_combat_data.to_break_target
+
+		var num_successes = match_state.pending_combat_data.to_break_results.filter(func(a): return a >= target).size()
+		var damage = match_state.pending_combat_data.total_damage
+
+		ui_manager.set_tooltip_constant("Opponent rolled " + str(num_rolls) + " dice To Break! (" + str(num_successes) + " successful rolls. Dealt " + str(damage) + " Damage!)")
 
 func ok_to_drag(unit_data : Unit):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
