@@ -2303,10 +2303,13 @@ func continue_game_loop(force_new_turn : bool):
 		
 		#3) ROTATE PLAYER TURN
 		roll_new_turn()
+
+		# If the new active player has zero units left alive, auto-skip their turn
+		var active_player = authoritative_match_state.active_player
+		if authoritative_match_state.player_data[active_player].dead_unit_tray.size() == authoritative_match_state.player_data[active_player].num_units:
+			continue_game_loop(true)
 	
 	# 2) CHECK FOR GAME OVER STATE, END GAME IF SO
-	var p1_points_
-
 	if (authoritative_match_state.player_data[0].score - authoritative_match_state.player_data[1].score >= authoritative_match_state.WIN_CON_POINTS_LEAD):
 		authoritative_match_state.is_game_loop = false
 		authoritative_match_state.is_game_over = true

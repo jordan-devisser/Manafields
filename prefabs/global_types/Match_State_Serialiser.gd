@@ -171,6 +171,8 @@ static func player_data_to_dict(data : Player_Data) -> Dictionary:
 	for unit in data.dead_unit_tray:
 		dead_unit_tray.append(unit_to_dict(unit))
 	output["dead_unit_tray"] = dead_unit_tray
+
+	output["num_units"] = data.num_units as int
 	
 	output["can_deploy"] = data.can_deploy as bool
 	
@@ -519,6 +521,8 @@ static func player_data_from_dict(dict : Dictionary) -> Player_Data:
 	for unit in dict["dead_unit_tray"]:
 		dead_unit_tray.append(unit_from_dict(unit))
 	
+	var num_units = dict["num_units"]
+
 	var can_deploy = dict["can_deploy"]
 	
 	var prio_result = dict["prio_result"]
@@ -532,6 +536,7 @@ static func player_data_from_dict(dict : Dictionary) -> Player_Data:
 	output.resigned = resigned
 	output.deployment_tray = deployment_tray
 	output.dead_unit_tray = dead_unit_tray
+	output.num_units = num_units
 	output.can_deploy = can_deploy
 	output.prio_result = prio_result
 	output.awaiting_prio = awaiting_prio

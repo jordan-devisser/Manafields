@@ -14,6 +14,7 @@ var resigned : bool
 
 var deployment_tray : Array # Array of Unit objects
 var dead_unit_tray : Array # Array of Unit objects
+var num_units : int # Increment for each unit in starting list, and also when adding e.g. Zombies during the game
 
 var can_deploy : bool
 
@@ -34,6 +35,7 @@ func _init(player_index : int, army_list : Army_List):
 
 	self.deployment_tray = self.army_list.get_all_units().duplicate(true)
 	self.dead_unit_tray = []
+	self.num_units = self.army_list.get_all_units().size()
 
 	self.can_deploy = true
 
