@@ -105,7 +105,7 @@ func draw_units_to_board():
 	grid_manager.destroy_all_units(false)
 
 	# Manually y-sort submittable deployments before units are instantiated
-	submittable_deployments.sort_custom(func(a,b): return a.position.y < b.position.y)
+	submittable_deployments.sort_custom(func(a,b): return a.new_pos.y < b.new_pos.y)
 	
 	# Iterate over submittable_deployments, and ask grid manager to create a unit for each
 	for submission in submittable_deployments:

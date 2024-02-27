@@ -1760,6 +1760,9 @@ func resolve_undead_passive(spawn_pos : Vector2, undead_player_index : int):
 	print("Assigning zombie to player " + str(undead_player_index + 1))
 	var new_instance_id = create_instance_id("zombie", undead_player_index)
 	var zombie = Zombie_Unit.new(undead_player_index, new_instance_id, 0, spawn_pos)
+	
+	# Increment the undead player's num_units count
+	authoritative_match_state.player_data[undead_player_index].num_units += 1
 
 	# Add them to the grid_array
 	authoritative_match_state.grid_array[spawn_pos.x][spawn_pos.y] = zombie
