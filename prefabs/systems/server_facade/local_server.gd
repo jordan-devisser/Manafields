@@ -418,7 +418,7 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	
 	# 1) Generate pending combat data
 	var data = Pending_Melee_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
-	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
+	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, (auth_attacker.melee.damage + bonus_damage), TO_HIT_RESULTS,
 	TO_BREAK_RESULTS, TOTAL_DAMAGE)
 	authoritative_match_state.pending_combat_data = data
 
@@ -654,7 +654,7 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	
 	# 1) Generate pending combat data
 	var data = Pending_Shoot_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
-	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, TO_HIT_RESULTS,
+	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, (auth_attacker.shooting.damage + (unit_has_advantage(auth_attacker, auth_target) as int)), TO_HIT_RESULTS,
 	TO_BREAK_RESULTS, TOTAL_DAMAGE)
 	authoritative_match_state.pending_combat_data = data
 	

@@ -1436,7 +1436,10 @@ func new_state_ready(state : Match_State):
 			
 			# Start rolling!
 			var data : Pending_Combat_Data = match_state.pending_combat_data
-			ui_manager.run_combat_roll(data.to_hit_results, data.to_hit_target, data.to_break_results, data.to_break_target, data.total_damage)
+			var attacker_unit_data : Unit = get_unit_by_instance_id(data.attacker_instance_id)
+			var target_unit_data : Unit = get_unit_by_instance_id(data.target_instance_id)
+			#ui_manager.run_combat_roll(data.to_hit_results, data.to_hit_target, data.to_break_results, data.to_break_target, data.total_damage)
+			ui_manager.run_combat_roll(data, attacker_unit_data, target_unit_data)
 			
 			# BUG - Context mode is destroyed instantly, hiding this activity event,
 			# but ONLY when the server is the one rolling attacks...

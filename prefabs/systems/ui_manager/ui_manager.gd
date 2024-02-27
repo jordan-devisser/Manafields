@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-@onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/dice_roller_ui/dice_roller_ui.tscn")
+@onready var dice_roller_ui_prefab = preload("res://prefabs/systems/ui_manager/new_dice_roller_ui/new_dice_roller_ui.tscn")
 var dice_roller_ui = null
 
 @onready var tooltip = $Tooltip_Label
@@ -108,12 +108,19 @@ func run_priority_roll(result : int):
 		
 		dice_roller_ui.init_priority_roll(self, result)
 
-func run_combat_roll(to_hit_results : Array, to_hit_target : int, to_break_results : Array, to_break_target : int, total_damage : int):
+#func run_combat_roll(to_hit_results : Array, to_hit_target : int, to_break_results : Array, to_break_target : int, total_damage : int):
+	#if (dice_roller_ui == null):
+		#dice_roller_ui = dice_roller_ui_prefab.instantiate()
+		#add_child(dice_roller_ui)
+		
+		#dice_roller_ui.init_combat_roll(self, to_hit_results, to_hit_target, to_break_results, to_break_target, total_damage)
+
+func run_combat_roll(data : Pending_Combat_Data, attacker_unit_data : Unit, target_unit_data : Unit):
 	if (dice_roller_ui == null):
 		dice_roller_ui = dice_roller_ui_prefab.instantiate()
 		add_child(dice_roller_ui)
 		
-		dice_roller_ui.init_combat_roll(self, to_hit_results, to_hit_target, to_break_results, to_break_target, total_damage)
+		dice_roller_ui.init_roll(self, data, attacker_unit_data, target_unit_data)
 
 func notify_dice_roller_completed():
 	dice_roller_ui.queue_free()

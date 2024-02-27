@@ -1,15 +1,20 @@
-[gd_scene load_steps=22 format=3 uid="uid://bpfli1h2gk0me"]
+[gd_scene load_steps=27 format=3 uid="uid://bpfli1h2gk0me"]
 
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/new_dice_roller_ui/new_dice_roller_ui.gd" id="1_qom3k"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_wa5da"]
 [ext_resource type="Texture2D" uid="uid://bkq2coe64pbw1" path="res://art/dice_roller/felt tray.png" id="3_h3vlh"]
 [ext_resource type="StyleBox" uid="uid://ci8yh7u3ocgeb" path="res://prefabs/ui_prefabs/nine_patch_buttons/red_nine_patch_button.tres" id="4_2hn5i"]
+[ext_resource type="Texture2D" uid="uid://dcavdo6f0n6yx" path="res://art/comissioned_placeholder/no_anims/humans/human_warmaster_no_anim.png" id="4_nhe34"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="4_pmtfc"]
+[ext_resource type="Texture2D" uid="uid://dq3l0gs0r21s3" path="res://art/ui/health_stat_mini.png" id="5_w6j3i"]
 [ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="5_ylibb"]
 [ext_resource type="Texture2D" uid="uid://c45aaq8qbbkgh" path="res://art/dice_roller/dice_normal/dice face 1.png" id="6_rcc60"]
 [ext_resource type="Texture2D" uid="uid://deg6xhdsg6eid" path="res://art/dice_roller/dice_red/dice red face 1.png" id="7_p4rlr"]
+[ext_resource type="Texture2D" uid="uid://nqfgdhfihy4d" path="res://art/ui/damage_icon.png" id="8_2rdoi"]
 [ext_resource type="Texture2D" uid="uid://bux5atmr0fvge" path="res://art/dice_roller/dice_normal/dice face 2.png" id="8_r04q8"]
 [ext_resource type="Texture2D" uid="uid://dx7wx3om8k5wm" path="res://art/dice_roller/dice_red/dice red face 2.png" id="9_hiruc"]
+[ext_resource type="StyleBox" uid="uid://b4jk82gdoshdw" path="res://prefabs/ui_prefabs/nine_patch_buttons/glow_only_nine_patch.tres" id="9_ntccm"]
+[ext_resource type="Texture2D" uid="uid://dqxr3kyyfrv7f" path="res://art/ui/state_event_died.png" id="10_47qc5"]
 [ext_resource type="Texture2D" uid="uid://jf46ohk46df6" path="res://art/dice_roller/dice_normal/dice face 3.png" id="10_r6qx3"]
 [ext_resource type="Texture2D" uid="uid://uw63v60qpwoe" path="res://art/dice_roller/dice_red/dice red face 3.png" id="11_73s7g"]
 [ext_resource type="Texture2D" uid="uid://bbwjd0uuxi4tr" path="res://art/dice_roller/dice_normal/dice face 4.png" id="12_0hlha"]
@@ -30,6 +35,7 @@ mouse_force_pass_scroll_events = false
 script = ExtResource("1_qom3k")
 
 [node name="Backdrop_Shadow" type="TextureRect" parent="."]
+layout_mode = 0
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
@@ -37,19 +43,238 @@ texture = ExtResource("2_wa5da")
 
 [node name="Attacker_Unit_Container" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 17.0
+offset_left = 11.0
 offset_top = 83.0
-offset_right = 89.0
+offset_right = 88.0
 offset_bottom = 191.0
 theme_override_styles/panel = ExtResource("5_ylibb")
 
+[node name="VBoxContainer" type="VBoxContainer" parent="Attacker_Unit_Container"]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="Attacker_Unit_Container/VBoxContainer"]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+
+[node name="Unit_Sprite_Container" type="CenterContainer" parent="Attacker_Unit_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="User_Texture" type="TextureRect" parent="Attacker_Unit_Container/VBoxContainer/Unit_Sprite_Container"]
+layout_mode = 2
+texture = ExtResource("4_nhe34")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Attacker_Unit_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="HP_Icon" type="TextureRect" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture = ExtResource("5_w6j3i")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="HP_Title_Label" type="Label" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "HP:"
+horizontal_alignment = 1
+
+[node name="HP_Label" type="Label" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "15 / 15"
+horizontal_alignment = 1
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="Attacker_Unit_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="To_Hit_Icon" type="TextureRect" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer2"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("20_w1au7")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="To_Hit_Title_Label" type="Label" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "To Hit:"
+horizontal_alignment = 1
+
+[node name="To_Hit_Label" type="Label" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "X+"
+horizontal_alignment = 1
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="Attacker_Unit_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="Damage_Icon" type="TextureRect" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer3"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("8_2rdoi")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Damage_Title_Label" type="Label" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer3"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "Damage:"
+horizontal_alignment = 1
+
+[node name="Damage_Label" type="Label" parent="Attacker_Unit_Container/VBoxContainer/HBoxContainer3"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "5"
+horizontal_alignment = 1
+
+[node name="To_Hit_Highlight" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 14.0
+offset_top = 148.0
+offset_right = 50.0
+offset_bottom = 158.0
+scale = Vector2(2, 2)
+theme_override_styles/panel = ExtResource("9_ntccm")
+
+[node name="Damage_Highlight" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 14.0
+offset_top = 166.0
+offset_right = 50.0
+offset_bottom = 176.0
+scale = Vector2(2, 2)
+theme_override_styles/panel = ExtResource("9_ntccm")
+
 [node name="Target_Unit_Container" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 391.0
+offset_left = 392.0
 offset_top = 83.0
-offset_right = 463.0
+offset_right = 472.0
 offset_bottom = 191.0
 theme_override_styles/panel = ExtResource("5_ylibb")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Target_Unit_Container"]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="Target_Unit_Container/VBoxContainer"]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Unit_Sprite_Container" type="CenterContainer" parent="Target_Unit_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="User_Texture" type="TextureRect" parent="Target_Unit_Container/VBoxContainer/Unit_Sprite_Container"]
+layout_mode = 2
+texture = ExtResource("4_nhe34")
+
+[node name="Skull_Texture" type="TextureRect" parent="Target_Unit_Container/VBoxContainer/Unit_Sprite_Container"]
+visible = false
+layout_mode = 2
+texture = ExtResource("10_47qc5")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Target_Unit_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="HP_Icon" type="TextureRect" parent="Target_Unit_Container/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture = ExtResource("5_w6j3i")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="HP_Title_Label" type="Label" parent="Target_Unit_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "HP:"
+horizontal_alignment = 1
+
+[node name="HP_Label" type="Label" parent="Target_Unit_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "15 / 15"
+horizontal_alignment = 1
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="Target_Unit_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="Armour_Icon" type="TextureRect" parent="Target_Unit_Container/VBoxContainer/HBoxContainer2"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("21_imuoc")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Armour_Title_Label" type="Label" parent="Target_Unit_Container/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "Armour:"
+horizontal_alignment = 1
+
+[node name="Armour_Label" type="Label" parent="Target_Unit_Container/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 9
+text = "X+"
+horizontal_alignment = 1
+
+[node name="HSeparator2" type="HSeparator" parent="Target_Unit_Container/VBoxContainer"]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Armour_Highlight" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 394.0
+offset_top = 155.0
+offset_right = 432.0
+offset_bottom = 165.0
+scale = Vector2(2, 2)
+theme_override_styles/panel = ExtResource("9_ntccm")
 
 [node name="Step_Tabs_HBoxContainer" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -81,7 +306,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 14
-text = "1) ROLL TO HIT"
+text = "ROLL TO HIT"
 
 [node name="Step_2_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
 layout_mode = 2
@@ -105,7 +330,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 14
-text = "2) REMOVE FAILS"
+text = "REMOVE FAILS"
 
 [node name="Step_3_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
 layout_mode = 2
@@ -129,7 +354,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 14
-text = "3) ROLL TO BREAK"
+text = "ROLL TO BREAK"
 
 [node name="Step_4_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
 layout_mode = 2
@@ -153,7 +378,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 14
-text = "4) REMOVE FAILS"
+text = "REMOVE FAILS"
 
 [node name="Step_5_Tab" type="PanelContainer" parent="Step_Tabs_HBoxContainer"]
 layout_mode = 2
@@ -177,9 +402,10 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 14
-text = "5) RESULTS"
+text = "RESULTS"
 
 [node name="Tray_Center_Container" type="CenterContainer" parent="."]
+layout_mode = 0
 offset_right = 480.0
 offset_bottom = 270.0
 
@@ -204,13 +430,14 @@ theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = ExtResource("4_2hn5i")
 theme_override_styles/hover = ExtResource("4_2hn5i")
-theme_override_styles/pressed = ExtResource("4_2hn5i")
+theme_override_styles/pressed = ExtResource("5_ylibb")
 theme_override_styles/disabled = ExtResource("5_ylibb")
-theme_override_styles/focus = ExtResource("4_2hn5i")
+theme_override_styles/focus = ExtResource("5_ylibb")
+disabled = true
 text = "DEL"
-alignment = 0
 
 [node name="Face_1_Success_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_1_Button"]
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -295,6 +522,7 @@ texture = ExtResource("6_rcc60")
 stretch_mode = 4
 
 [node name="Face_1_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_1_Button"]
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -389,13 +617,14 @@ theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = ExtResource("4_2hn5i")
 theme_override_styles/hover = ExtResource("4_2hn5i")
-theme_override_styles/pressed = ExtResource("4_2hn5i")
+theme_override_styles/pressed = ExtResource("5_ylibb")
 theme_override_styles/disabled = ExtResource("5_ylibb")
-theme_override_styles/focus = ExtResource("4_2hn5i")
+theme_override_styles/focus = ExtResource("5_ylibb")
+disabled = true
 text = "DEL"
-alignment = 0
 
 [node name="Face_2_Success_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_2_Button"]
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -480,6 +709,7 @@ texture = ExtResource("8_r04q8")
 stretch_mode = 4
 
 [node name="Face_2_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_2_Button"]
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -574,13 +804,14 @@ theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = ExtResource("4_2hn5i")
 theme_override_styles/hover = ExtResource("4_2hn5i")
-theme_override_styles/pressed = ExtResource("4_2hn5i")
+theme_override_styles/pressed = ExtResource("5_ylibb")
 theme_override_styles/disabled = ExtResource("5_ylibb")
-theme_override_styles/focus = ExtResource("4_2hn5i")
+theme_override_styles/focus = ExtResource("5_ylibb")
+disabled = true
 text = "DEL"
-alignment = 0
 
 [node name="Face_3_Success_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_3_Button"]
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -665,7 +896,7 @@ texture = ExtResource("10_r6qx3")
 stretch_mode = 4
 
 [node name="Face_3_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_3_Button"]
-visible = false
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -760,13 +991,14 @@ theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = ExtResource("4_2hn5i")
 theme_override_styles/hover = ExtResource("4_2hn5i")
-theme_override_styles/pressed = ExtResource("4_2hn5i")
+theme_override_styles/pressed = ExtResource("5_ylibb")
 theme_override_styles/disabled = ExtResource("5_ylibb")
-theme_override_styles/focus = ExtResource("4_2hn5i")
+theme_override_styles/focus = ExtResource("5_ylibb")
+disabled = true
 text = "DEL"
-alignment = 0
 
 [node name="Face_4_Success_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_4_Button"]
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -851,7 +1083,7 @@ texture = ExtResource("12_0hlha")
 stretch_mode = 4
 
 [node name="Face_4_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_4_Button"]
-visible = false
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -946,13 +1178,14 @@ theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = ExtResource("4_2hn5i")
 theme_override_styles/hover = ExtResource("4_2hn5i")
-theme_override_styles/pressed = ExtResource("4_2hn5i")
+theme_override_styles/pressed = ExtResource("5_ylibb")
 theme_override_styles/disabled = ExtResource("5_ylibb")
-theme_override_styles/focus = ExtResource("4_2hn5i")
+theme_override_styles/focus = ExtResource("5_ylibb")
+disabled = true
 text = "DEL"
-alignment = 0
 
 [node name="Face_5_Success_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_5_Button"]
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -1037,7 +1270,7 @@ texture = ExtResource("14_26cyr")
 stretch_mode = 4
 
 [node name="Face_5_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_5_Button"]
-visible = false
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -1132,13 +1365,14 @@ theme_override_fonts/font = ExtResource("4_pmtfc")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = ExtResource("4_2hn5i")
 theme_override_styles/hover = ExtResource("4_2hn5i")
-theme_override_styles/pressed = ExtResource("4_2hn5i")
+theme_override_styles/pressed = ExtResource("5_ylibb")
 theme_override_styles/disabled = ExtResource("5_ylibb")
-theme_override_styles/focus = ExtResource("4_2hn5i")
+theme_override_styles/focus = ExtResource("5_ylibb")
+disabled = true
 text = "DEL"
-alignment = 0
 
 [node name="Face_6_Success_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_6_Button"]
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -1223,7 +1457,7 @@ texture = ExtResource("16_u3ueo")
 stretch_mode = 4
 
 [node name="Face_6_Fail_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_6_Button"]
-visible = false
+layout_mode = 0
 offset_left = 39.0
 offset_right = 295.0
 offset_bottom = 16.0
@@ -1308,6 +1542,7 @@ texture = ExtResource("17_b7fqs")
 stretch_mode = 4
 
 [node name="Roll_To_Hit_Button" type="Button" parent="."]
+visible = false
 layout_mode = 2
 offset_left = 175.0
 offset_top = 218.0
@@ -1406,3 +1641,24 @@ theme_override_font_sizes/font_size = 13
 text = "CONTINUE >"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Total_Damage_Label" type="Label" parent="."]
+visible = false
+offset_left = 95.0
+offset_top = 66.0
+offset_right = 385.0
+offset_bottom = 82.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("4_pmtfc")
+theme_override_font_sizes/font_size = 14
+text = "TOTAL DAMAGE: 6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="Dice_Container/Delete_1_Button" to="." method="_on_delete_button_pressed" binds= [1]]
+[connection signal="pressed" from="Dice_Container/Delete_2_Button" to="." method="_on_delete_button_pressed" binds= [2]]
+[connection signal="pressed" from="Dice_Container/Delete_3_Button" to="." method="_on_delete_button_pressed" binds= [3]]
+[connection signal="pressed" from="Dice_Container/Delete_4_Button" to="." method="_on_delete_button_pressed" binds= [4]]
+[connection signal="pressed" from="Dice_Container/Delete_5_Button" to="." method="_on_delete_button_pressed" binds= [5]]
+[connection signal="pressed" from="Dice_Container/Delete_6_Button" to="." method="_on_delete_button_pressed" binds= [6]]

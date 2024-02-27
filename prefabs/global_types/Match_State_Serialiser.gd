@@ -13,7 +13,7 @@ static func match_state_to_dict(state : Match_State) -> Dictionary:
 	output["is_game_over"] = state.is_game_over as bool
 
 	if state.scenario != null:
-		output["scenario"] = scenario_data_to_dict(state.scenario, flip_grid)
+		output["scenario"] = scenario_data_to_dict(state.scenario)
 	else:
 		output["scenario"] = null
 
@@ -257,6 +257,7 @@ static func pending_combat_data_to_dict(data : Pending_Combat_Data) -> Dictionar
 	
 	output["to_hit_target"] = data.to_hit_target as int
 	output["to_break_target"] = data.to_break_target as int
+	output["damage_per_dice"] = data.damage_per_dice as int
 	
 	var to_hit_results = []
 	for result in data.to_hit_results:
@@ -592,6 +593,7 @@ static func pending_combat_data_from_dict(dict : Dictionary) -> Pending_Combat_D
 	
 	var to_hit_target = dict["to_hit_target"]
 	var to_break_target = dict["to_break_target"]
+	var damage_per_dice = dict["damage_per_dice"]
 	
 	var to_hit_results = []
 	for result in dict["to_hit_results"]:
@@ -606,9 +608,9 @@ static func pending_combat_data_from_dict(dict : Dictionary) -> Pending_Combat_D
 	var output : Pending_Combat_Data
 	
 	if dict["custom_class"] == "Pending_Melee_Data":
-		output = Pending_Melee_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, to_hit_results, to_break_results, total_damage)
+		output = Pending_Melee_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage)
 	elif dict["custom_class"] == "Pending_Shoot_Data":
-		output = Pending_Shoot_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, to_hit_results, to_break_results, total_damage)
+		output = Pending_Shoot_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage)
 	
 	return output
 
