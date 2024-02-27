@@ -187,8 +187,10 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	grid_manager.remove_tile_highlights()
 	
 	# Destroy this context (flag false) if player clicks on an ineligible unit
+	# TEMPORARY: Gracefully exit instead - cancelling March Orders is bad UX
 	if unit_data not in self.eligible_units:
-		return false
+		#return false
+		return true
 	
 	# Pass new unit selection up to Client_Manager
 	client_manager.set_selected_unit(unit_data)
