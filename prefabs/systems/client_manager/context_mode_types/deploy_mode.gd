@@ -103,6 +103,9 @@ func refresh_tray():
 func draw_units_to_board():
 	# Ask grid manager to clean up all units on board
 	grid_manager.destroy_all_units(false)
+
+	# Manually y-sort submittable deployments before units are instantiated
+	submittable_deployments.sort_custom(func(a,b): return a.position.y < b.position.y)
 	
 	# Iterate over submittable_deployments, and ask grid manager to create a unit for each
 	for submission in submittable_deployments:
