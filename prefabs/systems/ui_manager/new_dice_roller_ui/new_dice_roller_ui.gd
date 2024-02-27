@@ -335,7 +335,7 @@ func process_final_results():
 			set_all_dice_green()
 			
 			# Update the HP of the target
-			target_hp_label.text = str(min(0, target.hp_total - target.hp_lost - data.total_damage)) + " / " + str(target.hp_total)
+			target_hp_label.text = str(max(0, target.hp_total - target.hp_lost - data.total_damage)) + " / " + str(target.hp_total)
 
 		# Show a banner announcing the total damage, with sprites
 		total_damage_label.text = "TOTAL DAMAGE: " + str(data.total_damage)
