@@ -38,7 +38,9 @@ func _process(delta):
 		search_for_peer()
 	
 	# If a peer has been found, but we haven't sent a handshake yet, send a handshake
-	elif peer_found && local_handshake_complete == false:
+	#elif peer_found && local_handshake_complete == false:
+		#send_handshake()
+	elif peer_found && !game_started:
 		send_handshake()
 	
 	# Player 1 (Server) Pre-game Procedure:
