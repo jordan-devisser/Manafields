@@ -240,8 +240,9 @@ func refresh_save_button():
 	if heroes.size() > 2:
 		heroes_rule_label.visible = true
 		validated = false
-		
-	if troops.count("infantry_level1") < 4 && troops.count("infantry_level2") && troops.count("infantry_level3") < 4:
+	
+	var num_troops = troops.count("infantry_level1") + troops.count("infantry_level2") + troops.count("infantry_level3")
+	if num_troops < 4:
 		troops_rule_label.visible = true
 		validated = false
 	
@@ -252,10 +253,12 @@ func refresh_save_button():
 		# Enable save button
 		save_list_button.disabled = false
 		save_list_button.self_modulate.a = 1
+		return true
 	else:
 		# Disable save button
 		save_list_button.disabled = true
 		save_list_button.self_modulate.a = 0.6
+		return false
 
 func update_faction_ability_text():
 	var passive_rule
@@ -489,6 +492,11 @@ func _on_archers_level3_button_pressed():
 	unit_stats_panel.populate_stats_panel(get_unit_data_from_name("archers_level3"))
 
 func _on_save_button_pressed():
+	# One last validation
+	var validated = refresh_save_button()
+	if !validated:
+		return
+	
 	# SAVE THE LIST AS JSON IN THE user:// PATH
 	var output_dict = {
 		"version": MenuGlobals.client_version,
