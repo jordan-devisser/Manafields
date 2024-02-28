@@ -1132,19 +1132,6 @@ func get_to_break_target(unit_data : Unit):
 	var to_break_bonus = 0
 	var base_to_break = unit_data.armour
 	
-	# CHECK FOR HUMANS FACTION ABILITY (+1 ARMOUR)
-	var has_humans_buff = false
-	
-	if unit_data.faction == "humans":
-		if match_state.game_summary.size() > 1:
-			for order in match_state.game_summary[-2].orders:
-				if order is Humans_Order:
-					if order.player_index == unit_data.player_index:
-						has_humans_buff = true
-	
-	if has_humans_buff:
-		to_break_bonus += 1
-	
 	return base_to_break - to_break_bonus
 	
 func get_melee_damage(attacker : Unit, target : Unit):
@@ -1152,14 +1139,9 @@ func get_melee_damage(attacker : Unit, target : Unit):
 	var base_damage = attacker.melee.damage
 	
 	if attacker.faction == "humans" && attacker is Troops_Unit:
-		var has_moved = false
-		for event in match_state.events_this_turn:
-			if event is Unit_Moved_Event:
-				if event.unit_instance_id == attacker.instance_id:
-					has_moved = true
-					break
-		
-		if !has_moved:
+		var low_health = attacker.hp_lost >= attacker.hp_total / 2
+
+		if low_health:
 			damage_bonus += 1
 	
 	if unit_has_advantage(attacker, target):

@@ -387,14 +387,8 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	# 5) Roll the successes again To Break, receive results as an Array of ints
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
-	# 7) Determine if the target has +1 To Armour - (Humans Faction Ability used last turn?)
+	# 7) Determine if the target has +1 To Armour
 	var buff_to_armour = false
-	if auth_target.faction == "humans":
-		if authoritative_match_state.game_summary.size() > 1:
-			for order in authoritative_match_state.game_summary[-2].orders:
-				if order is Humans_Order:
-					if order.player_index == auth_target.player_index:
-						buff_to_armour = true
 	
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int)
@@ -404,7 +398,7 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	
 	# 10) Calculate total damage (Damage * number of To Break successes)
 	# SOURCES OF +1 DAMAGE:
-	# - Humans Faction Passive - Troops that have not moved this turn get +1 Damage
+	# - Humans Faction Passive - Troops that have half HP or less remaining get +1 Damage
 	# - Rock/Paper/Scissors - Awards +1 Damage if unit has advantage
 	var bonus_damage = 0
 	if unit_has_advantage(auth_attacker, auth_target):
@@ -632,14 +626,8 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# 5) Roll the successes again To Break, receive results as an Array of ints
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
-	# 6) Determine if the target has +1 To Armour - (Humans Faction Ability used last turn?)
+	# 6) Determine if the target has +1 To Armour
 	var buff_to_armour = false
-	if auth_target.faction == "humans":
-		if authoritative_match_state.game_summary.size() > 1:
-			for order in authoritative_match_state.game_summary[-2].orders:
-				if order is Humans_Order:
-					if order.player_index == auth_target.player_index:
-						buff_to_armour = true
 	
 	# 7) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int)
@@ -2196,15 +2184,10 @@ func humans_passive_applies(unit_data : Unit):
 	if unit_data.faction != "humans":
 		assert(false, "ERROR - Attempted to check for human passive buff, but the unit was not a human.")
 	
-	var has_moved = false
-	for event in authoritative_match_state.events_this_turn:
-		if event is Unit_Moved_Event:
-			if event.unit_instance_id == unit_data.instance_id:
-				has_moved = true
-	
+	var low_health = unit_data.hp_lost >= unit_data.hp_total / 2
 	var is_troops = unit_data is Troops_Unit
 
-	return !has_moved && is_troops
+	return low_health && is_troops
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != authoritative_match_state.active_player:
