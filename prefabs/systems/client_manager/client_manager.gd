@@ -1557,6 +1557,11 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 			grid_manager.show_grid()
 		
 		grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
+		
+		# If the unit has a shooting profile, also highlight their shoot range
+		if unit_data.shooting != null:
+			grid_manager.highlight_shoot_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true, unit_data.shooting.range)
+		
 		return
 
 	# 5) Reaching this part of the method implies that it is the player's turn, and they have clicked

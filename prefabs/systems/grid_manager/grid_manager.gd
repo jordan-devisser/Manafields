@@ -26,6 +26,9 @@ const PLAYER_LEGAL_MOVE_TILE_ID = 2
 const OPPONENT_LEGAL_MOVE_TILE_ID = 10
 const ABILITY_SQUARE_TILE_ID = 17
 
+const PLAYER_SHOOT_RANGE_TILE_ID = 21
+const OPPONENT_SHOOT_RANGE_TILE_ID = 22
+
 @onready var COMBAT_SQUARE_LAYER_ID = get_layer_id_by_name("Combat_Squares")
 const COMBAT_SQUARE_TILE_ID = 11
 
@@ -304,6 +307,25 @@ func highlight_move_squares(player_index : int, speed : int, origin : Vector2, o
 	
 	var squares = get_legal_squares(player_index, speed, origin, false, other_units_block)
 	for square in squares:
+		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, tile, Vector2i(0,0), 0)
+
+func highlight_shoot_squares(player_index : int, speed : int, origin : Vector2, own_unit : bool, other_units_block : bool, shooting_range : int):
+	var tile
+	if own_unit:
+		tile = PLAYER_SHOOT_RANGE_TILE_ID
+	else:
+		tile = OPPONENT_SHOOT_RANGE_TILE_ID
+	
+	# First, get the move squares for the unit
+	var move_squares = get_legal_squares(player_index, speed, origin, false, other_units_block)
+	
+	# Then, get the legal shooting squares, but only add them to the array if they DO NOT appear in move squares
+	var shoot_squares = []
+	for square in get_legal_squares(player_index, shooting_range, origin, true, false):
+		if square not in move_squares:
+			shoot_squares.append(square)
+	
+	for square in shoot_squares:
 		set_cell(TILE_HIGHLIGHT_LAYER_ID, square, tile, Vector2i(0,0), 0)
 
 func highlight_march_squares(squares : Array):

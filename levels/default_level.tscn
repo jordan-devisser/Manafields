@@ -1,4 +1,4 @@
-[gd_scene load_steps=78 format=3 uid="uid://dpkfpc00rxs4v"]
+[gd_scene load_steps=82 format=3 uid="uid://dpkfpc00rxs4v"]
 
 [ext_resource type="PackedScene" uid="uid://dwutdkq3l5eww" path="res://prefabs/systems/client_manager/client_manager.tscn" id="1_8h3gk"]
 [ext_resource type="PackedScene" uid="uid://4ebhegquxqgu" path="res://prefabs/systems/server_facade/server_facade.tscn" id="1_vs20d"]
@@ -27,6 +27,8 @@
 [ext_resource type="Texture2D" uid="uid://dg18ekff3r0ob" path="res://art/placeholder/high-fidelity placeholder/red objective.png" id="15_bjb18"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
 [ext_resource type="Texture2D" uid="uid://clbjqy5ewfvx7" path="res://art/placeholder/ui/target_square.png" id="17_6vboe"]
+[ext_resource type="Texture2D" uid="uid://chqs3yq7gbkef" path="res://art/placeholder/ui/combat_threat.png" id="18_5r6e3"]
+[ext_resource type="Texture2D" uid="uid://dx0b41htf8kmw" path="res://art/placeholder/ui/opponent_combat_threat.png" id="19_7uims"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="24_wigvv"]
 [ext_resource type="PackedScene" uid="uid://dw02qraryqp0c" path="res://prefabs/ui_prefabs/left_player_panel.tscn" id="28_a8btm"]
 [ext_resource type="PackedScene" uid="uid://cytta36paya1w" path="res://prefabs/ui_prefabs/right_player_panel.tscn" id="29_ax2lp"]
@@ -438,6 +440,16 @@ texture = ExtResource("17_6vboe")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xqx1y"]
+texture = ExtResource("18_5r6e3")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ypy8h"]
+texture = ExtResource("19_7uims")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6bdic"]
 texture = ExtResource("7_eig07")
 texture_region_size = Vector2i(32, 32)
@@ -780,6 +792,8 @@ sources/17 = SubResource("TileSetAtlasSource_6e64m")
 sources/18 = SubResource("TileSetAtlasSource_3c27e")
 sources/19 = SubResource("TileSetAtlasSource_po1ri")
 sources/20 = SubResource("TileSetAtlasSource_copht")
+sources/21 = SubResource("TileSetAtlasSource_xqx1y")
+sources/22 = SubResource("TileSetAtlasSource_ypy8h")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50ouy"]
 size = Vector2(992, 736)

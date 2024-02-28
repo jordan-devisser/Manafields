@@ -31,6 +31,10 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	# Highlight legal move squares
 	grid_manager.highlight_move_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true)
+	
+	# If the unit has a shooting profile, also highlight their shoot range
+	if selected_unit.shooting != null:
+		grid_manager.highlight_shoot_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, true, true, selected_unit.shooting.range)
 
 func get_context_name() -> String:
 	return "Move_Mode"

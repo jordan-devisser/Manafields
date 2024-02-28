@@ -205,6 +205,20 @@ theme_override_styles/focus = ExtResource("12_aa8x5")
 disabled = true
 text = "JOIN"
 
+[node name="Client_Version_Label" type="Label" parent="UI_Manager"]
+offset_left = 1.0
+offset_top = 53.0
+offset_right = 480.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_ndoe0")
+theme_override_font_sizes/font_size = 9
+text = "(Firefox users may have issues with matchmaking. We are working to fix this issue.)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
 [connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/List_Select_Container/Confirm_List_Button" to="UI_Manager" method="_on_confirm_list_button_pressed"]
 [connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer/Create_Match_Button" to="UI_Manager" method="_on_create_match_button_pressed"]
