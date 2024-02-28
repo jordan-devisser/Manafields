@@ -456,6 +456,10 @@ func _on_roll_to_break_button_pressed():
 	roll_to_break_button.visible = false
 
 func _on_continue_button_pressed():
+	if MatchSettings.is_online_game:
+		# THIS IS NAUGHTY! Don't do this man, c'mon
+		ui_manager.client_manager.server_facade.submit_activity_event("None")
+		
 	ui_manager.notify_dice_roller_completed()
 
 func _on_delete_button_pressed(face_value : int):

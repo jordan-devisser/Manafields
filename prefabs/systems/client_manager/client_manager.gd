@@ -1422,6 +1422,13 @@ func new_state_ready(state : Match_State):
 		if match_state.active_player != local_player_index:
 			DEBUG_rotate_hotseat_player()
 	
+	# In an online game, if it is the opponent's turn and they are rolling a combat, highlight attacker and target
+	if MatchSettings.is_online_game && match_state.active_player != local_player_index:
+		if match_state.pending_combat_data != null:
+			var attacker_square = get_unit_by_instance_id(match_state.pending_combat_data.attacker_instance_id).grid_xy
+			var target_square = get_unit_by_instance_id(match_state.pending_combat_data.target_instance_id).grid_xy
+			grid_manager.highlight_red_squares([attacker_square, target_square])
+	
 	# Remaining behaviours only relevant if it is local player's turn
 	if phase == Phase.GAME_LOOP && match_state.active_player == local_player_index:
 	
