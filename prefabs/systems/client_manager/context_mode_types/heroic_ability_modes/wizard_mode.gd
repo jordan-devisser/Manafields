@@ -75,6 +75,14 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	# 3) Highlight each move square
 	grid_manager.highlight_red_squares(push_squares)
+	
+	# 4) Highlight all other squares in range
+	var other_squares = []
+	for square in ability_squares:
+		if square not in push_squares:
+			other_squares.append(square)
+	
+	grid_manager.highlight_healing_squares(other_squares)
 
 func get_context_name() -> String:
 	return "Wizard_Mode"
