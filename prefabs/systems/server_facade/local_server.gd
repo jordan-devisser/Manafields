@@ -1708,8 +1708,17 @@ func resolve_objective_control():
 
 		# Count the number of units that each player has on the objective
 		var player_num_units = [0, 0]
+		var multiplier = [1, 1]
+
+		# If the Humans Faction Ability was used this turn, ensure that Human units count as 2 this turn
+		if authoritative_match_state.player_data[0].army_list.faction == "humans" or authoritative_match_state.player_data[1].army_list.faction == "humans"
+			for order in authoritative_match_state.game_summary[-1]:
+				if order is Humans_Order:
+					print("Applied 2x multiplier for player_index " + order.player_index + " when determining objective control.")
+					multiplier[order.player_index] = 2
+
 		for unit in all_units:
-			player_num_units[unit.player_index] += 1
+			player_num_units[unit.player_index] += 1 * multiplier[unit.player_index]
 		
 		# If the player's General is still in their deployment, reduce their num units to 0
 		var p0_general = get_players_general(0)
