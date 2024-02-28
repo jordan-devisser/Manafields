@@ -158,7 +158,7 @@ func init_unit_panels():
 	if this_damage > damage:
 		attacker_damage_label.add_theme_color_override("font_color", Color.CYAN)
 		
-	attacker_damage_label.text = str(damage) + "x"
+	attacker_damage_label.text = str(this_damage) + "x"
 	
 
 	# Target:
