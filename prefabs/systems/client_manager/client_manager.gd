@@ -1565,6 +1565,13 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	if can_move:
 		# simulate a press on the Move Order button as a default selection mode
 		_on_event_bus_action_button_pressed("MOVE")
+	else:
+		# Apply "opponent" highlights to friendly clicked unit that cannot move (for whatever reason)
+		grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
+		
+		# If the unit has a shooting profile, also highlight their shoot range
+		if unit_data.shooting != null:
+			grid_manager.highlight_shoot_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true, unit_data.shooting.range)
 		
 
 func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
