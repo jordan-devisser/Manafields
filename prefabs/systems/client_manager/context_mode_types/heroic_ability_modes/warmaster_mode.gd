@@ -13,6 +13,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	if client_manager.selected_unit == null:
 		assert(false, "ERROR - Attempted to enter Warmaster Mode without a selected unit!")
+		return
 
 	# Record initial state of grid toggle off/on (in order to set it back on cleanup)
 	self.grid_was_visible = grid_manager.grid_visible
@@ -49,6 +50,20 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	var west_4 = Vector2(x - 4, y)
 	
 	var ability_squares = [north_1, north_2, north_3, north_4, east_1, east_2, east_3, east_4, south_1, south_2, south_3, south_4, west_1, west_2, west_3, west_4]
+
+	var squares_to_remove = []
+	for square in ability_squares:
+		# Remove squares that are not within the grid
+		if !grid_manager.is_within_grid(square):
+			squares_to_remove.append(square)
+			continue
+		
+		# Remove terrain squares from consideration
+		if client_manager.match_state.grid_array[square.x][square.y] in ["BT", "OT"]:
+			squares_to_remove.append(square)
+	
+	for square in squares_to_remove:
+		ability_squares.erase(square)
 
 	# Highlight those squares red
 	grid_manager.highlight_red_squares(ability_squares)
