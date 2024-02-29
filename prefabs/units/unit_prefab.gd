@@ -69,8 +69,6 @@ func init_unit(unit_data : Unit):
 	self.buff_to_armour = false
 	self.hp_lost = unit_data.hp_lost
 	
-	check_for_humans_buff()
-	
 	update_hp_label()
 
 func update_hp_label():
@@ -80,22 +78,6 @@ func update_hp_label():
 		
 	var remaining = unit_data.hp_total - hp_lost
 	hp_status_label.text = str(remaining)
-
-func check_for_humans_buff():
-	if unit_data.faction != "humans":
-		return
-	
-	if client_manager.match_state.game_summary.size() > 0:
-		for order in client_manager.match_state.game_summary[-1].orders:
-			if order is Humans_Order:
-				if order.player_index == unit_data.player_index:
-					set_armour_buff(true)
-		
-	if client_manager.match_state.game_summary.size() > 1:
-		for order in client_manager.match_state.game_summary[-2].orders:
-			if order is Humans_Order:
-				if order.player_index == unit_data.player_index:
-					set_armour_buff(true)
 
 func set_armour_buff(show : bool):
 	if show:
