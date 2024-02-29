@@ -63,3 +63,6 @@ func _on_create_match_button_pressed():
 func _on_join_match_button_pressed():
 	MatchSettings.p2_army_list_basic = confirmed_list
 	get_tree().change_scene_to_file("res://levels/join_game_screen.tscn")
+
+func _on_load_button_pressed():
+	get_tree().change_scene_to_file("res://levels/resume_online_setup.tscn")
