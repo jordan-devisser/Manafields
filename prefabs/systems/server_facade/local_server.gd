@@ -1711,10 +1711,10 @@ func resolve_objective_control():
 		var multiplier = [1, 1]
 
 		# If the Humans Faction Ability was used this turn, ensure that Human units count as 2 this turn
-		if authoritative_match_state.player_data[0].army_list.faction == "humans" or authoritative_match_state.player_data[1].army_list.faction == "humans"
-			for order in authoritative_match_state.game_summary[-1]:
+		if authoritative_match_state.player_data[0].army_list.faction == "humans" or authoritative_match_state.player_data[1].army_list.faction == "humans":
+			for order in authoritative_match_state.game_summary[-1].orders:
 				if order is Humans_Order:
-					print("Applied 2x multiplier for player_index " + order.player_index + " when determining objective control.")
+					print("Applied 2x multiplier for player_index " + str(order.player_index) + " when determining objective control.")
 					multiplier[order.player_index] = 2
 
 		for unit in all_units:
