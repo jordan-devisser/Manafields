@@ -12,7 +12,7 @@ const ARMOUR = 3
 const MELEE_TO_HIT = 6
 const MELEE_DAMAGE = 2
 
-const SHOOT_TO_HIT = 4
+const SHOOT_TO_HIT = 3
 const SHOOT_DAMAGE = 2
 const SHOOT_RANGE = 6
 

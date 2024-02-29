@@ -7,7 +7,7 @@ const POINTS_COST = 10
 
 const HP_TOTAL = 9
 const SPEED = 3
-const ARMOUR = 3
+const ARMOUR = 4
 
 const MELEE_TO_HIT = 4
 const MELEE_DAMAGE = 2
