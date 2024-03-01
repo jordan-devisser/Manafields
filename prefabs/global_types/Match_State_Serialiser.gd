@@ -633,7 +633,7 @@ static func grid_array_from_dict(dict_array : Array) -> Array:
 				y_column.append("BT")
 			elif dict_array[x][y] in ["OT"]:
 				y_column.append("OT")
-			elif dict_array[x][y].custom_class in [
+			elif dict_array[x][y] is Dictionary && dict_array[x][y].custom_class in [
 				"Infantry_Level1_Unit", "Infantry_Level2_Unit", "Infantry_Level3_Unit",
 				"Cavalry_Level1_Unit", "Cavalry_Level2_Unit", "Cavalry_Level3_Unit",
 				"Archers_Level1_Unit", "Archers_Level2_Unit", "Archers_Level3_Unit",
@@ -641,7 +641,7 @@ static func grid_array_from_dict(dict_array : Array) -> Array:
 			]:
 				y_column.append(unit_from_dict(dict_array[x][y]))
 			else:
-				assert(false, "ERROR - Attempted to deserialise a cell from grid_array, but did not recognise value! Value was: " + str(dict_array[x][y]))
+				assert(false, "ERROR - Attempted to deserialise a cell from grid_array, but did not recognise value! Value was: " + str(dict_array[x][y]) + " " + str(typeof(dict_array[x][y])))
 		output.append(y_column)
 	
 	# Grid array has been deserialised, now flip

@@ -55,7 +55,6 @@ func _on_confirm_list_button_pressed():
 	confirmed_list = unpacked_army_lists[drop_down.get_item_text(drop_down.get_item_index(drop_down.get_selected_id())) + ".json"]
 	confirm_button.visible = false
 
-
 func _on_create_match_button_pressed():
 	MatchSettings.p1_army_list_basic = confirmed_list
 	get_tree().change_scene_to_file("res://levels/create_game_screen.tscn")
