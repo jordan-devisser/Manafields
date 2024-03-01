@@ -2554,8 +2554,9 @@ func send_new_state_to_client(increment_tick : bool):
 			assert(false, "ERROR - No Server_Remote setup for online game!")
 		remote_client.publish_state(authoritative_match_state)
 
-		# And save the game locally
-		save_game_to_disk()
+		# And save the game locally (only if at least two Turn objects exist in the game summary)
+		if authoritative_match_state.game_summary.size() >= 2:
+			save_game_to_disk()
 
 func save_game_to_disk():
 	if !MatchSettings.is_online_game:
@@ -2570,7 +2571,7 @@ func save_game_to_disk():
 		"p1_score": authoritative_match_state.player_data[0].score,
 		"p2_score": authoritative_match_state.player_data[1].score,
 
-		"match_state": Match_State_Serialiser.match_state_to_dict(authoritative_match_state)
+		"match_state": Match_State_Serialiser.match_state_to_dict(authoritative_match_state, false)
 	}
 
 	# Check that the saves folder exists

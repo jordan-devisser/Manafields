@@ -105,22 +105,6 @@ func _process(delta):
 	# DEBUG - Hold Backspace to print a turn summary	
 	if Input.is_action_pressed("ui_filedialog_up_one_level"):
 		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = true
-		#if NetworkSettings.connected_peer != null:
-			#print("Peer is connected: " + NetworkSettings.connected_peer.matcha_peer.is_connected)
-		
-		if match_state != null:
-			var serialised = Match_State_Serialiser.match_state_to_dict(match_state)
-			var json_string = JSON.stringify(serialised)
-		
-			# Check that the army-lists folder exists
-			var has_dir = DirAccess.dir_exists_absolute("user://saves")
-			if !has_dir:
-				# Create the army-lists folder
-				DirAccess.make_dir_absolute("user://saves")
-			
-			var file = FileAccess.open("user://saves/save.json", FileAccess.WRITE)
-			file.store_line(json_string)
-			file.close()
 		
 	else:
 		ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
@@ -1388,8 +1372,15 @@ func clear_selection():
 
 func new_state_ready(state : Match_State):
 	if self.match_state == null && phase == Phase.AWAITING:
-		phase = Phase.MATCH_SETUP
-		event_bus.flag_entered_phase_match_setup()
+		# Check if the game is being resumed from a loaded save
+		if state.is_game_loop:
+			phase = Phase.GAME_LOOP
+			if grid_manager.grid_visible:
+				grid_manager.hide_grid()
+			event_bus.flag_entered_phase_game_loop()
+		else:
+			phase = Phase.MATCH_SETUP
+			event_bus.flag_entered_phase_match_setup()
 	
 	# after each tick or turn roll over, clear tile highlights and unit selections
 	if self.match_state != null:

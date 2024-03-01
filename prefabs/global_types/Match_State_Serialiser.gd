@@ -1,9 +1,13 @@
 extends RefCounted
 class_name Match_State_Serialiser
 
+static var flip_board : bool = false
+
 # TOP-LEVEL SERIALISATION / DESERIALISATION
 
-static func match_state_to_dict(state : Match_State) -> Dictionary:
+static func match_state_to_dict(state : Match_State, _flip_board : bool) -> Dictionary:
+	flip_board = _flip_board
+	
 	var output = {}
 	output["custom_class"] = "Match_State"
 
@@ -56,7 +60,9 @@ static func match_state_to_dict(state : Match_State) -> Dictionary:
 
 	return output
 
-static func match_state_from_dict(state : Dictionary) -> Match_State:
+static func match_state_from_dict(state : Dictionary, _flip_board : bool) -> Match_State:
+	flip_board = _flip_board
+	
 	# "Client" deserialises key-value state back to a native Match_State object
 	
 	var output : Match_State = Match_State.new()
@@ -130,11 +136,11 @@ static func scenario_data_to_dict(data : Scenario_Data) -> Dictionary:
 	
 	var p1_deployment_squares = []
 	for square in data.player_deployment_squares[0]:
-		p1_deployment_squares.append(vector_to_dict(square, false))
+		p1_deployment_squares.append(vector_to_dict(square, flip_board))
 	
 	var p2_deployment_squares = []
 	for square in data.player_deployment_squares[1]:
-		p2_deployment_squares.append(vector_to_dict(square, false))
+		p2_deployment_squares.append(vector_to_dict(square, flip_board))
 	
 	output["player_deployment_squares"] = [p1_deployment_squares, p2_deployment_squares]
 	
@@ -208,20 +214,20 @@ static func event_to_dict(event : Event) -> Dictionary:
 	
 	if event is Unit_Died_Event:
 		output["custom_class"] = "Unit_Died_Event"
-		output["died_pos"] = vector_to_dict(event.died_pos, false)
+		output["died_pos"] = vector_to_dict(event.died_pos, flip_board)
 	elif event is Unit_Fought_Event:
 		output["custom_class"] = "Unit_Fought_Event"
-		output["target_pos"] = vector_to_dict(event.target_pos, false)
+		output["target_pos"] = vector_to_dict(event.target_pos, flip_board)
 	elif event is Unit_Shot_Event:
 		output["custom_class"] = "Unit_Shot_Event"
-		output["target_pos"] = vector_to_dict(event.target_pos, false)
+		output["target_pos"] = vector_to_dict(event.target_pos, flip_board)
 	elif event is Unit_Damaged_Event:
 		output["custom_class"] = "Unit_Damaged_Event"
 		output["damage_amount"] = event.damage_amount as int
 	elif event is Unit_Moved_Event:
 		output["custom_class"] = "Unit_Moved_Event"
-		output["start_pos"] = vector_to_dict(event.start_pos, false)
-		output["end_pos"] = vector_to_dict(event.end_pos, false)
+		output["start_pos"] = vector_to_dict(event.start_pos, flip_board)
+		output["end_pos"] = vector_to_dict(event.end_pos, flip_board)
 	elif event is Unit_Healed_Event:
 		output["custom_class"] = "Unit_Healed_Event"
 		output["healing_amount"] = event.healing_amount as int
@@ -331,7 +337,7 @@ static func unit_to_dict(unit : Unit) -> Dictionary:
 	output["faction"] = unit.faction as String
 	
 	output["hp_lost"] = unit.hp_lost as int
-	output["grid_xy"] = vector_to_dict(unit.grid_xy, false)
+	output["grid_xy"] = vector_to_dict(unit.grid_xy, flip_board)
 	
 	if unit is Hero_Unit:
 		output["is_general"] = unit.is_general as bool
@@ -453,13 +459,13 @@ static func objective_to_dict(obj : Objective) -> Dictionary:
 	var output = {}
 	output["custom_class"] = "Objective"
 	
-	output["centre_square"] = vector_to_dict(obj.centre_square, false)
+	output["centre_square"] = vector_to_dict(obj.centre_square, flip_board)
 	output["controlling_player"] = obj.controlling_player as int
 	
 	return output
 
-static func vector_to_dict(pos : Vector2, flip_board : bool) -> Dictionary:
-	if flip_board:
+static func vector_to_dict(pos : Vector2, _force_flip : bool) -> Dictionary:
+	if _force_flip:
 		var new_vector = flip_vector(pos)
 		
 		return {
@@ -486,11 +492,11 @@ static func scenario_data_from_dict(dict : Dictionary) -> Scenario_Data:
 	
 	var p1_deployment_squares = []
 	for square in dict["player_deployment_squares"][0]:
-		p1_deployment_squares.append(vector_from_dict(square, true))
+		p1_deployment_squares.append(vector_from_dict(square, flip_board))
 	
 	var p2_deployment_squares = []
 	for square in dict["player_deployment_squares"][1]:
-		p2_deployment_squares.append(vector_from_dict(square, true))
+		p2_deployment_squares.append(vector_from_dict(square, flip_board))
 	
 	output.player_deployment_squares = [p1_deployment_squares, p2_deployment_squares]
 	
@@ -570,15 +576,15 @@ static func event_from_dict(dict : Dictionary) -> Event:
 	var unit_instance_id = dict["unit_instance_id"]
 	
 	if dict["custom_class"] == "Unit_Died_Event":
-		output = Unit_Died_Event.new(unit_instance_id, vector_from_dict(dict["died_pos"], true))
+		output = Unit_Died_Event.new(unit_instance_id, vector_from_dict(dict["died_pos"], flip_board))
 	elif dict["custom_class"] == "Unit_Fought_Event":
-		output = Unit_Fought_Event.new(unit_instance_id, vector_from_dict(dict["target_pos"], true))
+		output = Unit_Fought_Event.new(unit_instance_id, vector_from_dict(dict["target_pos"], flip_board))
 	elif dict["custom_class"] == "Unit_Shot_Event":
-		output = Unit_Shot_Event.new(unit_instance_id, vector_from_dict(dict["target_pos"], true))
+		output = Unit_Shot_Event.new(unit_instance_id, vector_from_dict(dict["target_pos"], flip_board))
 	elif dict["custom_class"] == "Unit_Damaged_Event":
 		output = Unit_Damaged_Event.new(unit_instance_id, dict["damage_amount"])
 	elif dict["custom_class"] == "Unit_Moved_Event":
-		output = Unit_Moved_Event.new(unit_instance_id, vector_from_dict(dict["start_pos"], true), vector_from_dict(dict["end_pos"], true))
+		output = Unit_Moved_Event.new(unit_instance_id, vector_from_dict(dict["start_pos"], flip_board), vector_from_dict(dict["end_pos"], flip_board))
 	elif dict["custom_class"] == "Unit_Healed_Event":
 		output = Unit_Healed_Event.new(unit_instance_id, dict["healing_amount"])
 	elif dict["custom_class"] == "Unit_Zombified_Event":
@@ -644,20 +650,24 @@ static func grid_array_from_dict(dict_array : Array) -> Array:
 				assert(false, "ERROR - Attempted to deserialise a cell from grid_array, but did not recognise value! Value was: " + str(dict_array[x][y]) + " " + str(typeof(dict_array[x][y])))
 		output.append(y_column)
 	
-	# Grid array has been deserialised, now flip
+	# Grid array has been deserialised, now flip (IF FLAGGED)
+	if flip_board:
 	
-	var flipped_output = []
-	
-	# Iterate over the original in reverse order
-	for i in range(output.size() - 1, -1, -1):
-		# Get the current row and reverse it
-		var row = output[i].duplicate()
-		row.reverse()
+		var flipped_output = []
 		
-		# Add the reversed row to the new array
-		flipped_output.append(row)
+		# Iterate over the original in reverse order
+		for i in range(output.size() - 1, -1, -1):
+			# Get the current row and reverse it
+			var row = output[i].duplicate()
+			row.reverse()
+			
+			# Add the reversed row to the new array
+			flipped_output.append(row)
+		
+		return flipped_output
 	
-	return flipped_output
+	# Otherwise DO NOT flip the board
+	return output
 
 static func army_list_from_dict(dict : Dictionary) -> Army_List:
 	var player_index = dict["player_index"]
@@ -684,7 +694,7 @@ static func unit_from_dict(dict : Dictionary) -> Unit:
 	var instance_id = dict["instance_id"]
 	var faction = dict["faction"]
 	var hp_lost = dict["hp_lost"]
-	var grid_xy = vector_from_dict(dict["grid_xy"], true)
+	var grid_xy = vector_from_dict(dict["grid_xy"], flip_board)
 	
 	var output : Unit
 	
@@ -811,18 +821,18 @@ static func order_from_dict(dict : Dictionary) -> Order:
 
 static func objective_from_dict(dict : Dictionary) -> Objective:
 	var controlling_player = dict["controlling_player"]
-	var centre_square = vector_from_dict(dict["centre_square"], true)
+	var centre_square = vector_from_dict(dict["centre_square"], flip_board)
 	
 	var output = Objective.new(centre_square)
 	output.controlling_player = controlling_player
 	
 	return output
 
-static func vector_from_dict(dict : Dictionary, flip_board : bool) -> Vector2:
+static func vector_from_dict(dict : Dictionary, _force_flip : bool) -> Vector2:
 	# NOTE: Deserialisation assumes Client / Player 2 status, so all Vector2 values should be flipped during unpacking.
 	var vector = Vector2(dict.x, dict.y)
 	
-	if flip_board:
+	if _force_flip:
 		return flip_vector(vector)
 	else:
 		return vector

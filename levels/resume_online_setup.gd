@@ -37,7 +37,7 @@ func refresh_saved_games():
 func _on_confirm_save_button_pressed():
 	confirm_save_button.visible = false
 	confirmed_save = saves[drop_down.get_selected_id()]
-	confirmed_state = Match_State_Serialiser.match_state_from_dict(confirmed_save.match_state)
+	confirmed_state = Match_State_Serialiser.match_state_from_dict(confirmed_save.match_state, false)
 	
 	create_match_button.disabled = false
 	create_match_button.visible = true
