@@ -1,31 +1,23 @@
-[gd_scene load_steps=13 format=3 uid="uid://bu7avd7muh68w"]
+[gd_scene load_steps=15 format=3 uid="uid://bu7avd7muh68w"]
 
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_ekuwc"]
+[ext_resource type="Script" path="res://levels/resume_online_setup.gd" id="1_iw5uf"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="2_ujdim"]
 [ext_resource type="Texture2D" uid="uid://g04xpyb54is7" path="res://art/ui/menu_frame.png" id="3_pfsde"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="4_pmy5p"]
-[ext_resource type="Texture2D" uid="uid://kkrytdkeg7k" path="res://art/ui/grey_ui_option_arrow.png" id="5_b1dmt"]
 [ext_resource type="StyleBox" uid="uid://dtdwplqfylkcc" path="res://prefabs/ui_prefabs/nine_patch_buttons/gold_nine_patch_button.tres" id="6_16yr7"]
 [ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="7_hbuo8"]
 [ext_resource type="Texture2D" uid="uid://mxb07p2hud6y" path="res://art/ui/gold_ui_down_arrow.png" id="8_kfk0f"]
+[ext_resource type="StyleBox" uid="uid://c2776ysxosymi" path="res://prefabs/ui_prefabs/nine_patch_buttons/grey_inverted_nine_patch_button.tres" id="9_qcco1"]
 [ext_resource type="StyleBox" uid="uid://0ujdrc24tpf8" path="res://prefabs/ui_prefabs/nine_patch_buttons/glowing_gold_nine_patch.tres" id="9_xhtmq"]
+[ext_resource type="StyleBox" uid="uid://ci8yh7u3ocgeb" path="res://prefabs/ui_prefabs/nine_patch_buttons/red_nine_patch_button.tres" id="10_oaylx"]
 [ext_resource type="StyleBox" uid="uid://s7hax1aw7kt5" path="res://prefabs/ui_prefabs/nine_patch_buttons/warm_gold_glow_nine_patch_button.tres" id="10_ovrfs"]
+[ext_resource type="Texture2D" uid="uid://1vh2qad8nkdw" path="res://art/ui/trash_icon.png" id="11_rhxmg"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_yrshg"]
 line_spacing = 0.0
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
-
-[sub_resource type="Theme" id="Theme_s2m5t"]
-default_font = ExtResource("4_pmy5p")
-PopupMenu/constants/h_separation = 3
-PopupMenu/constants/indent = 0
-PopupMenu/constants/item_end_padding = 0
-PopupMenu/constants/item_start_padding = 0
-PopupMenu/icons/radio_checked = ExtResource("5_b1dmt")
-PopupMenu/icons/radio_unchecked = ExtResource("5_b1dmt")
-PopupMenu/styles/hover = ExtResource("6_16yr7")
-PopupMenu/styles/panel = ExtResource("7_hbuo8")
 
 [node name="Main" type="Node2D"]
 
@@ -34,6 +26,7 @@ position = Vector2(368, 304)
 zoom = Vector2(0.425, 0.425)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_iw5uf")
 
 [node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
 offset_left = -225.0
@@ -50,10 +43,10 @@ offset_bottom = 270.0
 mouse_filter = 2
 texture = ExtResource("2_ujdim")
 
-[node name="List_Select_Panel" type="NinePatchRect" parent="UI_Manager"]
-offset_left = 95.0
+[node name="Save_Select_Panel" type="NinePatchRect" parent="UI_Manager"]
+offset_left = 60.0
 offset_top = 71.0
-offset_right = 369.0
+offset_right = 402.0
 offset_bottom = 189.0
 texture = ExtResource("3_pfsde")
 region_rect = Rect2(0, 0, 64, 64)
@@ -62,7 +55,7 @@ patch_margin_top = 3
 patch_margin_right = 3
 patch_margin_bottom = 3
 
-[node name="List_Select_Label" type="Label" parent="UI_Manager/List_Select_Panel"]
+[node name="Save_Select_Label" type="Label" parent="UI_Manager/Save_Select_Panel"]
 layout_mode = 2
 offset_left = 10.0
 offset_top = 9.0
@@ -75,44 +68,35 @@ theme_override_fonts/font = ExtResource("4_pmy5p")
 text = "Resume Online Play - Setup:"
 label_settings = SubResource("LabelSettings_yrshg")
 
-[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/List_Select_Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Save_Select_Panel"]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 28.0
-offset_right = 270.0
+offset_right = 339.0
 offset_bottom = 111.0
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 6
 
-[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Save_Select_Panel/MarginContainer"]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="Player_List_Secret_Label" type="Label" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer"]
-visible = false
+[node name="Save_Select_Container" type="HBoxContainer" parent="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("4_pmy5p")
-text = "(Secret!)"
-label_settings = SubResource("LabelSettings_yrshg")
-horizontal_alignment = 1
+theme_override_constants/separation = 2
 
-[node name="List_Select_Container" type="HBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="List_Select_Dropdown" type="OptionButton" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/List_Select_Container"]
+[node name="Save_Select_Dropdown" type="OptionButton" parent="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer/Save_Select_Container"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 4.69
-theme = SubResource("Theme_s2m5t")
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/arrow_margin = -3
 theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("4_pmy5p")
+theme_override_font_sizes/font_size = 11
 theme_override_icons/arrow = ExtResource("8_kfk0f")
 theme_override_styles/focus = ExtResource("6_16yr7")
 theme_override_styles/normal = ExtResource("6_16yr7")
@@ -124,12 +108,24 @@ theme_override_styles/hover_mirrored = ExtResource("6_16yr7")
 theme_override_styles/pressed_mirrored = ExtResource("6_16yr7")
 theme_override_styles/disabled_mirrored = ExtResource("6_16yr7")
 alignment = 1
+clip_text = true
 item_count = 1
 selected = 0
+fit_to_longest_item = false
 popup/item_0/text = "[Select Save]"
 popup/item_0/id = 0
 
-[node name="Confirm_List_Button" type="Button" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/List_Select_Container"]
+[node name="Delete_Button" type="Button" parent="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer/Save_Select_Container"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 1
+theme_override_styles/normal = ExtResource("7_hbuo8")
+theme_override_styles/hover = ExtResource("7_hbuo8")
+theme_override_styles/pressed = ExtResource("9_qcco1")
+theme_override_styles/disabled = ExtResource("10_oaylx")
+icon = ExtResource("11_rhxmg")
+
+[node name="Confirm_Save_Button" type="Button" parent="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer/Save_Select_Container"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -144,13 +140,15 @@ theme_override_styles/disabled = ExtResource("9_xhtmq")
 theme_override_styles/focus = ExtResource("9_xhtmq")
 text = "CONFIRM"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
+size_flags_horizontal = 4
 size_flags_vertical = 3
 
-[node name="Create_Match_Button" type="Button" parent="UI_Manager/List_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+[node name="Create_Match_Button" type="Button" parent="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 4
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
@@ -165,10 +163,10 @@ disabled = true
 text = "CREATE"
 
 [node name="Client_Version_Label" type="Label" parent="UI_Manager"]
-offset_left = 1.0
-offset_top = 36.0
-offset_right = 480.0
-offset_bottom = 49.0
+offset_left = -8.0
+offset_top = 38.0
+offset_right = 471.0
+offset_bottom = 51.0
 theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
 theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
 theme_override_constants/outline_size = 3
@@ -179,9 +177,9 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Back_Button" type="Button" parent="UI_Manager"]
-offset_left = 143.0
+offset_left = 147.0
 offset_top = 200.0
-offset_right = 311.0
+offset_right = 315.0
 offset_bottom = 238.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
@@ -193,3 +191,8 @@ theme_override_styles/pressed = ExtResource("10_ovrfs")
 theme_override_styles/disabled = ExtResource("10_ovrfs")
 theme_override_styles/focus = ExtResource("10_ovrfs")
 text = "< BACK"
+
+[connection signal="pressed" from="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer/Save_Select_Container/Delete_Button" to="UI_Manager" method="_on_delete_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer/Save_Select_Container/Confirm_Save_Button" to="UI_Manager" method="_on_confirm_save_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Save_Select_Panel/MarginContainer/VBoxContainer/HBoxContainer/Create_Match_Button" to="UI_Manager" method="_on_create_match_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]

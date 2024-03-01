@@ -6,5 +6,6 @@ var is_online_game : bool = false
 var p1_army_list_basic : Dictionary
 var p2_army_list_basic : Dictionary
 
-
+var resume_state : Match_State = null # Server holds a match state object for resuming games
+var new_game_only : bool = true # Client flags whether they are happy to join a resumed game
 

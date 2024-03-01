@@ -16,7 +16,12 @@ func _ready():
 			server = Remote_Server.new(self)
 
 func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary): # Array of Dicts, schema { 'unit': String (instance_id), 'new_pos': Vector2 }
-	server.perform_match_setup(p1_army_list, p2_army_list)
+	if server is Local_Server:
+		server.perform_match_setup(p1_army_list, p2_army_list)
+
+func resume_match(state : Match_State):
+	if server is Local_Server:
+		server.resume_match(state)
 
 func submit_action_deployment(player_index : int, submitted_deployments : Array):
 	server.submit_action_deployment(player_index, submitted_deployments)

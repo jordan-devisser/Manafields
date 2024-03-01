@@ -5,6 +5,8 @@ extends CanvasLayer
 
 @onready var updates_label = $List_Select_Panel/MarginContainer/Updates_Label
 
+@onready var new_game_pref = $New_Game_Preference_Checkbox
+
 func attempt_join():
 	# Hide the text container
 	text_field_container.visible = false
@@ -19,6 +21,7 @@ func attempt_join():
 	NetworkSettings.handshake_received.connect(self._on_handshake_received)
 	NetworkSettings.waiting_for_server.connect(self._on_waiting_for_server)
 	NetworkSettings.client_version_mismatch.connect(self._on_client_version_mismatch)
+	NetworkSettings.server_attempted_resume.connect(self._on_server_attempted_resume)
 	NetworkSettings.client_timed_out.connect(self._on_client_timed_out)
 	
 	var join_code = text_field.text
@@ -26,6 +29,7 @@ func attempt_join():
 
 func _on_join_button_pressed():
 	if text_field.text != "":
+		new_game_pref.visible = false
 		attempt_join()
 
 func _on_line_edit_text_submitted(_new_text):
@@ -53,7 +57,13 @@ func _on_waiting_for_server():
 	updates_label.text = "Waiting for server to begin the game..."
 
 func _on_client_version_mismatch():
-	updates_label.text = "Match cancelled: Client versions did not match!"
+	updates_label.text = "Match cancelled:\nClient versions did not match!"
+
+func _on_server_attempted_resume():
+	updates_label.text = "Match cancelled:\nServer attempted to resume an existing match."
 
 func _on_client_timed_out():
-	updates_label.text = "Connection to server timed out! Please try again."
+	updates_label.text = "Connection to server timed out!\nPlease try again."
+
+func _on_new_game_preference_checkbox_toggled(toggled_on):
+	MatchSettings.new_game_only = toggled_on

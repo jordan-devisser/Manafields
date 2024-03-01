@@ -18,8 +18,8 @@ func _init(server_facade : Server_Facade):
 # DESERIALISING (ALWAYS FLIP WHEN RECEIVING STATE)
 
 func _on_new_state_event(state : Dictionary, _peer : MatchaPeer):
-	# NOTE: Match_State_Serialiser.match_state_from_dict will flip vectors automatically
-	var match_state : Match_State = Match_State_Serialiser.match_state_from_dict(state)
+	# NOTE: FLIP MATCH STATE
+	var match_state : Match_State = Match_State_Serialiser.match_state_from_dict(state, true)
 	server_facade.new_state_ready(match_state)
 
 func _on_click_event(pos : Dictionary, _peer : MatchaPeer):

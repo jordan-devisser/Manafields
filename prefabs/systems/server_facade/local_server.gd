@@ -34,6 +34,15 @@ func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
 	
 	send_new_state_to_client(true)
 
+func resume_match(state : Match_State):
+	authoritative_match_state = state
+	
+	# In online game, signal to client that it is ok to load into the game
+	if MatchSettings.is_online_game:
+		NetworkSettings.connected_peer.matcha_peer.send_event("game_ready")
+	
+	send_new_state_to_client(false)
+
 func unpack_army_list(basic_list : Dictionary, player_index : int):
 	var faction = basic_list["faction"]
 	
@@ -2545,20 +2554,25 @@ func send_new_state_to_client(increment_tick : bool):
 			assert(false, "ERROR - No Server_Remote setup for online game!")
 		remote_client.publish_state(authoritative_match_state)
 
-		# And save the game locally
-		save_game_to_disk()
+		# And save the game locally (only if at least two Turn objects exist in the game summary)
+		if authoritative_match_state.game_summary.size() >= 2:
+			save_game_to_disk()
 
 func save_game_to_disk():
+	if !MatchSettings.is_online_game:
+		return
+	
 	var output_dict = {
+		"save_name": NetworkSettings.join_code,
+		"client_version": MenuGlobals.client_version,
+
 		"p1_faction": authoritative_match_state.player_data[0].army_list.faction,
 		"p2_faction": authoritative_match_state.player_data[1].army_list.faction,
 		"p1_score": authoritative_match_state.player_data[0].score,
 		"p2_score": authoritative_match_state.player_data[1].score,
 
-		"match_state": Match_State_Serialiser.match_state_to_dict(authoritative_match_state)
+		"match_state": Match_State_Serialiser.match_state_to_dict(authoritative_match_state, false)
 	}
-
-	var json_string = JSON.stringify(output_dict)
 
 	# Check that the saves folder exists
 	var has_dir = DirAccess.dir_exists_absolute("user://saves")
@@ -2566,6 +2580,6 @@ func save_game_to_disk():
 		# Create the saves folder
 		DirAccess.make_dir_absolute("user://saves")
 
-	var file = FileAccess.open("user://saves/" + NetworkSettings.join_code + ".json", FileAccess.WRITE)
-	file.store_line(json_string)
+	var file = FileAccess.open("user://saves/" + NetworkSettings.join_code + ".bin", FileAccess.WRITE)
+	file.store_var(Seriously.pack_to_bytes(output_dict))
 	file.close()
