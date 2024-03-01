@@ -317,13 +317,17 @@ func process_online_phase_awaiting():
 		
 		poll_timer.connect("timeout", Callable(self, "poll_new_state"))
 	
-	# Player 2 has nothing left to do in this phase
-	if local_player_index == 1:
+		# Player 2 has nothing left to do in this phase
 		return
 	
-	var p1_army_list = NetworkSettings.local_army_list
-	var p2_army_list = NetworkSettings.connected_peer.army_list
-	server_facade.perform_match_setup(p1_army_list, p2_army_list)
+	# Check for resumable match state, otherwise start a new game
+	if MatchSettings.resume_state != null:
+		server_facade.resume_match(MatchSettings.resume_state)
+		MatchSettings.resume_state = null
+	else:
+		var p1_army_list = NetworkSettings.local_army_list
+		var p2_army_list = NetworkSettings.connected_peer.army_list
+		server_facade.perform_match_setup(p1_army_list, p2_army_list)
 	
 func process_context_destroy_queue():
 	for item in context_destroy_queue:

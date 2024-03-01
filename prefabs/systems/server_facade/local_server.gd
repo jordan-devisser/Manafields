@@ -34,6 +34,15 @@ func perform_match_setup(p1_army_list : Dictionary, p2_army_list : Dictionary):
 	
 	send_new_state_to_client(true)
 
+func resume_match(state : Match_State):
+	authoritative_match_state = state
+	
+	# In online game, signal to client that it is ok to load into the game
+	if MatchSettings.is_online_game:
+		NetworkSettings.connected_peer.matcha_peer.send_event("game_ready")
+	
+	send_new_state_to_client(false)
+
 func unpack_army_list(basic_list : Dictionary, player_index : int):
 	var faction = basic_list["faction"]
 	

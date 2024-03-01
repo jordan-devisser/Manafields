@@ -37,16 +37,15 @@ func refresh_saved_games():
 func _on_confirm_save_button_pressed():
 	confirm_save_button.visible = false
 	confirmed_save = saves[drop_down.get_selected_id()]
-	
 	confirmed_state = Match_State_Serialiser.match_state_from_dict(confirmed_save.match_state)
-	
-	
 	
 	create_match_button.disabled = false
 	create_match_button.visible = true
 
 func _on_create_match_button_pressed():
-	pass
+	MatchSettings.resume_state = confirmed_state
+	MatchSettings.p1_army_list_basic = {} # Don't submit a list - match state already exists
+	get_tree().change_scene_to_file("res://levels/create_game_screen.tscn")
 
 func _on_back_button_pressed():
 	get_tree().change_scene_to_file("res://levels/online_play_setup.tscn")
