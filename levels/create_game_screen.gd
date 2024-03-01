@@ -12,6 +12,7 @@ func _ready():
 	NetworkSettings.handshake_sent.connect(self._on_handshake_sent)
 	NetworkSettings.handshake_received.connect(self._on_handshake_received)
 	NetworkSettings.client_version_mismatch.connect(self._on_client_version_mismatch)
+	NetworkSettings.client_refused_resume.connect(self._on_client_refused_resume)
 	
 	join_code_label.visible = false
 	updates_label.text = "Creating server..."
@@ -38,5 +39,11 @@ func _on_handshake_received():
 	updates_label.text = "Handshake received!"
 
 func _on_client_version_mismatch():
-	updates_label.text = "Match cancelled: Client versions did not match!"
+	join_code_label.visible = false
+	updates_label.text = "Match cancelled:\nClient versions did not match!"
+	NetworkSettings.cancel_networking()
+
+func _on_client_refused_resume():
+	join_code_label.visible = false
+	updates_label.text = "Match cancelled:\nClient intends to join a new game."
 	NetworkSettings.cancel_networking()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://dweey27ouwicl"]
+[gd_scene load_steps=18 format=3 uid="uid://dweey27ouwicl"]
 
 [ext_resource type="Script" path="res://levels/join_game_screen.gd" id="1_0nfjx"]
 [ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="2_nyhpt"]
@@ -19,6 +19,22 @@ outline_color = Color(0, 0, 0, 1)
 line_spacing = 0.0
 font_size = 11
 font_color = Color(0.568627, 0.956863, 1, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h50sf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_upltt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nbkb4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_y5twi"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ajugy"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_m8wex"]
+line_spacing = 0.0
+font_size = 11
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
 
@@ -148,6 +164,39 @@ theme_override_styles/disabled = ExtResource("12_lgn1x")
 theme_override_styles/focus = ExtResource("12_lgn1x")
 text = "CONFIRM"
 
+[node name="New_Game_Preference_Checkbox" type="CheckBox" parent="UI_Manager"]
+offset_left = 251.0
+offset_top = 155.0
+offset_right = 275.0
+offset_bottom = 179.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("6_5arb0")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_h50sf")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_upltt")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_nbkb4")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_y5twi")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ajugy")
+button_pressed = true
+alignment = 1
+
+[node name="New_Game_Preference_Label" type="Label" parent="UI_Manager/New_Game_Preference_Checkbox"]
+offset_left = -86.0
+offset_top = 5.0
+offset_right = 2.0
+offset_bottom = 22.0
+size_flags_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("6_5arb0")
+theme_override_font_sizes/font_size = 9
+text = "New Game Only:"
+label_settings = SubResource("LabelSettings_m8wex")
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
 [connection signal="text_submitted" from="UI_Manager/List_Select_Panel/MarginContainer/HBoxContainer/LineEdit" to="UI_Manager" method="_on_line_edit_text_submitted"]
 [connection signal="pressed" from="UI_Manager/List_Select_Panel/MarginContainer/HBoxContainer/Join_Button" to="UI_Manager" method="_on_join_button_pressed"]
+[connection signal="toggled" from="UI_Manager/New_Game_Preference_Checkbox" to="UI_Manager" method="_on_new_game_preference_checkbox_toggled"]

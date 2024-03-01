@@ -6,6 +6,8 @@ signal peer_discovered
 signal handshake_sent
 signal handshake_received
 signal client_version_mismatch
+signal server_attempted_resume
+signal client_refused_resume
 signal waiting_for_server
 signal client_timed_out
 
@@ -106,10 +108,18 @@ func search_for_peer():
 		peer_found = true
 
 func send_handshake():
-	connected_peer.matcha_peer.send_event("handshake", [{
-		"army_list": local_army_list,
-		"client_version": MenuGlobals.client_version
-	}])
+	if local_player_index == 0:
+		connected_peer.matcha_peer.send_event("handshake", [{
+			"army_list": local_army_list,
+			"client_version": MenuGlobals.client_version,
+			"is_resumed_game": MatchSettings.resume_state != null
+		}])
+	elif local_player_index == 1:
+		connected_peer.matcha_peer.send_event("handshake", [{
+			"army_list": local_army_list,
+			"client_version": MenuGlobals.client_version,
+			"new_game_only": MatchSettings.new_game_only
+		}])
 	
 	handshake_sent.emit()
 	local_handshake_complete = true
@@ -143,6 +153,8 @@ func cancel_networking():
 	MatchSettings.is_online_game = false
 	MatchSettings.p1_army_list_basic = {}
 	MatchSettings.p2_army_list_basic = {}
+	MatchSettings.resume_state = null
+	MatchSettings.new_game_only = true
 
 func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	print("Player " + str(local_player_index + 1) + ": Received handshake!")
@@ -157,6 +169,22 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 		client_version_mismatch.emit()
 		NetworkSettings.cancel_networking()
 		return
+	
+	# Check if the game is being resumed, act according to preferences
+	if local_player_index == 1:
+		if init_dict.is_resumed_game == true:
+			if MatchSettings.new_game_only == true:
+				server_attempted_resume.emit()
+				NetworkSettings.cancel_networking()
+				return
+	
+	# Stop connection attempt if Client does not wish to play a loaded game
+	if local_player_index == 0:
+		if init_dict.new_game_only == true:
+			if MatchSettings.resume_state != null:
+				client_refused_resume.emit()
+				NetworkSettings.cancel_networking()
+				return
 
 	handshake_received.emit()
 	remote_handshake_complete = true
