@@ -2204,10 +2204,10 @@ func humans_passive_applies(unit_data : Unit):
 	if unit_data.faction != "humans":
 		assert(false, "ERROR - Attempted to check for human passive buff, but the unit was not a human.")
 	
-	var low_health = unit_data.hp_lost >= unit_data.hp_total / 2
+	var adjacent_allies = get_adjacent_allies(unit_data, false)
 	var is_troops = unit_data is Troops_Unit
 
-	return low_health && is_troops
+	return adjacent_allies && is_troops
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != authoritative_match_state.active_player:

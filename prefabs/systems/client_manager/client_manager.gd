@@ -1129,9 +1129,8 @@ func get_melee_damage(attacker : Unit, target : Unit):
 	var base_damage = attacker.melee.damage
 	
 	if attacker.faction == "humans" && attacker is Troops_Unit:
-		var low_health = attacker.hp_lost >= attacker.hp_total / 2
-
-		if low_health:
+		var adjacent_allies = get_adjacent_allies_at_position(attacker.grid_xy, attacker.player_index, false)
+		if adjacent_allies:
 			damage_bonus += 1
 	
 	if unit_has_advantage(attacker, target):
