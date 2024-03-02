@@ -106,16 +106,14 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	
 	# Calculate data for combat summary
 	var order_cost = client_manager.evaluate_fight_cost(self.selected_unit)
-	var attacker_name = self.selected_unit.unit_name
-	var attacker_faction = self.selected_unit.faction
-	var target_name = self.target_unit.unit_name
-	var target_faction = self.target_unit.faction
+	var attacker = self.selected_unit
+	var target = self.target_unit
 	var num_dice = client_manager.get_num_attacks(self.selected_unit)
 	var to_hit_target = client_manager.get_melee_to_hit_target(self.selected_unit)
 	var to_break_target = client_manager.get_to_break_target(self.target_unit)
 	var damage = client_manager.get_melee_damage(self.selected_unit, self.target_unit)
 	
-	self.summary.init_summary("Fight Order", order_cost, attacker_name, attacker_faction, target_name, target_faction, num_dice, to_hit_target, to_break_target, damage)
+	self.summary.init_summary("Fight Order", order_cost, attacker, target, num_dice, to_hit_target, to_break_target, damage)
 	self.summary.connect("pressed_cancel", Callable(client_manager, "_on_event_bus_cancel_button_pressed"))
 	self.summary.connect("pressed_confirm", Callable(client_manager, "_on_event_bus_confirm_button_pressed"))
 	

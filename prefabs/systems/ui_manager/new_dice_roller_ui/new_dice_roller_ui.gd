@@ -163,10 +163,10 @@ func init_unit_panels():
 
 	# Target:
 	
-	#	Set the Armour value (show as green if buff_to_armour == true)
+	#	Set the Armour value (show as RED if buff_to_armour == true)
 	target_armour_label.text = str(data.to_break_target) + "+"
 	if data.buff_to_armour:
-		target_armour_label.add_theme_color_override("font_color", Color.CYAN)
+		target_armour_label.add_theme_color_override("font_color", Color("d43f2f"))
 
 func reset_all_highlights():
 	to_hit_highlight.visible = false
