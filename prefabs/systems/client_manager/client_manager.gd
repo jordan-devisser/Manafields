@@ -426,6 +426,10 @@ func submit_action_deployment(submitted_deployments : Array): # Array of Dicts, 
 		})
 	
 	server_facade.submit_action_deployment(local_player_index, submittable_deployments)
+
+	# In online games, set deployment_confirmed to true (even before server accepts it). Server can force it back to false during new_state_ready()
+	deployment_confirmed = true
+
 	destroy_context_mode(true)
 
 func submit_action_move_unit(unit_data : Unit, coords : Vector2):
@@ -1394,6 +1398,8 @@ func new_state_ready(state : Match_State):
 	# ISSUE: Given latency, Deploy Mode tries to force itself on again while waiting for new state. Set boolean flag
 	if match_state.player_data[local_player_index].can_deploy == false:
 		deployment_confirmed = true
+	else:
+		deployment_confirmed = false
 	
 	# HOTSEAT MULTIPLAYER ONLY: In Game loop, switch to active player
 	if MatchSettings.is_hotseat_game && match_state.is_game_loop && !context_mode is Priority_Mode:
