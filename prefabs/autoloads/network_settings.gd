@@ -10,6 +10,8 @@ signal server_attempted_resume
 signal client_refused_resume
 signal waiting_for_server
 signal client_timed_out
+signal peer_army_list_invalid
+signal peer_rejected_list
 
 var connected_peer = {
 	"matcha_peer": null, # MatchaPeer
@@ -90,6 +92,9 @@ func search_for_peer():
 		
 		# Listen for a handshake from the peer
 		peer.on_event("handshake", self._on_peer_handshake.bind(peer))
+
+		# Listen for a list rejection from the peer
+		peer.on_event("list_rejection", self._on_peer_list_rejection.bind(peer))
 		
 		# Emit "peer_discovered" for use on client lobby screens
 		peer_discovered.emit()
@@ -165,8 +170,15 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	connected_peer.army_list = army_list
 	connected_peer.client_version = client_version
 	
+	# Ensure client versions match
 	if client_version != MenuGlobals.client_version:
 		client_version_mismatch.emit()
+		NetworkSettings.cancel_networking()
+		return
+	
+	# Validate peer army list, abort if invalid
+	if Basic_List_Validator.list_is_valid(army_list) == false:
+		peer_army_list_invalid.emit()
 		NetworkSettings.cancel_networking()
 		return
 	
@@ -188,6 +200,10 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 
 	handshake_received.emit()
 	remote_handshake_complete = true
+
+func _on_peer_list_rejection(_peer : MatchaPeer):
+	peer_rejected_list.emit()
+	NetworkSettings.cancel_networking()
 
 func _on_client_game_ready(_peer : MatchaPeer):
 	room = null

@@ -13,6 +13,8 @@ func _ready():
 	NetworkSettings.handshake_received.connect(self._on_handshake_received)
 	NetworkSettings.client_version_mismatch.connect(self._on_client_version_mismatch)
 	NetworkSettings.client_refused_resume.connect(self._on_client_refused_resume)
+	NetworkSettings.peer_army_list_invalid.connect(self._on_peer_army_list_invalid)
+	NetworkSettings.peer_rejected_list.connect(self._on_peer_rejected_list)
 	
 	join_code_label.visible = false
 	updates_label.text = "Creating server..."
@@ -41,9 +43,16 @@ func _on_handshake_received():
 func _on_client_version_mismatch():
 	join_code_label.visible = false
 	updates_label.text = "Match cancelled:\nClient versions did not match!"
-	NetworkSettings.cancel_networking()
 
 func _on_client_refused_resume():
 	join_code_label.visible = false
 	updates_label.text = "Match cancelled:\nClient intends to join a new game."
-	NetworkSettings.cancel_networking()
+
+func _on_peer_army_list_invalid():
+	join_code_label.visible = false
+	updates_label.text = "Match cancelled:\nClient army list was invalid!"
+
+func _on_peer_rejected_list():
+	join_code_label.visible = false
+	updates_label.text = "Match cancelled:\nClient could not validate your army list!"
+

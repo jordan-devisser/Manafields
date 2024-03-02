@@ -23,6 +23,8 @@ func attempt_join():
 	NetworkSettings.client_version_mismatch.connect(self._on_client_version_mismatch)
 	NetworkSettings.server_attempted_resume.connect(self._on_server_attempted_resume)
 	NetworkSettings.client_timed_out.connect(self._on_client_timed_out)
+	NetworkSettings.peer_army_list_invalid.connect(self._on_peer_army_list_invalid)
+	NetworkSettings.peer_rejected_list.connect(self._on_peer_rejected_list)
 	
 	var join_code = text_field.text
 	NetworkSettings.join_game(MatchSettings.p2_army_list_basic, join_code + "zzzzzzzzzzzzzzz")
@@ -64,6 +66,12 @@ func _on_server_attempted_resume():
 
 func _on_client_timed_out():
 	updates_label.text = "Connection to server timed out!\nPlease try again."
+
+func _on_peer_army_list_invalid():
+	updates_label.text = "Match cancelled:\nServer army list was invalid!"
+
+func _on_peer_rejected_list():
+	updates_label.text = "Match cancelled:\nServer could not validate your army list!"
 
 func _on_new_game_preference_checkbox_toggled(toggled_on):
 	MatchSettings.new_game_only = toggled_on
