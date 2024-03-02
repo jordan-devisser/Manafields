@@ -182,6 +182,7 @@ button_pressed = true
 alignment = 1
 
 [node name="New_Game_Preference_Label" type="Label" parent="UI_Manager/New_Game_Preference_Checkbox"]
+layout_mode = 0
 offset_left = -86.0
 offset_top = 5.0
 offset_right = 2.0
