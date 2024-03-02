@@ -39,7 +39,9 @@ func army_available():
 			var this_file = FileAccess.open("user://army-lists/" + file, FileAccess.READ)
 			var contents = JSON.parse_string(this_file.get_as_text())
 			
-			if !contents.has("version") || contents["version"] != MenuGlobals.client_version:
+			# Validate list, add path to delete queue if not validated and skip this iteration
+			var validated = Basic_List_Validator.list_is_valid(contents)
+			if !validated:
 				lists_for_removal.append(file)
 			else:
 				valid_list_count += 1

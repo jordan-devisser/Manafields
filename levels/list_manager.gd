@@ -23,10 +23,6 @@ func refresh_saved_lists():
 				continue
 			var contents = JSON.parse_string(this_file.get_as_text())
 			
-			if !contents.has("version") || contents["version"] != MenuGlobals.client_version:
-				print("SKIP LISTS THAT ARE OUT OF VERSION")
-				continue
-			
 			unpacked_army_lists[file] = contents
 			
 			var item = list_item_prefab.instantiate()
