@@ -1091,7 +1091,9 @@ func evaluate_can_march(order_points_cost : int, morale_cost : int):
 
 func get_num_attacks(unit_data : Unit):
 	if unit_data.faction == "orcs" && unit_data is Troops_Unit:
-		return unit_data.hp_total
+		var total = unit_data.hp_total
+		var remaining = total - unit_data.hp_lost
+		return min(total, remaining + 5)
 	
 	return unit_data.hp_total - unit_data.hp_lost
 
