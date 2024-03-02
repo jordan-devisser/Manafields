@@ -196,6 +196,9 @@ func get_unit_data_from_name(unit_name : String):
 			return Archers_Level2_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
 		"archers_level3":
 			return Archers_Level3_Unit.new(0, "abc", self.faction, 0, Vector2(0,0))
+	
+	# No match
+	return null
 
 func set_selection_category(category : String):
 	if category not in ["general", "heroes", "troops"]:

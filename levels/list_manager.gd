@@ -45,19 +45,20 @@ func refresh_saved_lists():
 	item.connect("list_button_pressed", Callable(self, "launch_list_builder"))
 
 func launch_list_builder(_string : String):
-	print("BOOM")
 	get_tree().change_scene_to_file("res://levels/list_builder.tscn")
+
+func delete_list(list_path : String):
+	var saves = DirAccess.open("user://army-lists")
+	saves.remove(list_path)
 
 func _on_back_button_pressed():
 	get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 
 func _on_edit_list_pressed(list_path : String):
-	print("@")
 	MenuGlobals.editable_list_path = list_path
 	MenuGlobals.editable_list_contents = unpacked_army_lists[list_path]
 	get_tree().change_scene_to_file("res://levels/list_builder.tscn")
 
 func _on_delete_list_pressed(list_path : String):
-	var saves = DirAccess.open("user://army-lists")
-	saves.remove(list_path)
+	delete_list(list_path)
 	refresh_saved_lists()
