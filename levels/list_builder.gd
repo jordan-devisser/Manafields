@@ -237,16 +237,16 @@ func refresh_save_button():
 		general_rule_label.visible = true
 		validated = false
 	
-	if heroes.size() > 2:
+	if heroes.size() > Army_List.MAX_HEROES:
 		heroes_rule_label.visible = true
 		validated = false
 	
-	var num_troops = troops.count("infantry_level1") + troops.count("infantry_level2") + troops.count("infantry_level3")
-	if num_troops < 4:
+	var num_infantry = troops.count("infantry_level1") + troops.count("infantry_level2") + troops.count("infantry_level3")
+	if num_infantry < Army_List.MIN_INFANTRY:
 		troops_rule_label.visible = true
 		validated = false
 	
-	if total_points > 300:
+	if total_points > Army_List.MAX_POINTS:
 		validated = false
 	
 	if validated:
@@ -266,13 +266,13 @@ func update_faction_ability_text():
 	
 	match self.faction:
 		"humans":
-			passive_rule = "Human Troops that have not moved this turn gain +1 Damage when carrying out a Fight Order."
-			faction_ability = "Until your next turn, all friendly Human units gain +1 Armour."
+			passive_rule = "Human Troops that are adjacent to allies gain +1 Damage when carrying out a Fight Order."
+			faction_ability = "Human units count as 2 when determining control of objectives at the end of this turn."
 		"elves":
 			passive_rule = "Non-Cavalry Elves units that are still adjacent to enemies (including diagonally) after carrying out a Fight Order can receive a Move Order for 0 Order Points."
 			faction_ability = "Pick 3 friendly Elves units, teleport them to any empty objective square."
 		"orcs":
-			passive_rule = "When carrying out a Fight Order, Orcs Troops roll a number of dice equal to their maximum HP (instead of their remaining HP)."
+			passive_rule = "When carrying out a Fight Order, injured Orcs Troops add 5 to the number of dice they roll (to a maximum of their HP total)."
 			faction_ability = "The first three Fight Orders issued this turn cost 0 Order Points."
 		"undead":
 			passive_rule = "Whenever an enemy unit dies within 4 of an Undead Hero, they return as a Zombie."
