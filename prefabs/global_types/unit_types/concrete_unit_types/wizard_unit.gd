@@ -3,18 +3,18 @@ class_name Wizard_Unit
 
 const UNIT_NAME = "wizard"
 const PRETTY_NAME = "Wizard"
-const POINTS_COST = 20
+const POINTS_COST = 30
 
-const HP_TOTAL = 10
+const HP_TOTAL = 11
 const SPEED = 3
 const ARMOUR = 3
 
 const MELEE_TO_HIT = 6
 const MELEE_DAMAGE = 2
 
-const SHOOT_TO_HIT = 6
+const SHOOT_TO_HIT = 5
 const SHOOT_DAMAGE = 5
-const SHOOT_RANGE = 6
+const SHOOT_RANGE = 5
 
 func _init(player_index : int, instance_id : String, faction : String, hp_lost : int, grid_xy : Vector2, is_general : bool):
 	var melee = Melee_Profile.new(MELEE_TO_HIT, MELEE_DAMAGE)

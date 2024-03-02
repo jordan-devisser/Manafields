@@ -3,7 +3,7 @@ class_name Cleric_Unit
 
 const UNIT_NAME = "cleric"
 const PRETTY_NAME = "Cleric"
-const POINTS_COST = 20
+const POINTS_COST = 30
 
 const HP_TOTAL = 10
 const SPEED = 3

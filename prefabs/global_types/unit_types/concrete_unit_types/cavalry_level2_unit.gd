@@ -3,13 +3,13 @@ class_name Cavalry_Level2_Unit
 
 const UNIT_NAME = "cavalry_level2"
 const PRETTY_NAME = "Cavalry **"
-const POINTS_COST = 20
+const POINTS_COST = 35
 
-const HP_TOTAL = 10
+const HP_TOTAL = 11
 const SPEED = 4
 const ARMOUR = 4
 
-const MELEE_TO_HIT = 4
+const MELEE_TO_HIT = 3
 const MELEE_DAMAGE = 2
 
 func _init(player_index : int, instance_id : String, faction : String, hp_lost : int, grid_xy : Vector2):

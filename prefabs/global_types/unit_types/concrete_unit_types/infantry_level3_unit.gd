@@ -3,9 +3,9 @@ class_name Infantry_Level3_Unit
 
 const UNIT_NAME = "infantry_level3"
 const PRETTY_NAME = "Infantry ***"
-const POINTS_COST = 25
+const POINTS_COST = 45
 
-const HP_TOTAL = 15
+const HP_TOTAL = 16
 const SPEED = 3
 const ARMOUR = 5
 

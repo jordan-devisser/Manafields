@@ -3,9 +3,9 @@ class_name Warmaster_Unit
 
 const UNIT_NAME = "warmaster"
 const PRETTY_NAME = "Warmaster"
-const POINTS_COST = 25
+const POINTS_COST = 35
 
-const HP_TOTAL = 12
+const HP_TOTAL = 16
 const SPEED = 3
 const ARMOUR = 5
 

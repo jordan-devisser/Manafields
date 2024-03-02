@@ -3,7 +3,7 @@ class_name Drummer_Unit
 
 const UNIT_NAME = "drummer"
 const PRETTY_NAME = "Drummer"
-const POINTS_COST = 25
+const POINTS_COST = 45
 
 const HP_TOTAL = 12
 const SPEED = 3
