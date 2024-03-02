@@ -158,8 +158,8 @@ func rebuild_units_in_list():
 	extra_list_item.connect("add_button_pressed", Callable(self, "show_unit_selection").bind("troops", "troops"))
 	
 	# With list updated, update points label and then check conditions for complete list
-	points_label.text = "POINTS:\n" + str(total_points) + " / 300"
-	if total_points > 300:
+	points_label.text = "POINTS:\n" + str(total_points) + " / " + str(Army_List.MAX_POINTS)
+	if total_points > Army_List.MAX_POINTS:
 		points_label.add_theme_color_override("font_color", Color.RED)
 	else:
 		points_label.add_theme_color_override("font_color", Color.WHITE)
@@ -221,13 +221,6 @@ func hide_rule_warnings():
 	troops_rule_label.visible = false
 
 func refresh_save_button():
-	# Show Save Button if:
-		# list_name value != null
-		# general != null
-		# no more than two heroes
-		# troops contains 4+ Infantry
-		# total_points <= 300
-	
 	var validated = true
 	
 	if list_name == null:
