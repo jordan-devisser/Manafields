@@ -36,6 +36,7 @@ func _on_ghost_event(instance_id : String, new_pos : Dictionary, _peer : MatchaP
 	server_facade.new_ghost_event(instance_id, vector)
 
 func _on_cancel_ghost_event(_peer : MatchaPeer):
+	print("(Remote Server) Client - received cancel ghost event!")
 	server_facade.new_cancel_ghost_event()
 
 # SERIALISING (ALWAYS FLIP (BACK TO NORMAL) WHEN SENDING ACTIONS)
@@ -132,4 +133,5 @@ func submit_ghost_event(instance_id : String, new_pos : Vector2):
 	peer.send_event("GhostEvent", [instance_id, Match_State_Serialiser.vector_to_dict(new_pos, true)])
 
 func submit_cancel_ghost_event():
+	print("(Remote Server) - Client submitted cancel ghost event!")
 	peer.send_event("CancelGhostEvent")

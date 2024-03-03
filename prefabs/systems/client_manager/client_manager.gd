@@ -1119,6 +1119,27 @@ func get_shooting_to_hit_target(unit_data : Unit):
 		return
 	
 	var base_to_hit = unit_data.shooting.to_hit
+	var to_hit_bonus = 0
+	
+	# CHECK FOR +1 HIT FROM HERO ON OBJECTIVE
+	var has_hero_buff = false
+	
+	# Determine which objective (if any) the unit is standing on
+	for objective in match_state.scenario.objectives:
+		var squares = objective.get_all_squares()
+
+		# Unit was found on this objective, now check for Hero
+		if unit_data.grid_xy in squares:
+			for square in squares:
+				var value = match_state.grid_array[square.x][square.y]
+				if value is Hero_Unit:
+					if value.player_index == unit_data.player_index:
+						has_hero_buff = true
+	
+	if has_hero_buff:
+		to_hit_bonus += 1
+	
+	return base_to_hit - to_hit_bonus
 	
 	return base_to_hit
 
@@ -1146,7 +1167,13 @@ func get_shooting_damage(attacker : Unit, target : Unit):
 	if attacker.shooting == null:
 		assert(false, "ERROR - Attempted to get shooting damage for unit with no shooting profile!")
 	
-	return attacker.shooting.damage
+	var base_damage = attacker.shooting.damage
+	var damage_bonus = 0
+	
+	if unit_has_advantage(attacker, target):
+		damage_bonus += 1
+	
+	return base_damage + damage_bonus
 
 func get_unit_by_instance_id(instance_id : String):
 	for x in match_state.grid_array.size():

@@ -97,4 +97,5 @@ func new_ghost_event(instance_id : String, new_pos : Vector2):
 	client_manager.new_ghost_event(instance_id, new_pos)
 
 func new_cancel_ghost_event():
+	print("new cancel ghost event received by server facade!")
 	client_manager.new_cancel_ghost_event()
