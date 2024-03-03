@@ -33,6 +33,8 @@ func _init(local_server : Local_Server):
 	peer.on_event("PollStateActionEvent", self._on_poll_state_action_event.bind(peer))
 	peer.on_event("ClickEvent", self._on_click_event.bind(peer))
 	peer.on_event("ActivityEvent", self._on_activity_event.bind(peer))
+	peer.on_event("GhostEvent", self._on_ghost_event.bind(peer))
+	peer.on_event("CancelGhostEvent", self._on_cancel_ghost_event.bind(peer))
 
 # SERIALISING (NEVER FLIP - FLIPPING ONLY OCCURS ON REMOTE_SERVER)
 
@@ -47,8 +49,13 @@ func publish_click_event(grid_xy : Vector2):
 	peer.send_event("ClickEvent", [Match_State_Serialiser.vector_to_dict(grid_xy, false)])
 
 func publish_activity_event(context_name : String):
-	print("SERVER IS SENDING EVENT: " + context_name)
 	peer.send_event("ActivityEvent", [context_name])
+
+func publish_ghost_event(instance_id : String, new_pos : Vector2):
+	peer.send_event("GhostEvent", [instance_id, Match_State_Serialiser.vector_to_dict(new_pos, false)])
+
+func publish_cancel_ghost_event():
+	peer.send_event("CancelGhostEvent")
 
 # DESERIALISING (NEVER FLIP - FLIPPING ONLY OCCURS ON REMOTE_SERVER)
 # (PLAYER INDEX IS ALWAYS 1, THESE HANDLERS ARE FOR INCOMING P2 ACTIONS)
@@ -141,5 +148,12 @@ func _on_click_event(pos : Dictionary, _peer : MatchaPeer):
 
 func _on_activity_event(context_name : String, _peer : MatchaPeer):
 	server.new_activity_event(context_name)
+
+func _on_ghost_event(instance_id : String, new_pos : Dictionary, _peer : MatchaPeer):
+	var vector = Match_State_Serialiser.vector_from_dict(new_pos, false)
+	server.new_ghost_event(instance_id, vector)
+
+func _on_cancel_ghost_event():
+	server.new_cancel_ghost_event()
 
 

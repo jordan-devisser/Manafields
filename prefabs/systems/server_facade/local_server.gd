@@ -2476,11 +2476,25 @@ func submit_activity_event(context_name : String):
 	if remote_client != null:
 		remote_client.publish_activity_event(context_name)
 
+func submit_ghost_event(instance_id : String, new_pos : Vector2):
+	if remote_client != null:
+		remote_client.publish_ghost_event(instance_id, new_pos)
+
+func submit_cancel_ghost_event():
+	if remote_client != null:
+		remote_client.publish_cancel_ghost_event()
+
 func new_click_event(grid_xy : Vector2):
 	server_facade.new_click_event(grid_xy)
 
 func new_activity_event(context_name : String):
 	server_facade.new_activity_event(context_name)
+
+func new_ghost_event(instance_id : String, new_pos : Vector2):
+	server_facade.new_ghost_event(instance_id, new_pos)
+
+func new_cancel_ghost_event():
+	server_facade.new_cancel_ghost_event()
 
 func notify_roll_completed(player : int):
 	# flag players that have completed their roll

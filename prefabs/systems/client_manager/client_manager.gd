@@ -1472,6 +1472,14 @@ func new_activity_event(context_name : String):
 
 		ui_manager.set_tooltip_constant("Opponent rolled " + str(num_rolls) + " dice To Break! (" + str(num_successes) + " successful rolls. Dealt " + str(damage) + " Damage!)")
 
+func new_ghost_event(instance_id : String, new_pos : Vector2):
+	var unit = get_unit_by_instance_id(instance_id)
+	if unit != null && grid_manager.is_within_grid(new_pos):
+		grid_manager.draw_unit_as_ghost(unit, new_pos)
+
+func new_cancel_ghost_event():
+	grid_manager.redraw_all_units(false)
+
 func ok_to_drag(unit_data : Unit):
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
 	if context_mode is Rolling_Mode:

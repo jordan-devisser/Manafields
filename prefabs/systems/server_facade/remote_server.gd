@@ -11,6 +11,8 @@ func _init(server_facade : Server_Facade):
 	peer.on_event("NewStateEvent", self._on_new_state_event.bind(peer))
 	peer.on_event("ClickEvent", self._on_click_event.bind(peer))
 	peer.on_event("ActivityEvent", self._on_activity_event.bind(peer))
+	peer.on_event("GhostEvent", self._on_ghost_event.bind(peer))
+	peer.on_event("CancelGhostEvent", self._on_cancel_ghost_event.bind(peer))
 	
 	# Signal to the server that the client has loaded into the game
 	peer.send_event("game_ready")
@@ -28,6 +30,13 @@ func _on_click_event(pos : Dictionary, _peer : MatchaPeer):
 
 func _on_activity_event(context_name : String, _peer : MatchaPeer):
 	server_facade.new_activity_event(context_name)
+
+func _on_ghost_event(instance_id : String, new_pos : Dictionary, _peer : MatchaPeer):
+	var vector = Match_State_Serialiser.vector_from_dict(new_pos, true)
+	server_facade.new_ghost_event(instance_id, vector)
+
+func _on_cancel_ghost_event(_peer : MatchaPeer):
+	server_facade.new_cancel_ghost_event()
 
 # SERIALISING (ALWAYS FLIP (BACK TO NORMAL) WHEN SENDING ACTIONS)
 
@@ -118,3 +127,9 @@ func submit_click_event(grid_xy : Vector2):
 
 func submit_activity_event(context_name : String):
 	peer.send_event("ActivityEvent", [context_name])
+
+func submit_ghost_event(instance_id : String, new_pos : Vector2):
+	peer.send_event("GhostEvent", [instance_id, Match_State_Serialiser.vector_to_dict(new_pos, true)])
+
+func submit_cancel_ghost_event():
+	peer.send_event("CancelGhostEvent")
