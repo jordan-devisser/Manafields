@@ -96,6 +96,8 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 			ui_manager.disable_confirm_button(false)
 
 			grid_manager.draw_unit_as_ghost(unit_data, coords)
+			# THIS IS NAUGHTY
+			client_manager.server_facade.submit_ghost_event(unit_data.instance_id, coords)
 	else:
 		print("MOVE_MODE: DEBUG - Attempted to move unit onto illegal square!")
 	
@@ -113,6 +115,9 @@ func cleanup():
 		grid_manager.hide_grid()
 	
 	grid_manager.redraw_all_units(false)
+	# THIS IS NAUGHTY
+	client_manager.server_facade.submit_cancel_ghost_event()
+
 	ui_manager.disable_cancel_confirm_buttons()
 	
 	# Remove movement highlights

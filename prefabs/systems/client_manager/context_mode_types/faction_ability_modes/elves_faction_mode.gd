@@ -157,6 +157,8 @@ func dragged_unit_dropped(unit_data : Unit, coords : Vector2) -> bool:
 
 	# Make Unit Prefab into a Ghost and move to new position
 	grid_manager.draw_unit_as_ghost(unit_data, target_coords)
+	# THIS IS NAUGHTY
+	client_manager.server_facade.submit_ghost_event(unit_data.instance_id, target_coords)
 	
 	# Clear the selection and highlights, and recheck all eligibilities
 	client_manager.clear_selection()
@@ -173,5 +175,8 @@ func toggle_grid() -> bool:
 
 func cleanup():
 	grid_manager.redraw_all_units(false)
+	# THIS IS NAUGHTY
+	client_manager.server_facade.submit_cancel_ghost_event()
+
 	grid_manager.remove_tile_highlights()
 	ui_manager.disable_cancel_confirm_buttons()

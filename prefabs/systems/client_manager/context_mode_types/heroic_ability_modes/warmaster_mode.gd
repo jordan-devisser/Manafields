@@ -127,6 +127,8 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 			ui_manager.disable_confirm_button(false)
 			
 			grid_manager.draw_unit_as_ghost(unit_data, pull_destination)
+			# THIS IS NAUGHTY
+			client_manager.server_facade.submit_ghost_event(unit_data.instance_id, pull_destination)
 	
 	# Handle all unit clicks gracefully
 	return true
@@ -163,5 +165,8 @@ func cleanup():
 		grid_manager.hide_grid()
 	
 	grid_manager.redraw_all_units(false)
+	# THIS IS NAUGHTY
+	client_manager.server_facade.submit_cancel_ghost_event()
+
 	grid_manager.remove_tile_highlights()
 	ui_manager.disable_cancel_confirm_buttons()
