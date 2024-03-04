@@ -9,6 +9,8 @@ signal entered_phase_game_over()
 
 signal unit_clicked(unit_data : Unit, unit_position : Vector2)
 signal empty_square_clicked(grid_xy : Vector2)
+signal disable_camera_pan()
+signal enable_camera_pan()
 
 signal action_button_pressed(button : String)
 signal confirm_button_pressed()
@@ -48,6 +50,12 @@ func flag_unit_clicked(unit_data : Unit, unit_position : Vector2):
 
 func flag_empty_square_clicked(grid_xy : Vector2):
 	empty_square_clicked.emit(grid_xy)
+	
+func flag_disable_camera_pan():
+	disable_camera_pan.emit()
+
+func flag_enable_camera_pan():
+	enable_camera_pan.emit()
 
 func _on_move_button_pressed():
 	action_button_pressed.emit("MOVE")
