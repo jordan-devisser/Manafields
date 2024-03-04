@@ -812,6 +812,11 @@ size = Vector2(329, 24)
 [node name="Event_Bus" type="Node2D" parent="."]
 script = ExtResource("3_qn8qj")
 
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+script = ExtResource("14_gfvfy")
+
 [node name="Grid_Manager" type="TileMap" parent="."]
 tile_set = SubResource("TileSet_ahm5b")
 rendering_quadrant_size = 32
@@ -861,17 +866,6 @@ z_index = 2
 visible = false
 position = Vector2(496, 368)
 shape = SubResource("RectangleShape2D_50ouy")
-
-[node name="Camera_Manager" type="Node2D" parent="Grid_Manager"]
-script = ExtResource("14_gfvfy")
-
-[node name="Static_Camera" type="Camera2D" parent="Grid_Manager/Camera_Manager"]
-position = Vector2(368, 304)
-zoom = Vector2(0.425, 0.425)
-
-[node name="Zoom_Pan_Camera" type="Camera2D" parent="Grid_Manager/Camera_Manager"]
-position = Vector2(496, 367)
-zoom = Vector2(0.75, 0.75)
 
 [node name="UI_Manager" type="CanvasLayer" parent="."]
 script = ExtResource("16_sf2pl")
@@ -1516,7 +1510,9 @@ visible = false
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
 [connection signal="confirm_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_confirm_button_pressed"]
+[connection signal="disable_camera_pan" from="Event_Bus" to="Camera2D" method="_on_event_bus_disable_camera_pan"]
 [connection signal="empty_square_clicked" from="Event_Bus" to="Client_Manager" method="_on_event_bus_empty_square_clicked"]
+[connection signal="enable_camera_pan" from="Event_Bus" to="Camera2D" method="_on_event_bus_enable_camera_pan"]
 [connection signal="entered_phase_deploy_loop" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_deploy_loop"]
 [connection signal="entered_phase_priority" from="Event_Bus" to="UI_Manager" method="_on_event_bus_entered_phase_priority"]
 [connection signal="state_ready" from="Event_Bus" to="Grid_Manager" method="_on_event_bus_state_ready"]
