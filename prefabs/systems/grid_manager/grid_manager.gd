@@ -54,6 +54,9 @@ var state : Match_State = null
 
 var cell_quadrant_size = 32
 
+func _ready():
+	get_node("Grid_Area").input_event.connect(self._on_grid_area_input_event)
+
 func get_layer_id_by_name(layer_name : String):
 	for i in range(get_layers_count()):
 		if get_layer_name(i) == layer_name:
