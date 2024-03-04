@@ -33,11 +33,13 @@ func _process(delta):
 			global_position = get_global_mouse_position()
 			grid_manager.snap_node_to_grid(self)
 			is_being_dragged = true
+			event_bus.flag_disable_camera_pan()
 	
 	if is_being_dragged && Input.is_action_just_released("click"):
 		is_being_dragged = false
 		position = snap_pos
 		client_manager.dragged_unit_dropped(unit_data, grid_manager.grid_xy_from_mouse())
+		event_bus.flag_enable_camera_pan()
 
 func set_animation_player(animate : bool):
 	if animate:
