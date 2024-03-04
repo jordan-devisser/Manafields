@@ -29,10 +29,6 @@ func _unhandled_input(event):
 	if zoom == starting_zoom:
 		global_position = starting_cam_pos
 	
-	#if game_log.visible:
-		## REALLY HACKY FIX TO STOP SCROLLS ON GAME LOG FROM CAUSING ZOOM
-		#return
-		#
 	# Zoom with mouse
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
