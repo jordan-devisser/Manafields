@@ -44,6 +44,8 @@ var selected_order : Order_Button = Order_Button.NONE
 @onready var center_container = get_node("CenterContainer")
 @onready var turn_banner_prefab = preload("res://prefabs/ui_prefabs/new_turn_banner.tscn")
 
+@onready var event_bus = get_tree().get_root().get_node("Main").get_node("Event_Bus")
+
 var state : Match_State = null
 
 func _ready():
@@ -358,11 +360,13 @@ func _on_stats_frame_button_pressed():
 
 func _on_game_log_panel_close_log_pressed():
 	game_log_panel.visible = false
+	event_bus.flag_enable_camera_pan()
 
 func _on_game_log_button_pressed():
 	if client_manager.match_state != null:
 		if client_manager.match_state.is_game_loop || client_manager.match_state.is_game_over:
 			game_log_panel.visible = true
+			event_bus.flag_disable_camera_pan()
 
 # THESE ARE NOT MOBILE FRIENDLY
 func _on_tooltip_mouse_entered():
