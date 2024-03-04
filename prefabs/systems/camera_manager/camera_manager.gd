@@ -28,6 +28,10 @@ func _unhandled_input(event):
 	# If zoomed all the way out, reset camera to starting position
 	if zoom == starting_zoom:
 		global_position = starting_cam_pos
+		
+	if game_log.visible:
+		# REALLY HACKY FIX TO STOP SCROLLS ON GAME LOG FROM CAUSING ZOOM
+		return
 	
 	# Zoom with mouse
 	if event is InputEventMouseButton:
