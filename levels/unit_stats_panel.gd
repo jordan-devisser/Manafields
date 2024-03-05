@@ -37,7 +37,7 @@ func populate_stats_panel(unit_data : Unit):
 		"wizard":
 			notes_label.text = "HEROIC ABILITY:\n\nPush all enemy units (within 4) back 2 squares."
 		"drummer":
-			notes_label.text = "HEROIC ABILITY:\n\nPick 2 friendly units (within 3) to move 2 squares."
+			notes_label.text = "HEROIC ABILITY:\n\nPick 2 friendly units (within 3) that are not adjacent to enemies to move 2 squares."
 		"cleric":
 			notes_label.text = "HEROIC ABILITY:\n\nPick 1 friendly unit (within 3) to fully heal. Cannot select self."
 		"zombie":

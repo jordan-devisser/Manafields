@@ -1,7 +1,6 @@
 extends TileMap
 
 @onready var units_container = get_node("Units_Container")
-#@onready var tray_units_container = get_node("Tray_Units_Container")
 @onready var ghosts_container = get_node("Ghosts_Container")
 
 @onready var died_events_container = get_node("Died_Events_Container")
@@ -53,9 +52,6 @@ var invert_board : bool = false
 var state : Match_State = null
 
 var cell_quadrant_size = 32
-
-func _ready():
-	get_node("Grid_Area").input_event.connect(self._on_grid_area_input_event)
 
 func get_layer_id_by_name(layer_name : String):
 	for i in range(get_layers_count()):

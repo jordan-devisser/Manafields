@@ -47,6 +47,8 @@ const ACTIVITY_STRINGS = {
 	"None": ""
 }
 
+@onready var MAP_TOMBSTONES = preload("res://levels/tilemaps/the_tombstones.tscn")
+
 func _init():
 	# For online games, set local_player_index immediately
 	if MatchSettings.is_online_game:
@@ -114,6 +116,8 @@ func _process(delta):
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
+		grid_manager.replace_by(MAP_TOMBSTONES.instantiate())
+		
 		if MatchSettings.is_hotseat_game:
 			process_hotseat_phase_awaiting()
 		elif MatchSettings.is_online_game:
