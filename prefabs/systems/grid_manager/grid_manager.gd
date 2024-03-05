@@ -488,6 +488,9 @@ func highlight_target_square(square : Vector2):
 	if is_within_grid(square):
 		set_cell(TARGET_SQUARE_LAYER_ID, square, TARGET_SQUARE_TILE_ID, Vector2i(0,0), 0)
 
+func remove_target_square_highlights():
+	clear_layer(TARGET_SQUARE_LAYER_ID)
+
 func remove_tile_highlights():
 	clear_layer(TILE_HIGHLIGHT_LAYER_ID)
 	clear_layer(COMBAT_SQUARE_LAYER_ID)

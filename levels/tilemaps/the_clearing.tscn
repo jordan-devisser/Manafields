@@ -20,6 +20,7 @@ layer_4/tile_data = PackedInt32Array()
 layer_5/name = "Grid"
 layer_5/tile_data = PackedInt32Array()
 layer_6/name = "Target_Squares"
+layer_6/z_index = 4
 layer_6/tile_data = PackedInt32Array()
 layer_7/name = "Ownership_Highlights"
 layer_7/z_index = 3
