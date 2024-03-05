@@ -1,9 +1,10 @@
 extends TileMap
 
-@onready var units_container = get_node("Units_Container")
-@onready var ghosts_container = get_node("Ghosts_Container")
+# Instantiate these all at runtime
+var units_container
+var ghosts_container
+var died_events_container
 
-@onready var died_events_container = get_node("Died_Events_Container")
 @onready var skull_prefab = preload("res://prefabs/ui_prefabs/skull_prefab.tscn")
 
 @onready var unit_prefab = preload("res://prefabs/units/unit_prefab.tscn")
@@ -12,7 +13,8 @@ extends TileMap
 @onready var event_bus = get_parent().get_node("Event_Bus")
 
 @onready var DEPLOYMENT_HIGHLIGHT_LAYER_ID = get_layer_id_by_name("Deployment")
-const DEPLOYMENT_TILE_ID = 3
+const LIGHT_DEPLOYMENT_TILE_ID = 3
+const DARK_DEPLOYMENT_TILE_ID = 4
 
 @onready var SELECTED_UNIT_LAYER_ID = get_layer_id_by_name("Selected_Unit")
 const SELECTED_UNIT_TILE_ID = 13
@@ -52,6 +54,21 @@ var invert_board : bool = false
 var state : Match_State = null
 
 var cell_quadrant_size = 32
+
+func _ready():
+	get_parent().get_node("Grid_Area").input_event.connect(self._on_grid_area_input_event)
+	
+	event_bus.state_ready.connect(self._on_event_bus_state_ready)
+	event_bus.switched_hotseat_player.connect(self._on_event_bus_switched_hotseat_player)
+	
+	died_events_container = Node2D.new()
+	self.add_child(died_events_container)
+	
+	units_container = Node2D.new()
+	self.add_child(units_container)
+	
+	ghosts_container = Node2D.new()
+	self.add_child(ghosts_container)
 
 func get_layer_id_by_name(layer_name : String):
 	for i in range(get_layers_count()):
@@ -97,7 +114,7 @@ func draw_grid_lines():
 
 func update_selected_unit_highlight(square : Vector2):
 	clear_selected_unit_highlight()
-	if state.is_game_loop:
+	if state != null && state.is_game_loop:
 		set_cell(SELECTED_UNIT_LAYER_ID, square, SELECTED_UNIT_TILE_ID, Vector2i(0,0), 0)
 
 func clear_selected_unit_highlight():
@@ -240,11 +257,17 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	return unit
 	
 func highlight_deployments(player_0_dz : Array, player_1_dz : Array):
+	var dz_tile
+	if MatchSettings.scenario == "the_clearing":
+		dz_tile = LIGHT_DEPLOYMENT_TILE_ID
+	elif MatchSettings.scenario == "the_tombstones":
+		dz_tile = DARK_DEPLOYMENT_TILE_ID
+	
 	for grid_xy in player_0_dz:
-		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, DEPLOYMENT_TILE_ID, Vector2i(0,0), 0)
+		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, dz_tile, Vector2i(0,0), 0)
 	
 	for grid_xy in player_1_dz:
-		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, DEPLOYMENT_TILE_ID, Vector2i(0,0), 0)
+		set_cell(DEPLOYMENT_HIGHLIGHT_LAYER_ID, grid_xy, dz_tile, Vector2i(0,0), 0)
 
 func get_all_cells_in_rect(top_left : Vector2, bottom_right : Vector2):
 	var cells = []

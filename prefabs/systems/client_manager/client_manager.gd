@@ -17,7 +17,7 @@ var hotseat_opponent_army_list = null
 
 var match_state = null
 @onready var server_facade = get_parent().get_node("Server_Facade")
-@onready var grid_manager = get_parent().get_node("Grid_Manager")
+var grid_manager # Instantiate at runtime
 @onready var ui_manager = get_parent().get_node("UI_Manager")
 @onready var event_bus = get_parent().get_node("Event_Bus")
 
@@ -58,6 +58,8 @@ func _init():
 		self.local_player_index = 0
 
 func _ready():
+	select_scenario()
+	
 	event_bus.flag_entered_phase_awaiting()
 	ui_manager.get_node("DEBUG_Generic_Message_Label").visible = false
 	
@@ -82,7 +84,15 @@ func _ready():
 		
 		timer.connect("timeout", Callable(self, "poll_connection_status"))
 		self.add_child(timer)
+
+func select_scenario():
+	if MatchSettings.scenario == "the_tombstones":
+		grid_manager = load("res://levels/tilemaps/the_tombstones.tscn").instantiate()
+	elif MatchSettings.scenario == "the_clearing":
+		grid_manager = load("res://levels/tilemaps/the_clearing.tscn").instantiate()
 	
+	get_parent().add_child.call_deferred(grid_manager)
+
 func _process(delta):
 	process_finite_state()
 	
@@ -116,8 +126,6 @@ func _process(delta):
 
 func process_finite_state():
 	if phase == Phase.AWAITING:
-		grid_manager.replace_by(MAP_TOMBSTONES.instantiate())
-		
 		if MatchSettings.is_hotseat_game:
 			process_hotseat_phase_awaiting()
 		elif MatchSettings.is_online_game:

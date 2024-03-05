@@ -11,6 +11,8 @@ extends CanvasLayer
 
 @onready var start_button = get_node("Start_Button")
 
+@onready var scenario_dropdown = $Scenario_Select_Panel/MarginContainer/VBoxContainer/Scenario_Select_Dropdown
+
 var p1_confirmed_list = null
 var p2_confirmed_list = null
 
@@ -72,6 +74,11 @@ func _on_player_2_confirm_button_pressed():
 	p2_hide_label.text = "Faction: " + p2_confirmed_list["faction"].split()[0].to_upper() + p2_confirmed_list["faction"].substr(1, -1)
 
 func _on_start_button_pressed():
+	if scenario_dropdown.get_selected_id() == 0:
+		MatchSettings.scenario = "the_clearing"
+	elif scenario_dropdown.get_selected_id() == 1:
+		MatchSettings.scenario = "the_tombstones"
+	
 	MatchSettings.is_hotseat_game = true
 	MatchSettings.p1_army_list_basic = p1_confirmed_list
 	MatchSettings.p2_army_list_basic = p2_confirmed_list

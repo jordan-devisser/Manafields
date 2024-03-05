@@ -32,7 +32,7 @@ var selected_order : Order_Button = Order_Button.NONE
 @onready var end_turn_button = bottom_left_button_container.get_node("End_Turn_Button")
 
 @onready var client_manager = get_tree().get_root().get_node("Main").get_node("Client_Manager")
-@onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
+#@onready var grid_manager = get_tree().get_root().get_node("Main").get_node("Grid_Manager")
 
 @onready var grid_toggle_button = get_node("Grid_Toggle_Button")
 

@@ -37,8 +37,10 @@ const MORALE_PER_KILL : int = 1
 const MAX_MORALE : int = 5
 
 func set_new_match_state(scenario_name : String, player_1_army_list : Army_List, player_2_army_list : Army_List):
-	# TO-DO: ACTUALLY CHECK SCENARIO TYPE
-	scenario = Scenario_The_Clearing.new()
+	if scenario_name == "the_clearing":
+		scenario = Scenario_The_Clearing.new()
+	elif scenario_name == "the_tombstones":
+		scenario = Scenario_The_Tombstones.new()
 
 	is_deploy_loop = true
 

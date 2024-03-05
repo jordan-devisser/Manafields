@@ -107,7 +107,7 @@ func create_new_troop(unit_name : String, faction : String, instance_id : String
 	return troop
 
 func create_new_match_state(player_1_army_list : Army_List, player_2_army_list : Army_List):
-	authoritative_match_state.set_new_match_state("The Clearing", player_1_army_list, player_2_army_list)
+	authoritative_match_state.set_new_match_state(MatchSettings.scenario, player_1_army_list, player_2_army_list)
 
 func create_instance_id(unit_name : String, player_index : int):
 	var this_id = authoritative_match_state.next_instance_id
@@ -2581,6 +2581,7 @@ func save_game_to_disk():
 	var output_dict = {
 		"save_name": NetworkSettings.join_code,
 		"client_version": MenuGlobals.client_version,
+		"scenario": MatchSettings.scenario,
 
 		"p1_faction": authoritative_match_state.player_data[0].army_list.faction,
 		"p2_faction": authoritative_match_state.player_data[1].army_list.faction,

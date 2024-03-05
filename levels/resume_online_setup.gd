@@ -61,6 +61,11 @@ func _on_confirm_save_button_pressed():
 	create_match_button.visible = true
 
 func _on_create_match_button_pressed():
+	if confirmed_state.scenario is Scenario_The_Clearing:
+		MatchSettings.scenario = "the_clearing"
+	elif confirmed_state.scenario is Scenario_The_Tombstones:
+		MatchSettings.scenario = "the_tombstones"
+	
 	MatchSettings.resume_state = confirmed_state
 	MatchSettings.p1_army_list_basic = {} # Don't submit a list - match state already exists
 	get_tree().change_scene_to_file("res://levels/create_game_screen.tscn")

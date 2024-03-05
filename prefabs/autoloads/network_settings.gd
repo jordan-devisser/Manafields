@@ -35,6 +35,7 @@ var local_army_list : Dictionary
 var game_started : bool = false
 
 var num_additional_handshakes : int = 0
+var rolled_scenario = null
 
 func _process(delta):
 	# If a MatchaRoom exists, but no peer is found, search for a peer
@@ -63,6 +64,13 @@ func create_game(army_list : Dictionary):
 	# Set self as player 1
 	local_player_index = 0
 	local_army_list = army_list
+	
+	# Randomly roll a scenario for the game - ONLY if this is a new game
+	if MatchSettings.resume_state == null:
+		rolled_scenario = randomise_scenario()
+	else:
+		rolled_scenario = MatchSettings.scenario
+	
 	room = MatchaRoom.create_server_room()
 	join_code = room.id.substr(0, 5) # Used to name save game files
 	creating_server.emit()
@@ -78,6 +86,8 @@ func join_game(army_list : Dictionary, join_code : String):
 func progress_to_game():
 	MatchSettings.is_hotseat_game = false
 	MatchSettings.is_online_game = true
+	
+	MatchSettings.scenario = rolled_scenario
 	
 	# KICK OFF THE GAME!
 	get_tree().change_scene_to_file("res://levels/default_level.tscn")
@@ -117,7 +127,8 @@ func send_handshake():
 		connected_peer.matcha_peer.send_event("handshake", [{
 			"army_list": local_army_list,
 			"client_version": MenuGlobals.client_version,
-			"is_resumed_game": MatchSettings.resume_state != null
+			"is_resumed_game": MatchSettings.resume_state != null,
+			"scenario": rolled_scenario
 		}])
 	elif local_player_index == 1:
 		connected_peer.matcha_peer.send_event("handshake", [{
@@ -160,6 +171,7 @@ func cancel_networking():
 	MatchSettings.p2_army_list_basic = {}
 	MatchSettings.resume_state = null
 	MatchSettings.new_game_only = true
+	MatchSettings.scenario = ""
 
 func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	print("Player " + str(local_player_index + 1) + ": Received handshake!")
@@ -176,15 +188,15 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 		NetworkSettings.cancel_networking()
 		return
 	
-	# Validate peer army list, abort if invalid
-	if Basic_List_Validator.list_is_valid(army_list) == false:
-		peer_army_list_invalid.emit()
-		NetworkSettings.cancel_networking()
-		return
+	var validation_required : bool = true
 	
 	# Check if the game is being resumed, act according to preferences
 	if local_player_index == 1:
+		rolled_scenario = init_dict["scenario"]
+		
 		if init_dict.is_resumed_game == true:
+			validation_required = false
+			
 			if MatchSettings.new_game_only == true:
 				server_attempted_resume.emit()
 				NetworkSettings.cancel_networking()
@@ -192,14 +204,34 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	
 	# Stop connection attempt if Client does not wish to play a loaded game
 	if local_player_index == 0:
+		if MatchSettings.resume_state != null:
+			validation_required = false
+		
 		if init_dict.new_game_only == true:
 			if MatchSettings.resume_state != null:
 				client_refused_resume.emit()
 				NetworkSettings.cancel_networking()
 				return
 
+	# NEW GAMES ONLY - Validate peer army list, abort if invalid
+	if validation_required:
+		if Basic_List_Validator.list_is_valid(army_list) == false:
+			peer_army_list_invalid.emit()
+			NetworkSettings.cancel_networking()
+			return
+
 	handshake_received.emit()
 	remote_handshake_complete = true
+
+func randomise_scenario():
+	# DEBUG
+	return "the_tombstones"
+	
+	var scenarios = ["the_clearing", "the_tombstones"]
+	var rng = RandomNumberGenerator.new()
+	rng.randomize()
+	
+	return scenarios[rng.randi_range(0, scenarios.size() - 1)]
 
 func _on_peer_list_rejection(_peer : MatchaPeer):
 	peer_rejected_list.emit()
