@@ -75,6 +75,7 @@ size = Vector2(32, 32)
 [sub_resource type="CircleShape2D" id="CircleShape2D_3kutb"]
 
 [node name="Unit_Prefab" type="CharacterBody2D"]
+y_sort_enabled = true
 input_pickable = true
 script = ExtResource("1_ycyua")
 

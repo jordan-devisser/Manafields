@@ -7,17 +7,16 @@ var PLAYER_1_DEPLOYMENT_RECT : Array = [Vector2(0,0), Vector2(22,2)]
 var OBJECTIVE_CENTRE_SQUARES : Array = [Vector2(3,8), Vector2(11,9), Vector2(19,10)]
 
 var BLOCKING_TERRAIN_RECTS : Array = [
-	[Vector2(1,4), Vector2(3,5)],
 	[Vector2(6,5), Vector2(7,8)],
-	[Vector2(12,5), Vector2(14,6)],
 	[Vector2(17,1), Vector2(18,3)],
 	[Vector2(4,15), Vector2(5,17)],
-	[Vector2(8,12), Vector2(10,13)],
-	[Vector2(15,10), Vector2(16,13)],
-	[Vector2(19,13), Vector2(21,14)]
+	[Vector2(15,10), Vector2(16,13)]
 ]
 var OPEN_TERRAIN_RECTS : Array = [
-	
+	[Vector2(1,4), Vector2(3,5)],
+	[Vector2(8,12), Vector2(10,13)],
+	[Vector2(12,5), Vector2(14,6)],
+	[Vector2(19,13), Vector2(21,14)]
 ]
 
 var GRID_WIDTH : int = 23
