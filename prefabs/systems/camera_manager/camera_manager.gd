@@ -1,7 +1,8 @@
 extends Camera2D
 
 @onready var game_log = get_parent().get_node("UI_Manager/Game_Log_Panel")
-@onready var list_panel = get_parent().get_node("UI_Manager/Army_List_Panel")
+@onready var left_army_list = get_parent().get_node("UI_Manager/Left_Army_List_Panel")
+@onready var right_army_list = get_parent().get_node("UI_Manager/Right_Army_List_Panel")
 
 var zoom_speed: float = 0.05
 var pan_speed: float = 2.0
@@ -30,7 +31,7 @@ func _unhandled_input(event):
 	if zoom == starting_zoom:
 		global_position = starting_cam_pos
 		
-	if game_log.visible or list_panel.visible:
+	if game_log.visible or left_army_list.visible or right_army_list.visible:
 		# REALLY HACKY FIX TO STOP SCROLLS ON GAME LOG FROM CAUSING ZOOM
 		return
 	

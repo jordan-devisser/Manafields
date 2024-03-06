@@ -2,15 +2,15 @@ extends PanelContainer
 
 @onready var unit_item_prefab = preload("res://prefabs/ui_prefabs/unit_list_item.tscn")
 
-@onready var general_container = $ScrollContainer/VBoxContainer/General_Container
-@onready var heroes_container = $ScrollContainer/VBoxContainer/Heroes_Container
-@onready var troops_container = $ScrollContainer/VBoxContainer/Troops_Container
+@onready var general_container = $ScrollContainer/MarginContainer/VBoxContainer/General_Container
+@onready var heroes_container = $ScrollContainer/MarginContainer/VBoxContainer/Heroes_Container
+@onready var troops_container = $ScrollContainer/MarginContainer/VBoxContainer/Troops_Container
 
-@onready var points_label = $ScrollContainer/VBoxContainer/Points_Label
+@onready var points_label = $ScrollContainer/MarginContainer/VBoxContainer/Points_Label
 
-@onready var faction_name_label = $ScrollContainer/VBoxContainer/Faction_Name_Label
-@onready var passive_label = $ScrollContainer/VBoxContainer/Passive_Text_Container/RichTextLabel
-@onready var ability_label = $ScrollContainer/VBoxContainer/Ability_Text_Container/RichTextLabel
+@onready var faction_name_label = $ScrollContainer/MarginContainer/VBoxContainer/Faction_Name_Label
+@onready var passive_label = $ScrollContainer/MarginContainer/VBoxContainer/Passive_Text_Container/RichTextLabel
+@onready var ability_label = $ScrollContainer/MarginContainer/VBoxContainer/Ability_Text_Container/RichTextLabel
 
 func set_list(list : Army_List):
 	clear_containers()

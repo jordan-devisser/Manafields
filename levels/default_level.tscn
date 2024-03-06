@@ -715,12 +715,19 @@ grow_vertical = 2
 [node name="Game_Log_Panel" parent="UI_Manager" instance=ExtResource("46_xum6j")]
 visible = false
 
-[node name="Army_List_Panel" parent="UI_Manager" instance=ExtResource("31_62545")]
+[node name="Left_Army_List_Panel" parent="UI_Manager" instance=ExtResource("31_62545")]
 visible = false
-offset_left = 159.0
-offset_top = 24.0
-offset_right = 319.0
-offset_bottom = 248.0
+offset_left = 84.0
+offset_top = 5.0
+offset_right = 232.0
+offset_bottom = 229.0
+
+[node name="Right_Army_List_Panel" parent="UI_Manager" instance=ExtResource("31_62545")]
+visible = false
+offset_left = 248.0
+offset_top = 5.0
+offset_right = 396.0
+offset_bottom = 229.0
 
 [connection signal="action_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_action_button_pressed"]
 [connection signal="cancel_button_pressed" from="Event_Bus" to="Client_Manager" method="_on_event_bus_cancel_button_pressed"]
