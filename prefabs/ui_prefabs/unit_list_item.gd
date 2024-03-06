@@ -1,7 +1,7 @@
-extends PanelContainer
+extends HBoxContainer
 
-@onready var sprite = $VBoxContainer/HBoxContainer/Sprite
-@onready var name_label = $VBoxContainer/HBoxContainer/Name_Label
+@onready var sprite = $Sprite
+@onready var name_label = $Name_Label
 
 func set_unit(unit : Unit, num : int):
 	sprite.texture = GlobalTextures.STATIC_TEXTURES[unit.faction][unit.unit_name]

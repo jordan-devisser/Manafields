@@ -1626,6 +1626,8 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 		
 
 func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
+	ui_manager.army_list.visible = false
+	
 	# TEMP FIX! DICE ROLLING NEEDS TO BE A CONTEXT MODE
 	if context_mode is Rolling_Mode || currently_rolling || match_state.is_game_over:
 		return

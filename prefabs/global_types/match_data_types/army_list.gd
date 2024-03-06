@@ -9,7 +9,7 @@ static var MIN_INFANTRY = 4
 var player_index : int = -1
 var faction : String
 
-var total_points : int
+var total_points : int = 0
 
 var general : Hero_Unit
 var heroes : Array = [] # Array of Hero_Unit objects
@@ -23,10 +23,13 @@ func _init(player_index : int, faction : String, general : Hero_Unit, heroes : A
 	self.heroes = heroes
 	self.troops = troops
 	
-	# TO-DO: Write validation, and calculate total points
-
-func validate():
-	pass
+	total_points += general.points_cost
+	
+	for hero in heroes:
+		total_points += hero.points_cost
+	
+	for troop in troops:
+		total_points += troop.points_cost
 
 func get_all_units():
 	var units = []

@@ -21,6 +21,7 @@ MatchSettings="*res://prefabs/autoloads/match_settings.gd"
 MenuGlobals="*res://prefabs/autoloads/menu_globals.gd"
 NetworkSettings="*res://prefabs/autoloads/network_settings.gd"
 GlobalTextures="*res://prefabs/autoloads/global_textures.gd"
+GlobalRulesText="*res://prefabs/autoloads/global_rules_text.gd"
 
 [debug]
 

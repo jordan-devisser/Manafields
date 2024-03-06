@@ -44,6 +44,8 @@ var selected_order : Order_Button = Order_Button.NONE
 @onready var center_container = get_node("CenterContainer")
 @onready var turn_banner_prefab = preload("res://prefabs/ui_prefabs/new_turn_banner.tscn")
 
+@onready var army_list = $Army_List_Panel
+
 @onready var event_bus = get_tree().get_root().get_node("Main").get_node("Event_Bus")
 
 var state : Match_State = null
@@ -200,6 +202,7 @@ func show_game_over_screen():
 
 func _on_event_bus_switched_hotseat_player(player_index):
 	update_player_panels()
+	army_list.visible = false
 
 func set_active_order_button(order_name : String):
 	move_button.set_button_default()
@@ -385,3 +388,21 @@ func _on_tooltip_input_event(viewport, event, shape_idx):
 		else:
 			hide_tooltip = false
 			tooltip.modulate.a = TOOLTIP_DEFAULT_VISIBILITY
+
+func _on_left_frame_button_pressed():
+	if army_list.visible == true:
+		army_list.visible = false
+		return
+	
+	var opponent_index = 1 - client_manager.local_player_index
+	army_list.set_list(state.player_data[opponent_index].army_list)
+	army_list.visible = true
+
+func _on_right_frame_button_pressed():
+	if army_list.visible == true:
+		army_list.visible = false
+		return
+	
+	var player_index = client_manager.local_player_index
+	army_list.set_list(state.player_data[player_index].army_list)
+	army_list.visible = true

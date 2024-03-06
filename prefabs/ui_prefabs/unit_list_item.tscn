@@ -1,40 +1,28 @@
-[gd_scene load_steps=5 format=3 uid="uid://bdfcde1r274e6"]
+[gd_scene load_steps=4 format=3 uid="uid://bdfcde1r274e6"]
 
-[ext_resource type="StyleBox" uid="uid://60odnm1aicg" path="res://prefabs/ui_prefabs/nine_patch_buttons/paper_nine_patch.tres" id="1_eihwu"]
 [ext_resource type="Script" path="res://prefabs/ui_prefabs/unit_list_item.gd" id="2_p2f1r"]
 [ext_resource type="Texture2D" uid="uid://b1qo2polpb3r1" path="res://art/comissioned_placeholder/no_anims/humans/human_infantry_level3_no_anim.png" id="2_u01ef"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_q1qor"]
 
-[node name="Unit_List_Item" type="PanelContainer"]
+[node name="Unit_List_Item" type="HBoxContainer"]
+offset_right = 77.0
+offset_bottom = 30.0
+size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_styles/panel = ExtResource("1_eihwu")
 script = ExtResource("2_p2f1r")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
-layout_mode = 2
-
-[node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="Sprite" type="TextureRect" parent="VBoxContainer/HBoxContainer"]
+[node name="Sprite" type="TextureRect" parent="."]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("2_u01ef")
-expand_mode = 2
+expand_mode = 1
 stretch_mode = 5
 
-[node name="Name_Label" type="Label" parent="VBoxContainer/HBoxContainer"]
+[node name="Name_Label" type="Label" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = ExtResource("3_q1qor")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 10
 text = "Unit name"
 horizontal_alignment = 1

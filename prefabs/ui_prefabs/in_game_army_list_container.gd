@@ -8,19 +8,27 @@ extends PanelContainer
 
 @onready var points_label = $ScrollContainer/VBoxContainer/Points_Label
 
+@onready var faction_name_label = $ScrollContainer/VBoxContainer/Faction_Name_Label
+@onready var passive_label = $ScrollContainer/VBoxContainer/Passive_Text_Container/RichTextLabel
+@onready var ability_label = $ScrollContainer/VBoxContainer/Ability_Text_Container/RichTextLabel
+
 func set_list(list : Army_List):
 	clear_containers()
+	
+	faction_name_label.text = "Faction: " + list.faction.to_pascal_case()
+	passive_label.text = GlobalRulesText.FACTION_RULES[list.faction].passive
+	ability_label.text = GlobalRulesText.FACTION_RULES[list.faction].ability
 	
 	points_label.text = "Points: " + str(list.total_points) + " / " + str(Army_List.MAX_POINTS)
 	
 	var general = unit_item_prefab.instantiate()
-	general.set_unit(list.general, 1)
 	general_container.add_child(general)
+	general.set_unit(list.general, 1)
 	
 	for hero in list.heroes:
 		var prefab = unit_item_prefab.instantiate()
-		prefab.set_unit(hero, 1)
 		heroes_container.add_child(prefab)
+		prefab.set_unit(hero, 1)
 
 	var num_infantry1 = 0
 	var num_infantry2 = 0
@@ -103,8 +111,8 @@ func set_list(list : Army_List):
 
 func create_troop_entry(unit_prefab : Unit, num : int):
 	var prefab = unit_item_prefab.instantiate()
-	prefab.set_unit(unit_prefab, num)
 	troops_container.add_child(prefab)
+	prefab.set_unit(unit_prefab, num)
 
 func clear_containers():
 	for node in general_container.get_children():

@@ -30,3 +30,6 @@ func update_status_icon(is_connected : bool):
 		status_icon.texture = green_icon
 	else:
 		status_icon.texture = red_icon
+
+func _on_frame_button_pressed():
+	pass # Replace with function body.

@@ -257,23 +257,9 @@ func refresh_save_button():
 		return false
 
 func update_faction_ability_text():
-	var passive_rule
-	var faction_ability
-	
-	match self.faction:
-		"humans":
-			passive_rule = "Human Troops that are adjacent to allies gain +1 Damage when carrying out a Fight Order."
-			faction_ability = "Human units count as 2 when determining control of objectives at the end of this turn."
-		"elves":
-			passive_rule = "Non-Cavalry Elves units that are still adjacent to enemies (including diagonally) after carrying out a Fight Order can receive a Move Order for 0 Order Points."
-			faction_ability = "Pick 3 friendly Elves units, teleport them to any empty objective square."
-		"orcs":
-			passive_rule = "When carrying out a Fight Order, injured Orcs Troops add 5 to the number of dice they roll (to a maximum of their HP total)."
-			faction_ability = "The first three Fight Orders issued this turn cost 0 Order Points."
-		"undead":
-			passive_rule = "Whenever an enemy unit dies within 4 of an Undead Hero, they return as a Zombie."
-			faction_ability = "The first two March Orders issued this turn cost 0 Order Points and 0 Morale."
-	
+	var passive_rule = GlobalRulesText.FACTION_RULES[self.faction].passive
+	var faction_ability = GlobalRulesText.FACTION_RULES[self.faction].ability
+
 	faction_notes_label.text = "PASSIVE ABILITY (FREE):\n\n" + passive_rule + "\n\n" + "FACTION ABILITY (5 MORALE):\n\n" + faction_ability
 
 func _on_humans_button_pressed():
