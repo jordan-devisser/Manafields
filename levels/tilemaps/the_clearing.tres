@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" load_steps=69 format=3 uid="uid://dydy7nkew6qix"]
+[gd_resource type="TileSet" load_steps=73 format=3 uid="uid://dydy7nkew6qix"]
 
 [ext_resource type="Texture2D" uid="uid://b7kerlvjhwxdc" path="res://art/placeholder/high-fidelity placeholder/TX Plant.png" id="1_82mm0"]
 [ext_resource type="Texture2D" uid="uid://c88otts58m6l2" path="res://art/placeholder/ui/grid_marker.png" id="2_elva6"]
@@ -34,6 +34,8 @@
 [ext_resource type="Texture2D" uid="uid://c1t6r51p6hjy8" path="res://art/placeholder/2DML/decorative_props.png" id="26_x0wg0"]
 [ext_resource type="Texture2D" uid="uid://cmsvcmhenfmsu" path="res://art/placeholder/2DML/mainlevbuild.png" id="27_3s53y"]
 [ext_resource type="Texture2D" uid="uid://koc7f8sehscw" path="res://art/placeholder/2DML/other_props.png" id="28_h7p7d"]
+[ext_resource type="Texture2D" uid="uid://cpsny8ypwydwr" path="res://art/placeholder/high-fidelity placeholder/TX Tileset Ground.png" id="29_rc3vk"]
+[ext_resource type="Texture2D" uid="uid://cygre6ang5yuk" path="res://art/placeholder/high-fidelity placeholder/TX Tileset Stone Ground Dark Hell.png" id="30_sap5y"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r5teu"]
 texture = ExtResource("1_82mm0")
@@ -2643,6 +2645,74 @@ texture_region_size = Vector2i(32, 32)
 6:1/0 = 0
 7:1/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_t3yxo"]
+texture = ExtResource("29_rc3vk")
+texture_region_size = Vector2i(32, 32)
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+7:4/0 = 0
+0:5/0 = 0
+1:5/0 = 0
+2:5/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+5:5/0 = 0
+6:5/0 = 0
+7:5/0 = 0
+0:6/0 = 0
+1:6/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+4:6/0 = 0
+5:6/0 = 0
+6:6/0 = 0
+7:6/0 = 0
+0:7/0 = 0
+1:7/0 = 0
+2:7/0 = 0
+3:7/0 = 0
+4:7/0 = 0
+5:7/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_v6oc0"]
+texture = ExtResource("30_sap5y")
+texture_region_size = Vector2i(32, 32)
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+7:4/0 = 0
+0:5/0 = 0
+1:5/0 = 0
+2:5/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+5:5/0 = 0
+6:5/0 = 0
+7:5/0 = 0
+0:6/0 = 0
+1:6/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+4:6/0 = 0
+5:6/0 = 0
+6:6/0 = 0
+7:6/0 = 0
+0:7/0 = 0
+1:7/0 = 0
+2:7/0 = 0
+3:7/0 = 0
+4:7/0 = 0
+5:7/0 = 0
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_f17a5"]
 texture = ExtResource("18_8ekvo")
 texture_region_size = Vector2i(32, 32)
@@ -2993,3 +3063,5 @@ sources/30 = SubResource("TileSetAtlasSource_o5yxa")
 sources/31 = SubResource("TileSetAtlasSource_6uvmk")
 sources/32 = SubResource("TileSetAtlasSource_iupl1")
 sources/33 = SubResource("TileSetAtlasSource_nqjwa")
+sources/34 = SubResource("TileSetAtlasSource_t3yxo")
+sources/35 = SubResource("TileSetAtlasSource_v6oc0")

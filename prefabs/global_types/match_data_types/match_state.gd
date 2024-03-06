@@ -41,6 +41,8 @@ func set_new_match_state(scenario_name : String, player_1_army_list : Army_List,
 		scenario = Scenario_The_Clearing.new()
 	elif scenario_name == "the_tombstones":
 		scenario = Scenario_The_Tombstones.new()
+	elif scenario_name == "the_ritual_grounds":
+		scenario = Scenario_The_Ritual_Grounds.new()
 
 	is_deploy_loop = true
 
