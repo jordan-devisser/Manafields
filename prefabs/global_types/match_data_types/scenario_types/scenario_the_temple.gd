@@ -1,8 +1,8 @@
 extends Scenario_Data
 class_name Scenario_The_Temple
 
-var PLAYER_0_DEPLOYMENT_RECTS : Array = [[Vector2(0,16), Vector2(22,18)], [Vector2(20,3), Vector2(22,5)]] # Array of Array[Vector2, Vector2]
-var PLAYER_1_DEPLOYMENT_RECTS : Array = [[Vector2(0,0), Vector2(22,2)], [Vector2(0,13), Vector2(2,15)]] # Array of Array[Vector2, Vector2]
+var PLAYER_0_DEPLOYMENT_RECTS : Array = [[Vector2(0,16), Vector2(22,18)], [Vector2(0,13), Vector2(2,15)]] # Array of Array[Vector2, Vector2]
+var PLAYER_1_DEPLOYMENT_RECTS : Array = [[Vector2(0,0), Vector2(22,2)], [Vector2(20,3), Vector2(22,5)]] # Array of Array[Vector2, Vector2]
 
 var OBJECTIVE_CENTRE_SQUARES : Array = [Vector2(3,7), Vector2(8,9), Vector2(14,9), Vector2(19,11)]
 

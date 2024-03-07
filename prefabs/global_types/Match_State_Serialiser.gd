@@ -139,6 +139,8 @@ static func scenario_data_to_dict(data : Scenario_Data) -> Dictionary:
 		output["custom_class"] = "Scenario_The_Crucible"
 	elif data is Scenario_The_Temple:
 		output["custom_class"] = "Scenario_The_Temple"
+	elif data is Scenario_The_Prison:
+		output["custom_class"] = "Scenario_The_Prison"
 	else:
 		assert(false, "ERROR - Tried to serialise a Scenario_Data type does that not exist!")
 	
@@ -503,6 +505,8 @@ static func scenario_data_from_dict(dict : Dictionary) -> Scenario_Data:
 		output = Scenario_The_Crucible.new()
 	elif dict["custom_class"] == "Scenario_The_Temple":
 		output = Scenario_The_Temple.new()
+	elif dict["custom_class"] == "Scenario_The_Prison":
+		output = Scenario_The_Prison.new()
 	else:
 		assert(false, "ERROR - Attempted to deserialise Scenario_Data object, but concrete type was not recognised!")
 	

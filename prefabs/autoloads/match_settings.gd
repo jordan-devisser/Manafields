@@ -10,4 +10,4 @@ var resume_state : Match_State = null # Server holds a match state object for re
 var new_game_only : bool = true # Client flags whether they are happy to join a resumed game
 
 var scenario = "" 
-# Options: ["the_clearing", "the_tombstones", "the_ritual_grounds", "the_crucible", "the_temple"]
+# Options: ["the_clearing", "the_tombstones", "the_ritual_grounds", "the_crucible", "the_temple", "the_prison"]

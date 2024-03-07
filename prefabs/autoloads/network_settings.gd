@@ -224,7 +224,7 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	remote_handshake_complete = true
 
 func randomise_scenario():
-	var scenarios = ["the_clearing", "the_tombstones", "the_ritual_grounds", "the_crucible", "the_temple"]
+	var scenarios = ["the_clearing", "the_tombstones", "the_ritual_grounds", "the_crucible", "the_temple", "the_prison"]
 	var rng = RandomNumberGenerator.new()
 	rng.randomize()
 	
