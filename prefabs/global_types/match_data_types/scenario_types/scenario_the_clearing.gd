@@ -1,8 +1,8 @@
 extends Scenario_Data
 class_name Scenario_The_Clearing
 
-var PLAYER_0_DEPLOYMENT_RECT : Array = [Vector2(0,16), Vector2(22,18)]
-var PLAYER_1_DEPLOYMENT_RECT : Array = [Vector2(0,0), Vector2(22,2)]
+var PLAYER_0_DEPLOYMENT_RECTS : Array = [[Vector2(0,16), Vector2(22,18)]] # Array of Array[Vector2, Vector2]
+var PLAYER_1_DEPLOYMENT_RECTS : Array = [[Vector2(0,0), Vector2(22,2)]] # Array of Array[Vector2, Vector2]
 
 var OBJECTIVE_CENTRE_SQUARES : Array = [Vector2(3,9), Vector2(11,9), Vector2(19,9)]
 
@@ -21,4 +21,4 @@ var GRID_WIDTH : int = 23
 var GRID_HEIGHT : int = 19
 
 func _init():
-	super(PLAYER_0_DEPLOYMENT_RECT, PLAYER_1_DEPLOYMENT_RECT, OBJECTIVE_CENTRE_SQUARES, BLOCKING_TERRAIN_RECTS, OPEN_TERRAIN_RECTS, GRID_WIDTH, GRID_HEIGHT)
+	super(PLAYER_0_DEPLOYMENT_RECTS, PLAYER_1_DEPLOYMENT_RECTS, OBJECTIVE_CENTRE_SQUARES, BLOCKING_TERRAIN_RECTS, OPEN_TERRAIN_RECTS, GRID_WIDTH, GRID_HEIGHT)

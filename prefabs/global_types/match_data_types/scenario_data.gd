@@ -14,20 +14,18 @@ var grid_height : int
 const BLOCKING = 'BT'
 const OPEN = 'OT'
 
-func _init(player_0_deployment_rect : Array, player_1_deployment_rect : Array, objective_centre_squares : Array,
+func _init(player_0_deployment_rects : Array, player_1_deployment_rects : Array, objective_centre_squares : Array,
 blocking_terrain_rects : Array, open_terrain_rects : Array, grid_width : int, grid_height : int):
 	self.grid_width = grid_width
 	self.grid_height = grid_height
 	
-	self.player_deployment_squares = []
+	self.player_deployment_squares = [[], []]
 
-	var p0_top_left : Vector2 = player_0_deployment_rect[0]
-	var p0_bottom_right : Vector2 = player_0_deployment_rect[1]
-	self.player_deployment_squares.append(get_squares_in_rect(p0_top_left, p0_bottom_right))
+	for rect in player_0_deployment_rects:
+		self.player_deployment_squares[0].append(get_squares_in_rect(rect[0], rect[1]))
 
-	var p1_top_left : Vector2 = player_1_deployment_rect[0]
-	var p1_bottom_right : Vector2 = player_1_deployment_rect[1]
-	self.player_deployment_squares.append(get_squares_in_rect(p1_top_left, p1_bottom_right))
+	for rect in player_1_deployment_rects:
+		self.player_deployment_squares[1].append(get_squares_in_rect(rect[0], rect[1]))
 	
 	self.objectives = []
 	for obj_square in objective_centre_squares:
