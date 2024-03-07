@@ -2791,6 +2791,14 @@ texture_region_size = Vector2i(32, 32)
 12:1/0 = 0
 13:1/0 = 0
 14:1/0 = 0
+5:5/0 = 0
+7:5/0 = 0
+7:9/0 = 0
+8:9/0 = 0
+12:7/0 = 0
+13:7/0 = 0
+12:6/0 = 0
+13:6/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tomac"]
 texture = ExtResource("21_00pdl")

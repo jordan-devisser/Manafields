@@ -341,7 +341,7 @@ theme_override_styles/pressed_mirrored = ExtResource("10_tuf05")
 theme_override_styles/disabled_mirrored = ExtResource("10_tuf05")
 alignment = 1
 clip_text = true
-item_count = 4
+item_count = 5
 selected = 0
 popup/item_0/text = "The Clearing"
 popup/item_0/id = 0
@@ -351,6 +351,8 @@ popup/item_2/text = "The Ritual Grounds"
 popup/item_2/id = 2
 popup/item_3/text = "The Crucible"
 popup/item_3/id = 3
+popup/item_4/text = "The Temple"
+popup/item_4/id = 4
 
 [connection signal="pressed" from="UI_Manager/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Start_Button" to="UI_Manager" method="_on_start_button_pressed"]

@@ -82,6 +82,8 @@ func _on_start_button_pressed():
 		MatchSettings.scenario = "the_ritual_grounds"
 	elif scenario_dropdown.get_selected_id() == 3:
 		MatchSettings.scenario = "the_crucible"
+	elif scenario_dropdown.get_selected_id() == 4:
+		MatchSettings.scenario = "the_temple"
 	
 	MatchSettings.is_hotseat_game = true
 	MatchSettings.p1_army_list_basic = p1_confirmed_list

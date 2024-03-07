@@ -94,6 +94,8 @@ func select_scenario():
 		grid_manager = load("res://levels/tilemaps/the_ritual_grounds.tscn").instantiate()
 	elif MatchSettings.scenario == "the_crucible":
 		grid_manager = load("res://levels/tilemaps/the_crucible.tscn").instantiate()
+	elif MatchSettings.scenario == "the_temple":
+		grid_manager = load("res://levels/tilemaps/the_temple.tscn").instantiate()
 	
 	get_parent().add_child.call_deferred(grid_manager)
 

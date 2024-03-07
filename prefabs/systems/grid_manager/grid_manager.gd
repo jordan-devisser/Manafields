@@ -258,7 +258,7 @@ func create_unit_from_data(unit_data : Unit, grid_xy : Vector2):
 	
 func highlight_deployments(player_0_dz : Array, player_1_dz : Array):
 	var dz_tile
-	if MatchSettings.scenario in ["the_clearing"]:
+	if MatchSettings.scenario in ["the_clearing", "the_temple"]:
 		dz_tile = LIGHT_DEPLOYMENT_TILE_ID
 	else:
 		dz_tile = DARK_DEPLOYMENT_TILE_ID
