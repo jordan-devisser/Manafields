@@ -22,10 +22,10 @@ blocking_terrain_rects : Array, open_terrain_rects : Array, grid_width : int, gr
 	self.player_deployment_squares = [[], []]
 
 	for rect in player_0_deployment_rects:
-		self.player_deployment_squares[0].append(get_squares_in_rect(rect[0], rect[1]))
+		self.player_deployment_squares[0].append_array(get_squares_in_rect(rect[0], rect[1]))
 
 	for rect in player_1_deployment_rects:
-		self.player_deployment_squares[1].append(get_squares_in_rect(rect[0], rect[1]))
+		self.player_deployment_squares[1].append_array(get_squares_in_rect(rect[0], rect[1]))
 	
 	self.objectives = []
 	for obj_square in objective_centre_squares:
