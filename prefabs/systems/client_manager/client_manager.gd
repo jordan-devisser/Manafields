@@ -712,10 +712,14 @@ func submit_action_drummer_ability(context_submittable_moves : Array): # Array o
 	# While checking each submitted move, create a new submission using instance_ids at the client-server threshold
 	var submittable_moves = []
 	
-	var moved_enemy_unit = false
+	var moved_invalid_unit = false
 	for move in context_submittable_moves:
 		if move['unit'].player_index != local_player_index:
-			moved_enemy_unit = true
+			moved_invalid_unit = true
+			break
+		
+		elif !move['unit'] is Troops_Unit:
+			moved_invalid_unit = true
 			break
 		
 		submittable_moves.append({
@@ -723,9 +727,9 @@ func submit_action_drummer_ability(context_submittable_moves : Array): # Array o
 			'new_pos': move['new_pos']
 		})
 
-	if moved_enemy_unit:
+	if moved_invalid_unit:
 		destroy_context_mode(true)
-		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability to a non-friendly unit.")
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability to an invalid unit.")
 		return
 	
 	# Checks Order Points cost, previous use of ability this turn, etc

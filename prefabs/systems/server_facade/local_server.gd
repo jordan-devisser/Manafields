@@ -1229,6 +1229,11 @@ func submit_action_drummer_ability(submitted_unit_instance_id : String, player_i
 			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a receiving unit in authoritative state!")
 			return
 		
+		# Is the unit a Troops unit?
+		if !auth_target is Troops_Unit:
+			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but a non-Troops unit was selected as a target!")
+			return
+		
 		# 2) Has the unit already moved as part of this ability?
 		if auth_target in completed_units:
 			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but a single target moved twice!")
