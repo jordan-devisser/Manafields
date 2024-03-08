@@ -987,6 +987,16 @@ func evaluate_move_cost(unit_data : Unit):
 	return move_cost
 
 func evaluate_can_move(unit_data : Unit, move_cost : int):
+	# Is it the player's turn?
+	if match_state.active_player != unit_data.player_index:
+		return false
+	
+	# Has the unit already moved?
+	for order in match_state.game_summary[-1].orders:
+		if order is Move_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				return false
+
 	# 1) is there a legal space to move into
 	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true).size() > 0
 	if !legal_square_exists:
