@@ -995,21 +995,29 @@ func evaluate_can_move(unit_data : Unit, move_cost : int):
 	if match_state.active_player != unit_data.player_index:
 		return false
 	
-	# Has the unit already moved?
-	for order in match_state.game_summary[-1].orders:
-		if order is Move_Order:
-			if order.receiving_unit_instance_id == unit_data.instance_id:
-				return false
+	# Has the unit already moved? NOTE: Ignore this if elves passive applies
+	var elves_override_applies : bool = false
+	if unit_data.faction == "elves":
+		if elves_passive_applies(unit_data):
+			elves_override_applies = true
+	
+	if !elves_override_applies:
+		for order in match_state.game_summary[-1].orders:
+			if order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					return false
 
 	# 1) is there a legal space to move into
 	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true).size() > 0
 	if !legal_square_exists:
 		print("CLIENT MANAGER: evaluate_can_move() failed - Legal square does not exist")
+		return false
 	
 	# 2) does the player have enough OP
 	var sufficient_order_points = match_state.order_points_remaining >= move_cost
 	if !sufficient_order_points:
 		print("CLIENT MANAGER: evaluate_can_move() failed - Player has insufficient Order Points")
+		return false
 
 	return legal_square_exists && sufficient_order_points
 
