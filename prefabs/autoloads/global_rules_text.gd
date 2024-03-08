@@ -10,11 +10,11 @@ const FACTION_RULES = {
 		"ability": "Pick 3 units, teleport them to any objective square."
 	},
 	"orcs": {
-		"passive": "During Fight Orders, injured Troops add 5 to the number of dice they roll (to a maximum of their total HP).",
+		"passive": "During Fight Orders, injured Troops add 7 to the number of dice they roll (to a maximum of their total HP).",
 		"ability": "The first 3 Fight Orders issued this turn cost 0 OP."
 	},
 	"undead": {
-		"passive": "Whenever an enemy non-Zombie unit dies within 4 squares of an Undead Hero, it returns as a Zombie.",
+		"passive": "Whenever an enemy non-Zombie unit dies within 5 squares of an Undead Hero, it returns as a Zombie.",
 		"ability": "The first 3 March Orders issued this turn cost 0 OP and 0 Morale."
 	}
 }
