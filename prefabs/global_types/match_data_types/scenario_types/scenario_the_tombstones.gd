@@ -15,8 +15,8 @@ var BLOCKING_TERRAIN_RECTS : Array = [
 	[Vector2(15,10), Vector2(16,13)]
 ]
 var OPEN_TERRAIN_RECTS : Array = [
-	[Vector2(1,4), Vector2(3,5)],
-	[Vector2(19,13), Vector2(21,14)]
+	[Vector2(1,3), Vector2(3,4)],
+	[Vector2(19,14), Vector2(21,15)]
 ]
 
 var GRID_WIDTH : int = 23
