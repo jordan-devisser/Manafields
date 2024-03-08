@@ -1115,7 +1115,7 @@ func get_num_attacks(unit_data : Unit):
 	if unit_data.faction == "orcs" && unit_data is Troops_Unit:
 		var total = unit_data.hp_total
 		var remaining = total - unit_data.hp_lost
-		return min(total, remaining + 5)
+		return min(total, remaining + 7)
 	
 	return unit_data.hp_total - unit_data.hp_lost
 

@@ -383,7 +383,7 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 		# Orc Troops add 5 to their dice when injured (to a max of their total HP)
 		var total = auth_attacker.hp_total
 		var remaining = total - auth_attacker.hp_lost
-		num_dice = min(total, remaining + 5)
+		num_dice = min(total, remaining + 7)
 	else:
 		# All other units subtract their lost hp from their total to determine the number of dice they roll
 		num_dice = auth_attacker.hp_total - auth_attacker.hp_lost
