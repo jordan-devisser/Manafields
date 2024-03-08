@@ -4,7 +4,7 @@ class_name Humans_Faction_Mode
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
 	super(client_manager, grid_manager, ui_manager)
 	
-	ui_manager.set_tooltip_constant("Press Confirm to make all friendly Humans count as 2 units instead of 1 for control of objectives this turn.")
+	ui_manager.set_tooltip_constant("Press Confirm to make all friendly Humans count as 3 units instead of 1 for control of objectives until your next turn.")
 	
 	var highlight_squares = []
 
