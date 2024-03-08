@@ -2260,7 +2260,7 @@ func undead_passive_applies(dead_unit : Unit):
 	if authoritative_match_state.player_data[1 - dead_unit.player_index].faction not in ["undead"]:
 		assert(false, "ERROR - Attempted to check eligibility for undead passive when opponent faction is not undead.")
 
-	const UNDEAD_PASSIVE_RANGE : int = 4
+	const UNDEAD_PASSIVE_RANGE : int = 5
 
 	# 1) Check if an enemy is within range of the unit that died
 	var enemies = get_enemies_in_range(dead_unit, UNDEAD_PASSIVE_RANGE)
