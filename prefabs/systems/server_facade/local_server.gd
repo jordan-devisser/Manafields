@@ -733,8 +733,8 @@ func submit_action_march(submitted_unit_instance_id : String, player : int, coor
 		print("SERVER FACADE: DEBUG - Attempted to March, but this unit was adjacent to an enemy!")
 		return false
 	
-	# QUESTION ?: Does the destination square have enemies adjacent, INCLUDING diagonally?
-	if get_adjacent_enemies_at_position(coords, player, true).size() > 0:
+	# QUESTION ?: Does the destination square have enemies adjacent, INCLUDING diagonally? (SKIP if unit is a Zombie)
+	if !auth_unit is Zombie_Unit && get_adjacent_enemies_at_position(coords, player, true).size() > 0:
 		print("SERVER FACADE: DEBUG - Attempted to March, but the destination square was adjacent to an enemy!")
 		return false
 

@@ -30,11 +30,16 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	
 	# Get all legal squares, then remove squares that are adjacent to enemies (incl. diagonally)
 	var all_squares = grid_manager.get_legal_squares(selected_unit.player_index, selected_unit.speed, selected_unit.grid_xy, false, true)
-	self.legal_squares = []
 	
-	for square in all_squares:
-		if client_manager.get_adjacent_enemies_at_position(square, client_manager.local_player_index, true).size() == 0:
-			self.legal_squares.append(square)
+	if selected_unit is Zombie_Unit:
+		# Zombies are allowed to end a march in combat
+		self.legal_squares = all_squares
+	else:
+		self.legal_squares = []
+	
+		for square in all_squares:
+			if client_manager.get_adjacent_enemies_at_position(square, client_manager.local_player_index, true).size() == 0:
+				self.legal_squares.append(square)
 	
 	# Highlight legal move squares
 	grid_manager.highlight_march_squares(legal_squares)
