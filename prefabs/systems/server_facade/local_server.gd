@@ -1790,23 +1790,28 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	
 	# 4) Determine distance of move and target enemy square
 	var check_square := Vector2(0,0)
+	var second_square := Vector2(0,0)
 	var distance := 0
 	
 	if start_pos.x == end_pos.x && start_pos.y > end_pos.y:
 		# MOVING UP
 		check_square = Vector2(end_pos.x, end_pos.y - 1)
+		second_square = Vector2(end_pos.x, end_pos.y - 2)
 		distance = start_pos.y - end_pos.y
 	elif start_pos.x == end_pos.x && start_pos.y < end_pos.y:
 		# MOVING DOWN
 		check_square = Vector2(end_pos.x, end_pos.y + 1)
+		second_square = Vector2(end_pos.x, end_pos.y + 2)
 		distance = end_pos.y - start_pos.y
 	elif start_pos.x < end_pos.x && start_pos.y == end_pos.y:
 		# MOVING RIGHT
 		check_square = Vector2(end_pos.x + 1, end_pos.y)
+		second_square = Vector2(end_pos.x + 2, end_pos.y)
 		distance = end_pos.x - start_pos.x
 	elif start_pos.x > end_pos.x && start_pos.y == end_pos.y:
 		# MOVING LEFT
 		check_square = Vector2(end_pos.x - 1, end_pos.y)
+		second_square = Vector2(end_pos.x - 2, end_pos.y)
 		distance = start_pos.x - end_pos.x
 	else:
 		return
@@ -1824,6 +1829,22 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	
 	if damage <= 0:
 		return
+
+	# ?) If there is terrain behind the target unit, deal extra damage
+	var value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+	if value in ["BT", "OT"]:
+		# If the target is pushed into terrain, deal an extra Damage / 2 (round up)
+		damage += roundi(damage / 2 + 0.1)
+	
+	# ?) If there is another enemy unit in the second square, deal damage to them equal to Distance - 1
+	if value is Unit:
+		if value.player_index != cav_unit.player_index:
+			var second_unit_damage = damage - 1
+
+			if value.hp_lost + second_unit_damage >= value.hp_total:
+				resolve_dead_unit(value)
+			else:
+				resolve_unit_damage(value, second_unit_damage)
 	
 	# 7) If the damage would kill the target, resolve death, otherwise resolve damage
 	if target_unit.hp_lost + damage >= target_unit.hp_total:
