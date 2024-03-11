@@ -224,12 +224,13 @@ func submit_action_move_unit(submitted_unit_instance_id : String, player : int, 
 		print("SERVER FACADE: DEBUG - Attempted to move, but local player does not own this unit!")
 		return
 	
-	# QUESTION ?: Has this unit already moved?
-	for order in authoritative_match_state.game_summary[-1].orders:
-		if order is Move_Order:
-			if order.receiving_unit_instance_id == auth_unit.instance_id:
-				print("SERVER FACADE: DEBUG - Attempted to move, but this unit has already received a Move Order!")
-				return
+	# QUESTION ?: Has this unit already moved? (Give exception for elves passive)
+	if !elves_passive_applies(auth_unit):
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Move_Order:
+				if order.receiving_unit_instance_id == auth_unit.instance_id:
+					print("SERVER FACADE: DEBUG - Attempted to move, but this unit has already received a Move Order!")
+					return
 
 	# QUESTION 5: What does it cost to Move this unit?
 	var move_cost = evaluate_move_cost(auth_unit)

@@ -137,11 +137,11 @@ func nullify_normal_actions_menu():
 	update_fight_button(false, -1)
 	update_shoot_button(false, -1)
 	update_ability_button(false, -1)
+	update_march_button(false, -1)
 
 	selected_order = Order_Button.NONE
 
 func nullify_multi_cost_actions_menu():
-	update_march_button(false, -1, -1)
 	update_faction_button(false)
 
 func update_move_button(can_move : bool, move_cost : int):
@@ -168,12 +168,11 @@ func update_ability_button(can_ability : bool, ability_cost : int):
 	
 	ability_button.set_order_button(ability_cost, 0, can_ability)
 
-func update_march_button(can_march : bool, order_points_cost : int, morale_cost : int):
-	if order_points_cost == -1 || morale_cost == -1:
-		order_points_cost = 1
-		morale_cost = 1
+func update_march_button(can_march : bool, order_points_cost : int):
+	if order_points_cost == -1:
+		order_points_cost = 0
 	
-	march_button.set_order_button(order_points_cost, morale_cost, can_march)
+	march_button.set_order_button(order_points_cost, 0, can_march)
 
 func update_faction_button(can_faction : bool):
 	faction_button.set_order_button(0, 5, can_faction)

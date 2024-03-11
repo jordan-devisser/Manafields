@@ -1,11 +1,13 @@
-extends Multi_Cost_Order
+extends Order
 class_name March_Order
 
-var num_targets : int
+var receiving_unit_instance_id : String
+var receiving_unit_name : String
 
-func _init(player_index : int, cost : int, morale_cost : int, num_targets : int):
-	super(player_index, cost, morale_cost)
-	self.num_targets = num_targets
+func _init(player_index : int, cost : int, receiving_unit_instance_id : String, receiving_unit_name : String):
+	super(player_index, cost)
+	self.receiving_unit_name = receiving_unit_name
+	self.receiving_unit_instance_id = receiving_unit_instance_id
 
 func summarise() -> String:
-	return str(num_targets) + " units marched, up to 1 square each!"
+	return self.receiving_unit_name.to_pascal_case() + " unit marched!"

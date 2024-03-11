@@ -873,6 +873,10 @@ func evaluate_normal_actions(unit_data : Unit):
 		
 		# If player owns the unit AND it is their turn - evaluate all action buttons (each evaluate is responsible for calling the ui.update_button method)
 		if match_state.active_player == local_player_index && own_unit:
+			var march_cost = evaluate_march_cost(unit_data)
+			var can_march = evaluate_can_march(unit_data)
+			ui_manager.update_march_button(can_march, march_cost)
+			
 			var move_cost = evaluate_move_cost(unit_data)
 			var can_move = evaluate_can_move(unit_data, move_cost)
 			ui_manager.update_move_button(can_move, move_cost)
@@ -907,12 +911,6 @@ func evaluate_multi_cost_actions():
 		
 		# If it is the player's turn
 		if match_state.active_player == local_player_index:
-			var march_order_points_cost = evaluate_march_order_points_cost()
-			var march_morale_cost = evaluate_march_morale_cost()
-			
-			var can_march = evaluate_can_march(march_order_points_cost, march_morale_cost)
-			ui_manager.update_march_button(can_march, march_order_points_cost, march_morale_cost)
-			
 			var can_faction = evaluate_can_faction()
 			ui_manager.update_faction_button(can_faction)
 		else:
@@ -971,6 +969,35 @@ func evaluate_can_ability(unit_data : Unit, ability_cost : int):
 		has_order_points = false
 
 	return has_order_points && !used_ability
+
+func evaluate_march_cost(unit_data : Unit):
+	# Set March Order cost to its default of 0 (there are no other costs at this time)
+	return 0
+
+func evaluate_can_march(unit_data : Unit, march_cost : int):
+	# Is it the player's turn?
+	if match_state.active_player != unit_data.player_index:
+		return false
+	
+	# Has the unit received any other orders this turn?
+	pass
+	
+	# Is the unit adjacent to enemies?
+	pass
+
+	# 1) is there a legal space to move into
+	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true).size() > 0
+	if !legal_square_exists:
+		print("CLIENT MANAGER: evaluate_can_march() failed - Legal square does not exist")
+		return false
+	
+	# 2) does the player have enough OP
+	var sufficient_order_points = match_state.order_points_remaining >= march_cost
+	if !sufficient_order_points:
+		print("CLIENT MANAGER: evaluate_can_march() failed - Player has insufficient Order Points")
+		return false
+
+	return legal_square_exists && sufficient_order_points
 
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
@@ -1089,18 +1116,6 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	
 	return has_order_points && !shot_this_turn
 
-func evaluate_march_order_points_cost():
-	if undead_ability_active():
-		return 0
-	else:
-		return 1
-	
-func evaluate_march_morale_cost():
-	if undead_ability_active():
-		return 0
-	else:
-		return 1
-
 func undead_ability_active():
 	if match_state.active_player == local_player_index && match_state.player_data[local_player_index].army_list.faction == "undead":
 		var undead_ability_used = false
@@ -1115,13 +1130,6 @@ func undead_ability_active():
 		
 		if undead_ability_used && num_marches < 3:
 			return true
-
-func evaluate_can_march(order_points_cost : int, morale_cost : int):
-	var is_player_turn = match_state.active_player == local_player_index
-	var has_order_points = match_state.order_points_remaining >= order_points_cost
-	var has_morale = match_state.player_data[match_state.active_player].morale >= morale_cost
-
-	return is_player_turn && has_order_points && has_morale
 
 func get_num_attacks(unit_data : Unit):
 	if unit_data.faction == "orcs" && unit_data is Troops_Unit:
