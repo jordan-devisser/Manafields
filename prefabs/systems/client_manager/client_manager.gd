@@ -477,7 +477,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	server_facade.submit_action_move_unit(unit_data.instance_id, local_player_index, coords)
 	destroy_context_mode(true)
 
-func submit_action_march(context_submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_march(unit_data : Unit, coords : Vector2):
 	# "snap" unit back to origin before validating move and awaiting new state from server
 	grid_manager.redraw_all_units(false)
 	
@@ -486,30 +486,20 @@ func submit_action_march(context_submittable_moves : Array): # Array of Dicts, s
 		assert(false, "ERROR - Attempted to locally validate March Order outside of game loop!")
 		return
 	
-	var submittable_moves = []
-	
-	# Ensure that all units belong to the player, and convert submission to use only instance_ids at the
-	# threshold between client / server
-	for move in context_submittable_moves:
-		var unit_data = move['unit'] as Unit
-		if unit_data.player_index != local_player_index:
-			destroy_context_mode(true)
-			print("CLIENT MANAGER: DEBUG - Attempted to march unit that does not belong to local player.")
-			return
-		submittable_moves.append({
-			'unit': unit_data.instance_id,
-			'new_pos': move['new_pos']
-		})
+	if unit_data.player_index != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to March unit that does not belong to local player.")
+		return
 	
 	if match_state.active_player != local_player_index:
 		destroy_context_mode(true)
-		print("CLIENT MANAGER: DEBUG - Attempted to issue march order while not the active player.")
+		print("CLIENT MANAGER: DEBUG - Attempted to March unit while not the active player.")
 		return
 	
-	# LEGAL MARCHES HAVE ALREADY BEEN VALIDATED BY THE MARCH_MODE CLASS.
+	# MOVE HAS BEEN VALIDATED BY THE MARCH_MODE CLASS.
 	# SUBMIT THE MARCH TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
 	
-	server_facade.submit_action_march(submittable_moves, local_player_index)
+	server_facade.submit_action_march(unit_data.instance_id, local_player_index, coords)
 	destroy_context_mode(true)
 
 func submit_action_fight(attacker : Unit, target : Unit):
@@ -874,7 +864,7 @@ func evaluate_normal_actions(unit_data : Unit):
 		# If player owns the unit AND it is their turn - evaluate all action buttons (each evaluate is responsible for calling the ui.update_button method)
 		if match_state.active_player == local_player_index && own_unit:
 			var march_cost = evaluate_march_cost(unit_data)
-			var can_march = evaluate_can_march(unit_data)
+			var can_march = evaluate_can_march(unit_data, march_cost)
 			ui_manager.update_march_button(can_march, march_cost)
 			
 			var move_cost = evaluate_move_cost(unit_data)
@@ -980,10 +970,17 @@ func evaluate_can_march(unit_data : Unit, march_cost : int):
 		return false
 	
 	# Has the unit received any other orders this turn?
-	pass
+	for order in match_state.game_summary[-1].orders:
+		if order is Combat_Order:
+			if order.attacker_instance_id == unit_data.instance_id:
+				return false
+		elif order is Move_Order || order is March_Order || order is Ability_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				return false
 	
-	# Is the unit adjacent to enemies?
-	pass
+	# Is the unit adjacent to enemies? (DO NOT include diagonals in this search)
+	if get_adjacent_enemies(unit_data, false).size() > 0:
+		return false
 
 	# 1) is there a legal space to move into
 	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true).size() > 0
@@ -1648,10 +1645,17 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	
 	# 6) If the unit is able to receive a Move Order, select this by default and kick off the context mode
 	# NOTE: This requires another evaluation of move orders specifically
+	
+	# NOTE: First, attempt to default to March Orders, then Move Orders, or otherwise an empty selection with some highlighting
+	var march_cost = evaluate_march_cost(unit_data)
+	var can_march = evaluate_can_march(unit_data, march_cost)
+	
 	var move_cost = evaluate_move_cost(unit_data)
 	var can_move = evaluate_can_move(unit_data, move_cost)
 	
-	if can_move:
+	if can_march:
+		_on_event_bus_action_button_pressed("MARCH")
+	elif can_move:
 		# simulate a press on the Move Order button as a default selection mode
 		_on_event_bus_action_button_pressed("MOVE")
 	else:
@@ -1708,7 +1712,7 @@ func _on_event_bus_action_button_pressed(button : String):
 		return
 	
 	# 3) Ensure that a selected unit exists! (Except in ths case of MARCH / FACTION)
-	if selected_unit == null && !button in ["MARCH", "FACTION"]:
+	if selected_unit == null && !button in ["FACTION"]:
 		return
 	
 	# 4) Do not allow action button presses if context is Rolling_Mode
@@ -1723,7 +1727,7 @@ func _on_event_bus_action_button_pressed(button : String):
 		# selection themselves), destroy the current context and remove the unit selection
 		var clear_selected_unit = false
 		
-		if button in ["MARCH", "FACTION"]:
+		if button in ["FACTION"]:
 			clear_selected_unit = true
 			
 		destroy_context_mode(clear_selected_unit)

@@ -690,159 +690,85 @@ func submit_action_end_turn(player_index : int):
 	if authoritative_match_state.active_player == player_index:
 		continue_game_loop(true)
 
-func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	var ORDER_POINTS_COST = 1
-	var MORALE_COST = 1
-	
-	# 0) Is it the game loop?
+func submit_action_march(submitted_unit_instance_id : String, player : int, coords : Vector2): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+	# QUESTION 1: Is it currently the game loop?
 	if !authoritative_match_state.is_game_loop:
-		print("SERVER FACADE: DEBUG - Attempted to march, but it is not the game loop.")
+		print("SERVER FACADE: DEBUG - Attempted to March, but it is not the game loop.")
 		return
 	
-	# 1) Check that player is the active player (Otherwise: Exit method)
-	if authoritative_match_state.active_player != player_index:
-		print("SERVER FACADE: DEBUG - Attempted to march, but player was not the active player!")
+	# QUESTION 2: Is it the player's turn?
+	if !authoritative_match_state.active_player == player:
+		print("SERVER FACADE: DEBUG - Attempted to March, but local player is not active player!")
 		return
-	
-	const UNDEAD_MARCH_ORDER_NUM = 3
-	
-	# 2) If the player is Undead, and has used their Faction Ability this turn, modify the cost of this March Order up to two times
-	if authoritative_match_state.player_data[player_index].army_list.faction == "undead":
-		var undead_ability_activated = false
-		var num_march_orders = 0
-		for order in authoritative_match_state.game_summary[-1].orders:
-			if order is Undead_Order:
-				undead_ability_activated = true
-			elif order is March_Order:
-				if order.cost == 0:
-					num_march_orders += 1
 		
-		if undead_ability_activated && num_march_orders < UNDEAD_MARCH_ORDER_NUM:
-			ORDER_POINTS_COST = 0
-			MORALE_COST = 0
-
-	# 2) Check that player has enough Order Points (Otherwise: Exit method)
-	if authoritative_match_state.order_points_remaining < ORDER_POINTS_COST:
-		print("SERVER FACADE: DEBUG - Attempted to march, but player does not have enough Order Points!")
+	# QUESTION 3: Is there already a combat order pending? (FUTURE - Check for any other kind of orders that are not instantly resolved)
+	if authoritative_match_state.pending_combat_data != null:
+		print("SERVER FACADE: DEBUG - Attempted to March, but a combat roll is already pending in match state.")
+		return
+		
+	# QUESTION 3: Does this unit exist in our auth state?
+	var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id)
+	if auth_unit == null:
+		print("SERVER FACADE: DEBUG - Attempted to March, but no corresponding unit was found in auth state?")
 		return
 
-	# 3) Check that player has enough Morale (Otherwise: Exit method)
-	if authoritative_match_state.player_data[authoritative_match_state.active_player].morale < MORALE_COST:
-		print("SERVER FACADE: DEBUG - Attempted to march, but player did not have enough Morale!")
+	# QUESTION 4: Do they own this unit?
+	if !auth_unit.player_index == player:
+		print("SERVER FACADE: DEBUG - Attempted to March, but local player does not own this unit!")
 		return
-
-	# PLAYER PERMITTED TO ISSUE ORDER, NOW VALIDATE INDIVIDUAL MOVES
-
-	var completed_units : Array = [] # Array of Units
-	var spaces_taken : Array = [] # Array of Vector2
-	var spaces_freed : Array = [] # Array of Vector2
-
-	# 4) Iterate over each submitted move, validate legality. Exit entire method if any illegal moves encountered
-	for move in submittable_moves:
-		var submitted_unit_instance_id = move['unit']
-		var new_pos = move['new_pos']
-
-		# 4a) Check that corresponding auth unit exists (Otherwise: Exit method)
-		var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id) as Unit
-		if auth_unit == null:
-			print("SERVER FACADE: DEBUG - Attempted to march, but could not resolve a unit in authoritative state!")
-			return
-		
-		# 4b) Check that the unit belongs to the active player
-		if auth_unit.player_index != authoritative_match_state.active_player:
-			print("SERVER FACADE: DEBUG - Attempted to march, but submitted unit did not belong to active player!")
-			return
-		
-		# 4c) Check that no unit is repeated in the set of submitted moves
-		if auth_unit in completed_units:
-			print("SERVER FACADE: DEBUG - Attempted to march, but found a duplicate unit in submitted moves!")
-			return
-		
-		# 4d) Check that the unit was not adjacent to enemies prior to the move
-		if get_adjacent_enemies(auth_unit, false).size() > 0:
-			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted units was adjacent to enemies!")
-			return
 	
-		# 4e) Ensure that the target space is within the grid space
-		if !is_within_grid(new_pos):
-			print("SERVER FACADE: DEBUG - Attempted to march into square that is not on the grid!")
-			return
-		
-		# 4f) Check that the new position is not more than 1 square away from origin
-		var x = auth_unit.grid_xy.x
-		var y = auth_unit.grid_xy.y
-		
-		var north = Vector2(x, y - 1)
-		var south = Vector2(x, y + 1)
-		var east = Vector2(x + 1, y)
-		var west = Vector2(x - 1, y)
-		
-		if new_pos not in [north, south, east, west]:
-			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves was not cardinally adjacent!")
-			return
-		
-		# 4g) Ensure that the new position does not contain terrain
-		if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in ["BT", "OT"]:
-			print("SERVER FACADE: DEBUG - Attempted to march, but a destination square contains terrain!")
-			return
-		
-		# 4h) If the new_pos coordinates contain a Unit in match state, ensure that this pos has been registered as a freed space
-		if authoritative_match_state.grid_array[new_pos.x][new_pos.y] is Unit:
-			if new_pos not in spaces_freed:
-				print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves indicated a space that was already occupied!")
+	# QUESTION ?: Has this unit already received an order this turn? (Units cannot march if they have received other orders in the turn)
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Combat_Order:
+			if order.attacker_instance_id == auth_unit.instance_id:
+				print("SERVER FACADE: DEBUG - Attempted to March, but this unit has already received an order!")
 				return
-		
-		# 4i) Ensure that the new position is not registered as having been taken
-		if new_pos in spaces_taken:
-			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves indicated a space that was flagged as taken (during this March Order)!")
-			return
-		
-		# 4j) Ensure that the new position is not adjacent to enemies (except in the case of Zombies)
-		var new_pos_has_enemies = get_adjacent_enemies_at_position(new_pos, authoritative_match_state.active_player, true).size() > 0
-		if new_pos_has_enemies && !auth_unit is Zombie_Unit:
-			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves would place a non-Zombie unit adjacent to enemies!")
-			return
-			
-		# THIS UNIT'S MARCH HAS BEEN VALIDATED!
-		# Perform the following steps to record the freed space it moved away from, the taken space it is now on, and flag this unit as having moved.
-		# The loop will then continue with the next unit.
-		
-		# 4j) Add unit to completed units
-		completed_units.append(auth_unit)
-		
-		# 4k) Add origin square to freed squares
-		spaces_freed.append(auth_unit.grid_xy)
-		
-		# 4l) If the new_pos was previously flagged as freed, remove it from freed
-		if new_pos in spaces_freed:
-			spaces_freed.erase(new_pos)
-		
-		# 4m) Add the destination new_pos to spaces taken
-		spaces_taken.append(new_pos)
+		elif order is Move_Order || order is March_Order || order is Ability_Order:
+			if order.receiving_unit_instance_id == auth_unit.instance_id:
+				print("SERVER FACADE: DEBUG - Attempted to March, but this unit has already received an order!")
+				return
+	
+	# QUESTION ?: Was the unit adjacent to enemies at the start of this move? (DO NOT include diagonals in this search)
+	if get_adjacent_enemies(auth_unit, false).size() > 0:
+		print("SERVER FACADE: DEBUG - Attempted to March, but this unit was adjacent to an enemy!")
+		return false
+	
+	# QUESTION ?: Does the destination square have enemies adjacent, INCLUDING diagonally?
+	if get_adjacent_enemies_at_position(coords, player, true).size() > 0:
+		print("SERVER FACADE: DEBUG - Attempted to March, but the destination square was adjacent to an enemy!")
+		return false
 
-	# 5) Iterate over each submitted move - all of which have now been validated - and resolve them
-	for move in submittable_moves:
-		var submitted_unit_instance_id = move['unit']
-		var new_pos = move['new_pos']
-		var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id)
+	# QUESTION 5: What does it cost to Move this unit?
+	var march_cost = 0
+	
+	# QUESTION 6: Does the player have enough Order Points for the cost?
+	if authoritative_match_state.order_points_remaining < march_cost:
+		print("SERVER FACADE: DEBUG - Attempted to March, but active player does not have enough Order Points!")
+		return
+	
+	# QUESTION 7: Is the target a legal move square? (We have already ruled out destinations that are adjacent to enemies)
+	var legal_squares = get_legal_squares(player, auth_unit.speed, auth_unit.grid_xy, false, true, true, true)
+	
+	# Ensure that the destination square is in range - Also, do not allow the player to "Move" onto the square they are already on
+	if auth_unit.grid_xy == coords || coords not in legal_squares: 
+		print("SERVER FACADE: DEBUG - Attempted to March, but target square is not a legal move!")
+		return
 		
-		resolve_move_unit(auth_unit, new_pos)
+	# FOLLOWING VALIDATION:
 	
-	# 6) Subtract Order Points from player
-	resolve_subtract_order_points(ORDER_POINTS_COST, "MARCH ORDER")
+	# 1) CREATE AN ORDER SUMMARY
+	var march_order = March_Order.new(player, march_cost, auth_unit.instance_id, auth_unit.pretty_name)
+
+	# 2) RESOLVE UNIT MOVE
+	resolve_move_unit(auth_unit, coords)
 	
-	# 7) Subtract Morale from player
-	authoritative_match_state.player_data[authoritative_match_state.active_player].morale -= MORALE_COST
+	# 4) SUBTRACT MARCH COST FROM ACTIVE PLAYER'S ORDER POINTS
+	resolve_subtract_order_points(march_cost, "MARCH ORDER")
 	
-	# 8) Determine the number of units that moved, then create Order object for turn summarising
-	var num_targets = submittable_moves.size()
-	print("num targets for march order was " + str(num_targets))
-	var march_order = March_Order.new(authoritative_match_state.active_player, ORDER_POINTS_COST, MORALE_COST, num_targets)
-	
-	# 9) Add the March Order to game summary
+	# 5) ADD ORDER SUMMARY TO PLAYER'S TURN SUMMARY
 	add_order_to_turn_summary(march_order)
 	
-	# 10) Continue the game loop (false indicates that a new turn should not be forced)
+	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop(false)
 
 func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
@@ -2229,10 +2155,10 @@ func humans_passive_applies(unit_data : Unit):
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != authoritative_match_state.active_player:
-		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
+		return false
 	
 	if unit_data.faction != "elves":
-		assert(false, "ERROR - Attempted to check for elves passive on a non-elves unit!")
+		return false
 	
 	# Check that at least one other order has been given, to avoid out of bounds checks:
 	if authoritative_match_state.game_summary[-1].orders.size() == 0:

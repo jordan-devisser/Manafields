@@ -66,16 +66,10 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 func submit_action_end_turn(player_index : int):
 	peer.send_event("EndTurnActionEvent")
 
-func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	var moves = []
-	for submittable_move in submittable_moves:
-		var move = {}
-		move["unit"] = submittable_move.unit as String
-		move["new_pos"] = Match_State_Serialiser.vector_to_dict(submittable_move.new_pos, true) as Dictionary
-		
-		moves.append(move)
+func submit_action_march(submitted_unit_instance_id : String, player_index : int, coords : Vector2): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+	var coords_dict = Match_State_Serialiser.vector_to_dict(coords, true)
 	
-	peer.send_event("MarchActionEvent", [moves])
+	peer.send_event("MarchActionEvent", [submitted_unit_instance_id, coords_dict])
 
 func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
 	peer.send_event("ClericActionEvent", [submitted_unit_instance_id, submitted_target_instance_id])

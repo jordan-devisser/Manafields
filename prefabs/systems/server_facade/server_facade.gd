@@ -38,8 +38,8 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 func submit_action_end_turn(player_index : int):
 	server.submit_action_end_turn(player_index)
 
-func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	server.submit_action_march(submittable_moves, player_index)
+func submit_action_march(submitted_unit_instance_id : String, player_index : int, coords : Vector2): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+	server.submit_action_march(submitted_unit_instance_id, player_index, coords)
 
 func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
 	server.submit_action_cleric_ability(submitted_unit_instance_id, player_index, submitted_target_instance_id)

@@ -25,7 +25,7 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 func submit_action_end_turn(player_index : int):
 	assert(false, "Called unimplemented method on abstract parent class!")
 
-func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+func submit_action_march(submitted_unit_instance_id : String, player_index : int, coords : Vector2): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
 	assert(false, "Called unimplemented method on abstract parent class!")
 
 func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
