@@ -13,6 +13,7 @@ extends CharacterBody2D
 
 @onready var fought_icon = $Fought_Icon
 @onready var shot_icon = $Shot_Icon
+@onready var arrow_icon = $Arrow_Sprite
 
 var unit_data : Unit
 
@@ -35,6 +36,9 @@ func _process(delta):
 			is_being_dragged = true
 			event_bus.flag_disable_camera_pan()
 	
+	if is_being_dragged:
+		set_arrow_icon(false)
+	
 	if is_being_dragged && Input.is_action_just_released("click"):
 		is_being_dragged = false
 		position = snap_pos
@@ -55,10 +59,10 @@ func set_sprite(faction : String, unit_name : String):
 			assert(false, "ERROR: Invalid unit name given when attempting to load sprite texture from faction " + faction)
 	else:
 		assert(false, "ERROR: Invalid faction given when attempting to load sprite texture")
-
+	
 func init_unit(unit_data : Unit):
-	set_sprite(unit_data.faction, unit_data.unit_name)
 	self.unit_data = unit_data
+	set_sprite(unit_data.faction, unit_data.unit_name)
 	
 	self.unit_name = unit_data.unit_name
 	if unit_data is Hero_Unit:
@@ -98,6 +102,12 @@ func set_fought_icon(show : bool):
 		fought_icon.visible = true
 	else:
 		fought_icon.visible = false
+
+func set_arrow_icon(show : bool):
+	if show:
+		arrow_icon.visible = true
+	else:
+		arrow_icon.visible = false
 
 func _on_input_event(viewport, event, shape_idx):
 	if Input.is_action_just_pressed("click"):

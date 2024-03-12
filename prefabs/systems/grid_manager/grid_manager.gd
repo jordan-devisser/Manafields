@@ -180,6 +180,13 @@ func redraw_all_units(preserve_ghosts : bool):
 					var prefab = create_unit_from_data(unit, Vector2(x, y))
 					prefab.set_fought_icon(unit.instance_id in fought_ids)
 					prefab.set_shot_icon(unit.instance_id in shot_ids)
+					
+					# SET BOUNCING ARROW IF UNIT ELIGIBLE TO MARCH
+					if state.active_player == client_manager.local_player_index:
+						var cost = client_manager.evaluate_march_cost(unit)
+						var can_march = client_manager.evaluate_can_march(unit, cost)
+						if can_march:
+							prefab.set_arrow_icon(true)
 				
 				# add friendly unit highlight tile
 				if unit.player_index == client_manager.local_player_index:
@@ -230,6 +237,9 @@ func draw_unit_as_ghost(unit_data : Unit, new_pos : Vector2):
 	
 	# Reparent the unit under the Ghosts_Container
 	unit.reparent(ghosts_container)
+	
+	# Ensure that the bouncing arrow is removed
+	unit.set_arrow_icon(false)
 	
 	# Move the unit to new position
 	unit.position = vector_from_grid_xy(new_pos)
