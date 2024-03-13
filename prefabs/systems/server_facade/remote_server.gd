@@ -80,16 +80,8 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 func submit_action_warmaster_ability(submitted_unit_instance_id : String, submitted_target_instance_id : String, player_index : int):
 	peer.send_event("WarmasterActionEvent", [submitted_unit_instance_id, submitted_target_instance_id])
 
-func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int, submittable_moves : Array): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	var moves = []
-	for submittable_move in submittable_moves:
-		var move = {}
-		move["unit"] = submittable_move.unit as String
-		move["new_pos"] = Match_State_Serialiser.vector_to_dict(submittable_move.new_pos, true) as Dictionary
-		
-		moves.append(move)
-	
-	peer.send_event("DrummerActionEvent", [submitted_unit_instance_id, moves])
+func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+	peer.send_event("DrummerActionEvent", [submitted_unit_instance_id])
 
 func submit_action_humans_ability(player_index : int):
 	peer.send_event("HumansActionEvent")
