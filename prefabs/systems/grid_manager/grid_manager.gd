@@ -181,12 +181,11 @@ func redraw_all_units(preserve_ghosts : bool):
 					prefab.set_fought_icon(unit.instance_id in fought_ids)
 					prefab.set_shot_icon(unit.instance_id in shot_ids)
 					
-					# SET BOUNCING ARROW IF UNIT ELIGIBLE TO MARCH
-					if state.active_player == client_manager.local_player_index:
-						var cost = client_manager.evaluate_march_cost(unit)
-						var can_march = client_manager.evaluate_can_march(unit, cost)
-						if can_march:
-							prefab.set_arrow_icon(true)
+					# SET BOUNCING ARROW IF UNIT ELIGIBLE TO MOVE FOR FREE
+					var cost = client_manager.evaluate_move_cost(unit)
+					var can_move = client_manager.evaluate_can_move(unit, cost)
+					if can_move && cost == 0:
+						prefab.set_arrow_icon(true)
 				
 				# add friendly unit highlight tile
 				if unit.player_index == client_manager.local_player_index:

@@ -259,26 +259,13 @@ func submit_action_move_unit(submitted_unit_instance_id : String, player : int, 
 
 func evaluate_move_cost(unit_data: Unit):
 	var move_cost = 0
+	var ENEMY_RANGE = 4
+	
+	# Move Order costs 1 if there are enemies within 4
+	var enemies = get_enemies_in_range(unit_data, ENEMY_RANGE)
+	if enemies.size() > 0 && !unit_data is Zombie_Unit:
+		move_cost = 1
 
-	var x = unit_data.grid_xy.x
-	var y = unit_data.grid_xy.y
-	
-	var north = Vector2(x, y - 1)
-	var south = Vector2(x, y + 1)
-	var east = Vector2(x + 1, y)
-	var west = Vector2(x - 1, y)
-	
-	var squares_to_check = [north, south, east, west]
-	
-	# Move Order costs 1 if unit is adjacent to enemies
-	var adjacent_units = []
-	for square in squares_to_check:
-		if is_within_grid(square):
-			if authoritative_match_state.grid_array[square.x][square.y] is Unit:
-				if authoritative_match_state.grid_array[square.x][square.y].player_index != unit_data.player_index:
-					move_cost = 1
-					break
-	
 	# Move Order costs 1 if unit has received any other orders this turn
 	for order in authoritative_match_state.game_summary[-1].orders:
 		if order is Combat_Order:
@@ -287,6 +274,11 @@ func evaluate_move_cost(unit_data: Unit):
 		elif order is Move_Order || order is Ability_Order:
 			if order.receiving_unit_instance_id == unit_data.instance_id:
 				move_cost = 1
+	
+	# Move Order costs 2 if unit is adjacent to an enemy
+	var enemies_adjacent = get_adjacent_enemies(unit_data, false).size() > 0
+	if enemies_adjacent:
+		move_cost = 2
 	
 	# Move Order resets to 0 if the elves passive is in effect
 	if unit_data.faction == "elves":
@@ -1820,28 +1812,17 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 		# do not apply impact hits to allies
 		return
 	
-	# 6) Calculate damage (Infantry take less, don't allow damage to go below 0)
+	# 6) Calculate damage (don't allow damage to go below 0)
 	var damage = max(0, distance)
+	
+	# If there is a unit or terrain behind the impacted unit, deal an extra 2 Damage
+	var value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+	if value in ["BT", "OT"] || value is Unit:
+		damage += 2
 	
 	if damage <= 0:
 		return
 
-	# ?) If there is terrain behind the target unit, deal extra damage
-	var value = authoritative_match_state.grid_array[second_square.x][second_square.y]
-	if value in ["BT", "OT"]:
-		# If the target is pushed into terrain, deal an extra Damage / 2 (round up)
-		damage += roundi(damage / 2 + 0.1)
-	
-	# ?) If there is another enemy unit in the second square, deal damage to them equal to Distance - 1
-	if value is Unit:
-		if value.player_index != cav_unit.player_index:
-			var second_unit_damage = damage - 1
-
-			if value.hp_lost + second_unit_damage >= value.hp_total:
-				resolve_dead_unit(value)
-			else:
-				resolve_unit_damage(value, second_unit_damage)
-	
 	# 7) If the damage would kill the target, resolve death, otherwise resolve damage
 	if target_unit.hp_lost + damage >= target_unit.hp_total:
 		resolve_dead_unit(target_unit)
@@ -2513,7 +2494,7 @@ func initialise_game_loop():
 		authoritative_match_state.game_summary.append(Turn.new(1))
 	
 	# top up player's Order Points
-	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS
+	authoritative_match_state.order_points_remaining = authoritative_match_state.FIRST_TURN_ORDER_POINTS
 	
 	# give players their start-of-game Morale
 	authoritative_match_state.player_data[0].morale = authoritative_match_state.STARTING_MORALE

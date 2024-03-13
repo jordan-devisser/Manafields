@@ -995,23 +995,36 @@ func evaluate_can_march(unit_data : Unit, march_cost : int):
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
 	var move_cost = 0
+	const ENEMY_RANGE = 4
 	
-	# If enemy units are adjacent, move cost becomes 1
-	var adjacent_units = get_adjacent_units(unit_data, false)
-	
-	for adj_unit in adjacent_units:
-		if adj_unit.player_index != unit_data.player_index:
-			move_cost = 1
-			break
+	# If enemy units are within 4, cost becomes 1 (zombies ignore this)
+	if !unit_data is Zombie_Unit:
+		var squares = grid_manager.get_ability_range_squares(unit_data.grid_xy, ENEMY_RANGE, true)
+		
+		# Erase origin from checked squares
+		squares.erase(unit_data.grid_xy)
+		
+		for square in squares:
+			var unit_on_square = get_unit_at_position(square)
+			if unit_on_square != null:
+				if unit_on_square.player_index != unit_data.player_index:
+					move_cost = 1
+					break
 	
 	# If the unit has received any orders this turn, move cost becomes 1
-	for order in match_state.game_summary[-1].orders:
-		if order is Combat_Order:
-			if order.attacker_instance_id == unit_data.instance_id:
-				move_cost = 1
-		if order is Move_Order || order is Ability_Order:
-			if order.receiving_unit_instance_id == unit_data.instance_id:
-				move_cost = 1
+	if match_state.game_summary.size() > 0:
+		for order in match_state.game_summary[-1].orders:
+			if order is Combat_Order:
+				if order.attacker_instance_id == unit_data.instance_id:
+					move_cost = 1
+			if order is Move_Order || order is Ability_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					move_cost = 1
+	
+	# Move Orders cost 2 if the unit is adjacent to enemies
+	var enemies_adjacent = get_adjacent_enemies(unit_data, false).size() > 0
+	if enemies_adjacent:
+		move_cost = 2
 	
 	# If the elves passive applies, the move cost reverts to 0
 	if unit_data.faction == "elves":
