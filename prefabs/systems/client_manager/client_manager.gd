@@ -1382,7 +1382,7 @@ func elves_passive_applies(unit_data : Unit):
 		return false
 	
 	# Is the unit still adjacent to enemies?
-	if get_adjacent_enemies(unit_data, true).size() <= 0:
+	if get_adjacent_enemies(unit_data, false).size() <= 0:
 		return false
 	
 	# Has this unit already received a Move Order for 0 OP this turn?
