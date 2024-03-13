@@ -1341,10 +1341,12 @@ func unit_has_advantage(attacker : Unit, target : Unit):
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != match_state.active_player:
-		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
+		print("ERROR - Attempted to check for elves passive when it is not the player's turn!")
+		return
 	
 	if unit_data.faction != "elves":
-		assert(false, "ERROR - Attempted to check for elves passive on a non-elves unit!")
+		print("ERROR - Attempted to check for elves passive on a non-elves unit!")
+		return
 	
 	# Check that at least one other order has been given, to avoid out of bounds checks:
 	if match_state.game_summary[-1].orders.size() == 0:
