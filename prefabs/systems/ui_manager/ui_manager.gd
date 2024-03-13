@@ -137,7 +137,6 @@ func nullify_normal_actions_menu():
 	update_fight_button(false, -1)
 	update_shoot_button(false, -1)
 	update_ability_button(false, -1)
-	update_march_button(false, -1)
 
 	selected_order = Order_Button.NONE
 
@@ -209,7 +208,6 @@ func set_active_order_button(order_name : String):
 	fight_button.set_button_default()
 	shoot_button.set_button_default()
 	ability_button.set_button_default()
-	march_button.set_button_default()
 	faction_button.set_button_default()
 	
 	# Passing in NONE sets all buttons to default state

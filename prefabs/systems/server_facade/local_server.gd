@@ -223,14 +223,6 @@ func submit_action_move_unit(submitted_unit_instance_id : String, player : int, 
 	if !auth_unit.player_index == player:
 		print("SERVER FACADE: DEBUG - Attempted to move, but local player does not own this unit!")
 		return
-	
-	# QUESTION ?: Has this unit already moved? (Give exception for elves passive)
-	if !elves_passive_applies(auth_unit):
-		for order in authoritative_match_state.game_summary[-1].orders:
-			if order is Move_Order:
-				if order.receiving_unit_instance_id == auth_unit.instance_id:
-					print("SERVER FACADE: DEBUG - Attempted to move, but this unit has already received a Move Order!")
-					return
 
 	# QUESTION 5: What does it cost to Move this unit?
 	var move_cost = evaluate_move_cost(auth_unit)
@@ -266,7 +258,7 @@ func submit_action_move_unit(submitted_unit_instance_id : String, player : int, 
 	continue_game_loop(false)
 
 func evaluate_move_cost(unit_data: Unit):
-	var move_cost = 1
+	var move_cost = 0
 
 	var x = unit_data.grid_xy.x
 	var y = unit_data.grid_xy.y
@@ -278,15 +270,25 @@ func evaluate_move_cost(unit_data: Unit):
 	
 	var squares_to_check = [north, south, east, west]
 	
+	# Move Order costs 1 if unit is adjacent to enemies
 	var adjacent_units = []
-	
 	for square in squares_to_check:
 		if is_within_grid(square):
 			if authoritative_match_state.grid_array[square.x][square.y] is Unit:
 				if authoritative_match_state.grid_array[square.x][square.y].player_index != unit_data.player_index:
-					move_cost = 2
+					move_cost = 1
 					break
 	
+	# Move Order costs 1 if unit has received any other orders this turn
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Combat_Order:
+			if order.attacker_instance_id == unit_data.instance_id:
+				move_cost = 1
+		elif order is Move_Order || order is Ability_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				move_cost = 1
+	
+	# Move Order resets to 0 if the elves passive is in effect
 	if unit_data.faction == "elves":
 		if elves_passive_applies(unit_data):
 			move_cost = 0
@@ -358,15 +360,7 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	var east = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y)
 	var west = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y)
 	
-	if auth_attacker is Infantry_Unit:
-		var northeast = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y - 1)
-		var northwest = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y - 1)
-		var southeast = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y + 1)
-		var southwest = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y + 1)
-		
-		legal_fight_squares = [north, northeast, northwest, south, southeast, southwest, east, west]
-	else:
-		legal_fight_squares = [north, south, east, west]
+	legal_fight_squares = [north, south, east, west]
 	
 	if auth_target.grid_xy not in legal_fight_squares:
 		print("SERVER FACADE: DEBUG - Attempted to target an invalid unit with a Fight Order!")
@@ -511,6 +505,8 @@ func resolve_fight_order(player_index : int):
 		resolve_dead_unit(auth_target)
 	elif authoritative_match_state.pending_combat_data.total_damage > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
+		if auth_target is Infantry_Unit:
+			resolve_infantry_damage_reflection(auth_target, auth_attacker)
 	
 	# 6) Remove all pending combat roll state
 	reset_pending_combat_state()
@@ -1877,7 +1873,21 @@ func resolve_unit_damage(unit_data : Unit, damage_amount : int):
 		
 	unit_data.hp_lost += damage_amount
 	authoritative_match_state.events_this_turn.append(Unit_Damaged_Event.new(unit_data.instance_id, damage_amount))
+
+func resolve_infantry_damage_reflection(infantry_unit : Infantry_Unit, target : Unit):
+	var damage : int = 0
+	const ADDITIONAL_DAMAGE = 1
 	
+	match infantry_unit.unit_name:
+		"infantry_level1":
+			damage = 1 + ADDITIONAL_DAMAGE
+		"infantry_level2":
+			damage = 2 + ADDITIONAL_DAMAGE
+		"infantry_level3":
+			damage = 3 + ADDITIONAL_DAMAGE
+	
+	resolve_unit_damage(target, damage)
+
 func resolve_dead_unit(unit_data : Unit):
 	# 1) Add unit to dead units tray
 	authoritative_match_state.player_data[unit_data.player_index].dead_unit_tray.append(unit_data)

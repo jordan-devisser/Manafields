@@ -863,10 +863,6 @@ func evaluate_normal_actions(unit_data : Unit):
 		
 		# If player owns the unit AND it is their turn - evaluate all action buttons (each evaluate is responsible for calling the ui.update_button method)
 		if match_state.active_player == local_player_index && own_unit:
-			var march_cost = evaluate_march_cost(unit_data)
-			var can_march = evaluate_can_march(unit_data, march_cost)
-			ui_manager.update_march_button(can_march, march_cost)
-			
 			var move_cost = evaluate_move_cost(unit_data)
 			var can_move = evaluate_can_move(unit_data, move_cost)
 			ui_manager.update_move_button(can_move, move_cost)
@@ -998,16 +994,26 @@ func evaluate_can_march(unit_data : Unit, march_cost : int):
 
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
-	var move_cost = 1
+	var move_cost = 0
 	
-	# If enemy units are adjacent, move cost becomes 2
+	# If enemy units are adjacent, move cost becomes 1
 	var adjacent_units = get_adjacent_units(unit_data, false)
 	
 	for adj_unit in adjacent_units:
 		if adj_unit.player_index != unit_data.player_index:
-			move_cost = 2
+			move_cost = 1
 			break
 	
+	# If the unit has received any orders this turn, move cost becomes 1
+	for order in match_state.game_summary[-1].orders:
+		if order is Combat_Order:
+			if order.attacker_instance_id == unit_data.instance_id:
+				move_cost = 1
+		if order is Move_Order || order is Ability_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				move_cost = 1
+	
+	# If the elves passive applies, the move cost reverts to 0
 	if unit_data.faction == "elves":
 		if elves_passive_applies(unit_data):
 			move_cost = 0
@@ -1018,18 +1024,6 @@ func evaluate_can_move(unit_data : Unit, move_cost : int):
 	# Is it the player's turn?
 	if match_state.active_player != unit_data.player_index:
 		return false
-	
-	# Has the unit already moved? NOTE: Ignore this if elves passive applies
-	var elves_override_applies : bool = false
-	if unit_data.faction == "elves":
-		if elves_passive_applies(unit_data):
-			elves_override_applies = true
-	
-	if !elves_override_applies:
-		for order in match_state.game_summary[-1].orders:
-			if order is Move_Order:
-				if order.receiving_unit_instance_id == unit_data.instance_id:
-					return false
 
 	# 1) is there a legal space to move into
 	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true).size() > 0
@@ -1645,17 +1639,10 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	
 	# 6) If the unit is able to receive a Move Order, select this by default and kick off the context mode
 	# NOTE: This requires another evaluation of move orders specifically
-	
-	# NOTE: First, attempt to default to March Orders, then Move Orders, or otherwise an empty selection with some highlighting
-	var march_cost = evaluate_march_cost(unit_data)
-	var can_march = evaluate_can_march(unit_data, march_cost)
-	
 	var move_cost = evaluate_move_cost(unit_data)
 	var can_move = evaluate_can_move(unit_data, move_cost)
 	
-	if can_march:
-		_on_event_bus_action_button_pressed("MARCH")
-	elif can_move:
+	if can_move:
 		# simulate a press on the Move Order button as a default selection mode
 		_on_event_bus_action_button_pressed("MOVE")
 	else:
@@ -1711,7 +1698,7 @@ func _on_event_bus_action_button_pressed(button : String):
 	if match_state.active_player != local_player_index:
 		return
 	
-	# 3) Ensure that a selected unit exists! (Except in ths case of MARCH / FACTION)
+	# 3) Ensure that a selected unit exists! (Except in ths case of FACTION)
 	if selected_unit == null && !button in ["FACTION"]:
 		return
 	
@@ -1755,13 +1742,6 @@ func _on_event_bus_action_button_pressed(button : String):
 		context_mode = get_heroic_context_mode(selected_unit)
 		ui_manager.set_selected_order("ABILITY")
 		ui_manager.set_active_order_button("ABILITY")
-		pass
-	elif button == "MARCH":
-		context_mode = March_Mode.new(self, grid_manager, ui_manager)
-		if MatchSettings.is_online_game:
-			server_facade.submit_activity_event("March_Mode")
-		ui_manager.set_selected_order("MARCH")
-		ui_manager.set_active_order_button("MARCH")
 	elif button == "FACTION":
 		context_mode = get_faction_context_mode(match_state.player_data[match_state.active_player].army_list.faction)
 		ui_manager.set_selected_order("FACTION")
