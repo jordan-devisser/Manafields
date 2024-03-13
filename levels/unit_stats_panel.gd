@@ -31,34 +31,5 @@ func populate_stats_panel(unit_data : Unit):
 	else:
 		shooting_label.text = "(none)"
 	
-	match unit_data.unit_name:
-		"warmaster":
-			notes_label.text = "HEROIC ABILITY:\n\nPull an enemy unit (within 4) 2 squares towards this hero."
-		"wizard":
-			notes_label.text = "HEROIC ABILITY:\n\nPush all enemy units (within 4) back 2 squares."
-		"drummer":
-			notes_label.text = "HEROIC ABILITY:\n\nPick 2 friendly units (within 3) that are not adjacent to enemies to move 2 squares."
-		"cleric":
-			notes_label.text = "HEROIC ABILITY:\n\nPick 1 friendly unit (within 3) to fully heal. Cannot select self."
-		"zombie":
-			notes_label.text = "Zombie units can end their March Order moves adjacent to enemies. Zombies do not award Morale when they die."
-		"infantry_level1":
-			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders.\n+1 Damage vs Cavalry"
-		"infantry_level1":
-			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders.\n+1 Damage vs Cavalry"
-		"infantry_level1":
-			notes_label.text = "Infantry units can pick diagonally adjacent targets for Fight Orders.\n+1 Damage vs Cavalry"
-		"cavalry_level1":
-			notes_label.text = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n+1 Damage vs Archers"
-		"cavalry_level2":
-			notes_label.text = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n+1 Damage vs Archers"
-		"cavalry_level3":
-			notes_label.text = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n+1 Damage vs Archers"
-		"archers_level1":
-			notes_label.text = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n+1 Damage vs Infantry"
-		"archers_level2":
-			notes_label.text = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n+1 Damage vs Infantry"
-		"archers_level3":
-			notes_label.text = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n+1 Damage vs Infantry"
-	
+	notes_label.text = GlobalRulesText.UNIT_ABILITIES[unit_data.unit_name]
 	
