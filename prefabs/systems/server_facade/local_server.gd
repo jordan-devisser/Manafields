@@ -1696,6 +1696,16 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	# ensure that the space they are moving into is empty
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
 		var old_pos = unit_data.grid_xy
+
+		# Check for teleporting on forest maps
+		if authoritative_match_state.scenario is Scenario_Forest_Biome:
+			if authoritative_match_state.scenario.is_portal(new_pos):
+				# Check that the opposite portal is in fact empty
+				var destination = authoritative_match_state.scenario.get_destination(new_pos)
+				if authoritative_match_state.grid_array[destination.x][destination.y] in [0]:
+					# The destination square is empty - update the new_pos!
+					new_pos = destination
+
 		unit_data.grid_xy = new_pos
 		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = unit_data
 		authoritative_match_state.grid_array[old_pos.x][old_pos.y] = 0
