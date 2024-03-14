@@ -1,4 +1,4 @@
-extends Scenario_Data
+extends Scenario_Ice_Biome
 class_name Scenario_The_Tombstones
 
 var PLAYER_0_DEPLOYMENT_RECTS : Array = [[Vector2(0,16), Vector2(22,18)]] # Array of Array[Vector2, Vector2]

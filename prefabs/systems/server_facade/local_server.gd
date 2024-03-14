@@ -1697,7 +1697,7 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
 		var old_pos = unit_data.grid_xy
 
-		# Check for teleporting on forest maps
+		# ON FOREST MAPS: Check for teleporting
 		if authoritative_match_state.scenario is Scenario_Forest_Biome:
 			if authoritative_match_state.scenario.is_portal(new_pos):
 				# Check that the opposite portal is in fact empty
@@ -1705,6 +1705,10 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 				if authoritative_match_state.grid_array[destination.x][destination.y] in [0]:
 					# The destination square is empty - update the new_pos!
 					new_pos = destination
+		
+		# ON ICE MAPS: Resolve slide
+		if authoritative_match_state.scenario is Scenario_Ice_Biome:
+			pass
 
 		unit_data.grid_xy = new_pos
 		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = unit_data
