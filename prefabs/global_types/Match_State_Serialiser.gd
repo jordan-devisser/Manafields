@@ -446,6 +446,8 @@ static func order_to_dict(order : Order) -> Dictionary:
 		output["morale_cost"] = order.morale_cost as int
 	elif order is Undead_Order:
 		output["custom_class"] = "Undead_Order"
+		output["num_zombies"] = order.num_zombies as int
+		output["num_damage"] = order.num_damage as int
 	elif order is Orcs_Order:
 		output["custom_class"] = "Orcs_Order"
 	elif order is Humans_Order:
@@ -822,7 +824,9 @@ static func order_from_dict(dict : Dictionary) -> Order:
 		output = March_Order.new(player_index, cost, morale_cost, num_targets)
 		
 	elif dict["custom_class"] == "Undead_Order":
-		output = Undead_Order.new(player_index, cost)
+		var num_zombies = dict["num_zombies"]
+		var num_damage = dict["num_damage"]
+		output = Undead_Order.new(player_index, cost, num_zombies, num_damage)
 		
 	elif dict["custom_class"] == "Orcs_Order":
 		output = Orcs_Order.new(player_index, cost)
