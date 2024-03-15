@@ -1691,7 +1691,7 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 		resolve_dead_unit(target_unit)
 	else:
 		resolve_unit_damage(target_unit, damage)
-	
+
 func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	# ensure that the space they are moving into is empty
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
@@ -1707,9 +1707,58 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 					new_pos = destination
 		
 		# ON ICE MAPS: Resolve slide
+		var second_unit_slide_event : Unit_Moved_Event = null
 		if authoritative_match_state.scenario is Scenario_Ice_Biome:
-			pass
+			# 1) Determine whether the move was 3+ squares in a straight line
+			var straight_line : bool = false
+			var first_square
+			var second_square
 
+			if old_pos.x == new_pos.x:
+				straight_line = true
+				if old_pos.y > new_pos.y:
+					# MOVING UP
+					first_square = Vector2(new_pos.x, new_pos.y - 1)
+					second_square = Vector2(new_pos.x, new_pos.y - 2)
+				else:
+					# MOVING DOWN
+					first_square = Vector2(new_pos.x, new_pos.y + 1)
+					second_square = Vector2(new_pos.x, new_pos.y + 2)
+			elif old_pos.y == new_pos.y:
+				straight_line = true
+				if old_pos.x > new_pos.x:
+					# MOVING LEFT
+					first_square = Vector2(new_pos.x - 1, new_pos.y)
+					second_square = Vector2(new_pos.x - 2, new_pos.y)
+				else:
+					# MOVING RIGHT
+					first_square = Vector2(new_pos.x + 1, new_pos.y)
+					second_square = Vector2(new_pos.x + 2, new_pos.y)
+
+			if straight_line:
+				# 2) Determine whether the next square along is empty
+				if is_within_grid(first_square):
+					var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
+
+					if first_value in [0]:
+						# 3a) Simply move the unit an extra square and exit this process
+						new_pos = first_square
+					
+					# 3b) If the next square contains a unit, check the square behind them also
+					elif first_value is Unit && is_within_grid(second_square):
+						var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+
+						# 4) If the square behind the second unit is empty, move both units, else no extra movement
+						if second_value in [0]:
+							# Original unit moves an extra square
+							new_pos = first_square
+
+							# Create a move event for the impacted unit, and resolve their move
+							second_unit_slide_event = Unit_Moved_Event.new(first_value.instance_id, first_value.grid_xy, second_square)
+							authoritative_match_state.grid_array[second_square.x][second_square.y] = first_value
+							authoritative_match_state.grid_array[first_value.grid_xy.x][first_value.grid_xy.y] = 0
+							first_value.grid_xy = second_square
+				
 		unit_data.grid_xy = new_pos
 		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = unit_data
 		authoritative_match_state.grid_array[old_pos.x][old_pos.y] = 0
@@ -1717,6 +1766,10 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 		# create an Event
 		authoritative_match_state.events_this_turn.append(Unit_Moved_Event.new(unit_data.instance_id, old_pos, new_pos))
 		
+		# If a second unit was caused to slide, create an event for that too
+		if second_unit_slide_event != null:
+			authoritative_match_state.events_this_turn.append(second_unit_slide_event)
+
 		# perform Cavalry impact hits if applicable (is cav, did not start move in combat)
 		if unit_data is Cavalry_Unit:
 			resolve_cavalry_impact(unit_data, old_pos, new_pos)
