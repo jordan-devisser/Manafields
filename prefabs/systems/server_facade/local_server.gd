@@ -893,70 +893,172 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 	
 	# ORDER VALIDATED! NOW RESOLVE
 	
-	const ABILITY_RANGE = 4
+	const ABILITY_RANGE = 5
 	
 	# 1) Determine targets in range
 	var ability_squares = get_legal_squares(player_index, ABILITY_RANGE, auth_unit.grid_xy, false, false, false, false)
-	var push_targets = []
+	var eligible_units = []
 	for square in ability_squares:
 		var unit = get_unit_on_square(square)
 		if unit != null:
 			if unit.player_index != authoritative_match_state.active_player:
-				push_targets.append(unit)
+				eligible_units.append(unit)
 	
-	# 2) For each target, determine direction and destination square, then resolve move
-	var queued_pushes = [] # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+	# 2) Separate eligible units into the direction they will be pushed
+	var push_right = []
+	var push_left = []
+	var push_up = []
+	var push_down = []
+
+	var wizard_x = auth_unit.grid_xy.x
+	var wizard_y = auth_unit.grid_xy.y
+
+	for target in eligible_units:
+		var target_x = target.grid_xy.x
+		var target_y = target.grid_xy.y
+
+		# PUSH RIGHT IF: Target has same y, but greater x than Wizard
+		if target_y == wizard_y && target_x > wizard_x:
+			push_right.append(target)
+		
+		# PUSH LEFT IF: Target has same y, but lesser x than Wizard
+		elif target_y == wizard_y && target_x < wizard_x:
+			push_left.append(target)
+		
+		# PUSH UP IF: Target has a lesser y than Wizard
+		elif target_y < wizard_y:
+			push_up.append(target)
+		
+		# PUSH DOWN IF: Target has a greater y than Wizard
+		elif target_y > wizard_y:
+			push_down.append(target)
 	
-	for target in push_targets:
-		var origin_x = auth_unit.grid_xy.x
-		var origin_y = auth_unit.grid_xy.y
+	# For each group of units, sort them by a coordinate so that they are ordered from furthest away to closest
+	push_right.sort_custom(func(a,b): return a.grid_xy.x > b.grid_xy.x)
+	push_left.sort_custom(func(a,b): return a.grid_xy.x < b.grid_xy.x)
+	push_up.sort_custom(func(a,b): return a.grid_xy.y < b.grid_xy.y)
+	push_down.sort_custom(func(a,b): return a.grid_xy.y > b.grid_xy.y)
+
+	# For each of these now ordered groups, resolve the moves in order
+	var num_pushes_resolved : int = 0
+
+	for target in push_right:
+		var first_square = Vector2(target.grid_xy.x + 1, target.grid_xy.y)
+		var second_square = Vector2(target.grid_xy.x + 2, target.grid_xy.y)
+		var third_square = Vector2(target.grid_xy.x + 3, target.grid_xy.y)
+
+		var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
+		if first_value not in [0]:
+			# Nowhere for this unit to move - skip them entirely
+			break
 		
-		var square_one = null
-		var square_two = null
+		var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+		if second_value not in [0]:
+			# No second square for this unit to move into - resolve move to first square
+			resolve_move_unit(target, first_square)
+			num_pushes_resolved += 1
+			break
 		
-		# If the target shares a y position with the Wizard, or has a y +1/-1, they will be pushed Left or Right depending on x difference.
-		# If the target does not share a y position, they will be pushed Up or Down depending on y difference.
-		if target.grid_xy.y == origin_y:
-			if target.grid_xy.x > origin_x:
-				square_one = Vector2(target.grid_xy.x + 1, target.grid_xy.y)
-				square_two = Vector2(target.grid_xy.x + 2, target.grid_xy.y)
-			elif target.grid_xy.x < origin_x:
-				square_one = Vector2(target.grid_xy.x - 1, target.grid_xy.y)
-				square_two = Vector2(target.grid_xy.x - 2, target.grid_xy.y)
-		elif target.grid_xy.y > origin_y:
-			square_one = Vector2(target.grid_xy.x, target.grid_xy.y + 1)
-			square_two = Vector2(target.grid_xy.x, target.grid_xy.y + 2)
-		elif target.grid_xy.y < origin_y:
-			square_one = Vector2(target.grid_xy.x, target.grid_xy.y - 1)
-			square_two = Vector2(target.grid_xy.x, target.grid_xy.y - 2)
-		
-		# If the first square is not empty, skip this iteration of the loop (the target cannot be pushed at all)
-		if is_within_grid(square_one):
-			if authoritative_match_state.grid_array[square_one.x][square_one.y] not in [0]:
-				continue
-		
-		# If the second square is not empty, queue a one-square push. Otherwise, queue a two square push
-		if is_within_grid(square_two):
-			if authoritative_match_state.grid_array[square_two.x][square_two.y] not in [0]:
-				queued_pushes.append({
-					'unit': target,
-					'new_pos': square_one
-				})
-			else:
-				queued_pushes.append({
-					'unit': target,
-					'new_pos': square_two
-				})
+		var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
+		if third_value not in [0]:
+			# No third square available, move to second
+			resolve_move_unit(target, second_square)
+			num_pushes_resolved += 1
+			break
+		else:
+			resolve_move_unit(target, third_square)
+			num_pushes_resolved += 1
+			break
 	
-	# Iterate over the queued pushes and resolve them
-	for push in queued_pushes:
-		resolve_move_unit(push['unit'], push['new_pos'])
+	for target in push_left:
+		var first_square = Vector2(target.grid_xy.x - 1, target.grid_xy.y)
+		var second_square = Vector2(target.grid_xy.x - 2, target.grid_xy.y)
+		var third_square = Vector2(target.grid_xy.x - 3, target.grid_xy.y)
+
+		var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
+		if first_value not in [0]:
+			# Nowhere for this unit to move - skip them entirely
+			break
+		
+		var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+		if second_value not in [0]:
+			# No second square for this unit to move into - resolve move to first square
+			resolve_move_unit(target, first_square)
+			num_pushes_resolved += 1
+			break
+		
+		var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
+		if third_value not in [0]:
+			# No third square available, move to second
+			resolve_move_unit(target, second_square)
+			num_pushes_resolved += 1
+			break
+		else:
+			resolve_move_unit(target, third_square)
+			num_pushes_resolved += 1
+			break
+	
+	for target in push_up:
+		var first_square = Vector2(target.grid_xy.x, target.grid_xy.y - 1)
+		var second_square = Vector2(target.grid_xy.x, target.grid_xy.y - 2)
+		var third_square = Vector2(target.grid_xy.x, target.grid_xy.y - 3)
+
+		var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
+		if first_value not in [0]:
+			# Nowhere for this unit to move - skip them entirely
+			break
+		
+		var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+		if second_value not in [0]:
+			# No second square for this unit to move into - resolve move to first square
+			resolve_move_unit(target, first_square)
+			num_pushes_resolved += 1
+			break
+		
+		var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
+		if third_value not in [0]:
+			# No third square available, move to second
+			resolve_move_unit(target, second_square)
+			num_pushes_resolved += 1
+			break
+		else:
+			resolve_move_unit(target, third_square)
+			num_pushes_resolved += 1
+			break
+
+	for target in push_down:
+		var first_square = Vector2(target.grid_xy.x, target.grid_xy.y + 1)
+		var second_square = Vector2(target.grid_xy.x, target.grid_xy.y + 2)
+		var third_square = Vector2(target.grid_xy.x, target.grid_xy.y + 3)
+
+		var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
+		if first_value not in [0]:
+			# Nowhere for this unit to move - skip them entirely
+			break
+		
+		var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+		if second_value not in [0]:
+			# No second square for this unit to move into - resolve move to first square
+			resolve_move_unit(target, first_square)
+			num_pushes_resolved += 1
+			break
+		
+		var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
+		if third_value not in [0]:
+			# No third square available, move to second
+			resolve_move_unit(target, second_square)
+			num_pushes_resolved += 1
+			break
+		else:
+			resolve_move_unit(target, third_square)
+			num_pushes_resolved += 1
+			break
 	
 	# Subtract Order Points
 	resolve_subtract_order_points(ability_cost, "ABILITY")
 	
 	# Create Order object, add it to Turn summary
-	var order = Wizard_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, queued_pushes.size())
+	var order = Wizard_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, num_pushes_resolved)
 	add_order_to_turn_summary(order)
 	
 	# 5) Continue game loop
