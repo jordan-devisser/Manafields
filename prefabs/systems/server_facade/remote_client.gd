@@ -112,8 +112,8 @@ func _on_humans_action_event(_peer : MatchaPeer):
 func _on_orcs_action_event(_peer : MatchaPeer):
 	server.submit_action_orcs_ability(1)
 
-func _on_undead_action_event(_peer : MatchaPeer):
-	server.submit_action_undead_ability(1)
+func _on_undead_action_event(submittable_units : Array, _peer : MatchaPeer):
+	server.submit_action_undead_ability(submittable_units, 1)
 
 func _on_elves_action_event(submittable_moves : Array, _peer : MatchaPeer):
 	var moves = []

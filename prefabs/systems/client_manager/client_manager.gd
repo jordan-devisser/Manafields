@@ -750,7 +750,7 @@ func submit_action_orcs_ability():
 	server_facade.submit_action_orcs_ability(local_player_index)
 	destroy_context_mode(true)
 
-func submit_action_undead_ability():
+func submit_action_undead_ability(selected_units : Array):
 	if phase != Phase.GAME_LOOP:
 		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to issue Undead Faction Ability outside of game loop!")
@@ -771,7 +771,27 @@ func submit_action_undead_ability():
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but the player was inelligible (did not meet the prerequisites).")
 		return
 	
-	server_facade.submit_action_undead_ability(local_player_index)
+	# Ensure that no more than 3 units have been submitted
+	if selected_units.size() == 0 || selected_units.size() > 3:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but an invalid number of units was selected!")
+		return
+
+	# Check that each submitted unit is a Zombie belonging to the player
+	var submittable_units = []
+
+	for unit in selected_units:
+		if unit.player_index != local_player_index:
+			print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but one of the selected units did not belong to the player!")
+			return
+		
+		if !unit is Zombie_Unit:
+			print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but one of the selected units was not a Zombie!")
+			return
+		
+		# Append instance_ids for server threshold
+		submittable_units.append(unit.instance_id)
+
+	server_facade.submit_action_undead_ability(submittable_units, local_player_index)
 	destroy_context_mode(true)
 
 func submit_action_elves_ability(context_submittable_moves : Array): # schema { 'unit': Unit, 'new_pos': Vector2 }

@@ -89,8 +89,8 @@ func submit_action_humans_ability(player_index : int):
 func submit_action_orcs_ability(player_index : int):
 	peer.send_event("OrcsActionEvent")
 
-func submit_action_undead_ability(player_index : int):
-	peer.send_event("UndeadActionEvent")
+func submit_action_undead_ability(submittable_units : Array, player_index : int):
+	peer.send_event("UndeadActionEvent", [submittable_units])
 
 func submit_action_elves_ability(player_index : int, submittable_moves : Array): # schema { 'unit': String (instance_id), 'new_pos': Vector2 }
 	var moves = []

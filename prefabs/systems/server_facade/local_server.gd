@@ -1256,7 +1256,7 @@ func submit_action_orcs_ability(player_index : int):
 	# 4) Continue game loop
 	continue_game_loop(false)
 
-func submit_action_undead_ability(player_index : int):
+func submit_action_undead_ability(submittable_units : Array, player_index : int):
 	# 0) Is it the game loop?
 	if !authoritative_match_state.is_game_loop:
 		print("SERVER FACADE: DEBUG - Attempted to use Faction Ability, but it is not the game loop.")
@@ -1279,13 +1279,47 @@ func submit_action_undead_ability(player_index : int):
 		print("SERVER FACADE: DEBUG - Attempted to use Undead Faction Ability, but player did not have enough Morale!")
 		return
 	
-	# VALIDATED, NOW RESOLVE
+	# BASIC VALIDATION COMPLETE
+
+	# PER-UNIT VALIDATION
+	var auth_units = []
+
+	for unit in submittable_units:
+		var auth_unit = get_unit_by_instance_id(unit) as Unit
+		if auth_unit == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Undead Ability, but could not resolve a unit in authoritative state!")
+			return
+		
+		if auth_unit.player_index != player_index:
+			print("SERVER FACADE: DEBUG - Attempted to use Undead Ability, but player does not own a submitted unit!")
+			return
+		
+		if !auth_unit is Zombie_Unit:
+			print("SERVER FACADE: DEBUG - Attempted to use Undead Ability, but a submitted unit was not a Zombie!")
+			return
+		
+		auth_units.append(auth_unit)
+	
+	# For each validated Zombie, find all adjacent units and resolve damage.
+	const ZOMBIE_DAMAGE = 3
+	var total_damage : int = 0
+	
+	for unit in auth_units:
+		var adj_units = get_adjacent_units(unit, false)
+		
+		for adj_unit in adj_units:
+			resolve_unit_damage(adj_unit, ZOMBIE_DAMAGE)
+			total_damage += ZOMBIE_DAMAGE
+	
+	# Destroy the zombie units
+	for unit in auth_units:
+		resolve_dead_unit(unit)
 	
 	# 1) Set player's Morale back to 0
 	authoritative_match_state.player_data[player_index].morale = 0
 	
 	# 2) Create the Order
-	var order = Undead_Order.new(player_index, ORDER_POINTS_COST)
+	var order = Undead_Order.new(player_index, ORDER_POINTS_COST, auth_units.size(), total_damage)
 	
 	# 3) Add it to Turn summary
 	add_order_to_turn_summary(order)
