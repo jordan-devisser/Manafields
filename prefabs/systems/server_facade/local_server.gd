@@ -1742,7 +1742,12 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	# If there is a unit or terrain behind the impacted unit, deal an extra 2 Damage
 	var value = authoritative_match_state.grid_array[second_square.x][second_square.y]
 	if value in ["BT", "OT"] || value is Unit:
-		damage += 2
+		if cav_unit is Cavalry_Level1_Unit:
+			damage += 1
+		if cav_unit is Cavalry_Level2_Unit:
+			damage += 2
+		if cav_unit is Cavalry_Level3_Unit:
+			damage += 3
 	
 	if damage <= 0:
 		return
