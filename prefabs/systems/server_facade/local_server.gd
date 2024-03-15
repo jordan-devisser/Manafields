@@ -1020,6 +1020,7 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	# 8) Determine if the movement is Left/Right/Up/Down
 	var first_square
 	var second_square
+	var third_square
 	var true_destination_square
 	
 	const ABILITY_RANGE = 4
@@ -1034,10 +1035,12 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 			# Target is below
 			first_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1)
 			second_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 2)
+			third_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 3)
 		elif auth_target.grid_xy.y < auth_unit.grid_xy.y: 
 			# Target is above
 			first_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1)
 			second_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 2)
+			third_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 3)
 	elif auth_unit.grid_xy.y == auth_target.grid_xy.y:
 		# Check that the distance on the shared axis is within the ability range
 		if !(abs(auth_unit.grid_xy.y - auth_target.grid_xy.y) <= ABILITY_RANGE):
@@ -1048,15 +1051,17 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 			# Target is to the right
 			first_square = Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y)
 			second_square = Vector2(auth_target.grid_xy.x - 2, auth_target.grid_xy.y)
+			third_square = Vector2(auth_target.grid_xy.x - 3, auth_target.grid_xy.y)
 		elif auth_target.grid_xy.x < auth_unit.grid_xy.x:
 			# Target is to the left
 			first_square = Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y)
 			second_square = Vector2(auth_target.grid_xy.x + 2, auth_target.grid_xy.y)
+			third_square = Vector2(auth_target.grid_xy.x + 3, auth_target.grid_xy.y)
 	else:
 		print("SERVER FACADE: DEBUG - Attempted to resolve Warmaster Ability, but target was not found to share a cardinal direction with Warmaster!")
 		return
 	
-	# 9) Check if the first square is empty, if so, deny the action
+	# 9) Check if the first square is empty, if not, deny the action
 	if is_within_grid(first_square):
 			if authoritative_match_state.grid_array[first_square.x][first_square.y] not in [0]:
 				print("SERVER FACADE: DEBUG - Attempted to resolve Warmaster Ability, but the first square was blocked!")
@@ -1067,7 +1072,11 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 		if authoritative_match_state.grid_array[second_square.x][second_square.y] not in [0]:
 			true_destination_square = first_square
 		else:
-			true_destination_square = second_square
+			# Check if the third square is empty, if not, use the second square, else use the third square
+			if authoritative_match_state.grid_array[third_square.x][third_square.y] not in [0]:
+				true_destination_square = second_square
+			else:
+				true_destination_square = third_square
 
 	# ORDER VALIDATED! NOW RESOLVE
 	
