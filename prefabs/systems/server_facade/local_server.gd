@@ -939,118 +939,85 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 	push_up.sort_custom(func(a,b): return a.grid_xy.y < b.grid_xy.y)
 	push_down.sort_custom(func(a,b): return a.grid_xy.y > b.grid_xy.y)
 
-	# For each of these now ordered groups, resolve the moves in order
-	var num_pushes_resolved : int = 0
+	# Queue these moves, with their potential destination squares
+	var moves = [] # Array of Dicts, schema: { target : Unit, first_square : Vector2, second_square : Vector2, third_square : Vector2 }
 
 	for target in push_right:
-		var first_square = Vector2(target.grid_xy.x + 1, target.grid_xy.y)
-		var second_square = Vector2(target.grid_xy.x + 2, target.grid_xy.y)
-		var third_square = Vector2(target.grid_xy.x + 3, target.grid_xy.y)
-
-		var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
-		if first_value not in [0]:
-			# Nowhere for this unit to move - skip them entirely
-			break
-		
-		var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
-		if second_value not in [0]:
-			# No second square for this unit to move into - resolve move to first square
-			resolve_move_unit(target, first_square)
-			num_pushes_resolved += 1
-			break
-		
-		var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
-		if third_value not in [0]:
-			# No third square available, move to second
-			resolve_move_unit(target, second_square)
-			num_pushes_resolved += 1
-			break
-		else:
-			resolve_move_unit(target, third_square)
-			num_pushes_resolved += 1
-			break
+		moves.append({
+			"target": target,
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+		})
 	
 	for target in push_left:
-		var first_square = Vector2(target.grid_xy.x - 1, target.grid_xy.y)
-		var second_square = Vector2(target.grid_xy.x - 2, target.grid_xy.y)
-		var third_square = Vector2(target.grid_xy.x - 3, target.grid_xy.y)
-
-		var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
-		if first_value not in [0]:
-			# Nowhere for this unit to move - skip them entirely
-			break
-		
-		var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
-		if second_value not in [0]:
-			# No second square for this unit to move into - resolve move to first square
-			resolve_move_unit(target, first_square)
-			num_pushes_resolved += 1
-			break
-		
-		var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
-		if third_value not in [0]:
-			# No third square available, move to second
-			resolve_move_unit(target, second_square)
-			num_pushes_resolved += 1
-			break
-		else:
-			resolve_move_unit(target, third_square)
-			num_pushes_resolved += 1
-			break
+		moves.append({
+			"target": target,
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+		})
 	
 	for target in push_up:
-		var first_square = Vector2(target.grid_xy.x, target.grid_xy.y - 1)
-		var second_square = Vector2(target.grid_xy.x, target.grid_xy.y - 2)
-		var third_square = Vector2(target.grid_xy.x, target.grid_xy.y - 3)
-
-		var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
-		if first_value not in [0]:
-			# Nowhere for this unit to move - skip them entirely
-			break
-		
-		var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
-		if second_value not in [0]:
-			# No second square for this unit to move into - resolve move to first square
-			resolve_move_unit(target, first_square)
-			num_pushes_resolved += 1
-			break
-		
-		var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
-		if third_value not in [0]:
-			# No third square available, move to second
-			resolve_move_unit(target, second_square)
-			num_pushes_resolved += 1
-			break
-		else:
-			resolve_move_unit(target, third_square)
-			num_pushes_resolved += 1
-			break
-
+		moves.append({
+			"target": target,
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+		})
+	
 	for target in push_down:
-		var first_square = Vector2(target.grid_xy.x, target.grid_xy.y + 1)
-		var second_square = Vector2(target.grid_xy.x, target.grid_xy.y + 2)
-		var third_square = Vector2(target.grid_xy.x, target.grid_xy.y + 3)
+		moves.append({
+			"target": target,
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+		})
 
-		var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
-		if first_value not in [0]:
-			# Nowhere for this unit to move - skip them entirely
+	# Resolve these moves
+	var num_pushes_resolved : int = 0
+
+	for move in moves:
+		var target : Unit = move.target
+		var first_square : Vector2 = move.first_square
+		var second_square : Vector2 = move.second_square
+		var third_square : Vector2 = move.third_square
+
+		if is_within_grid(first_square):
+			var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
+			if first_value not in [0]:
+				# Nowhere for this unit to move - skip them entirely
+				break
+		else:
 			break
 		
-		var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
-		if second_value not in [0]:
+		if is_within_grid(second_square):
+			var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+			if second_value not in [0]:
+				# No second square for this unit to move into - resolve move to first square
+				resolve_move_unit(target, first_square)
+				num_pushes_resolved += 1
+				break
+		else:
 			# No second square for this unit to move into - resolve move to first square
 			resolve_move_unit(target, first_square)
 			num_pushes_resolved += 1
 			break
 		
-		var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
-		if third_value not in [0]:
+		if is_within_grid(third_square):
+			var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
+			if third_value not in [0]:
+				# No third square available, move to second
+				resolve_move_unit(target, second_square)
+				num_pushes_resolved += 1
+				break
+			else:
+				resolve_move_unit(target, third_square)
+				num_pushes_resolved += 1
+				break
+		else:
 			# No third square available, move to second
 			resolve_move_unit(target, second_square)
-			num_pushes_resolved += 1
-			break
-		else:
-			resolve_move_unit(target, third_square)
 			num_pushes_resolved += 1
 			break
 	
