@@ -1,4 +1,4 @@
-extends Scenario_Data
+extends Scenario_Hell_Biome
 class_name Scenario_The_Crucible
 
 var PLAYER_0_DEPLOYMENT_RECTS : Array = [[Vector2(0,16), Vector2(22,18)], [Vector2(0,13), Vector2(2,15)], [Vector2(20,13), Vector2(22,15)]] # Array of Array[Vector2, Vector2]
@@ -22,5 +22,14 @@ var OPEN_TERRAIN_RECTS : Array = [
 var GRID_WIDTH : int = 23
 var GRID_HEIGHT : int = 19
 
+var METEORS : Array = [
+	[Vector2(8,13), Vector2(14,5)],
+	[Vector2(7,6), Vector2(15,12)],
+	[Vector2(6,10), Vector2(16,8)],
+	[Vector2(3,6), Vector2(19,12)],
+	[Vector2(5,13), Vector2(17,5)],
+	[Vector2(8,9), Vector2(14,9)]
+]
+
 func _init():
-	super(PLAYER_0_DEPLOYMENT_RECTS, PLAYER_1_DEPLOYMENT_RECTS, OBJECTIVE_CENTRE_SQUARES, BLOCKING_TERRAIN_RECTS, OPEN_TERRAIN_RECTS, GRID_WIDTH, GRID_HEIGHT)
+	super(PLAYER_0_DEPLOYMENT_RECTS, PLAYER_1_DEPLOYMENT_RECTS, OBJECTIVE_CENTRE_SQUARES, BLOCKING_TERRAIN_RECTS, OPEN_TERRAIN_RECTS, GRID_WIDTH, GRID_HEIGHT, METEORS)

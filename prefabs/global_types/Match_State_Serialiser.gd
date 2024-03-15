@@ -135,8 +135,10 @@ static func scenario_data_to_dict(data : Scenario_Data) -> Dictionary:
 		output["custom_class"] = "Scenario_The_Tombstones"
 	elif data is Scenario_The_Ritual_Grounds:
 		output["custom_class"] = "Scenario_The_Ritual_Grounds"
+		output["current_meteor_index"] = data.current_meteor_index
 	elif data is Scenario_The_Crucible:
 		output["custom_class"] = "Scenario_The_Crucible"
+		output["current_meteor_index"] = data.current_meteor_index
 	elif data is Scenario_The_Temple:
 		output["custom_class"] = "Scenario_The_Temple"
 	elif data is Scenario_The_Prison:
@@ -501,8 +503,10 @@ static func scenario_data_from_dict(dict : Dictionary) -> Scenario_Data:
 		output = Scenario_The_Tombstones.new()
 	elif dict["custom_class"] == "Scenario_The_Ritual_Grounds":
 		output = Scenario_The_Ritual_Grounds.new()
+		output.current_meteor_index = dict["current_meteor_index"]
 	elif dict["custom_class"] == "Scenario_The_Crucible":
 		output = Scenario_The_Crucible.new()
+		output.current_meteor_index = dict["current_meteor_index"]
 	elif dict["custom_class"] == "Scenario_The_Temple":
 		output = Scenario_The_Temple.new()
 	elif dict["custom_class"] == "Scenario_The_Prison":

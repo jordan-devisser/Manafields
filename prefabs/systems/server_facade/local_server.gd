@@ -2309,6 +2309,21 @@ func roll_new_turn(): # Apart from initialising game loop, this is the only time
 	# resolve start-of-turn objective healing
 	resolve_objective_healing()
 
+	# IF HELL BIOME: Resolve meteors (only after each player has had a turn)
+	if authoritative_match_state.scenario is Scenario_Hell_Biome:
+		if authoritative_match_state.game_summary.size() % 2 != 0:
+			var meteor_squares = authoritative_match_state.scenario.get_meteor_squares()
+
+			# Check each square, deal damage to any units found
+			for square in meteor_squares:
+				var value = authoritative_match_state.grid_array[square.x][square.y]
+
+				if value is Unit:
+					resolve_unit_damage(value, authoritative_match_state.scenario.METEOR_DAMAGE)
+			
+			# Afterwards, randomise the meteors
+			authoritative_match_state.scenario.randomize_meteors()
+
 func is_within_grid(coords : Vector2):
 	var width_ok = coords.x >= 0 && coords.x < authoritative_match_state.scenario.grid_width
 	var height_ok = coords.y >= 0 && coords.y < authoritative_match_state.scenario.grid_height
