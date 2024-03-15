@@ -352,7 +352,15 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	var east = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y)
 	var west = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y)
 	
-	legal_fight_squares = [north, south, east, west]
+	if evaluate_can_fight_diagonally(auth_attacker):
+		var northeast = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y - 1)
+		var northwest = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y - 1)
+		var southeast = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y + 1)
+		var southwest = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y + 1)
+
+		legal_fight_squares = [north, northeast, northwest, south, southeast, southwest, east, west]
+	else:
+		legal_fight_squares = [north, south, east, west]
 	
 	if auth_target.grid_xy not in legal_fight_squares:
 		print("SERVER FACADE: DEBUG - Attempted to target an invalid unit with a Fight Order!")
@@ -497,8 +505,6 @@ func resolve_fight_order(player_index : int):
 		resolve_dead_unit(auth_target)
 	elif authoritative_match_state.pending_combat_data.total_damage > 0:
 		resolve_unit_damage(auth_target, authoritative_match_state.pending_combat_data.total_damage)
-		if auth_target is Infantry_Unit:
-			resolve_infantry_damage_reflection(auth_target, auth_attacker)
 	
 	# 6) Remove all pending combat roll state
 	reset_pending_combat_state()
@@ -1418,6 +1424,18 @@ func evaluate_ability_cost(unit_data : Hero_Unit):
 	else:
 		return 1
 
+func evaluate_can_fight_diagonally(unit_data : Unit):
+	if !unit_data is Infantry_Unit:
+		return false
+	
+	var moved_this_turn : bool = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Move_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				moved_this_turn = true
+	
+	return moved_this_turn
+
 func resolve_shoot_order(player_index : int):
 	# QUESTION 1) Is there a Combat Order pending resolution?
 	if authoritative_match_state.pending_combat_data == null:
@@ -1784,20 +1802,6 @@ func resolve_unit_damage(unit_data : Unit, damage_amount : int):
 		
 	unit_data.hp_lost += damage_amount
 	authoritative_match_state.events_this_turn.append(Unit_Damaged_Event.new(unit_data.instance_id, damage_amount))
-
-func resolve_infantry_damage_reflection(infantry_unit : Infantry_Unit, target : Unit):
-	var damage : int = 0
-	const ADDITIONAL_DAMAGE = 1
-	
-	match infantry_unit.unit_name:
-		"infantry_level1":
-			damage = 1 + ADDITIONAL_DAMAGE
-		"infantry_level2":
-			damage = 2 + ADDITIONAL_DAMAGE
-		"infantry_level3":
-			damage = 3 + ADDITIONAL_DAMAGE
-	
-	resolve_unit_damage(target, damage)
 
 func resolve_dead_unit(unit_data : Unit):
 	# 1) Add unit to dead units tray

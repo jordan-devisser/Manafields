@@ -1053,6 +1053,18 @@ func evaluate_can_fight(unit_data : Unit, fight_cost : int):
 	
 	return has_order_points && !fought_this_turn
 
+func evaluate_can_fight_diagonally(unit_data : Unit):
+	if !unit_data is Infantry_Unit:
+		return false
+	
+	var moved_this_turn : bool = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Move_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				moved_this_turn = true
+	
+	return moved_this_turn
+
 func evaluate_shoot_cost(unit_data : Unit):
 	var shoot_cost = 2
 	

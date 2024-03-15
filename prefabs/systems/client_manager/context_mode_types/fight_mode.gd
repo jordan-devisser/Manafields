@@ -39,12 +39,24 @@ func get_fight_squares(unit : Unit):
 	
 	var fight_squares = []
 	
-	var north = Vector2(x, y - 1)
-	var east = Vector2(x + 1, y)
-	var south = Vector2(x, y + 1)
-	var west = Vector2(x - 1, y)
-	
-	fight_squares = [north, south, east, west]
+	if client_manager.evaluate_can_fight_diagonally(unit):
+		var northwest = Vector2(x - 1, y - 1)
+		var north = Vector2(x, y - 1)
+		var northeast = Vector2(x + 1, y - 1)
+		var east = Vector2(x + 1, y)
+		var southeast = Vector2(x + 1, y + 1)
+		var south = Vector2(x, y + 1)
+		var southwest = Vector2(x - 1, y + 1)
+		var west = Vector2(x - 1, y)
+
+		fight_squares = [northwest, north, northeast, east, southeast, south, southwest, west]
+	else:
+		var north = Vector2(x, y - 1)
+		var east = Vector2(x + 1, y)
+		var south = Vector2(x, y + 1)
+		var west = Vector2(x - 1, y)
+
+		fight_squares = [north, south, east, west]
 	
 	var squares_to_remove = []
 
