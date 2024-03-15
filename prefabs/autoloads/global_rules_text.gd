@@ -15,7 +15,7 @@ const FACTION_RULES = {
 	},
 	"undead": {
 		"passive": "Whenever an enemy non-Zombie unit dies within 5 squares of an Undead Hero, it returns as a Zombie.",
-		"ability": "The first 3 March Orders issued this turn cost 0 OP and 0 Morale."
+		"ability": "Pick 3 Zombie units, they are each destroyed and deal 3 Damage to all adjacent units (friend or foe)."
 	}
 }
 
