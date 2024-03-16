@@ -28,7 +28,11 @@ var METEORS : Array = [
 	[Vector2(6,10), Vector2(16,8)],
 	[Vector2(3,6), Vector2(19,12)],
 	[Vector2(5,13), Vector2(17,5)],
-	[Vector2(8,9), Vector2(14,9)]
+	[Vector2(8,9), Vector2(14,9)],
+	[Vector2(2,8), Vector2(20,10)],
+	[Vector2(9,10), Vector2(13,8)],
+	[Vector2(6,8), Vector2(16,10)],
+	[Vector2(4,7), Vector2(18,11)]
 ]
 
 func _init():
