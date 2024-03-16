@@ -290,6 +290,9 @@ static func pending_combat_data_to_dict(data : Pending_Combat_Data) -> Dictionar
 	output["to_break_results"] = to_break_results
 	
 	output["total_damage"] = data.total_damage as int
+
+	output["num_auto_6_to_hit"] = data.num_auto_6_to_hit
+	output["num_auto_6_to_break"] = data.num_auto_6_to_break
 	
 	return output
 
@@ -641,13 +644,16 @@ static func pending_combat_data_from_dict(dict : Dictionary) -> Pending_Combat_D
 		to_break_results.append(result)
 	
 	var total_damage = dict["total_damage"]
+
+	var num_auto_6_to_hit = dict["num_auto_6_to_hit"]
+	var num_auto_6_to_break = dict["num_auto_6_to_break"]
 	
 	var output : Pending_Combat_Data
 	
 	if dict["custom_class"] == "Pending_Melee_Data":
-		output = Pending_Melee_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage)
+		output = Pending_Melee_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage, num_auto_6_to_hit, num_auto_6_to_break)
 	elif dict["custom_class"] == "Pending_Shoot_Data":
-		output = Pending_Shoot_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage)
+		output = Pending_Shoot_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage, num_auto_6_to_hit, num_auto_6_to_break)
 	
 	return output
 

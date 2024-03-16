@@ -18,10 +18,13 @@ var to_hit_results : Array # Array of integers 1-6
 var to_break_results : Array # Array of integers 1-6
 var total_damage : int
 
+var num_auto_6_to_hit : int
+var num_auto_6_to_break : int
+
 func _init(attacking_player_id : int, attacker_instance_id : String, target_instance_id : String,
 buff_to_hit : bool, buff_to_break : bool, buff_to_armour : bool,
 to_hit_target : int, to_break_target : int, damage_per_dice : int, to_hit_results : Array, to_break_results : Array,
-total_damage : int):
+total_damage : int, num_auto_6_to_hit : int, num_auto_6_to_break : int):
 	self.attacking_player_id = attacking_player_id
 	
 	self.attacker_instance_id = attacker_instance_id
@@ -38,4 +41,7 @@ total_damage : int):
 	self.to_hit_results = to_hit_results
 	self.to_break_results = to_break_results
 	self.total_damage = total_damage
+
+	self.num_auto_6_to_hit = num_auto_6_to_hit
+	self.num_auto_6_to_break = num_auto_6_to_break
 
