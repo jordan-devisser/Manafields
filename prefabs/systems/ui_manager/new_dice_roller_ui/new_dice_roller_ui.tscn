@@ -1541,6 +1541,92 @@ size_flags_horizontal = 3
 texture = ExtResource("17_b7fqs")
 stretch_mode = 4
 
+[node name="Face_6_Auto_Spawns" type="HBoxContainer" parent="Dice_Container/Delete_6_Button"]
+modulate = Color(1, 0.913725, 0.392157, 1)
+layout_mode = 0
+offset_left = 39.0
+offset_right = 295.0
+offset_bottom = 16.0
+theme_override_constants/separation = -21
+
+[node name="Dice_Spawn" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn2" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn3" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn4" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn5" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn6" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn7" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn8" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn9" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn10" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn11" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn12" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
+[node name="Dice_Spawn13" type="TextureRect" parent="Dice_Container/Delete_6_Button/Face_6_Auto_Spawns"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("16_u3ueo")
+stretch_mode = 4
+
 [node name="Roll_To_Hit_Button" type="Button" parent="."]
 visible = false
 layout_mode = 2
@@ -1644,6 +1730,7 @@ vertical_alignment = 1
 
 [node name="Total_Damage_Label" type="Label" parent="."]
 visible = false
+layout_mode = 0
 offset_left = 95.0
 offset_top = 66.0
 offset_right = 385.0

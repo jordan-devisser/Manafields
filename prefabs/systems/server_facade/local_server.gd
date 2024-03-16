@@ -2019,54 +2019,60 @@ func complete_turn_summary(turn_score : int):
 	authoritative_match_state.game_summary[-1].turn_complete = true
 
 func get_num_infantry_auto_hits(unit_data : Infantry_Unit):
+	var num_auto_hits : int = 0
 	# Unit must have been targeted by a Fight Order last turn
 
 	# If we are on the first turn of the game, we can assume this is false
 	if authoritative_match_state.game_summary.size() < 2:
-		return 0
+		num_auto_hits = 0
 
 	for order in authoritative_match_state.game_summary[-2].orders:
 		if order is Fight_Order:
 			if order.target_instance_id == unit_data.instance_id:
 				if unit_data is Infantry_Level1_Unit:
-					return 1
+					num_auto_hits = 1
 				elif unit_data is Infantry_Level2_Unit:
-					return 2
+					num_auto_hits = 2
 				elif unit_data is Infantry_Level3_Unit:
-					return 3
+					num_auto_hits = 3
+	
+	return num_auto_hits
 
 func get_num_archers_auto_hits(unit_data : Archers_Unit):
+	var num_auto_hits : int = 0
 	# Unit must not have received any orders this turn or last turn
 
 	# If we are not on at least the 3rd turn of the game, assume false
 	if authoritative_match_state.game_summary.size() < 3:
-		return 0
+		num_auto_hits = 0
+	else:
+		# Set the archers auto hit value, and then remove it if any conditions are broken
+		if unit_data is Archers_Level1_Unit:
+			num_auto_hits = 1
+		elif unit_data is Archers_Level2_Unit:
+			num_auto_hits = 2
+		elif unit_data is Archers_Level3_Unit:
+			num_auto_hits = 3
+		
+		# Previous turn check
+		for order in authoritative_match_state.game_summary[-3].orders:
+			if order is Combat_Order:
+				if order.attacker_instance_id == unit_data.instance_id:
+					num_auto_hits = 0
+			elif order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					num_auto_hits = 0
+		
+		# Current turn check
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Combat_Order:
+				if order.attacker_instance_id == unit_data.instance_id:
+					num_auto_hits = 0
+			elif order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					num_auto_hits = 0
 	
-	# Previous turn check
-	for order in authoritative_match_state.game_summary[-3].orders:
-		if order is Combat_Order:
-			if order.attacker_instance_id == unit_data.instance_id:
-				return 0
-		elif order is Move_Order:
-			if order.receiving_unit_instance_id == unit_data.instance_id:
-				return 0
-	
-	# Current turn check
-	for order in authoritative_match_state.game_summary[-1].orders:
-		if order is Combat_Order:
-			if order.attacker_instance_id == unit_data.instance_id:
-				return 0
-		elif order is Move_Order:
-			if order.receiving_unit_instance_id == unit_data.instance_id:
-				return 0
-	
-	# Reaching this implies that the unit has received no orders on last turn or this turn
-	if unit_data is Archers_Level1_Unit:
-		return 1
-	elif unit_data is Archers_Level2_Unit:
-		return 2
-	elif unit_data is Archers_Level3_Unit:
-		return 3
+	return num_auto_hits
 
 # Never recycle a unit passed from a client back into AUTH STATE - always fetch it from AUTH STATE
 func get_authoritative_unit(submitted_unit : Unit):

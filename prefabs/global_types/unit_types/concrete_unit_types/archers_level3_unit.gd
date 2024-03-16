@@ -3,7 +3,7 @@ class_name Archers_Level3_Unit
 
 const UNIT_NAME = "archers_level3"
 const PRETTY_NAME = "Archers ***"
-const POINTS_COST = 55
+const POINTS_COST = 50
 
 const HP_TOTAL = 12
 const SPEED = 3

@@ -47,7 +47,7 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 func pressed_confirm() -> bool:
 	if selected_units.size() > 0:
 		client_manager.submit_action_undead_ability(selected_units)
-		return true
+	return true
 
 func pressed_cancel() -> bool:
 	# Abort context
