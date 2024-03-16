@@ -1876,13 +1876,17 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 		# ON ICE MAPS: Resolve slide
 		var second_unit_slide_event : Unit_Moved_Event = null
 		if authoritative_match_state.scenario is Scenario_Ice_Biome:
-			# 1) Determine whether the move was 3+ squares in a straight line
+			# 1) Determine whether the move was 2+ squares in a straight line
 			var straight_line : bool = false
+			var two_squares_min : bool = false
 			var first_square
 			var second_square
 
 			if old_pos.x == new_pos.x:
 				straight_line = true
+				if abs(old_pos.y - new_pos.y) >= 2:
+					two_squares_min = true
+
 				if old_pos.y > new_pos.y:
 					# MOVING UP
 					first_square = Vector2(new_pos.x, new_pos.y - 1)
@@ -1893,6 +1897,9 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 					second_square = Vector2(new_pos.x, new_pos.y + 2)
 			elif old_pos.y == new_pos.y:
 				straight_line = true
+				if abs(old_pos.x - new_pos.x) >= 2:
+					two_squares_min = true
+
 				if old_pos.x > new_pos.x:
 					# MOVING LEFT
 					first_square = Vector2(new_pos.x - 1, new_pos.y)
