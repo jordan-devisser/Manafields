@@ -385,6 +385,19 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
+
+	# If the attack is an Infantry unit, determine the number of automatic 6's To Hit they are eligible for
+	var num_auto_hits : int = 0
+	if auth_attacker is Infantry_Unit:
+		num_auto_hits = get_num_infantry_auto_hits(auth_attacker)
+
+	# Apply auto-sixes
+	if num_auto_hits > 0 && num_auto_hits <= num_dice:
+		for i in range(0, num_auto_hits):
+			TO_HIT_RESULTS[i] = 6
+	elif num_auto_hits > 0 && num_auto_hits > num_dice:
+		for i in range(0, num_dice):
+			TO_HIT_RESULTS[i] = 6
 	
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.melee.to_hit
@@ -406,6 +419,9 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int)
 	
+	# PLACEHOLDER - no auto breaks exist in the rules yet
+	var num_auto_breaks : int = 0
+
 	# 9) Inspect To Break results, taking modifiers into account, determine number of successes
 	var num_to_break_successes = count_successful_rolls(TO_BREAK_RESULTS, to_break_target)
 	
@@ -426,7 +442,7 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	# 1) Generate pending combat data
 	var data = Pending_Melee_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
 	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, (auth_attacker.melee.damage + bonus_damage), TO_HIT_RESULTS,
-	TO_BREAK_RESULTS, TOTAL_DAMAGE)
+	TO_BREAK_RESULTS, TOTAL_DAMAGE, num_auto_hits, num_auto_breaks)
 	authoritative_match_state.pending_combat_data = data
 
 	# 2) Send new state to client
@@ -625,6 +641,19 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
 	
+	# If the attacker is an Archers unit, determine the number of automatic 6's To Hit they are eligible for
+	var num_auto_hits : int = 0
+	if auth_attacker is Archers_Unit:
+		num_auto_hits = get_num_archers_auto_hits(auth_attacker)
+
+	# Apply auto-sixes
+	if num_auto_hits > 0 && num_auto_hits <= num_dice:
+		for i in range(0, num_auto_hits):
+			TO_HIT_RESULTS[i] = 6
+	elif num_auto_hits > 0 && num_auto_hits > num_dice:
+		for i in range(0, num_dice):
+			TO_HIT_RESULTS[i] = 6
+
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.shooting.to_hit
 	var buff_to_hit = objective_to_hit_buff_applies(auth_attacker)
@@ -639,6 +668,9 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# 5) Roll the successes again To Break, receive results as an Array of ints
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
+	# PLACEHOLDER - no auto break rules in place yet
+	var num_auto_breaks : int = 0
+
 	# 6) Determine if the target has +1 To Armour
 	var buff_to_armour = false
 	
@@ -656,7 +688,7 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# 1) Generate pending combat data
 	var data = Pending_Shoot_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
 	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, (auth_attacker.shooting.damage + (unit_has_advantage(auth_attacker, auth_target) as int)), TO_HIT_RESULTS,
-	TO_BREAK_RESULTS, TOTAL_DAMAGE)
+	TO_BREAK_RESULTS, TOTAL_DAMAGE, num_auto_hits, num_auto_breaks)
 	authoritative_match_state.pending_combat_data = data
 	
 	# 4) Send new state to client
