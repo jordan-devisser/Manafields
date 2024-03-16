@@ -25,7 +25,7 @@ func get_context_name() -> String:
 	return "Undead_Faction_Mode"
 
 func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
-	if unit_data in eligible_units && selected_units.size() < 3:
+	if unit_data in eligible_units && unit_data not in selected_units && selected_units.size() < 3:
 		selected_units.append(unit_data)
 		ui_manager.disable_confirm_button(false)
 
