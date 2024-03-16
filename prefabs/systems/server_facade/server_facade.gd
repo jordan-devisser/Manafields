@@ -38,8 +38,8 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 func submit_action_end_turn(player_index : int):
 	server.submit_action_end_turn(player_index)
 
-func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	server.submit_action_march(submittable_moves, player_index)
+func submit_action_march(submitted_unit_instance_id : String, player_index : int, coords : Vector2): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+	server.submit_action_march(submitted_unit_instance_id, player_index, coords)
 
 func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
 	server.submit_action_cleric_ability(submitted_unit_instance_id, player_index, submitted_target_instance_id)
@@ -50,8 +50,8 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 func submit_action_warmaster_ability(submitted_unit_instance_id : String, submitted_target_instance_id : String, player_index : int):
 	server.submit_action_warmaster_ability(submitted_unit_instance_id, submitted_target_instance_id, player_index)
 
-func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int, submittable_moves : Array): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	server.submit_action_drummer_ability(submitted_unit_instance_id, player_index, submittable_moves)
+func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int):
+	server.submit_action_drummer_ability(submitted_unit_instance_id, player_index)
 
 func submit_action_humans_ability(player_index : int):
 	server.submit_action_humans_ability(player_index)
@@ -59,8 +59,8 @@ func submit_action_humans_ability(player_index : int):
 func submit_action_orcs_ability(player_index : int):
 	server.submit_action_orcs_ability(player_index)
 
-func submit_action_undead_ability(player_index : int):
-	server.submit_action_undead_ability(player_index)
+func submit_action_undead_ability(submittable_units : Array, player_index : int):
+	server.submit_action_undead_ability(submittable_units, player_index)
 
 func submit_action_elves_ability(player_index : int, submittable_moves : Array): # schema { 'unit': String (instance_id), 'new_pos': Vector2 }
 	server.submit_action_elves_ability(player_index, submittable_moves)

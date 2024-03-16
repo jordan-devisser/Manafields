@@ -39,7 +39,7 @@ func get_fight_squares(unit : Unit):
 	
 	var fight_squares = []
 	
-	if unit is Infantry_Unit:
+	if client_manager.evaluate_can_fight_diagonally(unit):
 		var northwest = Vector2(x - 1, y - 1)
 		var north = Vector2(x, y - 1)
 		var northeast = Vector2(x + 1, y - 1)
@@ -48,14 +48,14 @@ func get_fight_squares(unit : Unit):
 		var south = Vector2(x, y + 1)
 		var southwest = Vector2(x - 1, y + 1)
 		var west = Vector2(x - 1, y)
-		
+
 		fight_squares = [northwest, north, northeast, east, southeast, south, southwest, west]
 	else:
 		var north = Vector2(x, y - 1)
 		var east = Vector2(x + 1, y)
 		var south = Vector2(x, y + 1)
 		var west = Vector2(x - 1, y)
-		
+
 		fight_squares = [north, south, east, west]
 	
 	var squares_to_remove = []
@@ -110,10 +110,12 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	var target = self.target_unit
 	var num_dice = client_manager.get_num_attacks(self.selected_unit)
 	var to_hit_target = client_manager.get_melee_to_hit_target(self.selected_unit)
+	var num_auto_hits = client_manager.get_num_auto_hits(self.selected_unit, "Fight Order")
+	var num_auto_breaks = client_manager.get_num_auto_breaks(self.selected_unit)
 	var to_break_target = client_manager.get_to_break_target(self.target_unit)
 	var damage = client_manager.get_melee_damage(self.selected_unit, self.target_unit)
 	
-	self.summary.init_summary("Fight Order", order_cost, attacker, target, num_dice, to_hit_target, to_break_target, damage)
+	self.summary.init_summary("Fight Order", order_cost, attacker, target, num_dice, to_hit_target, num_auto_hits, to_break_target, num_auto_breaks, damage)
 	self.summary.connect("pressed_cancel", Callable(client_manager, "_on_event_bus_cancel_button_pressed"))
 	self.summary.connect("pressed_confirm", Callable(client_manager, "_on_event_bus_confirm_button_pressed"))
 	

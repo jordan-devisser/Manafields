@@ -30,9 +30,10 @@ var grid_array : Array
 var next_instance_id : int = 0
 
 const MAX_ORDER_POINTS : int = 3
+const FIRST_TURN_ORDER_POINTS : int = 2
 const WIN_CON_POINTS_LEAD : int = 12
 
-const STARTING_MORALE : int = 2
+const STARTING_MORALE : int = 0
 const MORALE_PER_KILL : int = 1
 const MAX_MORALE : int = 5
 

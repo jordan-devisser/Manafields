@@ -258,27 +258,29 @@ func submit_action_move_unit(submitted_unit_instance_id : String, player : int, 
 	continue_game_loop(false)
 
 func evaluate_move_cost(unit_data: Unit):
-	var move_cost = 1
+	var move_cost = 0
+	var ENEMY_RANGE = 4
+	
+	# Move Order costs 1 if there are enemies within 4
+	var enemies = get_enemies_in_range(unit_data, ENEMY_RANGE)
+	if enemies.size() > 0 && !unit_data is Zombie_Unit:
+		move_cost = 1
 
-	var x = unit_data.grid_xy.x
-	var y = unit_data.grid_xy.y
+	# Move Order costs 1 if unit has received any other orders this turn
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Combat_Order:
+			if order.attacker_instance_id == unit_data.instance_id:
+				move_cost = 1
+		elif order is Move_Order || order is Ability_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				move_cost = 1
 	
-	var north = Vector2(x, y - 1)
-	var south = Vector2(x, y + 1)
-	var east = Vector2(x + 1, y)
-	var west = Vector2(x - 1, y)
+	# Move Order costs 2 if unit is adjacent to an enemy
+	var enemies_adjacent = get_adjacent_enemies(unit_data, false).size() > 0
+	if enemies_adjacent:
+		move_cost = 2
 	
-	var squares_to_check = [north, south, east, west]
-	
-	var adjacent_units = []
-	
-	for square in squares_to_check:
-		if is_within_grid(square):
-			if authoritative_match_state.grid_array[square.x][square.y] is Unit:
-				if authoritative_match_state.grid_array[square.x][square.y].player_index != unit_data.player_index:
-					move_cost = 2
-					break
-	
+	# Move Order resets to 0 if the elves passive is in effect
 	if unit_data.faction == "elves":
 		if elves_passive_applies(unit_data):
 			move_cost = 0
@@ -350,12 +352,12 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	var east = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y)
 	var west = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y)
 	
-	if auth_attacker is Infantry_Unit:
+	if evaluate_can_fight_diagonally(auth_attacker):
 		var northeast = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y - 1)
 		var northwest = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y - 1)
 		var southeast = Vector2(auth_attacker.grid_xy.x + 1, auth_attacker.grid_xy.y + 1)
 		var southwest = Vector2(auth_attacker.grid_xy.x - 1, auth_attacker.grid_xy.y + 1)
-		
+
 		legal_fight_squares = [north, northeast, northwest, south, southeast, southwest, east, west]
 	else:
 		legal_fight_squares = [north, south, east, west]
@@ -376,13 +378,26 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 		# Orc Troops add 5 to their dice when injured (to a max of their total HP)
 		var total = auth_attacker.hp_total
 		var remaining = total - auth_attacker.hp_lost
-		num_dice = min(total, remaining + 5)
+		num_dice = min(total, remaining + 7)
 	else:
 		# All other units subtract their lost hp from their total to determine the number of dice they roll
 		num_dice = auth_attacker.hp_total - auth_attacker.hp_lost
 	
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
+
+	# If the attack is an Infantry unit, determine the number of automatic 6's To Hit they are eligible for
+	var num_auto_hits : int = 0
+	if auth_attacker is Infantry_Unit:
+		num_auto_hits = get_num_infantry_auto_hits(auth_attacker)
+
+	# Apply auto-sixes
+	if num_auto_hits > 0 && num_auto_hits <= num_dice:
+		for i in range(0, num_auto_hits):
+			TO_HIT_RESULTS[i] = 6
+	elif num_auto_hits > 0 && num_auto_hits > num_dice:
+		for i in range(0, num_dice):
+			TO_HIT_RESULTS[i] = 6
 	
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.melee.to_hit
@@ -404,6 +419,9 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	# 8) Calculate the target (base + buff_to_armour - buff_to_break)
 	var to_break_target = auth_target.armour + (buff_to_armour as int)
 	
+	# PLACEHOLDER - no auto breaks exist in the rules yet
+	var num_auto_breaks : int = 0
+
 	# 9) Inspect To Break results, taking modifiers into account, determine number of successes
 	var num_to_break_successes = count_successful_rolls(TO_BREAK_RESULTS, to_break_target)
 	
@@ -424,7 +442,7 @@ func submit_action_fight(submitted_attacker_instance_id : String, player : int, 
 	# 1) Generate pending combat data
 	var data = Pending_Melee_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
 	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, (auth_attacker.melee.damage + bonus_damage), TO_HIT_RESULTS,
-	TO_BREAK_RESULTS, TOTAL_DAMAGE)
+	TO_BREAK_RESULTS, TOTAL_DAMAGE, num_auto_hits, num_auto_breaks)
 	authoritative_match_state.pending_combat_data = data
 
 	# 2) Send new state to client
@@ -623,6 +641,19 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# 2) Roll num dice To Hit, receive results as an Array of ints
 	var TO_HIT_RESULTS = roll_dice(num_dice)
 	
+	# If the attacker is an Archers unit, determine the number of automatic 6's To Hit they are eligible for
+	var num_auto_hits : int = 0
+	if auth_attacker is Archers_Unit:
+		num_auto_hits = get_num_archers_auto_hits(auth_attacker)
+
+	# Apply auto-sixes
+	if num_auto_hits > 0 && num_auto_hits <= num_dice:
+		for i in range(0, num_auto_hits):
+			TO_HIT_RESULTS[i] = 6
+	elif num_auto_hits > 0 && num_auto_hits > num_dice:
+		for i in range(0, num_dice):
+			TO_HIT_RESULTS[i] = 6
+
 	# 3) Determine the target value, and any buffs To Hit
 	var to_hit_target = auth_attacker.shooting.to_hit
 	var buff_to_hit = objective_to_hit_buff_applies(auth_attacker)
@@ -637,6 +668,9 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# 5) Roll the successes again To Break, receive results as an Array of ints
 	var TO_BREAK_RESULTS = roll_dice(num_to_hit_successes)
 	
+	# PLACEHOLDER - no auto break rules in place yet
+	var num_auto_breaks : int = 0
+
 	# 6) Determine if the target has +1 To Armour
 	var buff_to_armour = false
 	
@@ -654,7 +688,7 @@ func submit_action_shoot(submitted_attacker_instance_id : String, player : int, 
 	# 1) Generate pending combat data
 	var data = Pending_Shoot_Data.new(player, auth_attacker.instance_id, auth_target.instance_id,
 	buff_to_hit, false, buff_to_armour, to_hit_target, to_break_target, (auth_attacker.shooting.damage + (unit_has_advantage(auth_attacker, auth_target) as int)), TO_HIT_RESULTS,
-	TO_BREAK_RESULTS, TOTAL_DAMAGE)
+	TO_BREAK_RESULTS, TOTAL_DAMAGE, num_auto_hits, num_auto_breaks)
 	authoritative_match_state.pending_combat_data = data
 	
 	# 4) Send new state to client
@@ -682,159 +716,85 @@ func submit_action_end_turn(player_index : int):
 	if authoritative_match_state.active_player == player_index:
 		continue_game_loop(true)
 
-func submit_action_march(submittable_moves : Array, player_index : int): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
-	var ORDER_POINTS_COST = 1
-	var MORALE_COST = 1
-	
-	# 0) Is it the game loop?
+func submit_action_march(submitted_unit_instance_id : String, player : int, coords : Vector2): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+	# QUESTION 1: Is it currently the game loop?
 	if !authoritative_match_state.is_game_loop:
-		print("SERVER FACADE: DEBUG - Attempted to march, but it is not the game loop.")
+		print("SERVER FACADE: DEBUG - Attempted to March, but it is not the game loop.")
 		return
 	
-	# 1) Check that player is the active player (Otherwise: Exit method)
-	if authoritative_match_state.active_player != player_index:
-		print("SERVER FACADE: DEBUG - Attempted to march, but player was not the active player!")
+	# QUESTION 2: Is it the player's turn?
+	if !authoritative_match_state.active_player == player:
+		print("SERVER FACADE: DEBUG - Attempted to March, but local player is not active player!")
 		return
-	
-	const UNDEAD_MARCH_ORDER_NUM = 3
-	
-	# 2) If the player is Undead, and has used their Faction Ability this turn, modify the cost of this March Order up to two times
-	if authoritative_match_state.player_data[player_index].army_list.faction == "undead":
-		var undead_ability_activated = false
-		var num_march_orders = 0
-		for order in authoritative_match_state.game_summary[-1].orders:
-			if order is Undead_Order:
-				undead_ability_activated = true
-			elif order is March_Order:
-				if order.cost == 0:
-					num_march_orders += 1
 		
-		if undead_ability_activated && num_march_orders < UNDEAD_MARCH_ORDER_NUM:
-			ORDER_POINTS_COST = 0
-			MORALE_COST = 0
-
-	# 2) Check that player has enough Order Points (Otherwise: Exit method)
-	if authoritative_match_state.order_points_remaining < ORDER_POINTS_COST:
-		print("SERVER FACADE: DEBUG - Attempted to march, but player does not have enough Order Points!")
+	# QUESTION 3: Is there already a combat order pending? (FUTURE - Check for any other kind of orders that are not instantly resolved)
+	if authoritative_match_state.pending_combat_data != null:
+		print("SERVER FACADE: DEBUG - Attempted to March, but a combat roll is already pending in match state.")
+		return
+		
+	# QUESTION 3: Does this unit exist in our auth state?
+	var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id)
+	if auth_unit == null:
+		print("SERVER FACADE: DEBUG - Attempted to March, but no corresponding unit was found in auth state?")
 		return
 
-	# 3) Check that player has enough Morale (Otherwise: Exit method)
-	if authoritative_match_state.player_data[authoritative_match_state.active_player].morale < MORALE_COST:
-		print("SERVER FACADE: DEBUG - Attempted to march, but player did not have enough Morale!")
+	# QUESTION 4: Do they own this unit?
+	if !auth_unit.player_index == player:
+		print("SERVER FACADE: DEBUG - Attempted to March, but local player does not own this unit!")
 		return
-
-	# PLAYER PERMITTED TO ISSUE ORDER, NOW VALIDATE INDIVIDUAL MOVES
-
-	var completed_units : Array = [] # Array of Units
-	var spaces_taken : Array = [] # Array of Vector2
-	var spaces_freed : Array = [] # Array of Vector2
-
-	# 4) Iterate over each submitted move, validate legality. Exit entire method if any illegal moves encountered
-	for move in submittable_moves:
-		var submitted_unit_instance_id = move['unit']
-		var new_pos = move['new_pos']
-
-		# 4a) Check that corresponding auth unit exists (Otherwise: Exit method)
-		var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id) as Unit
-		if auth_unit == null:
-			print("SERVER FACADE: DEBUG - Attempted to march, but could not resolve a unit in authoritative state!")
-			return
-		
-		# 4b) Check that the unit belongs to the active player
-		if auth_unit.player_index != authoritative_match_state.active_player:
-			print("SERVER FACADE: DEBUG - Attempted to march, but submitted unit did not belong to active player!")
-			return
-		
-		# 4c) Check that no unit is repeated in the set of submitted moves
-		if auth_unit in completed_units:
-			print("SERVER FACADE: DEBUG - Attempted to march, but found a duplicate unit in submitted moves!")
-			return
-		
-		# 4d) Check that the unit was not adjacent to enemies prior to the move
-		if get_adjacent_enemies(auth_unit, false).size() > 0:
-			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted units was adjacent to enemies!")
-			return
 	
-		# 4e) Ensure that the target space is within the grid space
-		if !is_within_grid(new_pos):
-			print("SERVER FACADE: DEBUG - Attempted to march into square that is not on the grid!")
-			return
-		
-		# 4f) Check that the new position is not more than 1 square away from origin
-		var x = auth_unit.grid_xy.x
-		var y = auth_unit.grid_xy.y
-		
-		var north = Vector2(x, y - 1)
-		var south = Vector2(x, y + 1)
-		var east = Vector2(x + 1, y)
-		var west = Vector2(x - 1, y)
-		
-		if new_pos not in [north, south, east, west]:
-			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves was not cardinally adjacent!")
-			return
-		
-		# 4g) Ensure that the new position does not contain terrain
-		if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in ["BT", "OT"]:
-			print("SERVER FACADE: DEBUG - Attempted to march, but a destination square contains terrain!")
-			return
-		
-		# 4h) If the new_pos coordinates contain a Unit in match state, ensure that this pos has been registered as a freed space
-		if authoritative_match_state.grid_array[new_pos.x][new_pos.y] is Unit:
-			if new_pos not in spaces_freed:
-				print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves indicated a space that was already occupied!")
+	# QUESTION ?: Has this unit already received an order this turn? (Units cannot march if they have received other orders in the turn)
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Combat_Order:
+			if order.attacker_instance_id == auth_unit.instance_id:
+				print("SERVER FACADE: DEBUG - Attempted to March, but this unit has already received an order!")
 				return
-		
-		# 4i) Ensure that the new position is not registered as having been taken
-		if new_pos in spaces_taken:
-			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves indicated a space that was flagged as taken (during this March Order)!")
-			return
-		
-		# 4j) Ensure that the new position is not adjacent to enemies (except in the case of Zombies)
-		var new_pos_has_enemies = get_adjacent_enemies_at_position(new_pos, authoritative_match_state.active_player, true).size() > 0
-		if new_pos_has_enemies && !auth_unit is Zombie_Unit:
-			print("SERVER FACADE: DEBUG - Attempted to march, but one of the submitted moves would place a non-Zombie unit adjacent to enemies!")
-			return
-			
-		# THIS UNIT'S MARCH HAS BEEN VALIDATED!
-		# Perform the following steps to record the freed space it moved away from, the taken space it is now on, and flag this unit as having moved.
-		# The loop will then continue with the next unit.
-		
-		# 4j) Add unit to completed units
-		completed_units.append(auth_unit)
-		
-		# 4k) Add origin square to freed squares
-		spaces_freed.append(auth_unit.grid_xy)
-		
-		# 4l) If the new_pos was previously flagged as freed, remove it from freed
-		if new_pos in spaces_freed:
-			spaces_freed.erase(new_pos)
-		
-		# 4m) Add the destination new_pos to spaces taken
-		spaces_taken.append(new_pos)
+		elif order is Move_Order || order is March_Order || order is Ability_Order:
+			if order.receiving_unit_instance_id == auth_unit.instance_id:
+				print("SERVER FACADE: DEBUG - Attempted to March, but this unit has already received an order!")
+				return
+	
+	# QUESTION ?: Was the unit adjacent to enemies at the start of this move? (DO NOT include diagonals in this search)
+	if get_adjacent_enemies(auth_unit, false).size() > 0:
+		print("SERVER FACADE: DEBUG - Attempted to March, but this unit was adjacent to an enemy!")
+		return false
+	
+	# QUESTION ?: Does the destination square have enemies adjacent, INCLUDING diagonally? (SKIP if unit is a Zombie)
+	if !auth_unit is Zombie_Unit && get_adjacent_enemies_at_position(coords, player, true).size() > 0:
+		print("SERVER FACADE: DEBUG - Attempted to March, but the destination square was adjacent to an enemy!")
+		return false
 
-	# 5) Iterate over each submitted move - all of which have now been validated - and resolve them
-	for move in submittable_moves:
-		var submitted_unit_instance_id = move['unit']
-		var new_pos = move['new_pos']
-		var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id)
+	# QUESTION 5: What does it cost to Move this unit?
+	var march_cost = 0
+	
+	# QUESTION 6: Does the player have enough Order Points for the cost?
+	if authoritative_match_state.order_points_remaining < march_cost:
+		print("SERVER FACADE: DEBUG - Attempted to March, but active player does not have enough Order Points!")
+		return
+	
+	# QUESTION 7: Is the target a legal move square? (We have already ruled out destinations that are adjacent to enemies)
+	var legal_squares = get_legal_squares(player, auth_unit.speed, auth_unit.grid_xy, false, true, true, true)
+	
+	# Ensure that the destination square is in range - Also, do not allow the player to "Move" onto the square they are already on
+	if auth_unit.grid_xy == coords || coords not in legal_squares: 
+		print("SERVER FACADE: DEBUG - Attempted to March, but target square is not a legal move!")
+		return
 		
-		resolve_move_unit(auth_unit, new_pos)
+	# FOLLOWING VALIDATION:
 	
-	# 6) Subtract Order Points from player
-	resolve_subtract_order_points(ORDER_POINTS_COST, "MARCH ORDER")
+	# 1) CREATE AN ORDER SUMMARY
+	var march_order = March_Order.new(player, march_cost, auth_unit.instance_id, auth_unit.pretty_name)
+
+	# 2) RESOLVE UNIT MOVE
+	resolve_move_unit(auth_unit, coords)
 	
-	# 7) Subtract Morale from player
-	authoritative_match_state.player_data[authoritative_match_state.active_player].morale -= MORALE_COST
+	# 4) SUBTRACT MARCH COST FROM ACTIVE PLAYER'S ORDER POINTS
+	resolve_subtract_order_points(march_cost, "MARCH ORDER")
 	
-	# 8) Determine the number of units that moved, then create Order object for turn summarising
-	var num_targets = submittable_moves.size()
-	print("num targets for march order was " + str(num_targets))
-	var march_order = March_Order.new(authoritative_match_state.active_player, ORDER_POINTS_COST, MORALE_COST, num_targets)
-	
-	# 9) Add the March Order to game summary
+	# 5) ADD ORDER SUMMARY TO PLAYER'S TURN SUMMARY
 	add_order_to_turn_summary(march_order)
 	
-	# 10) Continue the game loop (false indicates that a new turn should not be forced)
+	# 5) CONTINUE GAME LOOP (CHECK FOR TURN ROTATION, CHECK FOR GAME OVER, ETC) - New state gets sent through this method call
 	continue_game_loop(false)
 
 func submit_action_cleric_ability(submitted_unit_instance_id : String, player_index : int, submitted_target_instance_id : String):
@@ -965,70 +925,139 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 	
 	# ORDER VALIDATED! NOW RESOLVE
 	
-	const ABILITY_RANGE = 4
+	const ABILITY_RANGE = 5
 	
 	# 1) Determine targets in range
 	var ability_squares = get_legal_squares(player_index, ABILITY_RANGE, auth_unit.grid_xy, false, false, false, false)
-	var push_targets = []
+	var eligible_units = []
 	for square in ability_squares:
 		var unit = get_unit_on_square(square)
 		if unit != null:
 			if unit.player_index != authoritative_match_state.active_player:
-				push_targets.append(unit)
+				eligible_units.append(unit)
 	
-	# 2) For each target, determine direction and destination square, then resolve move
-	var queued_pushes = [] # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+	# 2) Separate eligible units into the direction they will be pushed
+	var push_right = []
+	var push_left = []
+	var push_up = []
+	var push_down = []
+
+	var wizard_x = auth_unit.grid_xy.x
+	var wizard_y = auth_unit.grid_xy.y
+
+	for target in eligible_units:
+		var target_x = target.grid_xy.x
+		var target_y = target.grid_xy.y
+
+		# PUSH RIGHT IF: Target has same y, but greater x than Wizard
+		if target_y == wizard_y && target_x > wizard_x:
+			push_right.append(target)
+		
+		# PUSH LEFT IF: Target has same y, but lesser x than Wizard
+		elif target_y == wizard_y && target_x < wizard_x:
+			push_left.append(target)
+		
+		# PUSH UP IF: Target has a lesser y than Wizard
+		elif target_y < wizard_y:
+			push_up.append(target)
+		
+		# PUSH DOWN IF: Target has a greater y than Wizard
+		elif target_y > wizard_y:
+			push_down.append(target)
 	
-	for target in push_targets:
-		var origin_x = auth_unit.grid_xy.x
-		var origin_y = auth_unit.grid_xy.y
-		
-		var square_one = null
-		var square_two = null
-		
-		# If the target shares a y position with the Wizard, or has a y +1/-1, they will be pushed Left or Right depending on x difference.
-		# If the target does not share a y position, they will be pushed Up or Down depending on y difference.
-		if target.grid_xy.y == origin_y:
-			if target.grid_xy.x > origin_x:
-				square_one = Vector2(target.grid_xy.x + 1, target.grid_xy.y)
-				square_two = Vector2(target.grid_xy.x + 2, target.grid_xy.y)
-			elif target.grid_xy.x < origin_x:
-				square_one = Vector2(target.grid_xy.x - 1, target.grid_xy.y)
-				square_two = Vector2(target.grid_xy.x - 2, target.grid_xy.y)
-		elif target.grid_xy.y > origin_y:
-			square_one = Vector2(target.grid_xy.x, target.grid_xy.y + 1)
-			square_two = Vector2(target.grid_xy.x, target.grid_xy.y + 2)
-		elif target.grid_xy.y < origin_y:
-			square_one = Vector2(target.grid_xy.x, target.grid_xy.y - 1)
-			square_two = Vector2(target.grid_xy.x, target.grid_xy.y - 2)
-		
-		# If the first square is not empty, skip this iteration of the loop (the target cannot be pushed at all)
-		if is_within_grid(square_one):
-			if authoritative_match_state.grid_array[square_one.x][square_one.y] not in [0]:
+	# For each group of units, sort them by a coordinate so that they are ordered from furthest away to closest
+	push_right.sort_custom(func(a,b): return a.grid_xy.x > b.grid_xy.x)
+	push_left.sort_custom(func(a,b): return a.grid_xy.x < b.grid_xy.x)
+	push_up.sort_custom(func(a,b): return a.grid_xy.y < b.grid_xy.y)
+	push_down.sort_custom(func(a,b): return a.grid_xy.y > b.grid_xy.y)
+
+	# Queue these moves, with their potential destination squares
+	var moves = [] # Array of Dicts, schema: { target : Unit, first_square : Vector2, second_square : Vector2, third_square : Vector2 }
+
+	for target in push_right:
+		moves.append({
+			"target": target,
+			"first_square": Vector2(target.grid_xy.x + 1, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x + 2, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x + 3, target.grid_xy.y),
+		})
+	
+	for target in push_left:
+		moves.append({
+			"target": target,
+			"first_square": Vector2(target.grid_xy.x - 1, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x - 2, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x - 3, target.grid_xy.y),
+		})
+	
+	for target in push_up:
+		moves.append({
+			"target": target,
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y - 1),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y - 2),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y - 3),
+		})
+	
+	for target in push_down:
+		moves.append({
+			"target": target,
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y + 1),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y + 2),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y + 3),
+		})
+
+	# Resolve these moves
+	var num_pushes_resolved : int = 0
+
+	for move in moves:
+		var target : Unit = move.target
+		var first_square : Vector2 = move.first_square
+		var second_square : Vector2 = move.second_square
+		var third_square : Vector2 = move.third_square
+
+		if is_within_grid(first_square):
+			var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
+			if first_value not in [0]:
+				# Nowhere for this unit to move - skip them entirely
 				continue
+		else:
+			continue
 		
-		# If the second square is not empty, queue a one-square push. Otherwise, queue a two square push
-		if is_within_grid(square_two):
-			if authoritative_match_state.grid_array[square_two.x][square_two.y] not in [0]:
-				queued_pushes.append({
-					'unit': target,
-					'new_pos': square_one
-				})
+		if is_within_grid(second_square):
+			var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+			if second_value not in [0]:
+				# No second square for this unit to move into - resolve move to first square
+				resolve_move_unit(target, first_square)
+				num_pushes_resolved += 1
+				continue
+		else:
+			# No second square for this unit to move into - resolve move to first square
+			resolve_move_unit(target, first_square)
+			num_pushes_resolved += 1
+			continue
+		
+		if is_within_grid(third_square):
+			var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
+			if third_value not in [0]:
+				# No third square available, move to second
+				resolve_move_unit(target, second_square)
+				num_pushes_resolved += 1
+				continue
 			else:
-				queued_pushes.append({
-					'unit': target,
-					'new_pos': square_two
-				})
-	
-	# Iterate over the queued pushes and resolve them
-	for push in queued_pushes:
-		resolve_move_unit(push['unit'], push['new_pos'])
+				resolve_move_unit(target, third_square)
+				num_pushes_resolved += 1
+				continue
+		else:
+			# No third square available, move to second
+			resolve_move_unit(target, second_square)
+			num_pushes_resolved += 1
+			continue
 	
 	# Subtract Order Points
 	resolve_subtract_order_points(ability_cost, "ABILITY")
 	
 	# Create Order object, add it to Turn summary
-	var order = Wizard_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, queued_pushes.size())
+	var order = Wizard_Order.new(player_index, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, num_pushes_resolved)
 	add_order_to_turn_summary(order)
 	
 	# 5) Continue game loop
@@ -1092,6 +1121,7 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	# 8) Determine if the movement is Left/Right/Up/Down
 	var first_square
 	var second_square
+	var third_square
 	var true_destination_square
 	
 	const ABILITY_RANGE = 4
@@ -1106,10 +1136,12 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 			# Target is below
 			first_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1)
 			second_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 2)
+			third_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 3)
 		elif auth_target.grid_xy.y < auth_unit.grid_xy.y: 
 			# Target is above
 			first_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1)
 			second_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 2)
+			third_square = Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 3)
 	elif auth_unit.grid_xy.y == auth_target.grid_xy.y:
 		# Check that the distance on the shared axis is within the ability range
 		if !(abs(auth_unit.grid_xy.y - auth_target.grid_xy.y) <= ABILITY_RANGE):
@@ -1120,15 +1152,17 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 			# Target is to the right
 			first_square = Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y)
 			second_square = Vector2(auth_target.grid_xy.x - 2, auth_target.grid_xy.y)
+			third_square = Vector2(auth_target.grid_xy.x - 3, auth_target.grid_xy.y)
 		elif auth_target.grid_xy.x < auth_unit.grid_xy.x:
 			# Target is to the left
 			first_square = Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y)
 			second_square = Vector2(auth_target.grid_xy.x + 2, auth_target.grid_xy.y)
+			third_square = Vector2(auth_target.grid_xy.x + 3, auth_target.grid_xy.y)
 	else:
 		print("SERVER FACADE: DEBUG - Attempted to resolve Warmaster Ability, but target was not found to share a cardinal direction with Warmaster!")
 		return
 	
-	# 9) Check if the first square is empty, if so, deny the action
+	# 9) Check if the first square is empty, if not, deny the action
 	if is_within_grid(first_square):
 			if authoritative_match_state.grid_array[first_square.x][first_square.y] not in [0]:
 				print("SERVER FACADE: DEBUG - Attempted to resolve Warmaster Ability, but the first square was blocked!")
@@ -1139,7 +1173,11 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 		if authoritative_match_state.grid_array[second_square.x][second_square.y] not in [0]:
 			true_destination_square = first_square
 		else:
-			true_destination_square = second_square
+			# Check if the third square is empty, if not, use the second square, else use the third square
+			if authoritative_match_state.grid_array[third_square.x][third_square.y] not in [0]:
+				true_destination_square = second_square
+			else:
+				true_destination_square = third_square
 
 	# ORDER VALIDATED! NOW RESOLVE
 	
@@ -1156,7 +1194,7 @@ func submit_action_warmaster_ability(submitted_unit_instance_id : String, submit
 	# 5) Continue game loop
 	continue_game_loop(false)
 
-func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int, submittable_moves : Array): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+func submit_action_drummer_ability(submitted_unit_instance_id : String, player_index : int):
 	# 0) Is it the game loop?
 	if !authoritative_match_state.is_game_loop:
 		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but it is not the game loop.")
@@ -1167,7 +1205,7 @@ func submit_action_drummer_ability(submitted_unit_instance_id : String, player_i
 		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but player was not the active player!")
 		return
 	
-	# 2) Does a corresponding unit exist in auth state for the Warmaster?
+	# 2) Does a corresponding unit exist in auth state for the Drummer?
 	var auth_unit = get_unit_by_instance_id(submitted_unit_instance_id) as Unit
 	if auth_unit == null:
 			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a unit in authoritative state!")
@@ -1178,7 +1216,7 @@ func submit_action_drummer_ability(submitted_unit_instance_id : String, player_i
 		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but the specified unit is not a Hero Unit!")
 		return
 	
-	# 4) Is the unit a Warmaster?
+	# 4) Is the unit a Drummer?
 	if !auth_unit is Drummer_Unit:
 		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but the specified unit is not a Warmaster Unit!")
 		return
@@ -1200,178 +1238,46 @@ func submit_action_drummer_ability(submitted_unit_instance_id : String, player_i
 		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but player does not have enough Order Points!")
 		return
 
-	# 7) Has the correct number of moves been submitted?
-	if submittable_moves.size() > 2:
-		print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but more than two moves were submitted!")
-		return
-
-	# BASIC VALIDATION COMPLETE, NOW VALIDATE EACH MOVE IN SEQUENCE
+	# BASIC VALIDATION COMPLETE, NOW RESOLVE ALL HEALING
 	
 	const ABILITY_RANGE = 3
-	const MOVE_DISTANCE = 2
+	const NON_COMBAT_HEALING = 2
+	const COMBAT_HEALING = 3
 	
-	var completed_units = []
-	var spaces_freed = []
-	var spaces_taken = []
+	var eligible_units = []
 	
-	# Check that each submitted target was eligible
-	for move in submittable_moves:
-		# 1) Does a corresponding unit exist in auth state for the target?
-		var auth_target = get_unit_by_instance_id(move['unit']) as Unit
-		if auth_target == null:
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a receiving unit in authoritative state!")
-			return
-		
-		# 2) Has the unit already moved as part of this ability?
-		if auth_target in completed_units:
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but a single target moved twice!")
-			return
-		
-		# 3) Get all of the units in range of the drummer at this moment (note that the drummer may have changed position)
-		var drummer_pos = auth_unit.grid_xy
-		if auth_unit in completed_units:
-			drummer_pos = spaces_taken[0]
-		
-		var ability_range_squares = get_legal_squares(player_index, ABILITY_RANGE, drummer_pos, true, false, false, false)
-		var eligible_units = []
-		
-		for square in ability_range_squares:
-			var unit = get_unit_on_square(square)
-			if unit != null:
-				if unit.player_index == authoritative_match_state.active_player && unit not in completed_units:
-					if get_adjacent_enemies(unit, false).size() == 0:
-						eligible_units.append(unit)
-		
-		# 4) Ensure that the target unit was found to be eligible
-		if auth_target not in eligible_units:
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but one of the targets was found to be ineligible to move!")
-			return
-		
-		# 5) Ensure that the destination square is on the grid
-		if !is_within_grid(move['new_pos']):
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but one of the destination squares was outside of the grid!")
-			return
-
-		# 6) Assume the destination square is reachable, and update spaces_freed / spaces_taken / completed_units
-		# NOTE: This needs to be done because it is possible that the drummer has moved, which affects eligibility range checks in the next iteration
-		# Still, we do not want to resolve these moves yet until all of the submitted moves have been validated.
-		spaces_taken.append(move['new_pos'])
-		spaces_freed.append(auth_target.grid_xy)
-		completed_units.append(auth_target)
-		
-	# Now that we have confirmed that all submitted targets were eligible to receive the order, check that their path to the new position is clear
+	# Find all friendly Troops in range, add them to eligible units ONLY if they have taken damage
+	var units_in_range = get_allies_in_range(auth_unit, ABILITY_RANGE)
+	print("NUM ALLIES IN RANGE " + str(units_in_range.size()))
 	
-	completed_units = []
-	spaces_taken = []
-	spaces_freed = []
-
-	for move in submittable_moves:
-		var new_x = move['new_pos'].x
-		var new_y = move['new_pos'].y
+	for unit in units_in_range:
+		if unit.player_index != auth_unit.player_index:
+			continue
 		
-		# 1) Fetch the authorised target unit
-		var auth_target = get_unit_by_instance_id(move['unit']) as Unit
-		if auth_target == null:
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but could not resolve a receiving unit in authoritative state!")
-			return
+		if !unit is Troops_Unit:
+			continue
 		
-		# NOTE: Unfortunately we cannot use get_legal_squares() here, because that method has no awareness of our simulated freed/taken squares etc
+		if unit.hp_lost == 0:
+			continue
 		
-		# 2) Determine the direction of travel (Destination - Origin = distance along that axis) and all squares in all possible paths to that destination
-		# If the piece moved in the x direction, add the intermediate squares
-		var distance_x = new_x - auth_target.grid_xy.x
-		var distance_y = new_y - auth_target.grid_xy.y
-		
-		# Ensure that the distance moved does not exceed 2
-		if distance_x + distance_y > MOVE_DISTANCE:
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but unit attempted to move more than 2 squares.")
-			return
-		
-		var squares_in_path = []
-		
-		# If the unit moved Left/Right
-		if distance_x != 0 && distance_y == 0:
-			if distance_x == 2:
-				squares_in_path.append(Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y))
-			elif distance_x == -2:
-				squares_in_path.append(Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y))
-
-		# If the unit moved Up/Down
-		elif distance_x == 0 && distance_y != 0:
-			if distance_y == 2:
-				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1))
-			elif distance_y == -2:
-				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1))
-
-		# If the unit moved diagonally
-		elif distance_x != 0 && distance_y != 0:
-			# if destination is northwest
-			if move['new_pos'] == Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y - 1):
-				squares_in_path.append(Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y))
-				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1))
-			
-			# elif destination is northeast
-			elif move['new_pos'] == Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y - 1):
-				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y - 1))
-				squares_in_path.append(Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y))
-			
-			# elif destination is southeast
-			elif move['new_pos'] == Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y + 1):
-				squares_in_path.append(Vector2(auth_target.grid_xy.x + 1, auth_target.grid_xy.y))
-				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1))
-			
-			# elif destination is southwest
-			elif move['new_pos'] == Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y + 1):
-				squares_in_path.append(Vector2(auth_target.grid_xy.x, auth_target.grid_xy.y + 1))
-				squares_in_path.append(Vector2(auth_target.grid_xy.x - 1, auth_target.grid_xy.y))
-		
-		# 3) Check each square in path (does not include destination - this is because the destination may be empty, but we want to check the intermediary squares)
-		var path_exists = false
-		for square in squares_in_path:
-			
-			var x = square.x
-			var y = square.y
-			
-			if (authoritative_match_state.grid_array[x][y] in [0] || square in spaces_freed) && square not in spaces_taken:
-				path_exists = true
-				# We only need to find one valid square in the intermediate path, so break once it is found
-				break
-
-		# 4) Check destination
-		var x = move['new_pos'].x
-		var y = move['new_pos'].y
-		if ((authoritative_match_state.grid_array[x][y] in [0] || move['new_pos'] in spaces_freed) && move['new_pos'] not in spaces_taken):
-			path_exists = true
-
-		if !path_exists:
-			print("SERVER FACADE: DEBUG - Attempted to use Drummer Ability, but no clear path to the destination was found!")
-			return
-
-		# This move is validated, updated freed/taken spaces and completed units and then move onto next iteration
-		spaces_taken.append(move['new_pos'])
-		spaces_freed.append(auth_target.grid_xy)
-		completed_units.append(auth_target)
+		eligible_units.append(unit)
 	
-	# REACHING THIS PART OF THE METHOD INDICATES THAT ALL MOVES ARE VALIDATED, INCLUDING THEIR PATHS
-	# Now: Resolve moves and continue game loop
-	
-	# 1) Iterate over each submitted move - all of which have now been validated - and resolve them
-	# Record the target names for the Order object
-	var target_names = []
-	for move in submittable_moves:
-		var unit = move['unit']
-		var new_pos = move['new_pos']
-		var auth_target = get_unit_by_instance_id(unit)
-		
-		target_names.append(auth_target.pretty_name)
-		resolve_move_unit(auth_target, new_pos)
+	# Now iterate over these eligible units, and resolve healing on them for a value depending on whether or not they are adjacent to enemies
+	for unit in eligible_units:
+		var is_adjacent = get_adjacent_enemies(unit, false)
+		if is_adjacent:
+			resolve_heal_unit(unit, COMBAT_HEALING)
+			print("SERVER: Healed unit " + unit.pretty_name + " for " + str(COMBAT_HEALING))
+		else:
+			resolve_heal_unit(unit, NON_COMBAT_HEALING)
+			print("SERVER: Healed unit " + unit.pretty_name + " for " + str(NON_COMBAT_HEALING))
 	
 	# 2) Subtract Order Points from player
 	resolve_subtract_order_points(ability_cost, "ABILITY")
 	
-	var drummer_order = Drummer_Order.new(authoritative_match_state.active_player, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, target_names)
+	var drummer_order = Drummer_Order.new(authoritative_match_state.active_player, ability_cost, auth_unit.instance_id, auth_unit.pretty_name, eligible_units.size())
 	
-	# 5) Add the March Order to game summary
+	# 5) Add the Order to game summary
 	add_order_to_turn_summary(drummer_order)
 	
 	# 6) Continue the game loop (false indicates that a new turn should not be forced)
@@ -1451,7 +1357,7 @@ func submit_action_orcs_ability(player_index : int):
 	# 4) Continue game loop
 	continue_game_loop(false)
 
-func submit_action_undead_ability(player_index : int):
+func submit_action_undead_ability(submittable_units : Array, player_index : int):
 	# 0) Is it the game loop?
 	if !authoritative_match_state.is_game_loop:
 		print("SERVER FACADE: DEBUG - Attempted to use Faction Ability, but it is not the game loop.")
@@ -1474,13 +1380,47 @@ func submit_action_undead_ability(player_index : int):
 		print("SERVER FACADE: DEBUG - Attempted to use Undead Faction Ability, but player did not have enough Morale!")
 		return
 	
-	# VALIDATED, NOW RESOLVE
+	# BASIC VALIDATION COMPLETE
+
+	# PER-UNIT VALIDATION
+	var auth_units = []
+
+	for unit in submittable_units:
+		var auth_unit = get_unit_by_instance_id(unit) as Unit
+		if auth_unit == null:
+			print("SERVER FACADE: DEBUG - Attempted to use Undead Ability, but could not resolve a unit in authoritative state!")
+			return
+		
+		if auth_unit.player_index != player_index:
+			print("SERVER FACADE: DEBUG - Attempted to use Undead Ability, but player does not own a submitted unit!")
+			return
+		
+		if !auth_unit is Zombie_Unit:
+			print("SERVER FACADE: DEBUG - Attempted to use Undead Ability, but a submitted unit was not a Zombie!")
+			return
+		
+		auth_units.append(auth_unit)
+	
+	# For each validated Zombie, find all adjacent units and resolve damage.
+	const ZOMBIE_DAMAGE = 3
+	var total_damage : int = 0
+	
+	for unit in auth_units:
+		var adj_units = get_adjacent_units(unit, false)
+		
+		for adj_unit in adj_units:
+			resolve_unit_damage(adj_unit, ZOMBIE_DAMAGE)
+			total_damage += ZOMBIE_DAMAGE
+	
+	# Destroy the zombie units
+	for unit in auth_units:
+		resolve_dead_unit(unit)
 	
 	# 1) Set player's Morale back to 0
 	authoritative_match_state.player_data[player_index].morale = 0
 	
 	# 2) Create the Order
-	var order = Undead_Order.new(player_index, ORDER_POINTS_COST)
+	var order = Undead_Order.new(player_index, ORDER_POINTS_COST, auth_units.size(), total_damage)
 	
 	# 3) Add it to Turn summary
 	add_order_to_turn_summary(order)
@@ -1628,6 +1568,18 @@ func evaluate_ability_cost(unit_data : Hero_Unit):
 	else:
 		return 1
 
+func evaluate_can_fight_diagonally(unit_data : Unit):
+	if !unit_data is Infantry_Unit:
+		return false
+	
+	var moved_this_turn : bool = false
+	for order in authoritative_match_state.game_summary[-1].orders:
+		if order is Move_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				moved_this_turn = true
+	
+	return moved_this_turn
+
 func resolve_shoot_order(player_index : int):
 	# QUESTION 1) Is there a Combat Order pending resolution?
 	if authoritative_match_state.pending_combat_data == null:
@@ -1725,8 +1677,13 @@ func resolve_objective_control():
 		if authoritative_match_state.player_data[0].army_list.faction == "humans" or authoritative_match_state.player_data[1].army_list.faction == "humans":
 			for order in authoritative_match_state.game_summary[-1].orders:
 				if order is Humans_Order:
-					print("Applied 2x multiplier for player_index " + str(order.player_index) + " when determining objective control.")
-					multiplier[order.player_index] = 2
+					multiplier[order.player_index] = 3
+			
+			# If there are at least two turns in the game summary, check if the Humans Faction Ability was used last turn also
+			if authoritative_match_state.game_summary.size() >= 2:
+				for order in authoritative_match_state.game_summary[-2].orders:
+					if order is Humans_Order:
+						multiplier[order.player_index] = 3
 
 		for unit in all_units:
 			player_num_units[unit.player_index] += 1 * multiplier[unit.player_index]
@@ -1846,23 +1803,28 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 	
 	# 4) Determine distance of move and target enemy square
 	var check_square := Vector2(0,0)
+	var second_square := Vector2(0,0)
 	var distance := 0
 	
 	if start_pos.x == end_pos.x && start_pos.y > end_pos.y:
 		# MOVING UP
 		check_square = Vector2(end_pos.x, end_pos.y - 1)
+		second_square = Vector2(end_pos.x, end_pos.y - 2)
 		distance = start_pos.y - end_pos.y
 	elif start_pos.x == end_pos.x && start_pos.y < end_pos.y:
 		# MOVING DOWN
 		check_square = Vector2(end_pos.x, end_pos.y + 1)
+		second_square = Vector2(end_pos.x, end_pos.y + 2)
 		distance = end_pos.y - start_pos.y
 	elif start_pos.x < end_pos.x && start_pos.y == end_pos.y:
 		# MOVING RIGHT
 		check_square = Vector2(end_pos.x + 1, end_pos.y)
+		second_square = Vector2(end_pos.x + 2, end_pos.y)
 		distance = end_pos.x - start_pos.x
 	elif start_pos.x > end_pos.x && start_pos.y == end_pos.y:
 		# MOVING LEFT
 		check_square = Vector2(end_pos.x - 1, end_pos.y)
+		second_square = Vector2(end_pos.x - 2, end_pos.y)
 		distance = start_pos.x - end_pos.x
 	else:
 		return
@@ -1875,22 +1837,95 @@ func resolve_cavalry_impact(cav_unit : Cavalry_Unit, start_pos : Vector2, end_po
 		# do not apply impact hits to allies
 		return
 	
-	# 6) Calculate damage (Infantry take less, don't allow damage to go below 0)
+	# 6) Calculate damage (don't allow damage to go below 0)
 	var damage = max(0, distance)
+	
+	# If there is a unit or terrain behind the impacted unit, deal an extra 2 Damage
+	var value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+	if value in ["BT", "OT"] || value is Unit:
+		if cav_unit is Cavalry_Level1_Unit:
+			damage += 1
+		if cav_unit is Cavalry_Level2_Unit:
+			damage += 2
+		if cav_unit is Cavalry_Level3_Unit:
+			damage += 3
 	
 	if damage <= 0:
 		return
-	
+
 	# 7) If the damage would kill the target, resolve death, otherwise resolve damage
 	if target_unit.hp_lost + damage >= target_unit.hp_total:
 		resolve_dead_unit(target_unit)
 	else:
 		resolve_unit_damage(target_unit, damage)
-	
+
 func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 	# ensure that the space they are moving into is empty
 	if authoritative_match_state.grid_array[new_pos.x][new_pos.y] in [0]:
 		var old_pos = unit_data.grid_xy
+
+		# ON FOREST MAPS: Check for teleporting
+		if authoritative_match_state.scenario is Scenario_Forest_Biome:
+			if authoritative_match_state.scenario.is_portal(new_pos):
+				# Check that the opposite portal is in fact empty
+				var destination = authoritative_match_state.scenario.get_destination(new_pos)
+				if authoritative_match_state.grid_array[destination.x][destination.y] in [0]:
+					# The destination square is empty - update the new_pos!
+					new_pos = destination
+		
+		# ON ICE MAPS: Resolve slide
+		var second_unit_slide_event : Unit_Moved_Event = null
+		if authoritative_match_state.scenario is Scenario_Ice_Biome:
+			# 1) Determine whether the move was 3+ squares in a straight line
+			var straight_line : bool = false
+			var first_square
+			var second_square
+
+			if old_pos.x == new_pos.x:
+				straight_line = true
+				if old_pos.y > new_pos.y:
+					# MOVING UP
+					first_square = Vector2(new_pos.x, new_pos.y - 1)
+					second_square = Vector2(new_pos.x, new_pos.y - 2)
+				else:
+					# MOVING DOWN
+					first_square = Vector2(new_pos.x, new_pos.y + 1)
+					second_square = Vector2(new_pos.x, new_pos.y + 2)
+			elif old_pos.y == new_pos.y:
+				straight_line = true
+				if old_pos.x > new_pos.x:
+					# MOVING LEFT
+					first_square = Vector2(new_pos.x - 1, new_pos.y)
+					second_square = Vector2(new_pos.x - 2, new_pos.y)
+				else:
+					# MOVING RIGHT
+					first_square = Vector2(new_pos.x + 1, new_pos.y)
+					second_square = Vector2(new_pos.x + 2, new_pos.y)
+
+			if straight_line:
+				# 2) Determine whether the next square along is empty
+				if is_within_grid(first_square):
+					var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
+
+					if first_value in [0]:
+						# 3a) Simply move the unit an extra square and exit this process
+						new_pos = first_square
+					
+					# 3b) If the next square contains a unit, check the square behind them also
+					elif first_value is Unit && is_within_grid(second_square):
+						var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
+
+						# 4) If the square behind the second unit is empty, move both units, else no extra movement
+						if second_value in [0]:
+							# Original unit moves an extra square
+							new_pos = first_square
+
+							# Create a move event for the impacted unit, and resolve their move
+							second_unit_slide_event = Unit_Moved_Event.new(first_value.instance_id, first_value.grid_xy, second_square)
+							authoritative_match_state.grid_array[second_square.x][second_square.y] = first_value
+							authoritative_match_state.grid_array[first_value.grid_xy.x][first_value.grid_xy.y] = 0
+							first_value.grid_xy = second_square
+				
 		unit_data.grid_xy = new_pos
 		authoritative_match_state.grid_array[new_pos.x][new_pos.y] = unit_data
 		authoritative_match_state.grid_array[old_pos.x][old_pos.y] = 0
@@ -1898,6 +1933,10 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 		# create an Event
 		authoritative_match_state.events_this_turn.append(Unit_Moved_Event.new(unit_data.instance_id, old_pos, new_pos))
 		
+		# If a second unit was caused to slide, create an event for that too
+		if second_unit_slide_event != null:
+			authoritative_match_state.events_this_turn.append(second_unit_slide_event)
+
 		# perform Cavalry impact hits if applicable (is cav, did not start move in combat)
 		if unit_data is Cavalry_Unit:
 			resolve_cavalry_impact(unit_data, old_pos, new_pos)
@@ -1912,7 +1951,7 @@ func resolve_unit_damage(unit_data : Unit, damage_amount : int):
 		
 	unit_data.hp_lost += damage_amount
 	authoritative_match_state.events_this_turn.append(Unit_Damaged_Event.new(unit_data.instance_id, damage_amount))
-	
+
 func resolve_dead_unit(unit_data : Unit):
 	# 1) Add unit to dead units tray
 	authoritative_match_state.player_data[unit_data.player_index].dead_unit_tray.append(unit_data)
@@ -1978,6 +2017,62 @@ func add_order_to_turn_summary(new_order : Order):
 func complete_turn_summary(turn_score : int):
 	authoritative_match_state.game_summary[-1].turn_score = turn_score
 	authoritative_match_state.game_summary[-1].turn_complete = true
+
+func get_num_infantry_auto_hits(unit_data : Infantry_Unit):
+	var num_auto_hits : int = 0
+	# Unit must have been targeted by a Fight Order last turn
+
+	# If we are on the first turn of the game, we can assume this is false
+	if authoritative_match_state.game_summary.size() < 2:
+		num_auto_hits = 0
+
+	for order in authoritative_match_state.game_summary[-2].orders:
+		if order is Fight_Order:
+			if order.target_instance_id == unit_data.instance_id:
+				if unit_data is Infantry_Level1_Unit:
+					num_auto_hits = 1
+				elif unit_data is Infantry_Level2_Unit:
+					num_auto_hits = 2
+				elif unit_data is Infantry_Level3_Unit:
+					num_auto_hits = 3
+	
+	return num_auto_hits
+
+func get_num_archers_auto_hits(unit_data : Archers_Unit):
+	var num_auto_hits : int = 0
+	# Unit must not have received any orders this turn or last turn
+
+	# If we are not on at least the 3rd turn of the game, assume false
+	if authoritative_match_state.game_summary.size() < 3:
+		num_auto_hits = 0
+	else:
+		# Set the archers auto hit value, and then remove it if any conditions are broken
+		if unit_data is Archers_Level1_Unit:
+			num_auto_hits = 1
+		elif unit_data is Archers_Level2_Unit:
+			num_auto_hits = 2
+		elif unit_data is Archers_Level3_Unit:
+			num_auto_hits = 3
+		
+		# Previous turn check
+		for order in authoritative_match_state.game_summary[-3].orders:
+			if order is Combat_Order:
+				if order.attacker_instance_id == unit_data.instance_id:
+					num_auto_hits = 0
+			elif order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					num_auto_hits = 0
+		
+		# Current turn check
+		for order in authoritative_match_state.game_summary[-1].orders:
+			if order is Combat_Order:
+				if order.attacker_instance_id == unit_data.instance_id:
+					num_auto_hits = 0
+			elif order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					num_auto_hits = 0
+	
+	return num_auto_hits
 
 # Never recycle a unit passed from a client back into AUTH STATE - always fetch it from AUTH STATE
 func get_authoritative_unit(submitted_unit : Unit):
@@ -2211,10 +2306,10 @@ func humans_passive_applies(unit_data : Unit):
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != authoritative_match_state.active_player:
-		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
+		return false
 	
 	if unit_data.faction != "elves":
-		assert(false, "ERROR - Attempted to check for elves passive on a non-elves unit!")
+		return false
 	
 	# Check that at least one other order has been given, to avoid out of bounds checks:
 	if authoritative_match_state.game_summary[-1].orders.size() == 0:
@@ -2236,7 +2331,7 @@ func elves_passive_applies(unit_data : Unit):
 		return false
 	
 	# Is the unit still adjacent to enemies?
-	if get_adjacent_enemies(unit_data, true).size() <= 0:
+	if get_adjacent_enemies(unit_data, false).size() <= 0:
 		return false
 	
 	# Has this unit already received a Move Order for 0 OP this turn?
@@ -2253,7 +2348,7 @@ func undead_passive_applies(dead_unit : Unit):
 	if authoritative_match_state.player_data[1 - dead_unit.player_index].faction not in ["undead"]:
 		assert(false, "ERROR - Attempted to check eligibility for undead passive when opponent faction is not undead.")
 
-	const UNDEAD_PASSIVE_RANGE : int = 4
+	const UNDEAD_PASSIVE_RANGE : int = 5
 
 	# 1) Check if an enemy is within range of the unit that died
 	var enemies = get_enemies_in_range(dead_unit, UNDEAD_PASSIVE_RANGE)
@@ -2423,6 +2518,21 @@ func roll_new_turn(): # Apart from initialising game loop, this is the only time
 	# resolve start-of-turn objective healing
 	resolve_objective_healing()
 
+	# IF HELL BIOME: Resolve meteors (only after each player has had a turn)
+	if authoritative_match_state.scenario is Scenario_Hell_Biome:
+		if authoritative_match_state.game_summary.size() % 2 != 0:
+			var meteor_squares = authoritative_match_state.scenario.get_meteor_squares()
+
+			# Check each square, deal damage to any units found
+			for square in meteor_squares:
+				var value = authoritative_match_state.grid_array[square.x][square.y]
+
+				if value is Unit:
+					resolve_unit_damage(value, authoritative_match_state.scenario.METEOR_DAMAGE)
+			
+			# Afterwards, randomise the meteors
+			authoritative_match_state.scenario.randomize_meteors()
+
 func is_within_grid(coords : Vector2):
 	var width_ok = coords.x >= 0 && coords.x < authoritative_match_state.scenario.grid_width
 	var height_ok = coords.y >= 0 && coords.y < authoritative_match_state.scenario.grid_height
@@ -2538,7 +2648,7 @@ func initialise_game_loop():
 		authoritative_match_state.game_summary.append(Turn.new(1))
 	
 	# top up player's Order Points
-	authoritative_match_state.order_points_remaining = authoritative_match_state.MAX_ORDER_POINTS
+	authoritative_match_state.order_points_remaining = authoritative_match_state.FIRST_TURN_ORDER_POINTS
 	
 	# give players their start-of-game Morale
 	authoritative_match_state.player_data[0].morale = authoritative_match_state.STARTING_MORALE

@@ -83,16 +83,10 @@ func _on_move_action_event(instance_id : String, coords : Dictionary, _peer : Ma
 	
 	server.submit_action_move_unit(instance_id, 1, unpacked_coords)
 
-func _on_march_action_event(submittable_moves : Array, _peer : MatchaPeer):
-	var moves = []
-	for submitted_move in submittable_moves:
-		var move = {}
-		move["unit"] = submitted_move.unit as String
-		move["new_pos"] = Match_State_Serialiser.vector_from_dict(submitted_move.new_pos, false) as Vector2
-		
-		moves.append(move)
+func _on_march_action_event(submitted_unit_instance_id : String, coords : Dictionary, _peer : MatchaPeer):
+	var unpacked_coords : Vector2 = Match_State_Serialiser.vector_from_dict(coords, false)
 	
-	server.submit_action_march(moves, 1)
+	server.submit_action_march(submitted_unit_instance_id, 1, unpacked_coords)
 
 func _on_fight_action_event(attacker_instance_id : String, target_instance_id : String, _peer : MatchaPeer):
 	server.submit_action_fight(attacker_instance_id, 1, target_instance_id)
@@ -109,16 +103,8 @@ func _on_wizard_action_event(hero_instance_id : String, _peer : MatchaPeer):
 func _on_warmaster_action_event(hero_instance_id : String, target_instance_id : String, _peer : MatchaPeer):
 	server.submit_action_warmaster_ability(hero_instance_id, target_instance_id, 1)
 
-func _on_drummer_action_event(hero_instance_id : String, submittable_moves : Array, _peer : MatchaPeer):
-	var moves = []
-	for submitted_move in submittable_moves:
-		var move = {}
-		move["unit"] = submitted_move.unit as String
-		move["new_pos"] = Match_State_Serialiser.vector_from_dict(submitted_move.new_pos, false) as Vector2
-		
-		moves.append(move)
-	
-	server.submit_action_drummer_ability(hero_instance_id, 1, moves)
+func _on_drummer_action_event(hero_instance_id : String, _peer : MatchaPeer):
+	server.submit_action_drummer_ability(hero_instance_id, 1)
 
 func _on_humans_action_event(_peer : MatchaPeer):
 	server.submit_action_humans_ability(1)
@@ -126,8 +112,8 @@ func _on_humans_action_event(_peer : MatchaPeer):
 func _on_orcs_action_event(_peer : MatchaPeer):
 	server.submit_action_orcs_ability(1)
 
-func _on_undead_action_event(_peer : MatchaPeer):
-	server.submit_action_undead_ability(1)
+func _on_undead_action_event(submittable_units : Array, _peer : MatchaPeer):
+	server.submit_action_undead_ability(submittable_units, 1)
 
 func _on_elves_action_event(submittable_moves : Array, _peer : MatchaPeer):
 	var moves = []

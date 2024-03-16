@@ -146,10 +146,6 @@ order_name = "HEROIC"
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 
-[node name="March_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
-layout_mode = 2
-order_name = "MARCH"
-
 [node name="Faction_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
 order_name = "FACTION"
@@ -753,8 +749,6 @@ offset_bottom = 229.0
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Shoot_Button" to="UI_Manager" method="_on_shoot_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="Event_Bus" method="_on_ability_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="UI_Manager" method="_on_ability_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Action_Button_Container/March_Button" to="Event_Bus" method="_on_march_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Action_Button_Container/March_Button" to="UI_Manager" method="_on_march_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="Event_Bus" method="_on_faction_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="UI_Manager" method="_on_faction_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Grid_Toggle_Button" to="UI_Manager" method="_on_grid_toggle_button_pressed"]

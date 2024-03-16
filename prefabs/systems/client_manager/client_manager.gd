@@ -477,7 +477,7 @@ func submit_action_move_unit(unit_data : Unit, coords : Vector2):
 	server_facade.submit_action_move_unit(unit_data.instance_id, local_player_index, coords)
 	destroy_context_mode(true)
 
-func submit_action_march(context_submittable_moves : Array): # Array of Dicts, schema: { 'unit': Unit, 'new_pos': Vector2 }
+func submit_action_march(unit_data : Unit, coords : Vector2):
 	# "snap" unit back to origin before validating move and awaiting new state from server
 	grid_manager.redraw_all_units(false)
 	
@@ -486,30 +486,20 @@ func submit_action_march(context_submittable_moves : Array): # Array of Dicts, s
 		assert(false, "ERROR - Attempted to locally validate March Order outside of game loop!")
 		return
 	
-	var submittable_moves = []
-	
-	# Ensure that all units belong to the player, and convert submission to use only instance_ids at the
-	# threshold between client / server
-	for move in context_submittable_moves:
-		var unit_data = move['unit'] as Unit
-		if unit_data.player_index != local_player_index:
-			destroy_context_mode(true)
-			print("CLIENT MANAGER: DEBUG - Attempted to march unit that does not belong to local player.")
-			return
-		submittable_moves.append({
-			'unit': unit_data.instance_id,
-			'new_pos': move['new_pos']
-		})
+	if unit_data.player_index != local_player_index:
+		destroy_context_mode(true)
+		print("CLIENT MANAGER: DEBUG - Attempted to March unit that does not belong to local player.")
+		return
 	
 	if match_state.active_player != local_player_index:
 		destroy_context_mode(true)
-		print("CLIENT MANAGER: DEBUG - Attempted to issue march order while not the active player.")
+		print("CLIENT MANAGER: DEBUG - Attempted to March unit while not the active player.")
 		return
 	
-	# LEGAL MARCHES HAVE ALREADY BEEN VALIDATED BY THE MARCH_MODE CLASS.
+	# MOVE HAS BEEN VALIDATED BY THE MARCH_MODE CLASS.
 	# SUBMIT THE MARCH TO THE SERVER, DESTROY THE CONTEXT MODE AND SUBMIT THE ACTION TO SERVER
 	
-	server_facade.submit_action_march(submittable_moves, local_player_index)
+	server_facade.submit_action_march(unit_data.instance_id, local_player_index, coords)
 	destroy_context_mode(true)
 
 func submit_action_fight(attacker : Unit, target : Unit):
@@ -684,7 +674,7 @@ func submit_action_warmaster_ability(target_unit : Unit):
 	server_facade.submit_action_warmaster_ability(selected_unit.instance_id, target_unit.instance_id, local_player_index)
 	destroy_context_mode(true)
 
-func submit_action_drummer_ability(context_submittable_moves : Array): # Array of Dicts, schema: { 'unit': String (instance_id), 'new_pos': Vector2 }
+func submit_action_drummer_ability():
 	if selected_unit == null:
 		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to submit Warmaster Ability to Client_Manager, but unit selection was empty!")
@@ -709,32 +699,7 @@ func submit_action_drummer_ability(context_submittable_moves : Array): # Array o
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability, selected unit is not a Drummer Unit!")
 		return
 	
-	# While checking each submitted move, create a new submission using instance_ids at the client-server threshold
-	var submittable_moves = []
-	
-	var moved_enemy_unit = false
-	for move in context_submittable_moves:
-		if move['unit'].player_index != local_player_index:
-			moved_enemy_unit = true
-			break
-		
-		submittable_moves.append({
-			'unit': move['unit'].instance_id,
-			'new_pos': move['new_pos']
-		})
-
-	if moved_enemy_unit:
-		destroy_context_mode(true)
-		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability to a non-friendly unit.")
-		return
-	
-	# Checks Order Points cost, previous use of ability this turn, etc
-	var can_ability = evaluate_can_ability(selected_unit, evaluate_ability_cost(selected_unit))
-	if !can_ability:
-		print("CLIENT MANAGER: DEBUG - Attempted to issue Drummer Ability, but it was determined that this unit was not currently elligible.")
-		return
-	
-	server_facade.submit_action_drummer_ability(selected_unit.instance_id, local_player_index, submittable_moves)
+	server_facade.submit_action_drummer_ability(selected_unit.instance_id, local_player_index)
 	destroy_context_mode(true)
 
 func submit_action_humans_ability():
@@ -785,7 +750,7 @@ func submit_action_orcs_ability():
 	server_facade.submit_action_orcs_ability(local_player_index)
 	destroy_context_mode(true)
 
-func submit_action_undead_ability():
+func submit_action_undead_ability(selected_units : Array):
 	if phase != Phase.GAME_LOOP:
 		destroy_context_mode(true)
 		assert(false, "ERROR - Attempted to issue Undead Faction Ability outside of game loop!")
@@ -806,7 +771,27 @@ func submit_action_undead_ability():
 		print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but the player was inelligible (did not meet the prerequisites).")
 		return
 	
-	server_facade.submit_action_undead_ability(local_player_index)
+	# Ensure that no more than 3 units have been submitted
+	if selected_units.size() == 0 || selected_units.size() > 3:
+		print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but an invalid number of units was selected!")
+		return
+
+	# Check that each submitted unit is a Zombie belonging to the player
+	var submittable_units = []
+
+	for unit in selected_units:
+		if unit.player_index != local_player_index:
+			print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but one of the selected units did not belong to the player!")
+			return
+		
+		if !unit is Zombie_Unit:
+			print("CLIENT MANAGER: DEBUG - Attempted to issue Undead Faction Ability, but one of the selected units was not a Zombie!")
+			return
+		
+		# Append instance_ids for server threshold
+		submittable_units.append(unit.instance_id)
+
+	server_facade.submit_action_undead_ability(submittable_units, local_player_index)
 	destroy_context_mode(true)
 
 func submit_action_elves_ability(context_submittable_moves : Array): # schema { 'unit': Unit, 'new_pos': Vector2 }
@@ -903,12 +888,6 @@ func evaluate_multi_cost_actions():
 		
 		# If it is the player's turn
 		if match_state.active_player == local_player_index:
-			var march_order_points_cost = evaluate_march_order_points_cost()
-			var march_morale_cost = evaluate_march_morale_cost()
-			
-			var can_march = evaluate_can_march(march_order_points_cost, march_morale_cost)
-			ui_manager.update_march_button(can_march, march_order_points_cost, march_morale_cost)
-			
 			var can_faction = evaluate_can_faction()
 			ui_manager.update_faction_button(can_faction)
 		else:
@@ -968,18 +947,77 @@ func evaluate_can_ability(unit_data : Unit, ability_cost : int):
 
 	return has_order_points && !used_ability
 
+func evaluate_march_cost(unit_data : Unit):
+	# Set March Order cost to its default of 0 (there are no other costs at this time)
+	return 0
+
+func evaluate_can_march(unit_data : Unit, march_cost : int):
+	# Is it the player's turn?
+	if match_state.active_player != unit_data.player_index:
+		return false
+	
+	# Has the unit received any other orders this turn?
+	for order in match_state.game_summary[-1].orders:
+		if order is Combat_Order:
+			if order.attacker_instance_id == unit_data.instance_id:
+				return false
+		elif order is Move_Order || order is March_Order || order is Ability_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				return false
+	
+	# Is the unit adjacent to enemies? (DO NOT include diagonals in this search)
+	if get_adjacent_enemies(unit_data, false).size() > 0:
+		return false
+
+	# 1) is there a legal space to move into
+	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true).size() > 0
+	if !legal_square_exists:
+		print("CLIENT MANAGER: evaluate_can_march() failed - Legal square does not exist")
+		return false
+	
+	# 2) does the player have enough OP
+	var sufficient_order_points = match_state.order_points_remaining >= march_cost
+	if !sufficient_order_points:
+		print("CLIENT MANAGER: evaluate_can_march() failed - Player has insufficient Order Points")
+		return false
+
+	return legal_square_exists && sufficient_order_points
+
 func evaluate_move_cost(unit_data : Unit):
 	# Set Move Order to its default of 1, before checking special conditions
-	var move_cost = 1
+	var move_cost = 0
+	const ENEMY_RANGE = 4
 	
-	# If enemy units are adjacent, move cost becomes 2
-	var adjacent_units = get_adjacent_units(unit_data, false)
+	# If enemy units are within 4, cost becomes 1 (zombies ignore this)
+	if !unit_data is Zombie_Unit:
+		var squares = grid_manager.get_ability_range_squares(unit_data.grid_xy, ENEMY_RANGE, true)
+		
+		# Erase origin from checked squares
+		squares.erase(unit_data.grid_xy)
+		
+		for square in squares:
+			var unit_on_square = get_unit_at_position(square)
+			if unit_on_square != null:
+				if unit_on_square.player_index != unit_data.player_index:
+					move_cost = 1
+					break
 	
-	for adj_unit in adjacent_units:
-		if adj_unit.player_index != unit_data.player_index:
-			move_cost = 2
-			break
+	# If the unit has received any orders this turn, move cost becomes 1
+	if match_state.game_summary.size() > 0:
+		for order in match_state.game_summary[-1].orders:
+			if order is Combat_Order:
+				if order.attacker_instance_id == unit_data.instance_id:
+					move_cost = 1
+			if order is Move_Order || order is Ability_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					move_cost = 1
 	
+	# Move Orders cost 2 if the unit is adjacent to enemies
+	var enemies_adjacent = get_adjacent_enemies(unit_data, false).size() > 0
+	if enemies_adjacent:
+		move_cost = 2
+	
+	# If the elves passive applies, the move cost reverts to 0
 	if unit_data.faction == "elves":
 		if elves_passive_applies(unit_data):
 			move_cost = 0
@@ -987,15 +1025,21 @@ func evaluate_move_cost(unit_data : Unit):
 	return move_cost
 
 func evaluate_can_move(unit_data : Unit, move_cost : int):
+	# Is it the player's turn?
+	if match_state.active_player != unit_data.player_index:
+		return false
+
 	# 1) is there a legal space to move into
 	var legal_square_exists = grid_manager.get_legal_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true).size() > 0
 	if !legal_square_exists:
 		print("CLIENT MANAGER: evaluate_can_move() failed - Legal square does not exist")
+		return false
 	
 	# 2) does the player have enough OP
 	var sufficient_order_points = match_state.order_points_remaining >= move_cost
 	if !sufficient_order_points:
 		print("CLIENT MANAGER: evaluate_can_move() failed - Player has insufficient Order Points")
+		return false
 
 	return legal_square_exists && sufficient_order_points
 
@@ -1028,6 +1072,18 @@ func evaluate_can_fight(unit_data : Unit, fight_cost : int):
 				fought_this_turn = true
 	
 	return has_order_points && !fought_this_turn
+
+func evaluate_can_fight_diagonally(unit_data : Unit):
+	if !unit_data is Infantry_Unit:
+		return false
+	
+	var moved_this_turn : bool = false
+	for order in match_state.game_summary[-1].orders:
+		if order is Move_Order:
+			if order.receiving_unit_instance_id == unit_data.instance_id:
+				moved_this_turn = true
+	
+	return moved_this_turn
 
 func evaluate_shoot_cost(unit_data : Unit):
 	var shoot_cost = 2
@@ -1067,18 +1123,6 @@ func evaluate_can_shoot(unit_data : Unit, shoot_cost : int):
 	
 	return has_order_points && !shot_this_turn
 
-func evaluate_march_order_points_cost():
-	if undead_ability_active():
-		return 0
-	else:
-		return 1
-	
-func evaluate_march_morale_cost():
-	if undead_ability_active():
-		return 0
-	else:
-		return 1
-
 func undead_ability_active():
 	if match_state.active_player == local_player_index && match_state.player_data[local_player_index].army_list.faction == "undead":
 		var undead_ability_used = false
@@ -1094,18 +1138,11 @@ func undead_ability_active():
 		if undead_ability_used && num_marches < 3:
 			return true
 
-func evaluate_can_march(order_points_cost : int, morale_cost : int):
-	var is_player_turn = match_state.active_player == local_player_index
-	var has_order_points = match_state.order_points_remaining >= order_points_cost
-	var has_morale = match_state.player_data[match_state.active_player].morale >= morale_cost
-
-	return is_player_turn && has_order_points && has_morale
-
 func get_num_attacks(unit_data : Unit):
 	if unit_data.faction == "orcs" && unit_data is Troops_Unit:
 		var total = unit_data.hp_total
 		var remaining = total - unit_data.hp_lost
-		return min(total, remaining + 5)
+		return min(total, remaining + 7)
 	
 	return unit_data.hp_total - unit_data.hp_lost
 
@@ -1182,6 +1219,68 @@ func get_melee_damage(attacker : Unit, target : Unit):
 		damage_bonus += 1
 	
 	return base_damage + damage_bonus
+
+func get_num_auto_hits(unit_data : Unit, order_name : String):
+	var num_auto_hits : int = 0
+	
+	if !unit_data is Infantry_Unit && !unit_data is Archers_Unit:
+		num_auto_hits = 0
+	
+	if unit_data is Infantry_Unit && order_name == "Fight Order":
+		# Unit must have been targeted by a Fight Order last turn
+
+		# If we are on the first turn of the game, we can assume this is false
+		if match_state.game_summary.size() < 2:
+			num_auto_hits = 0
+
+		for order in match_state.game_summary[-2].orders:
+			if order is Fight_Order:
+				if order.target_instance_id == unit_data.instance_id:
+					if unit_data is Infantry_Level1_Unit:
+						num_auto_hits = 1
+					elif unit_data is Infantry_Level2_Unit:
+						num_auto_hits = 2
+					elif unit_data is Infantry_Level3_Unit:
+						num_auto_hits = 3
+	
+	elif unit_data is Archers_Unit && order_name == "Shoot Order":
+		# Unit must not have received any orders this turn or last turn
+
+		# If we are not on at least the 3rd turn of the game, assume false
+		if match_state.game_summary.size() < 3:
+			num_auto_hits = 0
+		else:
+			# Set the archers auto-hit value, then reset it to 0 if any conditions broken
+			if unit_data is Archers_Level1_Unit:
+				num_auto_hits = 1
+			elif unit_data is Archers_Level2_Unit:
+				num_auto_hits = 2
+			elif unit_data is Archers_Level3_Unit:
+				num_auto_hits = 3
+		
+			# Previous turn check
+			for order in match_state.game_summary[-3].orders:
+				if order is Combat_Order:
+					if order.attacker_instance_id == unit_data.instance_id:
+						num_auto_hits = 0
+				elif order is Move_Order:
+					if order.receiving_unit_instance_id == unit_data.instance_id:
+						num_auto_hits = 0
+			
+			# Current turn check
+			for order in match_state.game_summary[-1].orders:
+				if order is Combat_Order:
+					if order.attacker_instance_id == unit_data.instance_id:
+						num_auto_hits = 0
+				elif order is Move_Order:
+					if order.receiving_unit_instance_id == unit_data.instance_id:
+						num_auto_hits = 0
+	
+	return num_auto_hits
+
+func get_num_auto_breaks(unit_data : Unit):
+	# PLACEHOLDER - no auto breaks exist in rules
+	return 0
 
 func get_shooting_damage(attacker : Unit, target : Unit):
 	if attacker.shooting == null:
@@ -1336,10 +1435,12 @@ func unit_has_advantage(attacker : Unit, target : Unit):
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != match_state.active_player:
-		assert(false, "ERROR - Attempted to check for elves passive when it is not the player's turn!")
+		print("ERROR - Attempted to check for elves passive when it is not the player's turn!")
+		return
 	
 	if unit_data.faction != "elves":
-		assert(false, "ERROR - Attempted to check for elves passive on a non-elves unit!")
+		print("ERROR - Attempted to check for elves passive on a non-elves unit!")
+		return
 	
 	# Check that at least one other order has been given, to avoid out of bounds checks:
 	if match_state.game_summary[-1].orders.size() == 0:
@@ -1361,7 +1462,7 @@ func elves_passive_applies(unit_data : Unit):
 		return false
 	
 	# Is the unit still adjacent to enemies?
-	if get_adjacent_enemies(unit_data, true).size() <= 0:
+	if get_adjacent_enemies(unit_data, false).size() <= 0:
 		return false
 	
 	# Has this unit already received a Move Order for 0 OP this turn?
@@ -1624,14 +1725,6 @@ func _on_event_bus_unit_clicked(unit_data : Unit, click_position : Vector2):
 	if can_move:
 		# simulate a press on the Move Order button as a default selection mode
 		_on_event_bus_action_button_pressed("MOVE")
-	else:
-		# Apply "opponent" highlights to friendly clicked unit that cannot move (for whatever reason)
-		grid_manager.highlight_move_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true)
-		
-		# If the unit has a shooting profile, also highlight their shoot range
-		if unit_data.shooting != null:
-			grid_manager.highlight_shoot_squares(unit_data.player_index, unit_data.speed, unit_data.grid_xy, false, true, unit_data.shooting.range)
-		
 
 func _on_event_bus_empty_square_clicked(grid_xy : Vector2):
 	ui_manager.hide_army_lists()
@@ -1677,8 +1770,8 @@ func _on_event_bus_action_button_pressed(button : String):
 	if match_state.active_player != local_player_index:
 		return
 	
-	# 3) Ensure that a selected unit exists! (Except in ths case of MARCH / FACTION)
-	if selected_unit == null && !button in ["MARCH", "FACTION"]:
+	# 3) Ensure that a selected unit exists! (Except in ths case of FACTION)
+	if selected_unit == null && !button in ["FACTION"]:
 		return
 	
 	# 4) Do not allow action button presses if context is Rolling_Mode
@@ -1693,7 +1786,7 @@ func _on_event_bus_action_button_pressed(button : String):
 		# selection themselves), destroy the current context and remove the unit selection
 		var clear_selected_unit = false
 		
-		if button in ["MARCH", "FACTION"]:
+		if button in ["FACTION"]:
 			clear_selected_unit = true
 			
 		destroy_context_mode(clear_selected_unit)
@@ -1721,13 +1814,6 @@ func _on_event_bus_action_button_pressed(button : String):
 		context_mode = get_heroic_context_mode(selected_unit)
 		ui_manager.set_selected_order("ABILITY")
 		ui_manager.set_active_order_button("ABILITY")
-		pass
-	elif button == "MARCH":
-		context_mode = March_Mode.new(self, grid_manager, ui_manager)
-		if MatchSettings.is_online_game:
-			server_facade.submit_activity_event("March_Mode")
-		ui_manager.set_selected_order("MARCH")
-		ui_manager.set_active_order_button("MARCH")
 	elif button == "FACTION":
 		context_mode = get_faction_context_mode(match_state.player_data[match_state.active_player].army_list.faction)
 		ui_manager.set_selected_order("FACTION")

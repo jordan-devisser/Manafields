@@ -83,19 +83,24 @@ func get_pull_destination(target_xy : Vector2):
 	# Determine if the target is L/R/U/D relative to origin
 	var first_square
 	var second_square
+	var third_square
 	
 	if target_xy.x < origin_xy.x: # Target is on the left
 		first_square = Vector2(target_xy.x + 1, target_xy.y)
 		second_square = Vector2(target_xy.x + 2, target_xy.y)
+		third_square = Vector2(target_xy.x + 3, target_xy.y)
 	elif target_xy.x > origin_xy.x: # Target is on the right
 		first_square = Vector2(target_xy.x - 1, target_xy.y)
 		second_square = Vector2(target_xy.x - 2, target_xy.y)
+		third_square = Vector2(target_xy.x - 3, target_xy.y)
 	elif target_xy.y < origin_xy.y: # Target is above
 		first_square = Vector2(target_xy.x, target_xy.y + 1)
 		second_square = Vector2(target_xy.x, target_xy.y + 2)
+		third_square = Vector2(target_xy.x, target_xy.y + 3)
 	elif target_xy.y > origin_xy.y: # Target is below
 		first_square = Vector2(target_xy.x, target_xy.y - 1)
 		second_square = Vector2(target_xy.x, target_xy.y - 2)
+		third_square = Vector2(target_xy.x, target_xy.y - 3)
 	
 	# Check one square in the direction from target to origin.
 	# IF the square is not empty, the pull is impossible: RETURN NULL
@@ -108,8 +113,14 @@ func get_pull_destination(target_xy : Vector2):
 	if grid_manager.is_within_grid(second_square):
 			if client_manager.match_state.grid_array[second_square.x][second_square.y] not in [0]:
 				return first_square
-			else:
-				return second_square
+	
+	# Check a third square in the same direction
+	# If that square is not free, return the second square, else return the third
+	if grid_manager.is_within_grid(third_square):
+		if client_manager.match_state.grid_array[third_square.x][third_square.y] not in [0]:
+			return second_square
+		else:
+			return third_square
 
 func get_context_name() -> String:
 	return "Warmaster_Mode"

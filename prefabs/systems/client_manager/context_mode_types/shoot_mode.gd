@@ -108,10 +108,12 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	var target = self.target_unit
 	var num_dice = client_manager.get_num_attacks(self.selected_unit)
 	var to_hit_target = client_manager.get_shooting_to_hit_target(self.selected_unit)
+	var num_auto_hits = client_manager.get_num_auto_hits(self.selected_unit, "Shoot Order")
+	var num_auto_breaks = client_manager.get_num_auto_breaks(self.selected_unit)
 	var to_break_target = client_manager.get_to_break_target(self.target_unit)
 	var damage = client_manager.get_shooting_damage(self.selected_unit, self.target_unit)
 	
-	self.summary.init_summary("Shoot Order", order_cost, attacker, target, num_dice, to_hit_target, to_break_target, damage)
+	self.summary.init_summary("Shoot Order", order_cost, attacker, target, num_dice, to_hit_target, num_auto_hits, to_break_target, num_auto_breaks, damage)
 	self.summary.connect("pressed_cancel", Callable(client_manager, "_on_event_bus_cancel_button_pressed"))
 	self.summary.connect("pressed_confirm", Callable(client_manager, "_on_event_bus_confirm_button_pressed"))
 	

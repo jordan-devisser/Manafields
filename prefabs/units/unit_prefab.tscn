@@ -1,10 +1,11 @@
-[gd_scene load_steps=12 format=3 uid="uid://ddjktvdg5h8w6"]
+[gd_scene load_steps=16 format=3 uid="uid://ddjktvdg5h8w6"]
 
 [ext_resource type="Script" path="res://prefabs/units/unit_prefab.gd" id="1_ycyua"]
 [ext_resource type="Texture2D" uid="uid://d0i6c4stcupbl" path="res://art/placeholder/high-fidelity placeholder/shield3.png" id="3_dvxrt"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_wa2kh"]
 [ext_resource type="Texture2D" uid="uid://oxxsn8c833pu" path="res://art/ui/crown_mini.png" id="4_huep3"]
 [ext_resource type="Texture2D" uid="uid://b4jcrurm47hys" path="res://art/ui/fought_icon.png" id="6_god4g"]
+[ext_resource type="Texture2D" uid="uid://cwmq3bxs2t4vh" path="res://art/ui/bouncing_arrow.png" id="7_6u6gp"]
 [ext_resource type="Texture2D" uid="uid://bm2yymjegsmnb" path="res://art/ui/shot_icon.png" id="7_kaknr"]
 
 [sub_resource type="Animation" id="Animation_4j6jd"]
@@ -73,6 +74,43 @@ _data = {
 size = Vector2(32, 32)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_3kutb"]
+
+[sub_resource type="Animation" id="Animation_126yc"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Arrow_Sprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_oeegq"]
+resource_name = "arrow_bounce"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Arrow_Sprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 2, 3, 4, 0, 2, 3, 4, 0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_q7yea"]
+_data = {
+"RESET": SubResource("Animation_126yc"),
+"arrow_bounce": SubResource("Animation_oeegq")
+}
 
 [node name="Unit_Prefab" type="CharacterBody2D"]
 y_sort_enabled = true
@@ -159,5 +197,20 @@ theme_override_constants/outline_size = 5
 theme_override_constants/shadow_outline_size = 9
 theme_override_fonts/font = ExtResource("3_wa2kh")
 theme_override_font_sizes/font_size = 21
+
+[node name="Arrow_Sprite" type="Sprite2D" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.6)
+z_index = 5
+position = Vector2(-4, -33)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_6u6gp")
+hframes = 5
+
+[node name="AnimationPlayer2" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_q7yea")
+}
+autoplay = "arrow_bounce"
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]

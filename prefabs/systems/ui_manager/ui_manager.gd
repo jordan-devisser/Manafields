@@ -17,7 +17,6 @@ const TOOLTIP_DEFAULT_VISIBILITY = 0.8
 @onready var fight_button = action_button_container.get_node("Fight_Button")
 @onready var shoot_button = action_button_container.get_node("Shoot_Button")
 @onready var ability_button = action_button_container.get_node("Ability_Button")
-@onready var march_button = action_button_container.get_node("March_Button")
 @onready var faction_button = action_button_container.get_node("Faction_Button")
 
 enum Order_Button {NONE, MOVE, FIGHT, SHOOT, ABILITY, MARCH, FACTION}
@@ -141,7 +140,6 @@ func nullify_normal_actions_menu():
 	selected_order = Order_Button.NONE
 
 func nullify_multi_cost_actions_menu():
-	update_march_button(false, -1, -1)
 	update_faction_button(false)
 
 func update_move_button(can_move : bool, move_cost : int):
@@ -167,13 +165,6 @@ func update_ability_button(can_ability : bool, ability_cost : int):
 		ability_cost = 1
 	
 	ability_button.set_order_button(ability_cost, 0, can_ability)
-
-func update_march_button(can_march : bool, order_points_cost : int, morale_cost : int):
-	if order_points_cost == -1 || morale_cost == -1:
-		order_points_cost = 1
-		morale_cost = 1
-	
-	march_button.set_order_button(order_points_cost, morale_cost, can_march)
 
 func update_faction_button(can_faction : bool):
 	faction_button.set_order_button(0, 5, can_faction)
@@ -210,7 +201,6 @@ func set_active_order_button(order_name : String):
 	fight_button.set_button_default()
 	shoot_button.set_button_default()
 	ability_button.set_button_default()
-	march_button.set_button_default()
 	faction_button.set_button_default()
 	
 	# Passing in NONE sets all buttons to default state
@@ -225,8 +215,6 @@ func set_active_order_button(order_name : String):
 		shoot_button.set_button_active()
 	elif order_name == "ABILITY":
 		ability_button.set_button_active()
-	elif order_name == "MARCH":
-		march_button.set_button_active()
 	elif order_name == "FACTION":
 		faction_button.set_button_active()
 	else:

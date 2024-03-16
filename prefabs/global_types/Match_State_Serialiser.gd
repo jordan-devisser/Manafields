@@ -135,8 +135,10 @@ static func scenario_data_to_dict(data : Scenario_Data) -> Dictionary:
 		output["custom_class"] = "Scenario_The_Tombstones"
 	elif data is Scenario_The_Ritual_Grounds:
 		output["custom_class"] = "Scenario_The_Ritual_Grounds"
+		output["current_meteor_index"] = data.current_meteor_index
 	elif data is Scenario_The_Crucible:
 		output["custom_class"] = "Scenario_The_Crucible"
+		output["current_meteor_index"] = data.current_meteor_index
 	elif data is Scenario_The_Temple:
 		output["custom_class"] = "Scenario_The_Temple"
 	elif data is Scenario_The_Prison:
@@ -288,6 +290,9 @@ static func pending_combat_data_to_dict(data : Pending_Combat_Data) -> Dictionar
 	output["to_break_results"] = to_break_results
 	
 	output["total_damage"] = data.total_damage as int
+
+	output["num_auto_6_to_hit"] = data.num_auto_6_to_hit
+	output["num_auto_6_to_break"] = data.num_auto_6_to_break
 	
 	return output
 
@@ -444,6 +449,8 @@ static func order_to_dict(order : Order) -> Dictionary:
 		output["morale_cost"] = order.morale_cost as int
 	elif order is Undead_Order:
 		output["custom_class"] = "Undead_Order"
+		output["num_zombies"] = order.num_zombies as int
+		output["num_damage"] = order.num_damage as int
 	elif order is Orcs_Order:
 		output["custom_class"] = "Orcs_Order"
 	elif order is Humans_Order:
@@ -501,8 +508,10 @@ static func scenario_data_from_dict(dict : Dictionary) -> Scenario_Data:
 		output = Scenario_The_Tombstones.new()
 	elif dict["custom_class"] == "Scenario_The_Ritual_Grounds":
 		output = Scenario_The_Ritual_Grounds.new()
+		output.current_meteor_index = dict["current_meteor_index"]
 	elif dict["custom_class"] == "Scenario_The_Crucible":
 		output = Scenario_The_Crucible.new()
+		output.current_meteor_index = dict["current_meteor_index"]
 	elif dict["custom_class"] == "Scenario_The_Temple":
 		output = Scenario_The_Temple.new()
 	elif dict["custom_class"] == "Scenario_The_Prison":
@@ -635,13 +644,16 @@ static func pending_combat_data_from_dict(dict : Dictionary) -> Pending_Combat_D
 		to_break_results.append(result)
 	
 	var total_damage = dict["total_damage"]
+
+	var num_auto_6_to_hit = dict["num_auto_6_to_hit"]
+	var num_auto_6_to_break = dict["num_auto_6_to_break"]
 	
 	var output : Pending_Combat_Data
 	
 	if dict["custom_class"] == "Pending_Melee_Data":
-		output = Pending_Melee_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage)
+		output = Pending_Melee_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage, num_auto_6_to_hit, num_auto_6_to_break)
 	elif dict["custom_class"] == "Pending_Shoot_Data":
-		output = Pending_Shoot_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage)
+		output = Pending_Shoot_Data.new(attacking_player_id, attacker_instance_id, target_instance_id, buff_to_hit, buff_to_break, buff_to_armour, to_hit_target, to_break_target, damage_per_dice, to_hit_results, to_break_results, total_damage, num_auto_6_to_hit, num_auto_6_to_break)
 	
 	return output
 
@@ -818,7 +830,9 @@ static func order_from_dict(dict : Dictionary) -> Order:
 		output = March_Order.new(player_index, cost, morale_cost, num_targets)
 		
 	elif dict["custom_class"] == "Undead_Order":
-		output = Undead_Order.new(player_index, cost)
+		var num_zombies = dict["num_zombies"]
+		var num_damage = dict["num_damage"]
+		output = Undead_Order.new(player_index, cost, num_zombies, num_damage)
 		
 	elif dict["custom_class"] == "Orcs_Order":
 		output = Orcs_Order.new(player_index, cost)

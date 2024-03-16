@@ -3,7 +3,7 @@ class_name Cavalry_Level2_Unit
 
 const UNIT_NAME = "cavalry_level2"
 const PRETTY_NAME = "Cavalry **"
-const POINTS_COST = 35
+const POINTS_COST = 30
 
 const HP_TOTAL = 11
 const SPEED = 4

@@ -54,6 +54,7 @@ class_name New_Dice_Roller_UI
 		"delete_button": $Dice_Container/Delete_6_Button,
 		"success_spawns": $Dice_Container/Delete_6_Button/Face_6_Success_Spawns,
 		"fail_spawns": $Dice_Container/Delete_6_Button/Face_6_Fail_Spawns,
+		"auto_spawns": $Dice_Container/Delete_6_Button/Face_6_Auto_Spawns
 	}
 }
 
@@ -190,6 +191,11 @@ func reset_dice_row(face_value : int):
 	# Iterate over failed dice textures in that row, and hide them all
 	for dice in row.fail_spawns.get_children():
 		dice.self_modulate.a = 0
+	
+	# IF FACE VALUE IS 6 - Hide Auto spawns also
+	if face_value == 6:
+		for dice in row.auto_spawns.get_children():
+			dice.self_modulate.a = 0
 
 func set_all_dice_green():
 	# 80ffac
@@ -387,7 +393,10 @@ func _on_roll_to_hit_button_pressed():
 		# A number of times equal to the appearances of this result in the roll, show a dice
 		for j in range(min(13, count)):
 			dice[j].self_modulate.a = 1
-
+	
+	# Set auto-6 To Hit rolls yellow
+	for i in range(data.num_auto_6_to_hit):
+		DICE_ROWS.face_6.auto_spawns.get_children()[i].self_modulate.a = 1
 
 	# If this is an ONLINE GAME, send an event to opponent to notify them that the To Hit roll has been made
 	if MatchSettings.is_online_game:

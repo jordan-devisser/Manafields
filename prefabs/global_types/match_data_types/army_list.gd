@@ -2,7 +2,7 @@ extends Node
 class_name Army_List
 
 # VALIDATOR CONSTANTS (vars, because Godot lacks static constants)
-static var MAX_POINTS = 450
+static var MAX_POINTS = 500
 static var MAX_HEROES = 2 # Does not include the General
 static var MIN_INFANTRY = 4
 
