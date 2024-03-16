@@ -246,6 +246,10 @@ func draw_unit_as_ghost(unit_data : Unit, new_pos : Vector2):
 		if unit_prefab.unit_data.instance_id == unit_data.instance_id:
 			unit = unit_prefab
 	
+	if unit == null:
+		print("GRID MANAGER: COULD NOT FIND A UNIT TO DRAW THEM AS A GHOST! Instance id was: " + unit_data.instance_id)
+		return
+	
 	# Make the unit a "ghost"
 	unit.modulate.a = 0.5
 	

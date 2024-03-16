@@ -30,15 +30,15 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 		ui_manager.disable_confirm_button(false)
 
 		# Make Unit Prefab into a Ghost and move to new position
-		grid_manager.draw_unit_as_ghost(unit_data, coords)
+		grid_manager.draw_unit_as_ghost(unit_data, unit_data.grid_xy)
 		# THIS IS NAUGHTY
 		client_manager.server_facade.submit_ghost_event(unit_data.instance_id, coords)
 
 		# Allow context to continue
 		return true
 	
-	# Abort context
-	return false
+	# Ignore
+	return true
 
 func empty_square_clicked(grid_xy : Vector2) -> bool:
 	# Abort context
@@ -68,6 +68,7 @@ func toggle_grid() -> bool:
 func cleanup():
 	grid_manager.remove_tile_highlights()
 	ui_manager.disable_cancel_confirm_buttons()
-
+	
+	grid_manager.redraw_all_units(false)
 	# THIS IS NAUGHTY
 	client_manager.server_facade.submit_cancel_ghost_event()
