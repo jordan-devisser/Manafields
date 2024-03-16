@@ -21,7 +21,7 @@ const FACTION_RULES = {
 
 const UNIT_ABILITIES = {
 	"warmaster": "HEROIC ABILITY:\n\nPull an enemy unit (within 4) 3 squares towards this hero.",
-	"wizard": "HEROIC ABILITY:\n\nPush all enemy units (within 4) back 2 squares.",
+	"wizard": "HEROIC ABILITY:\n\nPush all enemy units (within 5) back 3 squares.",
 	"drummer": "HEROIC ABILITY:\n\nFriendly Troops (within 3) are healed for 2 HP, or 3 HP if they are adjacent to enemy units.",
 	"cleric": "HEROIC ABILITY:\n\nPick 1 friendly unit (within 3) to fully heal. Cannot select self.",
 	"zombie": "Zombie units can still receive their free Move Order if there are enemies within 4. Zombies do not award Morale when they die.",
