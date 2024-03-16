@@ -1220,6 +1220,67 @@ func get_melee_damage(attacker : Unit, target : Unit):
 	
 	return base_damage + damage_bonus
 
+func get_num_auto_hits(unit_data : Unit, order_name : String):
+	if !unit_data is Infantry_Unit && !unit_data is Archers_Unit:
+		return 0
+	
+	if unit_data is Infantry_Unit && order_name == "Fight Order":
+		# Unit must have been targeted by a Fight Order last turn
+
+		# If we are on the first turn of the game, we can assume this is false
+		if match_state.game_summary.size() < 2:
+			return 0
+
+		for order in match_state.game_summary[-2].orders:
+			if order is Fight_Order:
+				if order.target_instance_id == unit_data.instance_id:
+					if unit_data is Infantry_Level1_Unit:
+						return 1
+					elif unit_data is Infantry_Level2_Unit:
+						return 2
+					elif unit_data is Infantry_Level3_Unit:
+						return 3
+	
+	elif unit_data is Archers_Unit && order_name == "Shoot Order":
+		# Unit must not have received any orders this turn or last turn
+
+		# If we are not on at least the 3rd turn of the game, assume false
+		if match_state.game_summary.size() < 3:
+			return 0
+		
+		# Previous turn check
+		for order in match_state.game_summary[-3].orders:
+			if order is Combat_Order:
+				if order.attacker_instance_id == unit_data.instance_id:
+					return 0
+			elif order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					return 0
+		
+		# Current turn check
+		for order in match_state.game_summary[-1].orders:
+			if order is Combat_Order:
+				if order.attacker_instance_id == unit_data.instance_id:
+					return 0
+			elif order is Move_Order:
+				if order.receiving_unit_instance_id == unit_data.instance_id:
+					return 0
+		
+		# Reaching this implies that the unit has received no orders on last turn or this turn
+		if unit_data is Archers_Level1_Unit:
+			return 1
+		elif unit_data is Archers_Level2_Unit:
+			return 2
+		elif unit_data is Archers_Level3_Unit:
+			return 3
+	
+	else:
+		return 0
+
+func get_num_auto_breaks(unit_data : Unit):
+	# PLACEHOLDER - no auto breaks exist in rules
+	return 0
+
 func get_shooting_damage(attacker : Unit, target : Unit):
 	if attacker.shooting == null:
 		assert(false, "ERROR - Attempted to get shooting damage for unit with no shooting profile!")

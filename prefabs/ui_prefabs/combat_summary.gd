@@ -17,7 +17,7 @@ signal pressed_confirm
 @onready var order_points_icon = get_node("HBoxContainer/Confirm_Button/Order_Points_Icon")
 @onready var order_points_label = get_node("HBoxContainer/Confirm_Button/Order_Points_Cost")
 
-func init_summary(combat_type : String, order_cost : int, attacker : Unit, target : Unit, num_dice : int, to_hit_target : int, to_break_target : int, damage : int):
+func init_summary(combat_type : String, order_cost : int, attacker : Unit, target : Unit, num_dice : int, to_hit_target : int, num_auto_hits : int, to_break_target : int, num_auto_breaks : int, damage : int):
 	var weapon : Weapon_Profile
 	
 	# Set the combat type label
@@ -65,8 +65,15 @@ func init_summary(combat_type : String, order_cost : int, attacker : Unit, targe
 		damage_label.add_theme_color_override("font_color", Color.CYAN)
 	
 	# Set the average damage
-	#( HP * ((7 - TOHIT) / 6) * ((7 - ARMOUR) / 6) ) * DMG
+	#( NUM_DICE * ((7 - TOHIT) / 6) * ((7 - ARMOUR) / 6) ) * DMG
 	var avg_damage = ( num_dice * ((7 - to_hit_target) / 6.0) * ((7 - to_break_target) / 6.0) ) * damage
+	
+	# If auto 6's To Hit exist, get the average for those results separately and add them
+	# ABOVE += ( NUM_AUTO * ((7 - ARMOUR) / 6) ) * DMG
+	if num_auto_hits > 0:
+		avg_damage += (num_auto_hits * ((7 - to_break_target) / 6.0)) * damage
+
+	# Update the average damage output result!
 	average_damage_label.text = "Average Damage: " + str(floor(avg_damage)) # Floor for average whole result
 	
 	# Set the order cost
