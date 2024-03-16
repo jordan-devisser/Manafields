@@ -72,33 +72,33 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	for target in push_right:
 		moves.append({
 			"target": target,
-			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"first_square": Vector2(target.grid_xy.x + 1, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x + 2, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x + 3, target.grid_xy.y),
 		})
 	
 	for target in push_left:
 		moves.append({
 			"target": target,
-			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"first_square": Vector2(target.grid_xy.x - 1, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x - 2, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x - 3, target.grid_xy.y),
 		})
 	
 	for target in push_up:
 		moves.append({
 			"target": target,
-			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y - 1),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y - 2),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y - 3),
 		})
 	
 	for target in push_down:
 		moves.append({
 			"target": target,
-			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y + 1),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y + 2),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y + 3),
 		})
 	
 	# Simulate these moves, highlighting the origin square and all squares traveled by pushed units
@@ -123,9 +123,14 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 				# That grid value appears in spaces taken
 			if (first_value not in [0] && first_value not in spaces_freed) || first_value in spaces_taken:
 				# Nowhere for this unit to move - skip them entirely
-				break
+				print("A Nowhere for " + target.pretty_name + " to go!")
+				print("FIRST VALUE: " + str(first_value))
+				print("SPACES FREED: " + str(spaces_freed))
+				print("SPACES TAKEN: " + str(spaces_taken))
+				continue
 		else:
-			break
+			print("B Nowhere for " + target.pretty_name + " to go!")
+			continue
 		
 		if grid_manager.is_within_grid(second_square):
 			var second_value = client_manager.match_state.grid_array[second_square.x][second_square.y]
@@ -134,13 +139,15 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 				spaces_freed.append(target.grid_xy)
 				spaces_taken.append(first_square)
 				push_squares.append(first_square)
-				break
+				print(target.pretty_name + " pushed one square!")
+				continue
 		else:
 			# No second square for this unit to move into - resolve move to first square
 			spaces_freed.append(target.grid_xy)
 			spaces_taken.append(first_square)
 			push_squares.append(first_square)
-			break
+			print(target.pretty_name + " pushed one square!")
+			continue
 		
 		if grid_manager.is_within_grid(third_square):
 			var third_value = client_manager.match_state.grid_array[third_square.x][third_square.y]
@@ -150,7 +157,8 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 				spaces_taken.append(second_square)
 				push_squares.append(first_square)
 				push_squares.append(second_square)
-				break
+				print(target.pretty_name + " pushed one square!")
+				continue
 			else:
 				# Successfully resolve move to third square
 				spaces_freed.append(target.grid_xy)
@@ -158,14 +166,16 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 				push_squares.append(first_square)
 				push_squares.append(second_square)
 				push_squares.append(third_square)
-				break
+				print(target.pretty_name + " pushed one square!")
+				continue
 		else:
 			# No third square available, move to second
 			spaces_freed.append(target.grid_xy)
 			spaces_taken.append(second_square)
 			push_squares.append(first_square)
 			push_squares.append(second_square)
-			break
+			print(target.pretty_name + " pushed one square!")
+			continue
 	
 	# 3) Highlight each move square
 	grid_manager.highlight_red_squares(push_squares)

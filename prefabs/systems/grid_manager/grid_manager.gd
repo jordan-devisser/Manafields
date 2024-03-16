@@ -43,6 +43,9 @@ const TARGET_SQUARE_TILE_ID = 20
 @onready var FRIENDLY_UNIT_LAYER_ID = get_layer_id_by_name("Ownership_Highlights")
 const FRIENDLY_UNIT_TILE_ID = 12
 
+@onready var METEOR_LAYER_ID = get_layer_id_by_name("Meteors")
+const METEOR_TILE_ID = 37
+
 var grid_width : int
 var grid_height : int
 
@@ -89,6 +92,12 @@ func _on_event_bus_state_ready(state : Match_State):
 	# Do not delete units when new state arrives during deployment!
 	if state.is_deploy_loop && state.player_data[client_manager.local_player_index].deployment_tray.size() != 0:
 		return
+	
+	# If we are in a Hell Biome, update the pending meteor squares
+	if state.is_game_loop && state.scenario is Scenario_Hell_Biome:
+		update_meteor_squares(state.scenario.get_meteor_squares())
+	else:
+		clear_layer(METEOR_LAYER_ID)
 
 	update_objective_control()
 	redraw_all_units(false)
@@ -105,6 +114,12 @@ func update_objective_control():
 		else:
 			assert(false, "ERROR: Attempted to redraw objectives, but invalid controlling player index was found!")
 			return
+
+func update_meteor_squares(squares : Array):
+	clear_layer(METEOR_LAYER_ID)
+	for square in squares:
+		if state.grid_array[square.x][square.y] not in ["BT", "OT"]:
+			set_cell(METEOR_LAYER_ID, square, METEOR_TILE_ID, Vector2i(0,0), 0)
 
 func draw_grid_lines():
 	for x in range(grid_width):

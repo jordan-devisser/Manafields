@@ -37,4 +37,6 @@ layer_11/tile_data = PackedInt32Array()
 layer_12/name = "Selected_Unit"
 layer_12/z_index = 3
 layer_12/tile_data = PackedInt32Array()
+layer_13/name = "Meteors"
+layer_13/tile_data = PackedInt32Array()
 script = ExtResource("2_7yqte")

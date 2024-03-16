@@ -977,33 +977,33 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 	for target in push_right:
 		moves.append({
 			"target": target,
-			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"first_square": Vector2(target.grid_xy.x + 1, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x + 2, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x + 3, target.grid_xy.y),
 		})
 	
 	for target in push_left:
 		moves.append({
 			"target": target,
-			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"first_square": Vector2(target.grid_xy.x - 1, target.grid_xy.y),
+			"second_square": Vector2(target.grid_xy.x - 2, target.grid_xy.y),
+			"third_square": Vector2(target.grid_xy.x - 3, target.grid_xy.y),
 		})
 	
 	for target in push_up:
 		moves.append({
 			"target": target,
-			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y - 1),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y - 2),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y - 3),
 		})
 	
 	for target in push_down:
 		moves.append({
 			"target": target,
-			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y),
-			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y),
+			"first_square": Vector2(target.grid_xy.x, target.grid_xy.y + 1),
+			"second_square": Vector2(target.grid_xy.x, target.grid_xy.y + 2),
+			"third_square": Vector2(target.grid_xy.x, target.grid_xy.y + 3),
 		})
 
 	# Resolve these moves
@@ -1019,9 +1019,9 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 			var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]
 			if first_value not in [0]:
 				# Nowhere for this unit to move - skip them entirely
-				break
+				continue
 		else:
-			break
+			continue
 		
 		if is_within_grid(second_square):
 			var second_value = authoritative_match_state.grid_array[second_square.x][second_square.y]
@@ -1029,12 +1029,12 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 				# No second square for this unit to move into - resolve move to first square
 				resolve_move_unit(target, first_square)
 				num_pushes_resolved += 1
-				break
+				continue
 		else:
 			# No second square for this unit to move into - resolve move to first square
 			resolve_move_unit(target, first_square)
 			num_pushes_resolved += 1
-			break
+			continue
 		
 		if is_within_grid(third_square):
 			var third_value = authoritative_match_state.grid_array[third_square.x][third_square.y]
@@ -1042,16 +1042,16 @@ func submit_action_wizard_ability(submitted_unit_instance_id : String, player_in
 				# No third square available, move to second
 				resolve_move_unit(target, second_square)
 				num_pushes_resolved += 1
-				break
+				continue
 			else:
 				resolve_move_unit(target, third_square)
 				num_pushes_resolved += 1
-				break
+				continue
 		else:
 			# No third square available, move to second
 			resolve_move_unit(target, second_square)
 			num_pushes_resolved += 1
-			break
+			continue
 	
 	# Subtract Order Points
 	resolve_subtract_order_points(ability_cost, "ABILITY")
