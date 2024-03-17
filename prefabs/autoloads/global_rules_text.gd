@@ -19,15 +19,9 @@ const FACTION_RULES = {
 	}
 }
 
-const infantry_global = "Infantry units that moved earlier in the turn can select diagonal targets for Fight Orders.\n
-						If this unit was targeted by a Fight Order last turn, it receives a number of auto 6's To Hit this turn.\n
-						+1 Damage vs Cavalry"
-const cavalry_global = "Cavalry units do damage if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n
-						They deal extra damage if there is a unit or terrain behind their target.\n
-						+1 Damage vs Archers"
-const archers_global = "Archers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n
-						If this unit did not receive any orders on this turn or their previous turn, they receive a number of auto 6's To Hit this turn.\n
-						+1 Damage vs Infantry"
+const infantry_global = "(+1 Dmg vs Cavalry)\n\nInfantry units that moved earlier in the turn can select diagonal targets for Fight Orders.\n\nIf this unit was targeted by a Fight Order last turn, they receive a number (equal to Infantry level) of auto 6's To Hit this turn."
+const cavalry_global = "(+1 Dmg vs Archers)\n\nCavalry units do Damage (equal to distance moved) if they finish a move in a straight line and end adjacent to an enemy. (They cannot begin the move adjacent to enemies)\n\nThey deal extra Damage (equal to Cavalry level) if there is a unit or terrain behind their target."
+const archers_global = "(+1 Dmg vs Infantry)\n\nArchers units that have not moved this turn can receive a Shoot Order for 1 Order Point (instead of 2).\n\nIf this unit did not receive any orders on this turn or their previous turn, they receive a number (equal to Archers level) of auto 6's To Hit this turn."
 
 const UNIT_ABILITIES = {
 	"warmaster": "HEROIC ABILITY:\n\nPull an enemy unit (within 4) 3 squares towards this hero.",

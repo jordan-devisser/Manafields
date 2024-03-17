@@ -145,6 +145,7 @@ order_name = "HEROIC"
 [node name="HSeparator" type="HSeparator" parent="UI_Manager/Action_Button_Container"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
+theme_override_constants/separation = 33
 
 [node name="Faction_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
@@ -444,16 +445,17 @@ layout_mode = 0
 offset_right = 185.0
 offset_bottom = 232.0
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 27
 theme_override_constants/margin_bottom = 8
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 7
 
 [node name="Unit_Name_Container" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="Unit_Name_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Name_Container"]
 layout_mode = 2
@@ -480,6 +482,7 @@ vertical_alignment = 1
 
 [node name="Unit_Icons_Container" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 7
 
 [node name="Unit_Sprite" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container"]
@@ -490,9 +493,9 @@ stretch_mode = 4
 
 [node name="Sprite_Frame" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/Unit_Sprite"]
 layout_mode = 2
-offset_top = -1.0
+offset_top = -7.685
 offset_right = 64.0
-offset_bottom = 53.0
+offset_bottom = 46.315
 texture = ExtResource("52_hey4t")
 expand_mode = 2
 stretch_mode = 4

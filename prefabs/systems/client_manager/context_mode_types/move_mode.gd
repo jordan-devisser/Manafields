@@ -46,7 +46,9 @@ func unit_clicked(unit_data : Unit, coords : Vector2) -> bool:
 	# - However, if the same unit is clicked, return true and allow the context to remain.
 	
 	if client_manager.selected_unit != null:
+		# IF THE UNIT CLICKED IS THE SELECTED UNIT, AND A PROPOSED MOVE HAS ALREADY BEEN MADE, SUBMIT THAT MOVE
 		if unit_data.instance_id == client_manager.selected_unit.instance_id:
+			self.pressed_confirm()
 			return true
 		else:
 			return false

@@ -1909,7 +1909,7 @@ func resolve_move_unit(unit_data : Unit, new_pos : Vector2):
 					first_square = Vector2(new_pos.x + 1, new_pos.y)
 					second_square = Vector2(new_pos.x + 2, new_pos.y)
 
-			if straight_line:
+			if straight_line && two_squares_min:
 				# 2) Determine whether the next square along is empty
 				if is_within_grid(first_square):
 					var first_value = authoritative_match_state.grid_array[first_square.x][first_square.y]

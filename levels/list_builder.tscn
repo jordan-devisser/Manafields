@@ -1206,9 +1206,9 @@ stretch_mode = 4
 
 [node name="Sprite_Frame" type="TextureRect" parent="UI_Manager/Unit_Selection/Unit_Stats_Panel/MarginContainer/VBoxContainer/Unit_Icons_Container/Unit_Sprite"]
 layout_mode = 2
-offset_top = -1.0
+offset_top = -7.975
 offset_right = 64.0
-offset_bottom = 53.0
+offset_bottom = 46.025
 texture = ExtResource("15_wq7g5")
 expand_mode = 2
 stretch_mode = 4
