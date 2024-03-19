@@ -1,4 +1,4 @@
-extends Order
+extends Order_Type
 class_name Multi_Cost_Order
 
 var morale_cost : int

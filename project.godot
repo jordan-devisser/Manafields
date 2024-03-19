@@ -22,6 +22,7 @@ MenuGlobals="*res://prefabs/autoloads/menu_globals.gd"
 NetworkSettings="*res://prefabs/autoloads/network_settings.gd"
 GlobalTextures="*res://prefabs/autoloads/global_textures.gd"
 GlobalRulesText="*res://prefabs/autoloads/global_rules_text.gd"
+Firebase="*res://addons/godot-firebase/firebase/firebase.tscn"
 
 [debug]
 
@@ -34,6 +35,10 @@ window/size/viewport_height=270
 window/size/window_width_override=1440
 window/size/window_height_override=780
 window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot-firebase/plugin.cfg", "res://addons/http-sse-client/plugin.cfg")
 
 [input]
 

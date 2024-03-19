@@ -1,5 +1,5 @@
 extends Node
-class_name Order
+class_name Order_Type
 
 var player_index : int
 var cost : int

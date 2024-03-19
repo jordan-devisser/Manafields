@@ -1,0 +1,142 @@
+[gd_scene load_steps=7 format=3 uid="uid://cpl08g6xspywl"]
+
+[ext_resource type="Script" path="res://levels/firebase_scenes/register_screen.gd" id="1_mpybf"]
+[ext_resource type="Texture2D" uid="uid://cp7t3xlkhhch4" path="res://art/static/zoomed out.png" id="1_tnarq"]
+[ext_resource type="StyleBox" uid="uid://cxnmts2af85cy" path="res://prefabs/ui_prefabs/nine_patch_buttons/grey_glowing_nine_patch_button.tres" id="2_w0a2j"]
+[ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="3_fk7p2"]
+[ext_resource type="StyleBox" uid="uid://by0ssi6gnv47n" path="res://prefabs/ui_prefabs/nine_patch_buttons/invert_nine_patch.tres" id="4_3fpsq"]
+[ext_resource type="StyleBox" uid="uid://0ujdrc24tpf8" path="res://prefabs/ui_prefabs/nine_patch_buttons/glowing_gold_nine_patch.tres" id="5_l5u88"]
+
+[node name="Main" type="Node2D"]
+
+[node name="Static_Camera" type="Camera2D" parent="."]
+position = Vector2(368, 304)
+zoom = Vector2(0.425, 0.425)
+
+[node name="UI_Manager" type="CanvasLayer" parent="."]
+script = ExtResource("1_mpybf")
+
+[node name="Background_Texture" type="TextureRect" parent="UI_Manager"]
+offset_left = -225.0
+offset_top = -54.0
+offset_right = 959.0
+offset_bottom = 402.0
+texture = ExtResource("1_tnarq")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="UI_Manager"]
+offset_left = 88.0
+offset_top = 35.0
+offset_right = 376.0
+offset_bottom = 267.0
+theme_override_constants/separation = 5
+
+[node name="PanelContainer" type="PanelContainer" parent="UI_Manager/VBoxContainer2"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("2_w0a2j")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/VBoxContainer2/PanelContainer"]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Email_Label" type="Label" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_fk7p2")
+theme_override_font_sizes/font_size = 13
+text = "EMAIL:"
+vertical_alignment = 1
+
+[node name="Email_Field" type="LineEdit" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fk7p2")
+theme_override_styles/normal = ExtResource("4_3fpsq")
+placeholder_text = "(EMAIL)"
+alignment = 1
+
+[node name="Password_Label" type="Label" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_fk7p2")
+theme_override_font_sizes/font_size = 13
+text = "PASSWORD:"
+vertical_alignment = 1
+
+[node name="Password_Field" type="LineEdit" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fk7p2")
+theme_override_styles/normal = ExtResource("4_3fpsq")
+placeholder_text = "(PASSWORD)"
+alignment = 1
+secret = true
+
+[node name="Password_Repeat_Field" type="LineEdit" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fk7p2")
+theme_override_styles/normal = ExtResource("4_3fpsq")
+placeholder_text = "(REPEAT PASSWORD)"
+alignment = 1
+secret = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/VBoxContainer2"]
+custom_minimum_size = Vector2(128, 64)
+layout_mode = 2
+alignment = 1
+
+[node name="Back_Button" type="Button" parent="UI_Manager/VBoxContainer2/HBoxContainer"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 2
+size_flags_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_fk7p2")
+theme_override_font_sizes/font_size = 23
+theme_override_styles/normal = ExtResource("5_l5u88")
+theme_override_styles/hover = ExtResource("5_l5u88")
+theme_override_styles/pressed = ExtResource("5_l5u88")
+theme_override_styles/disabled = ExtResource("5_l5u88")
+theme_override_styles/focus = ExtResource("5_l5u88")
+text = "< BACK"
+
+[node name="Register_Button" type="Button" parent="UI_Manager/VBoxContainer2/HBoxContainer"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_fk7p2")
+theme_override_font_sizes/font_size = 23
+theme_override_styles/normal = ExtResource("5_l5u88")
+theme_override_styles/hover = ExtResource("5_l5u88")
+theme_override_styles/pressed = ExtResource("5_l5u88")
+theme_override_styles/disabled = ExtResource("5_l5u88")
+theme_override_styles/focus = ExtResource("5_l5u88")
+text = "REGISTER"
+
+[node name="Warning_Label" type="Label" parent="UI_Manager"]
+offset_left = 88.0
+offset_top = 16.0
+offset_right = 376.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(1, 0.152941, 0.0666667, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_fk7p2")
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="UI_Manager/VBoxContainer2/HBoxContainer/Back_Button" to="UI_Manager" method="_on_back_button_pressed"]
+[connection signal="pressed" from="UI_Manager/VBoxContainer2/HBoxContainer/Register_Button" to="UI_Manager" method="_on_register_button_pressed"]
