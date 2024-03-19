@@ -1,6 +1,7 @@
 extends Node
 
-var firebase_player_data = null # schema { userID, displayName, profilePictureID, totalWins, totalLosses }
+var firebase_uid = null
+var display_name = null
 
 var editable_list_path = null
 var editable_list_contents = null

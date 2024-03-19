@@ -30,14 +30,16 @@ func _ready():
 	Firebase.Auth.login_failed.connect(_on_FirebaseAuth_login_failed)
 
 func _on_FirebaseAuth_login_succeeded(auth):
-	print("Login successful, auth: " + str(auth))
+	print("Login successful!")
+	
+	MenuGlobals.firebase_uid = auth.localid
+	print("Saved Firebase uid " + MenuGlobals.firebase_uid)
 	
 	# Check for existing PlayerData record
 	var data = await get_player_data(auth.localid)
 	
 	# If it exists, cache the data and navigate to Main Menu
 	if data != null:
-		print(str(data))
 		get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 	
 	# If it does not exist, navigate to Profile Setup
