@@ -40,6 +40,7 @@ func _on_FirebaseAuth_login_succeeded(auth):
 	
 	# If it exists, cache the data and navigate to Main Menu
 	if data != null:
+		MenuGlobals.display_name = data.doc_fields.displayName
 		get_tree().change_scene_to_file("res://levels/main_menu.tscn")
 	
 	# If it does not exist, navigate to Profile Setup
@@ -97,13 +98,17 @@ func get_player_data(id : String):
 	
 	query.from("player-data")
 	query.where("userID", FirestoreQuery.OPERATOR.EQUAL, id)
+	query.limit(1)
 	
 	var result : Array = await Firebase.Firestore.query(query).result_query
 
 	if result.size() > 0:
-		return result
+		return result[0]
 	else:
 		return null
 
 func _on_register_button_pressed():
 	get_tree().change_scene_to_file("res://levels/firebase_scenes/register_screen.tscn")
+
+func _on_forgot_password_button_pressed():
+	get_tree().change_scene_to_file("res://levels/firebase_scenes/forgot_password_screen.tscn")
