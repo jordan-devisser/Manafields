@@ -120,9 +120,9 @@ offset_bottom = 54.0
 
 [node name="Action_Button_Container" type="VBoxContainer" parent="UI_Manager"]
 offset_left = 400.0
-offset_top = 87.0
+offset_top = 82.0
 offset_right = 478.0
-offset_bottom = 265.0
+offset_bottom = 266.0
 size_flags_vertical = 6
 theme_override_constants/separation = 1
 
@@ -143,6 +143,7 @@ layout_mode = 2
 order_name = "HEROIC"
 
 [node name="HSeparator" type="HSeparator" parent="UI_Manager/Action_Button_Container"]
+visible = false
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 theme_override_constants/separation = 33
@@ -150,6 +151,75 @@ theme_override_constants/separation = 33
 [node name="Faction_Button" parent="UI_Manager/Action_Button_Container" instance=ExtResource("31_36gkj")]
 layout_mode = 2
 order_name = "FACTION"
+
+[node name="Confirm_Button" type="TextureButton" parent="UI_Manager/Action_Button_Container"]
+layout_mode = 2
+texture_normal = ExtResource("32_axx5c")
+texture_disabled = ExtResource("38_swnid")
+script = ExtResource("36_3erl1")
+
+[node name="Confirm_Label" type="Label" parent="UI_Manager/Action_Button_Container/Confirm_Button"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 77.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "CONFIRM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Order_Points_Icon" type="TextureRect" parent="UI_Manager/Action_Button_Container/Confirm_Button"]
+visible = false
+layout_mode = 0
+offset_left = 27.0
+offset_top = 22.0
+offset_right = 39.0
+offset_bottom = 34.0
+texture = ExtResource("34_877d2")
+stretch_mode = 2
+
+[node name="Morale_Points_Icon" type="TextureRect" parent="UI_Manager/Action_Button_Container/Confirm_Button"]
+visible = false
+layout_mode = 0
+offset_left = 40.0
+offset_top = 22.0
+offset_right = 52.0
+offset_bottom = 34.0
+texture = ExtResource("35_8h1we")
+stretch_mode = 2
+
+[node name="Order_Points_Cost" type="Label" parent="UI_Manager/Action_Button_Container/Confirm_Button"]
+visible = false
+layout_mode = 0
+offset_left = 30.0
+offset_top = 22.0
+offset_right = 37.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.527344, 0.753906, 0.910156, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "2"
+
+[node name="Morale_Points_Cost" type="Label" parent="UI_Manager/Action_Button_Container/Confirm_Button"]
+visible = false
+layout_mode = 0
+offset_left = 43.0
+offset_top = 22.0
+offset_right = 50.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.910156, 0.527344, 0.527344, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("24_wigvv")
+theme_override_font_sizes/font_size = 12
+text = "1"
 
 [node name="Grid_Toggle_Button" type="Button" parent="UI_Manager"]
 visible = false
@@ -164,9 +234,9 @@ text = "GRID"
 
 [node name="Bottom_Left_Button_Container" type="VBoxContainer" parent="UI_Manager"]
 offset_left = 2.0
-offset_top = 87.0
+offset_top = 82.0
 offset_right = 83.0
-offset_bottom = 328.0
+offset_bottom = 323.0
 theme_override_constants/separation = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Bottom_Left_Button_Container"]
@@ -280,7 +350,7 @@ vertical_alignment = 1
 [node name="HSeparator2" type="HSeparator" parent="UI_Manager/Bottom_Left_Button_Container"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 13
 
 [node name="Cancel_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
 layout_mode = 2
@@ -301,76 +371,8 @@ text = "CANCEL"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Confirm_Button" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
-layout_mode = 2
-texture_normal = ExtResource("32_axx5c")
-texture_disabled = ExtResource("38_swnid")
-script = ExtResource("36_3erl1")
-
-[node name="Confirm_Label" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 1.0
-offset_right = 77.0
-offset_bottom = 29.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "CONFIRM"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Order_Points_Icon" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
-visible = false
-layout_mode = 0
-offset_left = 27.0
-offset_top = 22.0
-offset_right = 39.0
-offset_bottom = 34.0
-texture = ExtResource("34_877d2")
-stretch_mode = 2
-
-[node name="Morale_Points_Icon" type="TextureRect" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
-visible = false
-layout_mode = 0
-offset_left = 40.0
-offset_top = 22.0
-offset_right = 52.0
-offset_bottom = 34.0
-texture = ExtResource("35_8h1we")
-stretch_mode = 2
-
-[node name="Order_Points_Cost" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
-visible = false
-layout_mode = 0
-offset_left = 30.0
-offset_top = 22.0
-offset_right = 37.0
-offset_bottom = 38.0
-theme_override_colors/font_color = Color(0.527344, 0.753906, 0.910156, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "2"
-
-[node name="Morale_Points_Cost" type="Label" parent="UI_Manager/Bottom_Left_Button_Container/Confirm_Button"]
-visible = false
-layout_mode = 0
-offset_left = 43.0
-offset_top = 22.0
-offset_right = 50.0
-offset_bottom = 38.0
-theme_override_colors/font_color = Color(0.910156, 0.527344, 0.527344, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_wigvv")
-theme_override_font_sizes/font_size = 12
-text = "1"
-
 [node name="End_Turn_Spacer" type="TextureButton" parent="UI_Manager/Bottom_Left_Button_Container"]
+visible = false
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 disabled = true
@@ -754,12 +756,12 @@ offset_bottom = 229.0
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Ability_Button" to="UI_Manager" method="_on_ability_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="Event_Bus" method="_on_faction_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Action_Button_Container/Faction_Button" to="UI_Manager" method="_on_faction_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/Confirm_Button" to="Event_Bus" method="_on_confirm_button_pressed"]
+[connection signal="pressed" from="UI_Manager/Action_Button_Container/Confirm_Button" to="UI_Manager" method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Grid_Toggle_Button" to="UI_Manager" method="_on_grid_toggle_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/HBoxContainer/Game_Log_Button" to="UI_Manager" method="_on_game_log_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Stats_Mini_Frame/Stats_Frame_Button" to="UI_Manager" method="_on_stats_frame_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Cancel_Button" to="Event_Bus" method="_on_cancel_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Cancel_Button" to="UI_Manager" method="_on_cancel_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Confirm_Button" to="Event_Bus" method="_on_confirm_button_pressed"]
-[connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/Confirm_Button" to="UI_Manager" method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Bottom_Left_Button_Container/End_Turn_Button" to="UI_Manager" method="_on_end_turn_button_pressed"]
 [connection signal="close_log_pressed" from="UI_Manager/Game_Log_Panel" to="UI_Manager" method="_on_game_log_panel_close_log_pressed"]
