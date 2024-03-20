@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://prefabs/systems/camera_manager/camera_manager.gd" id="14_gfvfy"]
 [ext_resource type="Script" path="res://prefabs/systems/ui_manager/ui_manager.gd" id="16_sf2pl"]
 [ext_resource type="FontFile" uid="uid://cpqxajpjie2pq" path="res://art/fonts/Mister Pixel Regular.otf" id="24_wigvv"]
+[ext_resource type="StyleBox" uid="uid://dwo86pjk4pklk" path="res://prefabs/ui_prefabs/nine_patch_buttons/default_nine_patch_button.tres" id="25_422lr"]
 [ext_resource type="PackedScene" uid="uid://dw02qraryqp0c" path="res://prefabs/ui_prefabs/left_player_panel.tscn" id="28_a8btm"]
 [ext_resource type="PackedScene" uid="uid://cytta36paya1w" path="res://prefabs/ui_prefabs/right_player_panel.tscn" id="29_ax2lp"]
 [ext_resource type="PackedScene" uid="uid://c17n54wt7j3g1" path="res://prefabs/ui_prefabs/order_button.tscn" id="31_36gkj"]
@@ -27,7 +28,6 @@
 [ext_resource type="Texture2D" uid="uid://5jqfh0e734jh" path="res://art/ui/confirm_button_disabled.png" id="38_swnid"]
 [ext_resource type="PackedScene" uid="uid://b3bs1qj2uwpt8" path="res://prefabs/ui_prefabs/game_log_panel.tscn" id="46_xum6j"]
 [ext_resource type="StyleBox" uid="uid://60odnm1aicg" path="res://prefabs/ui_prefabs/nine_patch_buttons/paper_nine_patch.tres" id="49_buyxw"]
-[ext_resource type="Texture2D" uid="uid://cs4pgbckg7m8i" path="res://art/ui/grey_nine_patch.png" id="50_1n7qr"]
 [ext_resource type="Script" path="res://levels/unit_stats_panel.gd" id="51_w1s0m"]
 [ext_resource type="Texture2D" uid="uid://clifdajvt7wgc" path="res://art/ui/invert_empty_nine_patch.png" id="52_hey4t"]
 [ext_resource type="Texture2D" uid="uid://minkav0flhxw" path="res://art/ui/speed_stat_mini.png" id="53_fwyc8"]
@@ -427,39 +427,24 @@ Line 2
 Line 3
 Line 4"
 
-[node name="Stats_Panel_Maximised" type="NinePatchRect" parent="UI_Manager"]
-visible = false
+[node name="Stats_Panel_Maximised" type="PanelContainer" parent="UI_Manager"]
 offset_left = 84.0
 offset_top = 12.0
 offset_right = 257.0
 offset_bottom = 245.0
-mouse_filter = 0
-mouse_force_pass_scroll_events = false
-texture = ExtResource("50_1n7qr")
-patch_margin_left = 2
-patch_margin_top = 2
-patch_margin_right = 2
-patch_margin_bottom = 2
+theme_override_styles/panel = ExtResource("25_422lr")
 script = ExtResource("51_w1s0m")
 
-[node name="MarginContainer" type="MarginContainer" parent="UI_Manager/Stats_Panel_Maximised"]
-layout_mode = 0
-offset_right = 185.0
-offset_bottom = 232.0
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 27
-theme_override_constants/margin_bottom = 8
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised"]
 layout_mode = 2
+mouse_filter = 0
 theme_override_constants/separation = 7
 
-[node name="Unit_Name_Container" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
+[node name="Unit_Name_Container" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Unit_Name_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Name_Container"]
+[node name="Unit_Name_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Name_Container"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -471,7 +456,7 @@ text = "???"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Unit_Points_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Name_Container"]
+[node name="Unit_Points_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Name_Container"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -482,18 +467,18 @@ text = "(?)"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Unit_Icons_Container" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
+[node name="Unit_Icons_Container" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 7
 
-[node name="Unit_Sprite" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container"]
+[node name="Unit_Sprite" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container"]
 layout_mode = 2
 size_flags_horizontal = 3
 expand_mode = 2
 stretch_mode = 4
 
-[node name="Sprite_Frame" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/Unit_Sprite"]
+[node name="Sprite_Frame" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/Unit_Sprite"]
 layout_mode = 2
 offset_top = -7.685
 offset_right = 64.0
@@ -502,7 +487,7 @@ texture = ExtResource("52_hey4t")
 expand_mode = 2
 stretch_mode = 4
 
-[node name="GridContainer" type="GridContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container"]
+[node name="GridContainer" type="GridContainer" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.74
@@ -510,12 +495,12 @@ theme_override_constants/h_separation = 5
 theme_override_constants/v_separation = 0
 columns = 3
 
-[node name="HP_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="HP_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 texture = ExtResource("36_wpcck")
 expand_mode = 2
 
-[node name="Unit_HP_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="Unit_HP_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
@@ -527,7 +512,7 @@ theme_override_font_sizes/font_size = 13
 text = "0"
 vertical_alignment = 1
 
-[node name="HP_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="HP_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 5
@@ -539,12 +524,12 @@ theme_override_font_sizes/font_size = 12
 text = "HP"
 vertical_alignment = 1
 
-[node name="Armour_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="Armour_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 texture = ExtResource("37_utb4x")
 expand_mode = 2
 
-[node name="Unit_Armour_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="Unit_Armour_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
@@ -556,7 +541,7 @@ theme_override_font_sizes/font_size = 13
 text = "0+"
 vertical_alignment = 1
 
-[node name="Armour_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="Armour_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 5
@@ -568,12 +553,12 @@ theme_override_font_sizes/font_size = 12
 text = "Armour"
 vertical_alignment = 1
 
-[node name="Speed_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="Speed_Icon" type="TextureRect" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 texture = ExtResource("53_fwyc8")
 expand_mode = 2
 
-[node name="Unit_Speed_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="Unit_Speed_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
@@ -585,7 +570,7 @@ theme_override_font_sizes/font_size = 13
 text = "0"
 vertical_alignment = 1
 
-[node name="Speed_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer"]
+[node name="Speed_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Unit_Icons_Container/GridContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 5
@@ -597,17 +582,17 @@ theme_override_font_sizes/font_size = 12
 text = "Speed"
 vertical_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Melee_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer"]
+[node name="Melee_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = -1
 
-[node name="Melee_Profile_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer/Melee_Container"]
+[node name="Melee_Profile_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/HBoxContainer/Melee_Container"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
@@ -619,7 +604,7 @@ theme_override_font_sizes/font_size = 11
 text = "Melee:"
 vertical_alignment = 1
 
-[node name="Unit_Melee_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer/Melee_Container"]
+[node name="Unit_Melee_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/HBoxContainer/Melee_Container"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -635,13 +620,13 @@ theme_override_styles/normal = ExtResource("49_buyxw")
 text = "To Hit: 0+ 
 Damage: 0"
 
-[node name="Shooting_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer"]
+[node name="Shooting_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = -1
 
-[node name="Shooting_Profile_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer/Shooting_Container"]
+[node name="Shooting_Profile_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/HBoxContainer/Shooting_Container"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
@@ -653,7 +638,7 @@ theme_override_font_sizes/font_size = 11
 text = "Shooting:"
 vertical_alignment = 1
 
-[node name="Unit_Shooting_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/HBoxContainer/Shooting_Container"]
+[node name="Unit_Shooting_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/HBoxContainer/Shooting_Container"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -672,13 +657,14 @@ Range: 0 "
 fit_content = true
 scroll_active = false
 
-[node name="Notes_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer"]
+[node name="Notes_Container" type="VBoxContainer" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 2.0
+mouse_filter = 0
 theme_override_constants/separation = -1
 
-[node name="Notes_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Notes_Container"]
+[node name="Notes_Label" type="Label" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Notes_Container"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
@@ -690,7 +676,8 @@ theme_override_font_sizes/font_size = 11
 text = "Notes:"
 vertical_alignment = 1
 
-[node name="Unit_Notes_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/MarginContainer/VBoxContainer/Notes_Container"]
+[node name="Unit_Notes_Label" type="RichTextLabel" parent="UI_Manager/Stats_Panel_Maximised/VBoxContainer/Notes_Container"]
+clip_contents = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/default_color = Color(0, 0, 0, 1)
@@ -699,7 +686,7 @@ theme_override_fonts/bold_font = ExtResource("24_wigvv")
 theme_override_fonts/italics_font = ExtResource("24_wigvv")
 theme_override_fonts/bold_italics_font = ExtResource("24_wigvv")
 theme_override_fonts/mono_font = ExtResource("24_wigvv")
-theme_override_font_sizes/normal_font_size = 10
+theme_override_font_sizes/normal_font_size = 7
 theme_override_styles/focus = ExtResource("49_buyxw")
 theme_override_styles/normal = ExtResource("49_buyxw")
 text = "..."
