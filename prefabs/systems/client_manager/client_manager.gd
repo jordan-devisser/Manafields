@@ -1423,6 +1423,87 @@ func get_faction_context_mode(faction_str : String):
 	else:
 		assert(false, "ERROR - Could not resolve the concrete type for Faction Order context mode.")
 
+func get_unit_state_report() -> Unit_State_Report:
+	var report = Unit_State_Report.new()
+
+	var active_player_index = match_state.active_player
+	var inactive_player_index = 1 - match_state.active_player
+
+	var active_player_units = get_all_player_units(active_player_index)
+	var inactive_player_units = get_all_player_units(inactive_player_index)
+
+	# Iterate over all active player units and fetch:
+		# Units eligible for a free Move, Fight, Shoot or Ability order
+		# Infantry units eligible for auto-6's
+		# Archers units elgiible for auto-6's
+	var eligible_for_free_order = []
+	var has_auto_sixes_buff = []
+	for unit in active_player_units:
+		var eligible : bool = false
+
+
+		if !eligible:
+			var move_cost = evaluate_move_cost(unit)
+			var can_move = evaluate_can_move(unit, move_cost)
+
+			if can_move && move_cost == 0:
+				eligible = true
+		
+		if !eligible:
+			var fight_cost = evaluate_fight_cost(unit)
+			var can_fight = evaluate_can_fight(unit, fight_cost)
+
+			if can_fight && fight_cost == 0:
+				eligible = true
+		
+		if !eligible:
+			var ability_cost = evaluate_ability_cost(unit)
+			var can_ability = evaluate_can_ability(unit, ability_cost)
+
+			if can_ability && ability_cost == 0:
+				eligible = true
+		
+		# If at least one of the three checks above passed, add this unit as being eligible for a free order
+		if eligible:
+			eligible_for_free_order.append(unit.instance_id)
+
+		# If this unit is also eligible for auto 6's To Hit, add them to that as well
+		if unit is Infantry_Unit || unit is Archers_Unit:
+			if get_num_auto_hits(unit) > 0:
+				has_auto_sixes_buff.append(unit.instance_id)
+
+	
+	# Iterate over all Orders in latest game_summary Turn object, for orders received THIS TURN, and fetch:
+		# Units that received a Fight Order
+		# Units that received a Shoot Order
+		# Units that received an Ability Order
+		# A Humans Ability Order - if so, add all of that player's units
+		# An Orcs Ability Order - if so, add all of that player's units
+
+	# Iterate over all orders in previous game_summary Turn object (if it exists!), for orders received LAST TURN, and fetch:
+		# Units that received a Fight Order
+		# Units that received a Shoot Order
+		# Units that received an Ability Order
+		# A Humans Ability Order - if so, add all of that player's units
+	
+	# Iterate over events_this_turn and fetch:
+		# Units that moved
+		# Units that teleported
+		# Track units that were damaged and healed, save whichever happened last
+	
+	# Iterate over events_last_turn and fetch:
+		# Units that moved
+		# Units that teleported
+	
+	# Check for pending_combat_data, and fetch:
+		# Unit that is attacking
+		# Unit that is targeted
+	
+	# Iterate over objectives in scenario_data, and fetch:
+		# All units receiving a hero objective buff
+
+	return report
+
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
 		return true
