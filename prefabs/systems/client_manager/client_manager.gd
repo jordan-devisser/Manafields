@@ -1471,7 +1471,9 @@ func get_unit_state_report() -> Unit_State_Report:
 		if unit is Infantry_Unit || unit is Archers_Unit:
 			if get_num_auto_hits(unit) > 0:
 				has_auto_sixes_buff.append(unit.instance_id)
-
+		
+	report.eligible_for_free_order = eligible_for_free_order
+	report.has_auto_sixes_buff = has_auto_sixes_buff
 	
 	# Iterate over all Orders in latest game_summary Turn object, for orders received THIS TURN, and fetch:
 		# Units that received a Fight Order
@@ -1479,28 +1481,147 @@ func get_unit_state_report() -> Unit_State_Report:
 		# Units that received an Ability Order
 		# A Humans Ability Order - if so, add all of that player's units
 		# An Orcs Ability Order - if so, add all of that player's units
+	var received_fight_order_this_turn = []
+	var received_shoot_order_this_turn = []
+	var received_ability_order_this_turn = []
+	var humans_ability_applies = []
+	var orcs_ability_applies = []
+
+	if match_state.game_summary.size() > 0:
+		for order in match_state.game_summary[-1].orders:
+			if order is Fight_Order:
+				received_fight_order_this_turn.append(order.attacker_instance_id)
+			elif order is Shoot_Order:
+				received_shoot_order_this_turn.append(order.attacker_instance_id)
+			elif order is Ability_Order:
+				received_ability_order_this_turn.append(order.receiving_unit_instance_id)
+			elif order is Humans_Order:
+				# Append all units from the active player (since it is their turn, and they have issued this order)
+				humans_ability_applies.append_array(active_player_units)
+			elif order is Orcs_Order:
+				orcs_ability_applies.append_array(active_player_units)
+	
+	report.received_fight_order_this_turn = received_fight_order_this_turn
+	report.received_shoot_order_this_turn = received_shoot_order_this_turn
+	report.received_ability_order_this_turn = received_ability_order_this_turn
+	report.orcs_ability_applies = orcs_ability_applies
 
 	# Iterate over all orders in previous game_summary Turn object (if it exists!), for orders received LAST TURN, and fetch:
 		# Units that received a Fight Order
 		# Units that received a Shoot Order
 		# Units that received an Ability Order
 		# A Humans Ability Order - if so, add all of that player's units
+	var received_fight_order_last_turn = []
+	var received_shoot_order_last_turn = []
+	var received_ability_order_last_turn = []
+
+	if match_state.game_summary.size() > 1:
+		for order in match_state.game_summary[-2].orders:
+			if order is Fight_Order:
+				received_fight_order_last_turn.append(order.attacker_instance_id)
+			elif order is Shoot_Order:
+				received_shoot_order_last_turn.append(order.attacker_instance_id)
+			elif order is Ability_Order:
+				received_ability_order_last_turn.append(order.receiving_unit_instance_id)
+			elif order is Humans_Order:
+				# Append all units from the inactive player (since the order was issued last turn, and it is no longer their turn)
+				# NOTE: This appends units found to those found previously when searching the current turn
+				humans_ability_applies.append_array(inactive_player_units)
+	
+	report.received_fight_order_last_turn = received_fight_order_last_turn
+	report.received_shoot_order_last_turn = received_shoot_order_last_turn
+	report.received_ability_order_last_turn = received_ability_order_last_turn
+
+	# This is the first time we set this - after having fetched it now from both the current turn and the previous turn
+	report.humans_ability_applies = humans_ability_applies
 	
 	# Iterate over events_this_turn and fetch:
 		# Units that moved
 		# Units that teleported
 		# Track units that were damaged and healed, save whichever happened last
-	
+	var moved_this_turn = []
+	var teleported_this_turn = []
+	var damaged_this_turn = []
+	var healed_this_turn = []
+
+	for event in match_state.events_this_turn:
+		if event is Unit_Moved_Event:
+			moved_this_turn.append(event.unit_instance_id)
+		elif event is Unit_Teleported_Event:
+			teleported_this_turn.append(event.unit_instance_id)
+		elif event is Unit_Damaged_Event:
+			if damaged_this_turn.count(event.unit_instance_id) == 0:
+				damaged_this_turn.append(event.unit_instance_id)
+			
+			if healed_this_turn.count(event.unit_instance_id) > 0:
+				healed_this_turn.remove(event.unit_instance_id)
+		elif event is Unit_Healed_Event:
+			if healed_this_turn.count(event.unit_instance_id) == 0:
+				healed_this_turn.append(event.unit_instance_id)
+			
+			if damaged_this_turn.count(event.unit_instance_id) > 0:
+				damaged_this_turn.remove(event.unit_instance_id)
+
+	report.moved_this_turn = moved_this_turn
+	report.teleported_this_turn = teleported_this_turn
+	report.damaged_this_turn = damaged_this_turn
+	report.healed_this_turn = healed_this_turn
+
 	# Iterate over events_last_turn and fetch:
 		# Units that moved
 		# Units that teleported
+	var moved_last_turn = []
+	var teleported_last_turn = []
+
+	for event in match_state.events_last_turn:
+		if event is Unit_Moved_Event:
+			moved_last_turn.append(event.unit_instance_id)
+		elif event is Unit_Teleported_Event:
+			teleported_last_turn.append(event.unit_instance_id)
+	
+	report.moved_last_turn = moved_last_turn
+	report.teleported_last_turn = teleported_last_turn
 	
 	# Check for pending_combat_data, and fetch:
 		# Unit that is attacking
 		# Unit that is targeted
+	var currently_attacking = []
+	var currently_targeted = []
+
+	if match_state.pending_combat_data != null:
+		currently_attacking.append(match_state.pending_combat_data.attacker_instance_id)
+		currently_targeted.append(match_state.pending_combat_data.target_instance_id)
+	
+	report.currently_attacking = currently_attacking
+	report.currently_targeted = currently_targeted
 	
 	# Iterate over objectives in scenario_data, and fetch:
 		# All units receiving a hero objective buff
+	var has_objective_buff = []
+
+	for objective in match_state.scenario_data.objectives:
+		var p1_has_hero : bool = false
+		var p2_has_hero : bool = false
+
+		# First, iterate in search of a Hero on that objective
+		for obj_square in objective.all_squares:
+			var value = match_state.grid_array[obj_square.x][obj_square.y]
+			if value is Hero_Unit:
+				if value.player_index == 0:
+					p1_has_hero = true
+				elif value.player_index == 1:
+					p2_has_hero = true
+		
+		# Having fetched Heroes, now check for eligible units (if a Hero exists)
+		for obj_square in objective.all_squares:
+			var value = match_state.grid_array[obj_square.x][obj_square.y]
+			if value is Unit:
+				if value.player_index == 0 && p1_has_hero:
+					has_objective_buff.append(value.instance_id)
+				elif value.player_index == 1 && p2_has_hero:
+					has_objective_buff.append(value.instance_id)
+	
+	report.has_objective_buff = has_objective_buff
 
 	return report
 
