@@ -390,7 +390,7 @@ static func unit_to_dict(unit : Unit) -> Dictionary:
 	
 	return output
 
-static func order_to_dict(order : Order) -> Dictionary:
+static func order_to_dict(order : Order_Type) -> Dictionary:
 	# Serialise Order object to dict
 	
 	var output = {}
@@ -771,12 +771,12 @@ static func unit_from_dict(dict : Dictionary) -> Unit:
 	
 	return output
 
-static func order_from_dict(dict : Dictionary) -> Order:
+static func order_from_dict(dict : Dictionary) -> Order_Type:
 	# Common to all orders:
 	var player_index = dict["player_index"]
 	var cost = dict["cost"]
 	
-	var output : Order
+	var output : Order_Type
 	
 	if dict["custom_class"] in ["Fight_Order", "Shoot_Order"]:
 		var attacker_instance_id = dict["attacker_instance_id"]

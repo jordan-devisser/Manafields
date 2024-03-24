@@ -2018,7 +2018,7 @@ func unit_has_advantage(attacker : Unit, target : Unit):
 func reset_pending_combat_state():
 	authoritative_match_state.pending_combat_data = null
 
-func add_order_to_turn_summary(new_order : Order):
+func add_order_to_turn_summary(new_order : Order_Type):
 	authoritative_match_state.game_summary[-1].orders.append(new_order)
 
 func complete_turn_summary(turn_score : int):
