@@ -1435,7 +1435,6 @@ func unit_has_advantage(attacker : Unit, target : Unit):
 
 func elves_passive_applies(unit_data : Unit):
 	if unit_data.player_index != match_state.active_player:
-		print("ERROR - Attempted to check for elves passive when it is not the player's turn!")
 		return
 	
 	if unit_data.faction != "elves":
@@ -1535,10 +1534,15 @@ func new_state_ready(state : Match_State):
 			phase = Phase.MATCH_SETUP
 			event_bus.flag_entered_phase_match_setup()
 	
-	# after each tick or turn roll over, clear tile highlights and unit selections
 	if self.match_state != null:
+		# After each tick or turn roll over, clear tile highlights and unit selections
 		if self.match_state.tick_num != state.tick_num:
 			clear_selection()
+		
+		# If this is the first time we have moved to game_over, submit player win (if they won)
+		if MatchSettings.is_online_game && self.match_state.is_game_loop && state.is_game_over:
+			if state.player_data[local_player_index].score > state.player_data[1 - local_player_index].score:
+				FirebaseHelpers.submit_player_win()
 	
 	self.match_state = state
 	event_bus.submit_state(state)

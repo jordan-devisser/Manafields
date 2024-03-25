@@ -1711,8 +1711,6 @@ func resolve_objective_control():
 			objective.controlling_player = 0
 		else:
 			objective.controlling_player = 1
-		
-		print("RESOLVED OBJECTIVE CONTROL AT " + str(objective.centre_square) + ": PREVIOUS OWNER: " + str(current_owner) + ", NEW OWNER: " + str(objective.controlling_player))
 
 func resolve_undead_passive(spawn_pos : Vector2, undead_player_index : int):
 	# ASSUME THAT ELIGIBILITY HAS ALREADY BEEN CHECKED INSIDE undead_passive_applies()
@@ -2421,12 +2419,33 @@ func continue_game_loop(force_new_turn : bool):
 	if (authoritative_match_state.player_data[0].score - authoritative_match_state.player_data[1].score >= authoritative_match_state.WIN_CON_POINTS_LEAD):
 		authoritative_match_state.is_game_loop = false
 		authoritative_match_state.is_game_over = true
+		resolve_game_over()
 	elif (authoritative_match_state.player_data[1].score - authoritative_match_state.player_data[0].score >= authoritative_match_state.WIN_CON_POINTS_LEAD):
 		authoritative_match_state.is_game_loop = false
 		authoritative_match_state.is_game_over = true
+		resolve_game_over()
 	
 	# 3) SEND OUT NEW STATE
 	send_new_state_to_client(true)
+
+func resolve_game_over():
+	if !MatchSettings.is_online_game:
+		return
+	
+	# It is the job of the client running the local server to submit the faction win (unless it is a mirror match)
+	var factions = [authoritative_match_state.player_data[0].army_list.faction, authoritative_match_state.player_data[1].army_list.faction]
+	
+	if factions[0] == factions[1]:
+		# Mirror match - exit
+		return
+	
+	var winner
+	if authoritative_match_state.player_data[0].score > authoritative_match_state.player_data[1].score:
+		winner = 0
+	else:
+		winner = 1
+	
+	FirebaseHelpers.submit_faction_win(factions[winner], factions[1 - winner])
 
 func calculate_turn_score():
 	# ONLY EVER RE-CHECK OBJECTIVE CONTROL AT THE /END/ OF PLAYER TURNS
