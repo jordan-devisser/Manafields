@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Manafields"
-run/main_scene="res://levels/main_menu.tscn"
+run/main_scene="res://levels/firebase_scenes/login_screen.tscn"
 config/features=PackedStringArray("4.2", "Mobile")
 
 [autoload]
@@ -23,6 +23,7 @@ NetworkSettings="*res://prefabs/autoloads/network_settings.gd"
 GlobalTextures="*res://prefabs/autoloads/global_textures.gd"
 GlobalRulesText="*res://prefabs/autoloads/global_rules_text.gd"
 Firebase="*res://addons/godot-firebase/firebase/firebase.tscn"
+FirebaseHelpers="*res://prefabs/autoloads/firebase_helpers.gd"
 
 [debug]
 

@@ -15,22 +15,22 @@ func _on_confirm_button_pressed():
 	var available = await name_available(display_name)
 	
 	if available:
-		create_new_player_data_record(display_name)
+		await create_new_player_data_record(display_name)
+		await create_new_display_name_record(display_name)
+		MenuGlobals.display_name = display_name
 		get_tree().change_scene_to_file("res://levels/main_menu.tscn")
+	else:
+		warning_label.text = "Display name already exists!"
 
 func name_available(name : String):
-	var query : FirestoreQuery = FirestoreQuery.new()
+	var collection : FirestoreCollection = Firebase.Firestore.collection("display-names")
+	var document_task : FirestoreTask = collection.get_doc(name)
+	var document : FirestoreDocument = await document_task.get_document
 	
-	query.from("player-data")
-	query.where("displayName", FirestoreQuery.OPERATOR.EQUAL, name)
-	query.limit(1)
-	
-	var result : Array = await Firebase.Firestore.query(query).result_query
-
-	if result.size() > 0:
+	if document != null:
 		return false
-	
-	return true
+	else:
+		return true
 
 func create_new_player_data_record(display_name : String):
 	var data : Dictionary = {
@@ -44,10 +44,25 @@ func create_new_player_data_record(display_name : String):
 	var firestore_collection : FirestoreCollection = Firebase.Firestore.collection("player-data")
 	var add_task : FirestoreTask = firestore_collection.add(MenuGlobals.firebase_uid, data)
 	var document = await add_task.task_finished
+	return document
+
+func create_new_display_name_record(display_name : String):
+	var data : Dictionary = {
+		"userID": MenuGlobals.firebase_uid
+	}
+	
+	var firestore_collection : FirestoreCollection = Firebase.Firestore.collection("display-names")
+	var add_task : FirestoreTask = firestore_collection.add(display_name, data)
+	var document = await add_task.task_finished
+	return document
 
 func form_valid():
 	var letters : Array = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".split()
 	var display_name : String = display_name_field.text
+	
+	if display_name.length() < 6:
+		warning_label.text = "Display names should include at least 6 letters!"
+		return false
 	
 	for i in range(0, display_name.length()):
 		if display_name[i] not in letters:

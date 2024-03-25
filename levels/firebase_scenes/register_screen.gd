@@ -34,6 +34,7 @@ func _ready():
 	Firebase.Auth.signup_failed.connect(_on_FirebaseAuth_signup_failed)
 
 func _on_FirebaseAuth_signup_succeeded(auth):
+	Firebase.Auth.send_account_verification_email()
 	Firebase.Auth.logout()
 	get_tree().change_scene_to_file("res://levels/firebase_scenes/login_screen.tscn")
 

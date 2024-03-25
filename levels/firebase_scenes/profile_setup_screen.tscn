@@ -45,7 +45,10 @@ modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Display_Name_Label" type="Label" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Display_Name_Label" type="Label" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer/HBoxContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -53,6 +56,18 @@ theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("3_gm5ag")
 theme_override_font_sizes/font_size = 13
 text = "CHOOSE A DISPLAY NAME:"
+vertical_alignment = 1
+
+[node name="Policy_Label" type="Label" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.156863, 0.239216, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_gm5ag")
+theme_override_font_sizes/font_size = 11
+text = "(Cannot be changed!)"
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Display_Name_Field" type="LineEdit" parent="UI_Manager/VBoxContainer2/PanelContainer/VBoxContainer"]

@@ -25,9 +25,37 @@ extends CanvasLayer
 
 @onready var warning_label = $Warning_Label
 
+var userdata : FirebaseUserData = null
+
 func _ready():
 	Firebase.Auth.login_succeeded.connect(_on_FirebaseAuth_login_succeeded)
 	Firebase.Auth.login_failed.connect(_on_FirebaseAuth_login_failed)
+	Firebase.Auth.userdata_received.connect(_on_FirebaseAuth_userdata_received)
+
+func _on_FirebaseAuth_userdata_received(userdata : FirebaseUserData):
+	print("Received user data!")
+	self.userdata = userdata
+	
+	# Ensure that the user has verified their email address
+	var verified = self.userdata.email_verified
+	if !verified:
+		Firebase.Auth.send_account_verification_email()
+		Firebase.Auth.logout()
+		password_field.text = ""
+		warning_label.text = "We have sent an email to your address to verify your account, please follow the link."
+		return
+	
+	# Check for existing PlayerData record
+	var player_data : FirestoreDocument = await get_player_data(userdata.local_id)
+	
+	# If it exists, cache the data and navigate to Main Menu
+	if player_data != null:
+		MenuGlobals.display_name = player_data.doc_fields.displayName
+		get_tree().change_scene_to_file("res://levels/main_menu.tscn")
+	
+	# If it does not exist, navigate to Profile Setup
+	else:
+		get_tree().change_scene_to_file("res://levels/firebase_scenes/profile_setup_screen.tscn")
 
 func _on_FirebaseAuth_login_succeeded(auth):
 	print("Login successful!")
@@ -35,17 +63,8 @@ func _on_FirebaseAuth_login_succeeded(auth):
 	MenuGlobals.firebase_uid = auth.localid
 	print("Saved Firebase uid " + MenuGlobals.firebase_uid)
 	
-	# Check for existing PlayerData record
-	var data = await get_player_data(auth.localid)
-	
-	# If it exists, cache the data and navigate to Main Menu
-	if data != null:
-		MenuGlobals.display_name = data.doc_fields.displayName
-		get_tree().change_scene_to_file("res://levels/main_menu.tscn")
-	
-	# If it does not exist, navigate to Profile Setup
-	else:
-		get_tree().change_scene_to_file("res://levels/firebase_scenes/profile_setup_screen.tscn")
+	# Call this to kick off the userdata_received signal, where this procedure continues
+	Firebase.Auth.get_user_data()
 
 func _on_FirebaseAuth_login_failed(error_code, message):
 	print("Login failed, error code: " + str(error_code))
@@ -94,18 +113,11 @@ func form_valid():
 	return true
 
 func get_player_data(id : String):
-	var query : FirestoreQuery = FirestoreQuery.new()
+	var collection : FirestoreCollection = Firebase.Firestore.collection("player-data")
+	var document_task : FirestoreTask = collection.get_doc(id)
+	var document : FirestoreDocument = await document_task.get_document
 	
-	query.from("player-data")
-	query.where("userID", FirestoreQuery.OPERATOR.EQUAL, id)
-	query.limit(1)
-	
-	var result : Array = await Firebase.Firestore.query(query).result_query
-
-	if result.size() > 0:
-		return result[0]
-	else:
-		return null
+	return document
 
 func _on_register_button_pressed():
 	get_tree().change_scene_to_file("res://levels/firebase_scenes/register_screen.tscn")
