@@ -14,6 +14,9 @@ func _ready():
 	var leaderboard_dict = await FirebaseHelpers.get_leaderboard()
 	leaderboard.init_leaderboard(leaderboard_dict)
 
+	FirebaseHelpers.submit_player_win()
+	FirebaseHelpers.submit_faction_win("orcs", "humans")
+
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
 	pass

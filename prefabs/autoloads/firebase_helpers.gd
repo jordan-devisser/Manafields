@@ -11,7 +11,7 @@ func get_leaderboard() -> Array:
 	for key in dict:
 		var value = dict[key]
 		output.append({
-			"uid": key,
+			"uid": key.split("_")[1],
 			"wins": value
 		})
 	
@@ -31,11 +31,11 @@ func submit_player_win():
 			local_player_wins = entry.wins
 	
 	var data = {
-		MenuGlobals.firebase_uid: local_player_wins + 1
+		'uid_' + MenuGlobals.firebase_uid: local_player_wins + 1
 	}
 	
 	var collection : FirestoreCollection = Firebase.Firestore.collection("leaderboard")
-	var up_task : FirestoreTask = collection.update("season-1", FirestoreDocument.dict2fields(data))
+	var up_task : FirestoreTask = collection.update("season-1", data)#FirestoreDocument.dict2fields(data))
 	var document = await up_task.task_finished
 	
 	print("FirebaseHelpers: Submitted player win! Data: " + str(data))
@@ -66,14 +66,14 @@ func submit_faction_win(winning_faction : String, losing_faction : String):
 	var document_task : FirestoreTask = collection.get_doc(winning_faction)
 	var document : FirestoreDocument = await document_task.get_document
 	
-	var current_value = document.doc_fields[opponent_field_name] as int
+	var current_value = document.doc_fields[opponent_field_name]
 	
 	var data = {
-		opponent_field_name = current_value + 1
+		opponent_field_name: current_value + 1
 	}
 	
 	# Submit a win by adding 1 to the current value
-	var up_task : FirestoreTask = collection.update(winning_faction, FirestoreDocument.dict2fields(data))
+	var up_task : FirestoreTask = collection.update(winning_faction, data)#FirestoreDocument.dict2fields(data))
 	var result = await up_task.task_finished
 	
 	print("FirebaseHelpers: Submitted faction win! Data: " + str(data))

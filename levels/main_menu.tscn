@@ -197,6 +197,10 @@ mouse_filter = 2
 texture = ExtResource("13_xcnwh")
 
 [node name="Leaderboard_Container" parent="UI_Manager" instance=ExtResource("14_ux613")]
+offset_left = 195.0
+offset_top = 101.0
+offset_right = 458.0
+offset_bottom = 141.0
 
 [connection signal="pressed" from="UI_Manager/Play_Online_Button" to="UI_Manager" method="_on_play_online_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Play_Local_Button" to="UI_Manager" method="_on_play_local_button_pressed"]

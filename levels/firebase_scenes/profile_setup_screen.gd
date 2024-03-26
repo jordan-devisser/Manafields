@@ -36,9 +36,7 @@ func create_new_player_data_record(display_name : String):
 	var data : Dictionary = {
 		"userID": MenuGlobals.firebase_uid,
 		"displayName": display_name,
-		"profilePictureID": 0,
-		"totalLosses": 0,
-		"totalWins": 0
+		"profilePictureID": 0
 	}
 	
 	var firestore_collection : FirestoreCollection = Firebase.Firestore.collection("player-data")
