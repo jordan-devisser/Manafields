@@ -10,7 +10,6 @@
 
 [node name="Firebase" type="Node"]
 script = ExtResource("3")
-EnvPath = "C:/Users/jorda/Documents/Smallhammer Project/Smallhammer-Project/addons/godot-firebase/.env"
 
 [node name="Auth" type="HTTPRequest" parent="."]
 max_redirects = 12
