@@ -1423,6 +1423,7 @@ func get_faction_context_mode(faction_str : String):
 	else:
 		assert(false, "ERROR - Could not resolve the concrete type for Faction Order context mode.")
 
+"""
 func get_unit_state_report() -> Unit_State_Report:
 	var report = Unit_State_Report.new()
 
@@ -1624,6 +1625,7 @@ func get_unit_state_report() -> Unit_State_Report:
 	report.has_objective_buff = has_objective_buff
 
 	return report
+"""
 
 func unit_has_advantage(attacker : Unit, target : Unit):
 	if attacker is Infantry_Unit && target is Cavalry_Unit:
