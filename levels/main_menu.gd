@@ -10,12 +10,15 @@ func _ready():
 	client_version_label.text = MenuGlobals.client_version
 	user_label.text = "Logged in as: " + MenuGlobals.display_name
 	
-	# Initialise the leaderboard
-	var leaderboard_dict = await FirebaseHelpers.get_leaderboard()
-	leaderboard.init_leaderboard(leaderboard_dict)
+	# If the main menu data has not been pulled at all this session, or not for five minutes, allow refresh
+	if MenuGlobals.last_update_time == null || Time.get_unix_time_from_system() - MenuGlobals.last_update_time > 300:
+		MenuGlobals.last_update_time = Time.get_unix_time_from_system()
 	
-	var faction_winrate_dict = await FirebaseHelpers.get_faction_winrates()
-	init_faction_stats(faction_winrate_dict)
+		MenuGlobals.leaderboard_dict = await FirebaseHelpers.get_leaderboard()
+		MenuGlobals.faction_winrate_dict = await FirebaseHelpers.get_faction_winrates()
+
+	leaderboard.init_leaderboard(MenuGlobals.leaderboard_dict)
+	init_faction_stats(MenuGlobals.faction_winrate_dict)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):

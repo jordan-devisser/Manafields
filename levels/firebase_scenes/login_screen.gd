@@ -124,3 +124,7 @@ func _on_register_button_pressed():
 
 func _on_forgot_password_button_pressed():
 	get_tree().change_scene_to_file("res://levels/firebase_scenes/forgot_password_screen.tscn")
+
+func _on_password_field_text_submitted(new_text):
+	# User pressed Enter
+	_on_login_button_pressed()

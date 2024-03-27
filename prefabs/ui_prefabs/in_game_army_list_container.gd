@@ -12,7 +12,7 @@ extends PanelContainer
 @onready var passive_label = $ScrollContainer/MarginContainer/VBoxContainer/Passive_Text_Container/RichTextLabel
 @onready var ability_label = $ScrollContainer/MarginContainer/VBoxContainer/Ability_Text_Container/RichTextLabel
 
-@onready var player_name_label = $ScrollContainer/MarginContainer/VBoxContainer/Player_Name_Label
+@onready var player_name_label = $ScrollContainer/MarginContainer/VBoxContainer/HBoxContainer/Player_Name_Label
 
 func set_list(display_name : String, list : Army_List):
 	clear_containers()

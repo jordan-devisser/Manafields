@@ -192,6 +192,12 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	connected_peer.army_list = army_list
 	connected_peer.client_version = client_version
 	
+	# Do not allow a player to match with themselves
+	if connected_peer.firebase_uid == MenuGlobals.firebase_uid:
+		client_timed_out.emit()
+		NetworkSettings.cancel_networking()
+		return
+	
 	# Ensure client versions match
 	if client_version != MenuGlobals.client_version:
 		client_version_mismatch.emit()
