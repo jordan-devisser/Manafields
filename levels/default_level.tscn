@@ -428,6 +428,7 @@ Line 3
 Line 4"
 
 [node name="Stats_Panel_Maximised" type="PanelContainer" parent="UI_Manager"]
+visible = false
 offset_left = 84.0
 offset_top = 12.0
 offset_right = 257.0
