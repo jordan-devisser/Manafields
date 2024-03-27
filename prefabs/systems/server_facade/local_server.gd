@@ -2432,6 +2432,10 @@ func resolve_game_over():
 	if !MatchSettings.is_online_game:
 		return
 	
+	# Do not record stats for games resumed from save
+	if MatchSettings.resume_state != null:
+		return
+	
 	# It is the job of the client running the local server to submit the faction win (unless it is a mirror match)
 	var factions = [authoritative_match_state.player_data[0].army_list.faction, authoritative_match_state.player_data[1].army_list.faction]
 	

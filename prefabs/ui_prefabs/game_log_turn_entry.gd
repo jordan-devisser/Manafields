@@ -8,8 +8,9 @@ class_name Game_Log_Turn_Entry
 
 @onready var order_prefab = preload("res://prefabs/ui_prefabs/game_log_order_entry.tscn")
 
-func setup(turn_num : int, turn : Turn):
-	turn_title.text = "PLAYER " + str(turn.player_index + 1) + " - TURN " + str(turn_num)
+func setup(turn_num : int, turn : Turn, p1_display_name : String, p2_display_name : String):
+	var display_name = p1_display_name if turn.player_index + 1 == 1 else p2_display_name
+	turn_title.text = display_name.to_upper() + " - TURN " + str(turn_num)
 	
 	if turn.turn_complete == true:
 		score_label.text = "SCORE: +" + str(turn.turn_score)

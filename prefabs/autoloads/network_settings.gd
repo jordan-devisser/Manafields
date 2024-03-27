@@ -15,6 +15,8 @@ signal peer_rejected_list
 
 var connected_peer = {
 	"matcha_peer": null, # MatchaPeer
+	"firebase_uid": null, # String (from MenuGlobals)
+	"display_name": null, # String (from MenuGlobals)
 	"player_index": null, # int
 	"army_list": null, # Dictionary
 	"client_version": null, # String (from MenuGlobals)
@@ -126,6 +128,8 @@ func send_handshake():
 	if local_player_index == 0:
 		connected_peer.matcha_peer.send_event("handshake", [{
 			"army_list": local_army_list,
+			"firebase_uid": MenuGlobals.firebase_uid,
+			"display_name": MenuGlobals.display_name,
 			"client_version": MenuGlobals.client_version,
 			"is_resumed_game": MatchSettings.resume_state != null,
 			"scenario": rolled_scenario
@@ -133,6 +137,8 @@ func send_handshake():
 	elif local_player_index == 1:
 		connected_peer.matcha_peer.send_event("handshake", [{
 			"army_list": local_army_list,
+			"firebase_uid": MenuGlobals.firebase_uid,
+			"display_name": MenuGlobals.display_name,
 			"client_version": MenuGlobals.client_version,
 			"new_game_only": MatchSettings.new_game_only
 		}])
@@ -149,6 +155,8 @@ func cancel_networking():
 	connected_peer = {
 		"matcha_peer": null, # MatchaPeer
 		"player_index": null, # int
+		"firebase_uid": null, # String (from MenuGlobals)
+		"display_name": null, # String (from MenuGlobals)
 		"army_list": null, # Dictionary
 		"client_version": null, # String (from MenuGlobals)
 	}
@@ -179,6 +187,8 @@ func _on_peer_handshake(init_dict : Dictionary, _peer : MatchaPeer):
 	var army_list : Dictionary = init_dict.army_list
 	var client_version : String = init_dict.client_version
 	
+	connected_peer.display_name = init_dict.display_name
+	connected_peer.firebase_uid = init_dict.firebase_uid
 	connected_peer.army_list = army_list
 	connected_peer.client_version = client_version
 	

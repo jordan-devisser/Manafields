@@ -1541,8 +1541,10 @@ func new_state_ready(state : Match_State):
 		
 		# If this is the first time we have moved to game_over, submit player win (if they won)
 		if MatchSettings.is_online_game && self.match_state.is_game_loop && state.is_game_over:
-			if state.player_data[local_player_index].score > state.player_data[1 - local_player_index].score:
-				FirebaseHelpers.submit_player_win()
+			# Do not record stats for games resumed from a save
+			if MatchSettings.resume_state == null:
+				if state.player_data[local_player_index].score > state.player_data[1 - local_player_index].score:
+					FirebaseHelpers.submit_player_win()
 	
 	self.match_state = state
 	event_bus.submit_state(state)

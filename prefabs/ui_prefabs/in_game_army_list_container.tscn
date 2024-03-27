@@ -28,6 +28,17 @@ theme_override_constants/margin_right = 3
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="Player_Name_Label" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.423529, 0.839216, 0.858824, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("2_im0lb")
+theme_override_font_sizes/font_size = 14
+text = "<Player> Army List"
+horizontal_alignment = 1
+
 [node name="HSeparator2" type="HSeparator" parent="ScrollContainer/MarginContainer/VBoxContainer"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
