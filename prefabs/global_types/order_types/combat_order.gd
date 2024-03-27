@@ -1,4 +1,4 @@
-extends Order
+extends Order_Type
 class_name Combat_Order
 
 var attacker_instance_id : String

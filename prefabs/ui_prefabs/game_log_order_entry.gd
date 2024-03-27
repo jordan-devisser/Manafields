@@ -11,7 +11,7 @@ class_name Game_Log_Order_Entry
 
 @onready var order_description_label = $VBoxContainer/Order_Description_Label
 
-func setup(order : Order):
+func setup(order : Order_Type):
 	order_description_label.text = order.summarise()
 	
 	if order is Move_Order:

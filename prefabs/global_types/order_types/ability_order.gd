@@ -1,4 +1,4 @@
-extends Order
+extends Order_Type
 class_name Ability_Order
 
 var receiving_unit_instance_id : String

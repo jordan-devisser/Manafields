@@ -64,12 +64,37 @@ func _process(delta):
 func _on_event_bus_state_ready(_new_state : Match_State):
 	if self.state != null && self.state.active_player != _new_state.active_player:
 		var banner = turn_banner_prefab.instantiate()
-		banner.init_text("Player " + str(_new_state.active_player + 1) + "'s Turn!")
+		
+		var display_name = "Player " + str(_new_state.active_player + 1)
+		
+		if MatchSettings.is_online_game:
+			if client_manager.local_player_index == _new_state.active_player:
+				display_name = MenuGlobals.display_name
+			elif NetworkSettings.connected_peer.display_name != null:
+				display_name = NetworkSettings.connected_peer.display_name
+		
+		banner.init_text(display_name + "'s Turn!")
 		center_container.add_child(banner)
 		
 	self.state = _new_state
 	update_player_panels()
-	game_log_panel.update_game_log(state.game_summary)
+	
+	var p1_display_name = "Player 1"
+	var p2_display_name = "Player 2"
+	
+	if MatchSettings.is_online_game:
+		var local_name = MenuGlobals.display_name
+		var remote_name = NetworkSettings.connected_peer.display_name
+		
+		# If local player is player 1:
+		if client_manager.local_player_index == 0:
+			p1_display_name = local_name
+			p2_display_name = remote_name if remote_name != null else "Player 2"
+		elif client_manager.local_player_index == 1:
+			p1_display_name = remote_name if remote_name != null else "Player 1"
+			p2_display_name = local_name
+	
+	game_log_panel.update_game_log(p1_display_name, p2_display_name, state.game_summary)
 
 func update_player_panels():
 	var local_player_index = client_manager.local_player_index
@@ -392,7 +417,12 @@ func _on_left_frame_button_pressed():
 		return
 	
 	var opponent_index = 1 - client_manager.local_player_index
-	left_army_list.set_list(state.player_data[opponent_index].army_list)
+	var opponent_name = "Player " + str(opponent_index + 1)
+	
+	if MatchSettings.is_online_game && NetworkSettings.connected_peer.display_name != null:
+		opponent_name = NetworkSettings.connected_peer.display_name
+	
+	left_army_list.set_list(opponent_name, state.player_data[opponent_index].army_list)
 	left_army_list.visible = true
 
 func _on_right_frame_button_pressed():
@@ -401,5 +431,10 @@ func _on_right_frame_button_pressed():
 		return
 	
 	var player_index = client_manager.local_player_index
-	right_army_list.set_list(state.player_data[player_index].army_list)
+	var player_name = "Player " + str(player_index + 1)
+	
+	if MatchSettings.is_online_game:
+		player_name = MenuGlobals.display_name
+	
+	right_army_list.set_list(player_name, state.player_data[player_index].army_list)
 	right_army_list.visible = true
