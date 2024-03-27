@@ -3,6 +3,8 @@ class_name Wizard_Mode
 
 const ABILITY_RANGE = 5
 
+var num_push_squares : int = 0
+
 var grid_was_visible : bool
 
 func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLayer):
@@ -17,6 +19,7 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 	var order_points_cost = client_manager.evaluate_ability_cost(wizard_unit)
 	
 	ui_manager.enable_cancel_confirm_buttons(order_points_cost, 0)
+	ui_manager.disable_confirm_button(true)
 	
 	# Toggle the grid on during movement if it is off
 	if !self.grid_was_visible:
@@ -177,6 +180,11 @@ func _init(client_manager : Node2D, grid_manager : Node2D, ui_manager : CanvasLa
 			print(target.pretty_name + " pushed one square!")
 			continue
 	
+	# Record number of push_squares
+	self.num_push_squares = push_squares.size()
+	if self.num_push_squares > 0:
+		ui_manager.disable_confirm_button(false)
+	
 	# 3) Highlight each move square
 	grid_manager.highlight_red_squares(push_squares)
 	
@@ -200,7 +208,9 @@ func empty_square_clicked(grid_xy : Vector2) -> bool:
 	return false
 
 func pressed_confirm() -> bool:
-	client_manager.submit_action_wizard_ability()
+	# Do not allow a push if it would have no results
+	if self.num_push_squares > 0:
+		client_manager.submit_action_wizard_ability()
 	return true
 
 func pressed_cancel() -> bool:

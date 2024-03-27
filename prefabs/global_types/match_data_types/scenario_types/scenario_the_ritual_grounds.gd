@@ -22,7 +22,7 @@ var GRID_HEIGHT : int = 19
 
 var METEORS : Array = [
 	[Vector2(5,13), Vector2(17,5)],
-	[Vector2(9,9), Vector2(14,9)],
+	[Vector2(9,9), Vector2(13,9)],
 	[Vector2(9,5), Vector2(13,13)],
 	[Vector2(8,11), Vector2(14,7)],
 	[Vector2(7,8), Vector2(15,10)],

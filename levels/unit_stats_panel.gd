@@ -1,16 +1,16 @@
-extends NinePatchRect
+extends PanelContainer
 
-@onready var name_label = get_node("MarginContainer/VBoxContainer/Unit_Name_Container/Unit_Name_Label")
-@onready var points_label = get_node("MarginContainer/VBoxContainer/Unit_Name_Container/Unit_Points_Label")
+@onready var name_label = get_node("VBoxContainer/Unit_Name_Container/Unit_Name_Label")
+@onready var points_label = get_node("VBoxContainer/Unit_Name_Container/Unit_Points_Label")
 
-@onready var unit_sprite = get_node("MarginContainer/VBoxContainer/Unit_Icons_Container/Unit_Sprite")
-@onready var hp_label = get_node("MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer/Unit_HP_Label")
-@onready var armour_label = get_node("MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer/Unit_Armour_Label")
-@onready var speed_label = get_node("MarginContainer/VBoxContainer/Unit_Icons_Container/GridContainer/Unit_Speed_Label")
+@onready var unit_sprite = get_node("VBoxContainer/Unit_Icons_Container/Unit_Sprite")
+@onready var hp_label = get_node("VBoxContainer/Unit_Icons_Container/GridContainer/Unit_HP_Label")
+@onready var armour_label = get_node("VBoxContainer/Unit_Icons_Container/GridContainer/Unit_Armour_Label")
+@onready var speed_label = get_node("VBoxContainer/Unit_Icons_Container/GridContainer/Unit_Speed_Label")
 
-@onready var melee_label = get_node("MarginContainer/VBoxContainer/HBoxContainer/Melee_Container/Unit_Melee_Label")
-@onready var shooting_label = get_node("MarginContainer/VBoxContainer/HBoxContainer/Shooting_Container/Unit_Shooting_Label")
-@onready var notes_label = get_node("MarginContainer/VBoxContainer/Notes_Container/Unit_Notes_Label")
+@onready var melee_label = get_node("VBoxContainer/HBoxContainer/Melee_Container/Unit_Melee_Label")
+@onready var shooting_label = get_node("VBoxContainer/HBoxContainer/Shooting_Container/Unit_Shooting_Label")
+@onready var notes_label = get_node("VBoxContainer/Notes_Container/Unit_Notes_Label")
 
 func populate_stats_panel(unit_data : Unit):
 	name_label.text = unit_data.pretty_name
