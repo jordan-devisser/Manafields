@@ -3,10 +3,10 @@ extends Node
 const FACTION_RULES = {
 	"humans": {
 		"passive": "Troops that are adjacent to allies gain +1 Damage in melee.",
-		"ability": "Each Human unit counts as 2 when determining control of objectives this turn."
+		"ability": "Each Human unit counts as 3 when determining control of objectives until your next turn."
 	},
 	"elves": {
-		"passive": "Non-Cavalry units that receive a Fight Order can immediately receive a Move Order for 0 OP if they are still adjacent (including diagonally) to enemies.",
+		"passive": "Non-Cavalry units that receive a Fight Order can immediately receive a Move Order for 0 OP if they are still adjacent to enemies.",
 		"ability": "Pick 3 units, teleport them to any objective square."
 	},
 	"orcs": {

@@ -25,7 +25,7 @@ var selected_order : Order_Button = Order_Button.NONE
 @onready var game_log_panel = get_node("Game_Log_Panel")
 
 @onready var bottom_left_button_container = get_node("Bottom_Left_Button_Container")
-@onready var confirm_button = bottom_left_button_container.get_node("Confirm_Button")
+@onready var confirm_button = $Action_Button_Container/Confirm_Button
 @onready var cancel_button = bottom_left_button_container.get_node("Cancel_Button")
 
 @onready var end_turn_button = bottom_left_button_container.get_node("End_Turn_Button")
@@ -307,16 +307,18 @@ func enable_cancel_confirm_buttons(order_points_cost : int, morale_points_cost :
 	confirm_button.disabled = false
 	confirm_button.update_confirm_button(order_points_cost, morale_points_cost)
 	
+	cancel_button.modulate.a = 1
 	cancel_button.visible = true
 	cancel_button.disabled = false
 
 func disable_cancel_confirm_buttons():
 	confirm_button.modulate.a = 0.6
-	confirm_button.visible = false
+	#confirm_button.visible = false
 	confirm_button.disabled = true
 	confirm_button.update_confirm_button(-1, -1)
 	
-	cancel_button.visible = false
+	cancel_button.modulate.a = 0.6
+	#cancel_button.visible = false
 	cancel_button.disabled = true
 
 func disable_confirm_button(disable : bool):
@@ -329,17 +331,19 @@ func disable_confirm_button(disable : bool):
 
 func enable_end_turn_button():
 	disable_cancel_confirm_buttons()
-	var spacer = bottom_left_button_container.get_node("End_Turn_Spacer")
+	#var spacer = bottom_left_button_container.get_node("End_Turn_Spacer")
 	
-	spacer.visible = true
+	#spacer.visible = true
+	end_turn_button.modulate.a = 1
 	end_turn_button.visible = true
 	end_turn_button.disabled = false
 
 func disable_end_turn_button():
-	var spacer = bottom_left_button_container.get_node("End_Turn_Spacer")
+	#var spacer = bottom_left_button_container.get_node("End_Turn_Spacer")
 	
-	spacer.visible = false
-	end_turn_button.visible = false
+	#spacer.visible = false
+	end_turn_button.modulate.a = 0.6
+	#end_turn_button.visible = false
 	end_turn_button.disabled = true
 
 func hide_army_lists():
