@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://bhpeewjxdybyt"]
+[gd_scene load_steps=19 format=3 uid="uid://bhpeewjxdybyt"]
 
 [ext_resource type="Texture2D" uid="uid://c12iks6rh33e7" path="res://art/ui/manafields_big_title.png" id="1_6cuym"]
 [ext_resource type="Script" path="res://levels/main_menu.gd" id="1_6qdti"]
@@ -14,6 +14,10 @@
 [ext_resource type="Texture2D" uid="uid://ip8aitjv6eob" path="res://art/ui/main_menu_cart_button_disabled.png" id="11_0b61r"]
 [ext_resource type="Texture2D" uid="uid://1ar4bvpcevls" path="res://art/dice_roller/black_backdrop.png" id="13_xcnwh"]
 [ext_resource type="PackedScene" uid="uid://dqhbev6uqsq56" path="res://prefabs/ui_prefabs/leaderboard_container.tscn" id="14_ux613"]
+[ext_resource type="Texture2D" uid="uid://b1qo2polpb3r1" path="res://art/comissioned_placeholder/no_anims/humans/human_infantry_level3_no_anim.png" id="15_e32d0"]
+[ext_resource type="Texture2D" uid="uid://b2y83dpo8glfw" path="res://art/comissioned_placeholder/no_anims/elves/elf_infantry_level3_no_anim.png" id="16_7je7r"]
+[ext_resource type="Texture2D" uid="uid://8i2e7ncpuljs" path="res://art/comissioned_placeholder/no_anims/orcs/orc_infantry_level3_no_anim.png" id="17_i4eti"]
+[ext_resource type="Texture2D" uid="uid://cssq5mll5j5v1" path="res://art/comissioned_placeholder/no_anims/undead/undead_infantry_level3_no_anim.png" id="18_2dmky"]
 
 [node name="Main" type="Node2D"]
 
@@ -190,17 +194,280 @@ texture_disabled = ExtResource("11_0b61r")
 
 [node name="Backdrop_Shadow" type="TextureRect" parent="UI_Manager"]
 offset_left = 182.0
-offset_top = 97.0
+offset_top = 78.0
 offset_right = 472.0
-offset_bottom = 252.0
+offset_bottom = 168.0
 mouse_filter = 2
 texture = ExtResource("13_xcnwh")
+expand_mode = 1
 
 [node name="Leaderboard_Container" parent="UI_Manager" instance=ExtResource("14_ux613")]
 offset_left = 195.0
-offset_top = 101.0
+offset_top = 82.0
 offset_right = 458.0
-offset_bottom = 141.0
+offset_bottom = 162.0
+
+[node name="Backdrop_Shadow2" type="TextureRect" parent="UI_Manager"]
+offset_left = 227.0
+offset_top = 170.0
+offset_right = 417.0
+offset_bottom = 253.0
+mouse_filter = 2
+texture = ExtResource("13_xcnwh")
+expand_mode = 1
+
+[node name="Faction_Data_Container" type="GridContainer" parent="UI_Manager"]
+offset_left = 232.0
+offset_top = 176.0
+offset_right = 416.0
+offset_bottom = 251.0
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 7
+columns = 2
+
+[node name="Humans_Container" type="HBoxContainer" parent="UI_Manager/Faction_Data_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Faction_Icon_Texture" type="TextureRect" parent="UI_Manager/Faction_Data_Container/Humans_Container"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("15_e32d0")
+expand_mode = 3
+stretch_mode = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Faction_Data_Container/Humans_Container"]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Faction_Data_Container/Humans_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="Winrate_Percentage_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Humans_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "WR:"
+vertical_alignment = 1
+
+[node name="Winrate_Results_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Humans_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "%"
+vertical_alignment = 1
+
+[node name="Win_Loss_Mirror_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Humans_Container/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "W / L / M:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Results_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Humans_Container/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "? / ? / ?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Elves_Container" type="HBoxContainer" parent="UI_Manager/Faction_Data_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Faction_Icon_Texture" type="TextureRect" parent="UI_Manager/Faction_Data_Container/Elves_Container"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("16_7je7r")
+expand_mode = 3
+stretch_mode = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Faction_Data_Container/Elves_Container"]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Faction_Data_Container/Elves_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="Winrate_Percentage_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Elves_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "WR:"
+vertical_alignment = 1
+
+[node name="Winrate_Results_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Elves_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "%"
+vertical_alignment = 1
+
+[node name="Win_Loss_Mirror_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Elves_Container/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "W / L / M:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Results_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Elves_Container/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "? / ? / ?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Orcs_Container" type="HBoxContainer" parent="UI_Manager/Faction_Data_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Faction_Icon_Texture" type="TextureRect" parent="UI_Manager/Faction_Data_Container/Orcs_Container"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("17_i4eti")
+expand_mode = 3
+stretch_mode = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Faction_Data_Container/Orcs_Container"]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Faction_Data_Container/Orcs_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="Winrate_Percentage_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Orcs_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "WR:"
+vertical_alignment = 1
+
+[node name="Winrate_Results_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Orcs_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "%"
+vertical_alignment = 1
+
+[node name="Win_Loss_Mirror_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Orcs_Container/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "W / L / M:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Results_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Orcs_Container/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "? / ? / ?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Undead_Container" type="HBoxContainer" parent="UI_Manager/Faction_Data_Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Faction_Icon_Texture" type="TextureRect" parent="UI_Manager/Faction_Data_Container/Undead_Container"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("18_2dmky")
+expand_mode = 3
+stretch_mode = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI_Manager/Faction_Data_Container/Undead_Container"]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI_Manager/Faction_Data_Container/Undead_Container/VBoxContainer"]
+layout_mode = 2
+
+[node name="Winrate_Percentage_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Undead_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "WR:"
+vertical_alignment = 1
+
+[node name="Winrate_Results_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Undead_Container/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "%"
+vertical_alignment = 1
+
+[node name="Win_Loss_Mirror_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Undead_Container/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "W / L / M:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Results_Label" type="Label" parent="UI_Manager/Faction_Data_Container/Undead_Container/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.964844, 0.925781, 0.835938, 1)
+theme_override_colors/font_outline_color = Color(0.183594, 0.148438, 0.320313, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_70c63")
+theme_override_font_sizes/font_size = 9
+text = "? / ? / ?"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="pressed" from="UI_Manager/Play_Online_Button" to="UI_Manager" method="_on_play_online_button_pressed"]
 [connection signal="pressed" from="UI_Manager/Play_Local_Button" to="UI_Manager" method="_on_play_local_button_pressed"]

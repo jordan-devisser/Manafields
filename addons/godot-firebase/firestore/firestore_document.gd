@@ -54,10 +54,7 @@ static func dict2fields(dict : Dictionary) -> Dictionary:
 			TYPE_ARRAY:
 				var_type = "arrayValue"
 				field_value = {"values": array2fields(field_value)}
-		
-		# Escape double quotes in field names
-		field = field.replace("\"", "\'")
-		
+
 		if fields.has(field) and fields[field].has("mapValue") and field_value.has("fields"):
 			for key in field_value["fields"].keys():
 				fields[field]["mapValue"]["fields"][key] = field_value["fields"][key]

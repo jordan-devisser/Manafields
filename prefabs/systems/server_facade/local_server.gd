@@ -2435,17 +2435,13 @@ func resolve_game_over():
 	# It is the job of the client running the local server to submit the faction win (unless it is a mirror match)
 	var factions = [authoritative_match_state.player_data[0].army_list.faction, authoritative_match_state.player_data[1].army_list.faction]
 	
-	if factions[0] == factions[1]:
-		# Mirror match - exit
-		return
-	
 	var winner
 	if authoritative_match_state.player_data[0].score > authoritative_match_state.player_data[1].score:
 		winner = 0
 	else:
 		winner = 1
 	
-	FirebaseHelpers.submit_faction_win(factions[winner], factions[1 - winner])
+	FirebaseHelpers.submit_faction_results(factions[winner], factions[1 - winner])
 
 func calculate_turn_score():
 	# ONLY EVER RE-CHECK OBJECTIVE CONTROL AT THE /END/ OF PLAYER TURNS

@@ -13,9 +13,9 @@ func _ready():
 	# Initialise the leaderboard
 	var leaderboard_dict = await FirebaseHelpers.get_leaderboard()
 	leaderboard.init_leaderboard(leaderboard_dict)
-
-	FirebaseHelpers.submit_player_win()
-	FirebaseHelpers.submit_faction_win("orcs", "humans")
+	
+	var faction_winrate_dict = await FirebaseHelpers.get_faction_winrates()
+	init_faction_stats(faction_winrate_dict)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
@@ -66,3 +66,32 @@ func army_available():
 		saves.remove(list)
 	
 	return valid_list_count > 0
+
+func init_faction_stats(dict : Dictionary):
+	# For each faction, update:
+	#	- Winrate %
+	# 	- Num wins, losses & mirrors
+	
+	var humans_wr_label = $Faction_Data_Container/Humans_Container/VBoxContainer/HBoxContainer/Winrate_Results_Label
+	var humans_wlm_label = $Faction_Data_Container/Humans_Container/VBoxContainer/Results_Label
+	
+	humans_wr_label.text = str(dict.humans.winrate) + "%"
+	humans_wlm_label.text = str(dict.humans.wins) + " / " + str(dict.humans.losses) + " / " + str(dict.humans.mirrors)
+	
+	var elves_wr_label = $Faction_Data_Container/Elves_Container/VBoxContainer/HBoxContainer/Winrate_Results_Label
+	var elves_wlm_label = $Faction_Data_Container/Elves_Container/VBoxContainer/Results_Label
+	
+	elves_wr_label.text = str(dict.elves.winrate) + "%"
+	elves_wlm_label.text = str(dict.elves.wins) + " / " + str(dict.elves.losses) + " / " + str(dict.elves.mirrors)
+	
+	var orcs_wr_label = $Faction_Data_Container/Orcs_Container/VBoxContainer/HBoxContainer/Winrate_Results_Label
+	var orcs_wlm_label = $Faction_Data_Container/Orcs_Container/VBoxContainer/Results_Label
+	
+	orcs_wr_label.text = str(dict.orcs.winrate) + "%"
+	orcs_wlm_label.text = str(dict.orcs.wins) + " / " + str(dict.orcs.losses) + " / " + str(dict.orcs.mirrors)
+	
+	var undead_wr_label = $Faction_Data_Container/Undead_Container/VBoxContainer/HBoxContainer/Winrate_Results_Label
+	var undead_wlm_label = $Faction_Data_Container/Undead_Container/VBoxContainer/Results_Label
+	
+	undead_wr_label.text = str(dict.undead.winrate) + "%"
+	undead_wlm_label.text = str(dict.undead.wins) + " / " + str(dict.undead.losses) + " / " + str(dict.undead.mirrors)

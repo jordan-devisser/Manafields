@@ -76,7 +76,6 @@ func update(document_id : String, fields : Dictionary = {}) -> FirestoreTask:
 
 	task.update_document.connect(_on_update_document)
 	task.task_finished.connect(_on_task_finished.bind(document_id), CONNECT_DEFERRED)
-	print(JSON.stringify(FirestoreDocument.dict2fields(fields)))
 	_process_request(task, document_id, url, JSON.stringify(FirestoreDocument.dict2fields(fields)))
 	return task
 

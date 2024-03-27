@@ -22,8 +22,8 @@ MenuGlobals="*res://prefabs/autoloads/menu_globals.gd"
 NetworkSettings="*res://prefabs/autoloads/network_settings.gd"
 GlobalTextures="*res://prefabs/autoloads/global_textures.gd"
 GlobalRulesText="*res://prefabs/autoloads/global_rules_text.gd"
-Firebase="*res://addons/godot-firebase/firebase/firebase.tscn"
 FirebaseHelpers="*res://prefabs/autoloads/firebase_helpers.gd"
+Firebase="*res://addons/godot-firebase/firebase/firebase.tscn"
 
 [debug]
 
